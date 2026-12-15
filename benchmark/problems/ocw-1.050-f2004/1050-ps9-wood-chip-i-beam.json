@@ -1,0 +1,49 @@
+{
+  "id": "1050-ps9-wood-chip-i-beam",
+  "topic": "II.C",
+  "source": {
+    "id": "ocw-1.050-f2004",
+    "title": "MIT OpenCourseWare 1.050 Solid Mechanics, Fall 2004 (L. Bucciarelli), problem sets with solutions",
+    "url": "https://ocw.mit.edu/courses/1-050-solid-mechanics-fall-2004/resources/pset04_9soln/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 9, problem 9.2 (solution pset04_9soln)"
+  },
+  "statement": "For the same bending moment, compare the peak bending stress in a built-up I section (second moment 320 in^4, extreme fibre 7 in from the neutral axis) with that in a nominal 2 in by 10 in rectangular beam and a nominal 4 in by 10 in beam (10 in deep each, bending about the strong axis). Give the ratio of the I-section stress to each.",
+  "givens": {
+    "I_section_I": {
+      "value": 320,
+      "unit": "in4"
+    },
+    "I_section_c": {
+      "value": 7,
+      "unit": "in"
+    },
+    "rect_depth": {
+      "value": 10,
+      "unit": "in"
+    },
+    "rect_width_a": {
+      "value": 2,
+      "unit": "in"
+    },
+    "rect_width_b": {
+      "value": 4,
+      "unit": "in"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "stress ratio vs 2x10",
+      "unit": "1",
+      "answer": 0.73,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "stress ratio vs 4x10",
+      "unit": "1",
+      "answer": 1.46,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Nominal sizes are used for the rectangles, as in the published solution (I = b*h^3/12 with h = 10 in)."
+}

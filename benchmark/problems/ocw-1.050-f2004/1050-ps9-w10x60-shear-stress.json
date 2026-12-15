@@ -1,0 +1,57 @@
+{
+  "id": "1050-ps9-w10x60-shear-stress",
+  "topic": "II.B",
+  "source": {
+    "id": "ocw-1.050-f2004",
+    "title": "MIT OpenCourseWare 1.050 Solid Mechanics, Fall 2004 (L. Bucciarelli), problem sets with solutions",
+    "url": "https://ocw.mit.edu/courses/1-050-solid-mechanics-fall-2004/resources/pset04_9soln/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 9, problem 9.1 (solution pset04_9soln)"
+  },
+  "statement": "A W10x60 steel beam (second moment of area 344.6 in^4, depth 10.244 in, flange width 10.086 in, flange thickness 0.682 in, web thickness 0.422 in) spans 10 ft between simple supports and carries a uniform load of 1000 lbf/ft. At the support, find the shear stress on the neutral axis and where the web meets the flange.",
+  "givens": {
+    "w": {
+      "value": 1000,
+      "unit": "lbf/ft"
+    },
+    "L": {
+      "value": 10,
+      "unit": "ft"
+    },
+    "I": {
+      "value": 344.6,
+      "unit": "in4"
+    },
+    "depth": {
+      "value": 10.244,
+      "unit": "in"
+    },
+    "flange_width": {
+      "value": 10.086,
+      "unit": "in"
+    },
+    "flange_thickness": {
+      "value": 0.682,
+      "unit": "in"
+    },
+    "web_thickness": {
+      "value": 0.422,
+      "unit": "in"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "shear stress at neutral axis",
+      "unit": "psi",
+      "answer": 1277.3,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "shear stress at web-flange junction",
+      "unit": "psi",
+      "answer": 1130.7,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "The published neutral-axis value uses a web half-height of 4.494 in rather than 4.44 in; the difference is 0.3 percent."
+}

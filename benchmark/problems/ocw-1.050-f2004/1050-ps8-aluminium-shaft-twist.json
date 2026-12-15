@@ -1,0 +1,49 @@
+{
+  "id": "1050-ps8-aluminium-shaft-twist",
+  "topic": "II.E",
+  "source": {
+    "id": "ocw-1.050-f2004",
+    "title": "MIT OpenCourseWare 1.050 Solid Mechanics, Fall 2004 (L. Bucciarelli), problem sets with solutions",
+    "url": "https://ocw.mit.edu/courses/1-050-solid-mechanics-fall-2004/resources/pset04_8soln/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 8, problem 8.1 (solution pset04_8soln)"
+  },
+  "statement": "A solid aluminium shaft is 0.35 m long and 6 mm in diameter. Take E = 70 GPa and Poisson's ratio 1/3. A torque of 10 N.m acts about its axis. Find the relative rotation of its two ends and the maximum shear stress.",
+  "givens": {
+    "L": {
+      "value": 0.35,
+      "unit": "m"
+    },
+    "d": {
+      "value": 6,
+      "unit": "mm"
+    },
+    "T": {
+      "value": 10,
+      "unit": "N.m"
+    },
+    "E": {
+      "value": 70,
+      "unit": "GPa"
+    },
+    "nu": {
+      "value": 0.3333333333333333,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "angle of twist",
+      "unit": "rad",
+      "answer": 1.06,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "max shear stress",
+      "unit": "MPa",
+      "answer": 236,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "The published solution rounds G to 26 GPa; with G = E/(2(1+nu)) = 26.25 GPa the twist is 1.048 rad, within the default tolerance. Stress published as 2.36e8 N/m2."
+}

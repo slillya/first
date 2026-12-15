@@ -1,0 +1,26 @@
+{
+  "id": "1050-ps8-plastic-torque-ratio",
+  "topic": "II.E",
+  "source": {
+    "id": "ocw-1.050-f2004",
+    "title": "MIT OpenCourseWare 1.050 Solid Mechanics, Fall 2004 (L. Bucciarelli), problem sets with solutions",
+    "url": "https://ocw.mit.edu/courses/1-050-solid-mechanics-fall-2004/resources/pset04_8soln/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 8, problem 8.1 excursion (solution pset04_8soln)"
+  },
+  "statement": "A solid circular shaft is made of an elastic, perfectly plastic material. What is the ratio of the largest torque it can carry (fully plastic section) to the torque at which yielding first starts at the surface?",
+  "givens": {
+    "material": {
+      "value": "elastic-perfectly-plastic",
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "limit torque / yield torque",
+      "unit": "1",
+      "answer": 1.3333,
+      "tolerance": 0.02
+    }
+  ]
+}

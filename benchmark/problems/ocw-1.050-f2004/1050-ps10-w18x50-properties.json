@@ -1,0 +1,57 @@
+{
+  "id": "1050-ps10-w18x50-properties",
+  "topic": "II.C",
+  "source": {
+    "id": "ocw-1.050-f2004",
+    "title": "MIT OpenCourseWare 1.050 Solid Mechanics, Fall 2004 (L. Bucciarelli), problem sets with solutions",
+    "url": "https://ocw.mit.edu/courses/1-050-solid-mechanics-fall-2004/resources/pset04_10_soln/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 10, problem 10.1 (solution pset04_10_soln)"
+  },
+  "statement": "A wide-flange section is built from two flanges, each 7.486 in wide and 0.571 in thick, and a web 0.355 in thick, with an overall depth of 18.006 in. Take steel at 7850 kg/m^3. Find the cross-sectional area, the weight per foot, and the second moments of area about the strong and weak axes.",
+  "givens": {
+    "flange_width": {
+      "value": 7.486,
+      "unit": "in"
+    },
+    "flange_thickness": {
+      "value": 0.571,
+      "unit": "in"
+    },
+    "web_thickness": {
+      "value": 0.355,
+      "unit": "in"
+    },
+    "depth": {
+      "value": 18.006,
+      "unit": "in"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "area",
+      "unit": "in2",
+      "answer": 14.537,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "weight per length",
+      "unit": "lbf/ft",
+      "answer": 49.45,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "Ixx",
+      "unit": "in4",
+      "answer": 791.87,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "Iyy",
+      "unit": "in4",
+      "answer": 39.99,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Published weight uses 7850 kg/m3 = 0.2835 lbm/in3 and the lbm-to-lbf identification at standard gravity."
+}

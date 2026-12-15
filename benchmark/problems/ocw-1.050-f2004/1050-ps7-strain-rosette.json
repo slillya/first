@@ -1,0 +1,46 @@
+{
+  "id": "1050-ps7-strain-rosette",
+  "topic": "II.F",
+  "source": {
+    "id": "ocw-1.050-f2004",
+    "title": "MIT OpenCourseWare 1.050 Solid Mechanics, Fall 2004 (L. Bucciarelli), problem sets with solutions",
+    "url": "https://ocw.mit.edu/courses/1-050-solid-mechanics-fall-2004/resources/pset04_7soln/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 7, problem 7.2 (solution pset04_7soln)"
+  },
+  "statement": "Three strain gauges on a thin plate read extensional strains eps_a = 1e-4 along the x axis, eps_b = 1e-4 along a line 60 degrees counter-clockwise from x, and eps_c = 2e-4 along a line 120 degrees from x. Find eps_x and eps_y, and the strain along the direction at 135 degrees (the y' axis of a frame rotated 45 degrees counter-clockwise).",
+  "givens": {
+    "eps_a": {
+      "value": 0.0001,
+      "unit": "1"
+    },
+    "eps_b": {
+      "value": 0.0001,
+      "unit": "1"
+    },
+    "eps_c": {
+      "value": 0.0002,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "eps_x",
+      "unit": "1",
+      "answer": 0.0001,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "eps_y",
+      "unit": "1",
+      "answer": 0.0001667,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "eps_y' (45 deg frame)",
+      "unit": "1",
+      "answer": 0.000191,
+      "tolerance": 0.02
+    }
+  ]
+}

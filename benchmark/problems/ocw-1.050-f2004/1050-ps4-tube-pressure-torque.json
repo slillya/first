@@ -1,0 +1,69 @@
+{
+  "id": "1050-ps4-tube-pressure-torque",
+  "topic": "II.F",
+  "source": {
+    "id": "ocw-1.050-f2004",
+    "title": "MIT OpenCourseWare 1.050 Solid Mechanics, Fall 2004 (L. Bucciarelli), problem sets with solutions",
+    "url": "https://ocw.mit.edu/courses/1-050-solid-mechanics-fall-2004/resources/pset04_4soln/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 4, problem 4.3 (solution pset04_4soln)"
+  },
+  "statement": "A thin glass tube of 1 in radius and 0.05 in wall is closed at both ends, holds fluid at 80 psi, and is twisted by a 300 lbf.in torque about its axis. Find the axial, hoop and shear stress components, then the largest and smallest normal stress at a point on the wall.",
+  "givens": {
+    "R": {
+      "value": 1,
+      "unit": "in"
+    },
+    "t": {
+      "value": 0.05,
+      "unit": "in"
+    },
+    "p": {
+      "value": 80,
+      "unit": "psi"
+    },
+    "T": {
+      "value": 300,
+      "unit": "lbf.in"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "axial stress",
+      "unit": "psi",
+      "answer": 800,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "hoop stress",
+      "unit": "psi",
+      "answer": 1600,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "shear stress",
+      "unit": "psi",
+      "answer": 955,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "max principal stress",
+      "unit": "psi",
+      "answer": 2235,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "min principal stress",
+      "unit": "psi",
+      "answer": 165,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "angle of principal plane",
+      "unit": "deg",
+      "answer": -33.6,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "The principal-plane angle is measured from the axial direction, negative as in the published solution."
+}

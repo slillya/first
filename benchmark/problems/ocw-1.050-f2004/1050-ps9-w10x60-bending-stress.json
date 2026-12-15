@@ -1,0 +1,50 @@
+{
+  "id": "1050-ps9-w10x60-bending-stress",
+  "topic": "II.C",
+  "source": {
+    "id": "ocw-1.050-f2004",
+    "title": "MIT OpenCourseWare 1.050 Solid Mechanics, Fall 2004 (L. Bucciarelli), problem sets with solutions",
+    "url": "https://ocw.mit.edu/courses/1-050-solid-mechanics-fall-2004/resources/pset04_9soln/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 9, problem 9.1 (solution pset04_9soln)"
+  },
+  "statement": "A W10x60 steel beam (second moment of area 344.6 in^4, overall depth 10.244 in) spans 10 ft between simple supports and carries a uniform load of 1000 lbf/ft. Find the largest bending stress.",
+  "givens": {
+    "w": {
+      "value": 1000,
+      "unit": "lbf/ft"
+    },
+    "L": {
+      "value": 10,
+      "unit": "ft"
+    },
+    "I": {
+      "value": 344.6,
+      "unit": "in4"
+    },
+    "depth": {
+      "value": 10.244,
+      "unit": "in"
+    },
+    "flange_width": {
+      "value": 10.086,
+      "unit": "in"
+    },
+    "flange_thickness": {
+      "value": 0.682,
+      "unit": "in"
+    },
+    "web_thickness": {
+      "value": 0.422,
+      "unit": "in"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "max bending stress",
+      "unit": "psi",
+      "answer": 2229.5,
+      "tolerance": 0.02
+    }
+  ]
+}

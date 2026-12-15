@@ -1,0 +1,36 @@
+{
+  "id": "1050-ps8-square-around-circle-shaft",
+  "topic": "II.E",
+  "source": {
+    "id": "ocw-1.050-f2004",
+    "title": "MIT OpenCourseWare 1.050 Solid Mechanics, Fall 2004 (L. Bucciarelli), problem sets with solutions",
+    "url": "https://ocw.mit.edu/courses/1-050-solid-mechanics-fall-2004/resources/pset04_8soln/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 8, problem 8.2 second part (solution pset04_8soln)"
+  },
+  "statement": "A solid circular shaft of radius R is replaced by a square shaft whose side equals the circle's diameter. For a square section with side 2a, torsional stiffness is K = G*k1*(2a)^4 and maximum shear stress is T/(k2*(2a)^3), with k1 = 0.1406 and k2 = 0.208 for a square. Find the stiffness of the square shaft as a multiple of the circular shaft's, and the ratio of maximum shear stress for the same torque.",
+  "givens": {
+    "k1": {
+      "value": 0.1406,
+      "unit": "1"
+    },
+    "k2": {
+      "value": 0.208,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "stiffness ratio square/circle",
+      "unit": "1",
+      "answer": 1.43,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "max shear stress ratio square/circle",
+      "unit": "1",
+      "answer": 0.94,
+      "tolerance": 0.02
+    }
+  ]
+}

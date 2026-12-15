@@ -1,0 +1,59 @@
+{
+  "id": "1050-ps5-rigid-beam-two-springs",
+  "topic": "V.C",
+  "source": {
+    "id": "ocw-1.050-f2004",
+    "title": "MIT OpenCourseWare 1.050 Solid Mechanics, Fall 2004 (L. Bucciarelli), problem sets with solutions",
+    "url": "https://ocw.mit.edu/courses/1-050-solid-mechanics-fall-2004/resources/pset04_5soln/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 5, problem 5.2 (solution pset04_5soln)"
+  },
+  "statement": "A rigid, weightless beam of length L is pinned at its left end and held up at its midpoint and at its right end by two identical springs of stiffness k. A vertical load P hangs at the midpoint. Find the pin reaction, the two spring forces, the beam rotation and the largest bending moment, each as a multiple of P, kL or PL as indicated.",
+  "givens": {
+    "P": {
+      "value": 1,
+      "unit": "1"
+    },
+    "L": {
+      "value": 1,
+      "unit": "1"
+    },
+    "k": {
+      "value": 1,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "pin reaction / P",
+      "unit": "1",
+      "answer": 0.4,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "midspan spring force / P",
+      "unit": "1",
+      "answer": 0.2,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "end spring force / P",
+      "unit": "1",
+      "answer": 0.4,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "rotation * k*L / P",
+      "unit": "1",
+      "answer": 0.4,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "max bending moment / (P*L)",
+      "unit": "1",
+      "answer": 0.2,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Dimensionless: P, L and k are set to 1 so the answers are the published ratios (2/5, 1/5, 2/5, 2/5, 1/5)."
+}

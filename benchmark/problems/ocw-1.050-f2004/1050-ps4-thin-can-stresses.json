@@ -1,0 +1,41 @@
+{
+  "id": "1050-ps4-thin-can-stresses",
+  "topic": "V.A",
+  "source": {
+    "id": "ocw-1.050-f2004",
+    "title": "MIT OpenCourseWare 1.050 Solid Mechanics, Fall 2004 (L. Bucciarelli), problem sets with solutions",
+    "url": "https://ocw.mit.edu/courses/1-050-solid-mechanics-fall-2004/resources/pset04_4soln/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 4, problem 4.1 (solution pset04_4soln)"
+  },
+  "statement": "A thin-walled closed cylindrical can, 3 in in diameter with a 0.0025 in wall, holds an internal gauge pressure of 32 psi. Find the axial and hoop stresses away from the ends.",
+  "givens": {
+    "p": {
+      "value": 32,
+      "unit": "psi"
+    },
+    "D": {
+      "value": 3,
+      "unit": "in"
+    },
+    "t": {
+      "value": 0.0025,
+      "unit": "in"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "axial stress",
+      "unit": "psi",
+      "answer": 9600,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "hoop stress",
+      "unit": "psi",
+      "answer": 19200,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "The published solution assumes 32 psi and a 3 in diameter as its own estimates for a soda can."
+}

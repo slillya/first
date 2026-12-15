@@ -1,0 +1,44 @@
+{
+  "id": "1050-ps7-strain-rosette-shear",
+  "topic": "II.F",
+  "source": {
+    "id": "ocw-1.050-f2004",
+    "title": "MIT OpenCourseWare 1.050 Solid Mechanics, Fall 2004 (L. Bucciarelli), problem sets with solutions",
+    "url": "https://ocw.mit.edu/courses/1-050-solid-mechanics-fall-2004/resources/pset04_7soln/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 7, problem 7.2 (solution pset04_7soln)"
+  },
+  "statement": "Same three-gauge arrangement: eps_a = 1e-4 along x, eps_b = 1e-4 at 60 degrees, eps_c = 2e-4 at 120 degrees. Find the engineering shear strain gamma_xy and the strain eps_x' along the direction 45 degrees counter-clockwise from x.",
+  "givens": {
+    "eps_a": {
+      "value": 0.0001,
+      "unit": "1"
+    },
+    "eps_b": {
+      "value": 0.0001,
+      "unit": "1"
+    },
+    "eps_c": {
+      "value": 0.0002,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "gamma_xy",
+      "unit": "1",
+      "answer": -5.77e-05,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "eps_x' (45 deg frame)",
+      "unit": "1",
+      "answer": 7.76e-05,
+      "tolerance": 0.02
+    }
+  ],
+  "keySuspect": {
+    "reason": "Printed gamma_xy = -0.577e-4 equals gamma_xy/2 on the solution's own Mohr circle, and the printed eps_x' = 0.776e-4 disagrees with the transformation of the printed components (0.756e-4)."
+  },
+  "notes": "Hand calculation: gamma_xy = (2/sqrt3)*(eps_b - eps_c) = -1.155e-4; the published Mohr circle plots gamma/2 = -0.577e-4, so the printed gamma_xy appears to be gamma/2. With my gamma, eps_x' = 0.756e-4 (published text 0.776e-4, the diagram shows 0.8e-4)."
+}

@@ -1,0 +1,57 @@
+{
+  "id": "1050-ps4-stress-transform-30deg",
+  "topic": "II.F",
+  "source": {
+    "id": "ocw-1.050-f2004",
+    "title": "MIT OpenCourseWare 1.050 Solid Mechanics, Fall 2004 (L. Bucciarelli), problem sets with solutions",
+    "url": "https://ocw.mit.edu/courses/1-050-solid-mechanics-fall-2004/resources/pset04_4soln/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 4, problem 4.2 (solution pset04_4soln)"
+  },
+  "statement": "A point in plane stress has sigma_x = 6, sigma_y = -2 and shear stress 4 (the source gives no unit; MPa is used as a placeholder, the numbers are scale-free). Find the stress components on axes rotated 30 degrees counter-clockwise, and the angle of the axes that carry the extreme normal stresses.",
+  "givens": {
+    "sigma_x": {
+      "value": 6,
+      "unit": "MPa"
+    },
+    "sigma_y": {
+      "value": -2,
+      "unit": "MPa"
+    },
+    "tau_xy": {
+      "value": 4,
+      "unit": "MPa"
+    },
+    "rotation": {
+      "value": 30,
+      "unit": "deg"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "sigma_x'",
+      "unit": "MPa",
+      "answer": 7.464,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "sigma_y'",
+      "unit": "MPa",
+      "answer": -3.464,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "tau_x'y'",
+      "unit": "MPa",
+      "answer": -1.464,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "principal angle",
+      "unit": "deg",
+      "answer": 22.5,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Published unit is not stated; values are dimensionless stress numbers."
+}

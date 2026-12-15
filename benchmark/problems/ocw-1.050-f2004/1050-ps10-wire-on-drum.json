@@ -1,0 +1,45 @@
+{
+  "id": "1050-ps10-wire-on-drum",
+  "topic": "II.C",
+  "source": {
+    "id": "ocw-1.050-f2004",
+    "title": "MIT OpenCourseWare 1.050 Solid Mechanics, Fall 2004 (L. Bucciarelli), problem sets with solutions",
+    "url": "https://ocw.mit.edu/courses/1-050-solid-mechanics-fall-2004/resources/pset04_10_soln/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 10, problem 10.2 (solution pset04_10_soln)"
+  },
+  "statement": "A steel wire of 0.0625 in radius (modulus 29e6 psi, yield strength 120000 psi) is coiled round a drum. Find the peak bending stress in the wire if the drum radius is 12 in, and if it is 16 in.",
+  "givens": {
+    "wire_radius": {
+      "value": 0.0625,
+      "unit": "in"
+    },
+    "E": {
+      "value": 29000000.0,
+      "unit": "psi"
+    },
+    "drum_radius_a": {
+      "value": 12,
+      "unit": "in"
+    },
+    "drum_radius_b": {
+      "value": 16,
+      "unit": "in"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "stress at 12 in drum",
+      "unit": "psi",
+      "answer": 151000,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "stress at 16 in drum",
+      "unit": "psi",
+      "answer": 113000,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Peak stress is E*r/R, taking the neutral axis at the wire centreline."
+}
