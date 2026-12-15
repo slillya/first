@@ -1,0 +1,27 @@
+{
+  "_comment": "Editable seed list. verified=false means nobody has opened the URL and confirmed it matches the note. Extend freely.",
+  "seeds": [
+    {
+      "url": "https://en.wikipedia.org/wiki/Category:Machining",
+      "title": "Category: Machining",
+      "license": "CC-BY-SA-4.0",
+      "licenseNote": "Wikipedia text license, attribute article and revision",
+      "verified": false
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Category:Welding",
+      "title": "Category: Welding",
+      "license": "CC-BY-SA-4.0",
+      "licenseNote": "Wikipedia text license, attribute article and revision",
+      "verified": false
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Category:3D_printing_processes",
+      "title": "Category: 3D printing processes",
+      "license": "CC-BY-SA-4.0",
+      "licenseNote": "Wikipedia text license, attribute article and revision",
+      "note": "Confirm the category name exists",
+      "verified": false
+    }
+  ]
+}

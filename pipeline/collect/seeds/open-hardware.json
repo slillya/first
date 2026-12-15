@@ -1,0 +1,26 @@
+{
+  "_comment": "Editable seed list. verified=false means nobody has opened the URL and confirmed it matches the note. Extend freely.",
+  "seeds": [
+    {
+      "url": "https://github.com/VoronDesign/Voron-2",
+      "title": "Voron 2 (open-hardware 3D printer)",
+      "license": "per-repository",
+      "note": "Confirm the repository name and that STEP/STL files are in it",
+      "verified": false
+    },
+    {
+      "url": "https://github.com/prusa3d/Original-Prusa-i3",
+      "title": "Original Prusa i3 (open-hardware 3D printer)",
+      "license": "per-repository",
+      "note": "Confirm the repository name; older printer design files",
+      "verified": false
+    },
+    {
+      "url": "https://github.com/opulo-inc/lumenpnp",
+      "title": "LumenPnP pick and place machine",
+      "license": "per-repository",
+      "note": "Open-hardware lab equipment; confirm the repository name",
+      "verified": false
+    }
+  ]
+}

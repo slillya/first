@@ -1,0 +1,225 @@
+// Content-addressed raw store and append-only manifest.
+//   <root>/raw/<source>/<sha256>.<ext>
+//   <root>/models/<sha256>.<ext>
+//   <root>/manifest.jsonl
+import { createHash, randomBytes } from "node:crypto";
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import { SUCCESS, type ManifestEntry } from "./types";
+
+export function dataRoot(env: NodeJS.ProcessEnv = process.env): string {
+  return path.resolve(env.DEZEIGNER_DATA || "./data");
+}
+
+const EXT_BY_TYPE: Record<string, string> = {
+  "text/html": "html",
+  "application/xhtml+xml": "html",
+  "application/json": "json",
+  "text/plain": "txt",
+  "text/csv": "csv",
+  "text/xml": "xml",
+  "application/xml": "xml",
+  "application/pdf": "pdf",
+  "application/zip": "zip",
+  "model/stl": "stl",
+  "model/step": "step",
+  "application/sla": "stl",
+  "model/obj": "obj",
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/svg+xml": "svg",
+};
+
+export function extFor(contentType: string, url: string): string {
+  const fromType = EXT_BY_TYPE[contentType.toLowerCase()];
+  let fromUrl = "";
+  try {
+    const m = /\.([a-z0-9]{1,6})$/i.exec(new URL(url).pathname);
+    if (m) fromUrl = m[1].toLowerCase();
+  } catch {
+    /* ignore */
+  }
+  // A recognisable file extension in the URL is more specific than a generic type.
+  if (fromUrl && (!fromType || contentType === "application/octet-stream" || contentType === "text/plain")) return fromUrl;
+  if (fromType) return fromType;
+  if (contentType.endsWith("+json")) return "json";
+  return fromUrl || "bin";
+}
+
+export function sha256Hex(b: Buffer | string): string {
+  return createHash("sha256").update(b).digest("hex");
+}
+
+function safeSource(s: string): string {
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(s)) throw new Error(`bad source id: ${s}`);
+  return s;
+}
+
+export interface SaveInput {
+  source: string;
+  url: string;
+  body: Buffer;
+  contentType: string;
+  license: string;
+  licenseNote?: string;
+  robots: ManifestEntry["robots"];
+  status: number;
+  title?: string;
+  meta?: Record<string, unknown>;
+  kind?: "raw" | "model";
+}
+
+export class Store {
+  readonly manifestPath: string;
+  private index: Map<string, ManifestEntry> | null = null;
+  private chain: Promise<unknown> = Promise.resolve();
+
+  constructor(public readonly root: string) {
+    this.manifestPath = path.join(root, "manifest.jsonl");
+  }
+
+  private key(source: string, url: string): string {
+    return `${source}\n${url}`;
+  }
+
+  /** Read every manifest entry; a torn or malformed line is skipped, never fatal. */
+  async readManifest(): Promise<ManifestEntry[]> {
+    let text: string;
+    try {
+      text = await fs.readFile(this.manifestPath, "utf8");
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === "ENOENT") return [];
+      throw e;
+    }
+    const out: ManifestEntry[] = [];
+    for (const line of text.split("\n")) {
+      if (!line.trim()) continue;
+      try {
+        const o = JSON.parse(line);
+        if (o && typeof o.source === "string" && typeof o.url === "string") out.push(o as ManifestEntry);
+      } catch {
+        /* torn line from an interrupted write */
+      }
+    }
+    return out;
+  }
+
+  private async load(): Promise<Map<string, ManifestEntry>> {
+    if (!this.index) {
+      this.index = new Map();
+      for (const e of await this.readManifest()) {
+        if (SUCCESS(e.status)) this.index.set(this.key(e.source, e.url), e);
+      }
+    }
+    return this.index;
+  }
+
+  /** The manifest's success entry for this URL, if any. */
+  async lookup(source: string, url: string): Promise<ManifestEntry | undefined> {
+    return (await this.load()).get(this.key(source, url));
+  }
+
+  async readBody(entry: ManifestEntry): Promise<Buffer | undefined> {
+    if (!entry.path || entry.path.startsWith("/") || entry.path.includes("..")) return undefined;
+    try {
+      return await fs.readFile(path.join(this.root, entry.path));
+    } catch {
+      return undefined;
+    }
+  }
+
+  /** Atomic write: temp file in the target directory, then rename. */
+  async writeAtomic(file: string, body: Buffer): Promise<void> {
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    const tmp = `${file}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
+    try {
+      await fs.writeFile(tmp, body);
+      await fs.rename(tmp, file);
+    } catch (e) {
+      await fs.rm(tmp, { force: true });
+      throw e;
+    }
+  }
+
+  /** Append one manifest line. Appends are serialised so lines never interleave. */
+  async append(entry: ManifestEntry): Promise<void> {
+    const line = JSON.stringify(entry) + "\n";
+    const run = async () => {
+      await fs.mkdir(this.root, { recursive: true });
+      let prefix = "";
+      try {
+        const fh = await fs.open(this.manifestPath, "r");
+        try {
+          const { size } = await fh.stat();
+          if (size > 0) {
+            const b = Buffer.alloc(1);
+            await fh.read(b, 0, 1, size - 1);
+            // A previous run died mid-line: start on a fresh line.
+            if (b[0] !== 0x0a) prefix = "\n";
+          }
+        } finally {
+          await fh.close();
+        }
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
+      }
+      await fs.appendFile(this.manifestPath, prefix + line);
+      if (SUCCESS(entry.status)) (await this.load()).set(this.key(entry.source, entry.url), entry);
+    };
+    const p = this.chain.then(run, run);
+    this.chain = p.catch(() => {});
+    return p;
+  }
+
+  /** Store the body (content-addressed) and append its manifest line. */
+  async save(input: SaveInput): Promise<ManifestEntry> {
+    const source = safeSource(input.source);
+    const sha = sha256Hex(input.body);
+    const ext = extFor(input.contentType, input.url);
+    const rel = input.kind === "model" ? path.posix.join("models", `${sha}.${ext}`) : path.posix.join("raw", source, `${sha}.${ext}`);
+    const abs = path.join(this.root, rel);
+    try {
+      await fs.access(abs);
+    } catch {
+      await this.writeAtomic(abs, input.body);
+    }
+    const entry: ManifestEntry = {
+      source,
+      url: input.url,
+      fetchedAt: new Date().toISOString(),
+      sha256: sha,
+      bytes: input.body.length,
+      contentType: input.contentType,
+      path: rel,
+      license: input.license,
+      licenseNote: input.licenseNote ?? "",
+      robots: input.robots,
+      status: input.status,
+      ...(input.title ? { title: input.title } : {}),
+      ...(input.meta ? { meta: input.meta } : {}),
+    };
+    await this.append(entry);
+    return entry;
+  }
+
+  /** Record a fetch that stored nothing (failure or refusal). */
+  async saveFailure(input: Omit<SaveInput, "body" | "contentType"> & { contentType?: string }): Promise<ManifestEntry> {
+    const entry: ManifestEntry = {
+      source: safeSource(input.source),
+      url: input.url,
+      fetchedAt: new Date().toISOString(),
+      sha256: "",
+      bytes: 0,
+      contentType: input.contentType ?? "",
+      path: "",
+      license: input.license,
+      licenseNote: input.licenseNote ?? "",
+      robots: input.robots,
+      status: input.status,
+      ...(input.title ? { title: input.title } : {}),
+      ...(input.meta ? { meta: input.meta } : {}),
+    };
+    await this.append(entry);
+    return entry;
+  }
+}

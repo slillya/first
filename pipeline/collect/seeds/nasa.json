@@ -1,0 +1,37 @@
+{
+  "_comment": "Editable seed list. verified=false means nobody has opened the URL and confirmed it matches the note. Extend freely.",
+  "seeds": [
+    {
+      "url": "https://ntrs.nasa.gov/",
+      "title": "NTRS: fatigue and fracture",
+      "license": "US-Government-Work",
+      "licenseNote": "Copyright determination is read per record",
+      "kind": "ntrs-search",
+      "query": "fatigue crack growth design",
+      "verified": false
+    },
+    {
+      "url": "https://ntrs.nasa.gov/",
+      "title": "NTRS: fastener and joint design",
+      "license": "US-Government-Work",
+      "licenseNote": "Copyright determination is read per record",
+      "kind": "ntrs-search",
+      "query": "bolted joint design",
+      "verified": false
+    },
+    {
+      "url": "https://standards.nasa.gov/",
+      "title": "NASA technical standards (top-level page)",
+      "license": "US-Government-Work",
+      "note": "Look for the NASA-STD and NASA-HDBK listings; some documents embed third-party standards",
+      "verified": false
+    },
+    {
+      "url": "https://llis.nasa.gov/",
+      "title": "NASA Lessons Learned (top-level page)",
+      "license": "US-Government-Work",
+      "note": "Look for the lessons-learned search and individual lesson pages",
+      "verified": false
+    }
+  ]
+}

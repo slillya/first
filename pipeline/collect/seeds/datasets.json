@@ -1,0 +1,46 @@
+{
+  "_comment": "Editable seed list. verified=false means nobody has opened the URL and confirmed it matches the note. Extend freely.",
+  "seeds": [
+    {
+      "url": "https://deep-geometry.github.io/abc-dataset/",
+      "title": "ABC dataset landing page",
+      "license": "research-only",
+      "dataset": "abc",
+      "note": "Landing page only; the data chunks are large archives, owner to add their URLs",
+      "verified": false
+    },
+    {
+      "url": "https://github.com/AutodeskAILab/Fusion360GalleryDataset",
+      "title": "Fusion 360 Gallery dataset repository",
+      "license": "research-only",
+      "dataset": "fusion360",
+      "note": "Repository page; dataset archive links are listed in its documentation",
+      "verified": false
+    },
+    {
+      "url": "https://github.com/hducg/MFCAD",
+      "title": "MFCAD dataset repository",
+      "license": "research-only",
+      "dataset": "mfcad",
+      "note": "Confirm the repository name and the dataset terms",
+      "verified": false
+    },
+    {
+      "url": "https://github.com/Thingi10K/Thingi10K",
+      "title": "Thingi10K repository",
+      "license": "mixed-per-model",
+      "dataset": "thingi10k",
+      "note": "Per-model licenses are in the dataset metadata",
+      "verified": false
+    },
+    {
+      "url": "https://zenodo.org/",
+      "title": "Zenodo search: fatigue test data",
+      "license": "per-record",
+      "dataset": "zenodo",
+      "kind": "zenodo-search",
+      "query": "fatigue test data",
+      "verified": false
+    }
+  ]
+}

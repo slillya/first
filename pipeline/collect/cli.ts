@@ -1,0 +1,112 @@
+// Collector CLI.
+//   npm run collect -- list
+//   npm run collect -- status [--data <dir>]
+//   npm run collect -- <source> [--limit N] [--dry-run] [--data <dir>]
+// Source-specific flags: --only a,b and --accept-license and --max-mb N
+// (datasets); --models, --clone-depth N, --max-models N (open-hardware).
+// Dry run does no network and writes nothing; it prints what would be fetched.
+import { spawnSync } from "node:child_process";
+import path from "node:path";
+import { Fetcher } from "./fetcher";
+import { consoleLogger, loadSeeds, runConnector, summariseManifest } from "./runner";
+import { dataRoot, Store } from "./store";
+import { connectors, findConnector } from "./sources";
+import type { Logger } from "./types";
+
+export interface Args {
+  _: string[];
+  [k: string]: string | boolean | string[];
+}
+
+const BOOLEAN_FLAGS = new Set(["dry-run", "accept-license", "models", "help"]);
+
+export function parseArgs(argv: string[]): Args {
+  const out: Args = { _: [] };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a.startsWith("--")) {
+      const eq = a.indexOf("=");
+      if (eq > 0) out[a.slice(2, eq)] = a.slice(eq + 1);
+      else if (BOOLEAN_FLAGS.has(a.slice(2)) || i + 1 >= argv.length || argv[i + 1].startsWith("--")) out[a.slice(2)] = true;
+      else out[a.slice(2)] = argv[++i];
+    } else out._.push(a);
+  }
+  return out;
+}
+
+const USAGE = `usage:
+  npm run collect -- list
+  npm run collect -- status [--data <dir>]
+  npm run collect -- <source> [--limit N] [--dry-run] [--data <dir>]`;
+
+export async function main(argv: string[], log: Logger = consoleLogger, env: NodeJS.ProcessEnv = process.env): Promise<number> {
+  const args = parseArgs(argv);
+  const cmd = args._[0];
+  if (!cmd || args.help) {
+    log.info(USAGE);
+    return cmd || args.help ? 0 : 1;
+  }
+  const root = typeof args.data === "string" ? path.resolve(args.data) : dataRoot(env);
+
+  if (cmd === "list") {
+    for (const c of connectors) {
+      const seeds = await loadSeeds(c);
+      log.info(`${c.id.padEnd(16)} ${c.liveTested ? "live-tested " : "NOT tested  "} ${seeds.length} seeds  ${c.description}`);
+      log.info(`${"".padEnd(16)} stands in for: ${c.standsInFor}`);
+      log.info(`${"".padEnd(16)} license: ${c.licensePosition}`);
+    }
+    return 0;
+  }
+
+  if (cmd === "status") {
+    const rows = summariseManifest(await new Store(root).readManifest());
+    log.info(`data root: ${root}`);
+    if (!rows.length) log.info("manifest is empty");
+    for (const r of rows) {
+      log.info(`${r.source.padEnd(16)} ok ${String(r.ok).padStart(5)}  failed ${String(r.failed).padStart(4)}  robots-refused ${String(r.disallowed).padStart(3)}  ${r.bytes} bytes  last ${r.last ?? "-"}`);
+    }
+    return 0;
+  }
+
+  const connector = findConnector(cmd);
+  if (!connector) {
+    log.error(`unknown source "${cmd}". Run "list" to see sources.`);
+    return 1;
+  }
+  const limit = args.limit === undefined ? Infinity : Number(args.limit);
+  if (!(limit >= 0)) {
+    log.error("--limit needs a non-negative number");
+    return 1;
+  }
+  const options: Record<string, string | boolean> = {};
+  for (const [k, v] of Object.entries(args)) if (k !== "_" && typeof v !== "object") options[k] = v;
+
+  const store = new Store(root);
+  const fetcher = new Fetcher();
+  log.info(`${connector.id} (${connector.liveTested ? "live-tested" : "NOT live-tested"}) -> ${root}${args["dry-run"] ? " [dry run]" : ""}`);
+  const s = await runConnector(connector, { fetcher, store, limit, dryRun: !!args["dry-run"], log, options });
+  log.info(`done: fetched ${s.fetched}, skipped ${s.skipped}, planned ${s.planned}, failed ${s.failed}, refused ${s.refused}${s.limitHit ? " (limit reached)" : ""}`);
+  return 0;
+}
+
+/** Node's fetch only honours HTTPS_PROXY when NODE_USE_ENV_PROXY=1 at start-up; re-launch once with it. */
+function relaunchForProxy(): number | null {
+  const proxied = process.env.HTTPS_PROXY || process.env.https_proxy;
+  if (!proxied || process.env.NODE_USE_ENV_PROXY) return null;
+  const r = spawnSync(process.execPath, [...process.execArgv, ...process.argv.slice(1)], { stdio: "inherit", env: { ...process.env, NODE_USE_ENV_PROXY: "1", NODE_NO_WARNINGS: "1" } });
+  return r.status ?? 1;
+}
+
+if (process.argv[1] && /collect[\\/]cli\.[tj]s$/.test(process.argv[1])) {
+  const first = process.argv[2];
+  const needsNetwork = first && first !== "list" && first !== "status" && !process.argv.includes("--dry-run");
+  const code = needsNetwork ? relaunchForProxy() : null;
+  if (code !== null) process.exit(code);
+  main(process.argv.slice(2)).then(
+    (c) => process.exit(c),
+    (e) => {
+      console.error(e instanceof Error ? e.message : e);
+      process.exit(1);
+    },
+  );
+}

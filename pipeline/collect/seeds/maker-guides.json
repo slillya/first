@@ -1,0 +1,33 @@
+{
+  "_comment": "Editable seed list. verified=false means nobody has opened the URL and confirmed it matches the note. Extend freely.",
+  "seeds": [
+    {
+      "url": "https://www.protolabs.com/",
+      "title": "Protolabs (top-level page)",
+      "license": "copyrighted-private-reference",
+      "note": "Look for the design guidelines and design tips under resources",
+      "verified": false
+    },
+    {
+      "url": "https://www.xometry.com/",
+      "title": "Xometry (top-level page)",
+      "license": "copyrighted-private-reference",
+      "note": "Look for the resources and design-for-manufacture guides",
+      "verified": false
+    },
+    {
+      "url": "https://formlabs.com/",
+      "title": "Formlabs (top-level page)",
+      "license": "copyrighted-private-reference",
+      "note": "Look for resin material guides and design guides under resources",
+      "verified": false
+    },
+    {
+      "url": "https://help.prusa3d.com/",
+      "title": "Prusa knowledge base (top-level page)",
+      "license": "copyrighted-private-reference",
+      "note": "Look for material and printing guides; check the site's stated license",
+      "verified": false
+    }
+  ]
+}

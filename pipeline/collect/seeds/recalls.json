@@ -1,0 +1,33 @@
+{
+  "_comment": "Editable seed list. verified=false means nobody has opened the URL and confirmed it matches the note. Extend freely.",
+  "seeds": [
+    {
+      "url": "https://www.saferproducts.gov/RestWebServices/Recall?format=json&RecallDateStart=2022-01-01&ProductName=ladder",
+      "title": "CPSC recalls: ladders since 2022",
+      "license": "US-Government-Work",
+      "note": "CPSC recall retrieval web service; check the parameter names against the CPSC API documentation",
+      "verified": false
+    },
+    {
+      "url": "https://www.saferproducts.gov/RestWebServices/Recall?format=json&RecallDateStart=2022-01-01&ProductName=bicycle",
+      "title": "CPSC recalls: bicycles since 2022",
+      "license": "US-Government-Work",
+      "note": "As above",
+      "verified": false
+    },
+    {
+      "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=ford&model=f-150&modelYear=2018",
+      "title": "NHTSA recalls: 2018 Ford F-150",
+      "license": "US-Government-Work",
+      "note": "NHTSA recalls API; vehicles are examples, owner to extend",
+      "verified": false
+    },
+    {
+      "url": "https://api.nhtsa.gov/complaints/complaintsByVehicle?make=ford&model=f-150&modelYear=2018",
+      "title": "NHTSA complaints: 2018 Ford F-150",
+      "license": "US-Government-Work",
+      "note": "NHTSA complaints API",
+      "verified": false
+    }
+  ]
+}

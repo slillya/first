@@ -1,0 +1,39 @@
+{
+  "_comment": "Editable seed list. verified=false means nobody has opened the URL and confirmed it matches the note. Extend freely.",
+  "seeds": [
+    {
+      "url": "https://ocw.mit.edu/courses/2-007-design-and-manufacturing-i-spring-2009/",
+      "title": "MIT 2.007 Design and Manufacturing I (Spring 2009)",
+      "license": "CC-BY-NC-SA-4.0",
+      "licenseNote": "MIT OpenCourseWare terms: CC BY-NC-SA unless a resource says otherwise",
+      "note": "Course home page; follows its pages/ sections",
+      "follow": {
+        "pattern": "/courses/2-007-design-and-manufacturing-i-spring-2009/pages/",
+        "max": 5
+      },
+      "verified": false
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/res-16-002-how-to-cad-almost-anything-january-iap-2024/",
+      "title": "MIT How to CAD Almost Anything (IAP 2024)",
+      "license": "CC-BY-NC-SA-4.0",
+      "licenseNote": "MIT OpenCourseWare terms: CC BY-NC-SA unless a resource says otherwise",
+      "note": "Course home page",
+      "verified": false
+    },
+    {
+      "url": "https://eng.libretexts.org/",
+      "title": "LibreTexts Engineering (top-level page)",
+      "license": "CC-BY-NC-SA-4.0",
+      "note": "Look for mechanical-engineering and materials books; license varies per book, check each",
+      "verified": false
+    },
+    {
+      "url": "https://openstax.org/subjects",
+      "title": "OpenStax subjects (top-level page)",
+      "license": "CC-BY-4.0",
+      "note": "Look for physics and engineering-relevant texts",
+      "verified": false
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "_comment": "Editable seed list. verified=false means nobody has opened the URL and confirmed it matches the note. Extend freely.",
+  "seeds": [
+    {
+      "url": "https://github.com/FreeCAD/FreeCAD-library",
+      "title": "FreeCAD parts library",
+      "license": "per-repository",
+      "kind": "github-repo",
+      "verified": false
+    },
+    {
+      "url": "https://github.com/boltsparts/BOLTS",
+      "title": "BOLTS open part library",
+      "license": "per-repository",
+      "kind": "github-repo",
+      "note": "Standard-part definitions; confirm the repository name",
+      "verified": false
+    },
+    {
+      "url": "https://github.com/KiCad/kicad-packages3D",
+      "title": "KiCad 3D packages (GitHub mirror)",
+      "license": "per-repository",
+      "kind": "github-repo",
+      "note": "Official source is on KiCad's GitLab; mirror name to be confirmed",
+      "verified": false
+    }
+  ]
+}

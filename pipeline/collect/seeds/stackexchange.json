@@ -1,0 +1,23 @@
+{
+  "_comment": "Editable seed list. verified=false means nobody has opened the URL and confirmed it matches the note. Extend freely.",
+  "seeds": [
+    {
+      "url": "https://engineering.stackexchange.com/",
+      "title": "Engineering Stack Exchange",
+      "license": "CC-BY-SA-4.0",
+      "licenseNote": "Stack Exchange network content license; per-post content_license applies",
+      "kind": "se-site",
+      "query": "engineering",
+      "verified": false
+    },
+    {
+      "url": "https://3dprinting.stackexchange.com/",
+      "title": "3D Printing Stack Exchange",
+      "license": "CC-BY-SA-4.0",
+      "licenseNote": "Stack Exchange network content license; per-post content_license applies",
+      "kind": "se-site",
+      "query": "3dprinting",
+      "verified": false
+    }
+  ]
+}
