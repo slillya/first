@@ -331,13 +331,14 @@ describe("package 25 rules: bosses, printed joints, ribs, corners, draft, underc
     }
   });
 
-  it("an undercut on no snap arm is reported without a seed rule (none covers it yet)", () => {
+  it("an undercut on no snap arm is reported under im.undercut", () => {
     // Holes across the pull: the plate with holes, pulled along X.
     const pf = recognize(F.meshOfShape(F.plateWithHoles()), { pullDirection: [1, 0, 0] });
     const fs = reviewPart(pf, { material: "abs", process: "im", pullDirection: [1, 0, 0] });
     const u = fs.filter((f) => f.title === "Undercut");
     expect(u).toHaveLength(1);
-    expect(u[0].ruleId).toBeNull();
-    expect(u[0].source).toBeNull();
+    expect(u[0].ruleId).toBe("im.undercut");
+    expect(u[0].source).toBe("bayer-partmold");
+    expect(u[0].title).toBe("Undercut"); // the seed rule's own title is "Undercut needs a side action"
   });
 });

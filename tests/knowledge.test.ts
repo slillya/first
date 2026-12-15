@@ -10,7 +10,7 @@ import { runKb } from "../pipeline/kb";
 
 describe("seed data", () => {
   it("has every rule from the plan with a known source and valid fields", () => {
-    expect(SEED_RULES).toHaveLength(33);
+    expect(SEED_RULES).toHaveLength(34);
     const ids = new Set(SEED_SOURCES.map((s) => s.id));
     for (const id of ["bayer-snapfit", "basf-snapfit", "ticona-fundamentals", "bayer-partmold", "protolabs-im", "hubs-kb", "iso-286", "ansi-b4.2", "iso-273", "iso-2768", "mmpds", "peterson", "datasheets"])
       expect(ids.has(id)).toBe(true);
@@ -187,7 +187,7 @@ describe("kb CLI", () => {
     const log = (s: string) => lines.push(s);
     const db = `/tmp/kb-test-${process.pid}-${Date.now()}.sqlite`;
     expect(await runKb(["init", "--db", db], log)).toBe(0);
-    expect(lines[0]).toMatch(/33 rules, 13 sources/);
+    expect(lines[0]).toMatch(/34 rules, 13 sources/);
     expect(await runKb(["search", "latch", "too", "stiff", "--db", db], log)).toBe(0);
     expect(lines.slice(1).join("\n")).toMatch(/snap\./);
     expect(await runKb(["stats", "--db", db], log)).toBe(0);

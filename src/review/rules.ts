@@ -576,9 +576,8 @@ export function looseUndercutFindings(loose: { area: number; center: Vec3 }[], p
   if (proc?.id !== "im" || !loose.length) return [];
   const area = loose.reduce((a, f) => a + f.area, 0);
   const big = loose.reduce((a, f) => (f.area > a.area ? f : a));
-  // No seed rule covers undercuts other than snap hooks yet; the process notes in processes.json do.
   return [
-    finding(null, null, {
+    finding("im.undercut", null, {
       severity: "warn",
       title: "Undercut",
       detail: `${fmt(area, 1)} mm^2 of surface on ${loose.length} face${loose.length > 1 ? "s" : ""} can be released by neither mould half along the pull; it needs a side action or a pass-through core.`,
