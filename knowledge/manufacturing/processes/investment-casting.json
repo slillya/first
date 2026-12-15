@@ -63,13 +63,14 @@
       "note": "best..routine"
     },
     "roughnessRa": {
-      "min": 0.8,
-      "typical": 1.6,
-      "max": 3.2,
+      "min": 1.6,
+      "typical": 3.2,
+      "max": 6.3,
       "unit": "um",
       "verified": false,
       "confidence": "typical",
-      "basis": "general engineering knowledge"
+      "basis": "general engineering knowledge",
+      "note": "about 3.2 um (125 uin) as cast is the usual commercial standard; 1.6 um in favourable alloys and small parts"
     },
     "minWall": {
       "min": 0.5,
