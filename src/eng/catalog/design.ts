@@ -4,10 +4,10 @@
 import { analyzeSnap, axialForce, deflectionForce, minLengthForStrain, rootCompliance, rootKt, strainAtRoot, thicknessForStrain, type Section } from "../snapfit";
 import { fit, fitFromString, gradeForTolerance, holeDeviations, IT, nearestPreferredFit, processITGrades, shaftDeviations } from "../fits";
 import { pressFit } from "../pressfit";
-import { archardDepth, bearingPressure, surfaceSpeed } from "../wear";
+import { archardDepth, bearingPressure, checkPV, pvLimit, surfaceSpeed, thermalClearanceChange } from "../wear";
 import { iso2768, processTolerance, requireProcess } from "../processes";
 import { permissibleStrain, requireMaterial } from "../materials";
-import { partMassFromVolume } from "../basic";
+import { latticeDensityCubic, partMassFromVolume } from "../basic";
 import { bool, finiteOrNull, num, obj, options, res, scalar, str, type Args, type CalcDef } from "./types";
 
 const SECTIONS = ["constant", "taper-thickness", "taper-width"];
@@ -328,6 +328,41 @@ export const DESIGN_CALCS: CalcDef[] = [
 
   // ---- wear.ts
   {
+    id: "wear.checkPV",
+    title: "Pressure-velocity check of a dry plain bearing",
+    summary: "PV = p v compared with the limiting PV of the bearing material (dry running). limit, ratio and ok are null when the material has no tabulated limit. Materials with a limit: pom, pa6, ptfe, uhmwpe, bronze-oilite.",
+    domain: "wear",
+    args: { p: num("MPa", "Projected bearing pressure"), v: num("m/s", "Sliding speed"), material: str("Bearing material id with a tabulated PV limit", ["pom", "pa6", "ptfe", "uhmwpe", "bronze-oilite"]) },
+    results: { pv: res("MPa.m/s", "Pressure-velocity product"), limit: res("MPa.m/s", "Limiting PV of the material"), ratio: res("1", "PV over the limit"), ok: res("-", "True when PV is within the limit") },
+    run: (a: Args) => ({ ...checkPV(a.p as number, a.v as number, a.material as string) }),
+    // by hand: pom limit 0.105 MPa.m/s (data table); p 0.5 MPa x v 0.1 m/s = 0.05; 0.05 / 0.105 = 0.47619
+    example: { args: { p: 0.5, v: 0.1, material: "pom" }, expect: { pv: 0.05, limit: 0.105, ratio: 0.476190476 }, tolerance: 1e-6, origin: "derived by hand: 0.5 x 0.1 = 0.05; 0.05 / 0.105 = 0.47619" },
+    keyed: "none",
+  },
+  {
+    id: "wear.pvLimit",
+    title: "Limiting PV of a dry plain-bearing material",
+    summary: "Typical limiting pressure-velocity product from the reviewed table; null when the material is not tabulated. Materials: pom, pa6, ptfe, uhmwpe, bronze-oilite.",
+    domain: "wear",
+    args: { material: str("Bearing material id", ["pom", "pa6", "ptfe", "uhmwpe", "bronze-oilite"]) },
+    results: { value: res("MPa.m/s", "Limiting PV") },
+    run: (a: Args) => ({ value: pvLimit(a.material as string) }),
+    example: { args: { material: "ptfe" }, expect: { value: 0.04 }, tolerance: 1e-9, origin: "the tabulated value in src/eng/data/processes.json pvLimits (ptfe 0.04 MPa.m/s)" },
+    keyed: "none",
+  },
+  {
+    id: "wear.thermalClearanceChange",
+    title: "Change of diametral clearance with temperature",
+    summary: "dC = D (alphaHole - alphaShaft) dT. Positive when the hole grows more than the shaft.",
+    domain: "wear",
+    args: { D: num("mm", "Nominal diameter"), cteHole: num("um/(m.K)", "Expansion coefficient of the hole material"), cteShaft: num("um/(m.K)", "Expansion coefficient of the shaft material"), dT: num("delta_K", "Temperature change") },
+    results: { value: res("mm", "Change in diametral clearance") },
+    run: scalar(thermalClearanceChange, ["D", "cteHole", "cteShaft", "dT"]),
+    // by hand: 50 mm x (23 - 12) x 1e-6 x 80 K = 0.044 mm
+    example: { args: { D: 50, cteHole: 23, cteShaft: 12, dT: 80 }, expect: { value: 0.044 }, tolerance: 1e-9, origin: "derived by hand: 50 x 11e-6 x 80 = 0.044 mm" },
+    keyed: "none",
+  },
+  {
     id: "wear.archardDepth",
     title: "Archard wear depth",
     summary: "Wear depth h = k * p * s for specific wear rate k, contact pressure p and sliding distance s (sliding distance in metres).",
@@ -388,6 +423,18 @@ export const DESIGN_CALCS: CalcDef[] = [
   },
 
   // ---- basic.ts
+  {
+    id: "basic.latticeDensityCubic",
+    title: "Density of a cubic crystal from its unit cell",
+    summary: "rho = n M / (N_A a^3) for n atoms per cell, molar mass M, cube edge a. Perfect lattice, no vacancies.",
+    domain: "basic",
+    args: { atomsPerCell: num("1", "Atoms per cell, net"), molarMassKgPerMol: num("kg/mol", "Molar mass"), edgeMm: num("mm", "Cube edge"), avogadro: num("1/mol", "Avogadro constant; default 6.02214076e23", { optional: true }) },
+    results: { value: res("kg/m3", "Density") },
+    run: scalar(latticeDensityCubic, ["atomsPerCell", "molarMassKgPerMol", "edgeMm", "avogadro"]),
+    // by hand, BCC iron: a = 2.866e-10 m, so a^3 = 2.3541e-29 m3; N_A a^3 = 1.41768e-5; 2 x 0.055847 / 1.41768e-5 = 7878.6 kg/m3 (published key 7880)
+    example: { args: { atomsPerCell: 2, molarMassKgPerMol: 0.055847, edgeMm: 2.866e-7 }, expect: { value: 7878.6 }, tolerance: 1e-3, origin: "benchmark problem 2002-hw2-bcc-iron-density (published 7.88 Mg/m3), value worked by hand" },
+    keyed: "published",
+  },
   {
     id: "basic.partMassFromVolume",
     title: "Mass of a part from its volume",

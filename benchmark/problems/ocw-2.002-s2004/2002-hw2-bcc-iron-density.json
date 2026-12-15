@@ -16,7 +16,7 @@
     },
     "atomic_mass": {
       "value": 55.847,
-      "unit": "g"
+      "unit": "g/mol"
     },
     "atoms_per_cell": {
       "value": 2,
@@ -31,7 +31,7 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "Published as 7.88 Mg/m3.",
+  "notes": "Published as 7.88 Mg/m3. The unit label of the atomic mass was changed from g to g/mol; the value is unchanged.",
   "solver": {
     "fn": "latticeDensityCubic",
     "args": {

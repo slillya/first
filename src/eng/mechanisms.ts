@@ -61,8 +61,8 @@ export function servoVehicleClimb(weight: number, rampDeg: number, wheelRadius: 
 
 /**
  * Steepest ramp a servo-driven vehicle can creep up without stalling: n * T_stall / r = W sin(theta), so
- * theta = asin(n T_stall / (W r)), degrees. Weight N, radius m, stall torque N.m. Throws when the servos can hold any slope
- * (n T_stall >= W r, the result would exceed 90 degrees).
+ * theta = asin(n T_stall / (W r)), degrees. Weight N, radius m, stall torque N.m. Returns 90 degrees when n T_stall = W r exactly
+ * (the servos can just hold a vertical slope); throws when n T_stall > W r (they can hold any slope, no stall angle).
  */
 export function servoVehicleMaxRampAngle(weight: number, wheelRadius: number, servoCount: number, stallTorque: number): number {
   const s = (servoCount * stallTorque) / (weight * wheelRadius);

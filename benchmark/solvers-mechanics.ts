@@ -206,9 +206,9 @@ export const MECHANICS_SOLVERS: Record<string, SolverDef> = {
 
   // src/eng/basic.ts
   latticeDensityCubic: {
-    // molar mass in kg per mole: a given of 55.847 "g" is read as 0.055847 kg/mol
+    // molar mass in kg/mol: a given of 55.847 g/mol is read as 0.055847 kg/mol
     run: positional(latticeDensityCubic, ["atomsPerCell", "molarMass", "edge"]),
-    args: { atomsPerCell: "1", molarMass: "kg", edge: "mm" },
+    args: { atomsPerCell: "1", molarMass: "kg/mol", edge: "mm" },
     result: { "*": "kg/m3" },
   },
   partMassFromVolume: {

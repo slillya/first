@@ -155,6 +155,8 @@ function convertInputs(def: CalcDef | undefined, args: Record<string, unknown>):
       const extra = Object.keys(o).filter((x) => x !== "value" && x !== "unit");
       if (extra.length || typeof o.value !== "number" || !Number.isFinite(o.value) || typeof o.unit !== "string")
         throw new ToolError(`${def.id}: argument "${k}" must be a number in ${spec.unit}, or an object {"value": number, "unit": string}`);
+      if (spec.unit === "-")
+        throw new ToolError(`${def.id}: argument "${k}" takes a plain number with no unit conversion (${spec.description}); do not give {value, unit}`);
       if (!units.includes(o.unit)) throw new ToolError(`${def.id}: argument "${k}": unknown unit "${o.unit}". Known units: ${units.join(", ")}`);
       try {
         out[k] = convert(o.value, o.unit, spec.unit);

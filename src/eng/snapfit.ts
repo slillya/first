@@ -17,7 +17,7 @@ export function rootCompliance(t: number, L: number): number {
 
 /**
  * Root stress concentration, Peterson stepped flat bar in bending with D/d = 3.
- * Advisory only and approximate for a tab on a wall. Clamped to >= 1.
+ * Advisory only and approximate for a tab on a wall. Clamped to >= 1. Returns Infinity when the radius or the thickness is zero or less.
  */
 export function rootKt(r: number, t: number): number {
   if (!(r > 0) || !(t > 0)) return Infinity;

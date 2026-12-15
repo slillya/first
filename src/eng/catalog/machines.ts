@@ -6,10 +6,10 @@ import {
   spurGearTangentialForce,
 } from "../gears";
 import { beltDriveTorque, capstanTensionRatio, chainTightSideTension, powerFromTorqueAndSpeed, torqueFromPowerAndSpeed } from "../drives";
-import { dcMotorMaximumPower, dcMotorScalingRatios, linearServoSpeedAtTorque, torqueConstantRatioForArmatureRadius, torqueConstantRatioForWindings } from "../motors";
+import { dcMotorMaximumPower, dcMotorNoLoadSpeed, dcMotorScalingRatios, dcMotorStallTorque, dcMotorTorqueConstantFromGeometry, linearServoSpeedAtTorque, torqueConstantRatioForArmatureRadius, torqueConstantRatioForWindings } from "../motors";
 import { minimumFrictionCoefficient, servoVehicleClimb, servoVehicleMaxRampAngle, vehicleRampWheelLoads, weightComponentAlongSlope } from "../mechanisms";
 import {
-  beltTightTension, helicalSpringRate, helicalSpringWahlStress, keyBearingStress, keyShearStress, powerScrewEfficiency, powerScrewLowerTorque, powerScrewRaiseTorque,
+  bearingL10Hours, bearingL10Life, beltTightTension, helicalSpringRate, helicalSpringWahlStress, keyBearingStress, keyShearStress, powerScrewEfficiency, powerScrewLowerTorque, powerScrewRaiseTorque,
   shaftCriticalSpeedRayleigh, shaftCriticalSpeedSingleMass, wahlFactor,
 } from "../machineelements";
 import {
@@ -17,7 +17,7 @@ import {
   isothermalFillNetEnergy, isothermalPressureAfterVolumeChange, pneumaticPistonForce,
 } from "../pneumatics";
 import * as vib from "../vibration";
-import { arr, num, record, res, scalar, type CalcDef } from "./types";
+import { arr, num, record, res, scalar, str, type CalcDef } from "./types";
 
 const t = (name: string, test: string) => `tests/eng-machines.test.ts '${test}' (${name}; derived by hand there)`;
 const MECH = "tests/eng-machines.test.ts";
@@ -176,6 +176,42 @@ export const MACHINES_CALCS: CalcDef[] = [
 
   // ---- motors.ts
   {
+    id: "motors.dcMotorStallTorque",
+    title: "Stall torque of a DC motor",
+    summary: "T_stall = Kt V / R (w = 0, so i = V/R). Torque constant equals the back-emf constant.",
+    domain: "motors",
+    args: { voltage: num("V", "Supply voltage"), resistance: num("ohm", "Winding resistance"), torqueConstant: num("N.m/A", "Torque constant Kt") },
+    results: { value: res("N.m", "Stall torque") },
+    run: scalar(dcMotorStallTorque, ["voltage", "resistance", "torqueConstant"]),
+    // by hand: 0.05 x 12 / 2 = 0.3 N.m (the dcMotorMaximumPower example uses the same motor)
+    example: { args: { voltage: 12, resistance: 2, torqueConstant: 0.05 }, expect: { value: 0.3 }, tolerance: 1e-9, origin: "derived by hand: 0.05 x 12 / 2 = 0.3 N.m" },
+    keyed: "none",
+  },
+  {
+    id: "motors.dcMotorNoLoadSpeed",
+    title: "No-load speed of a DC motor",
+    summary: "w0 = V / Kt (i = 0), rad/s for Kt in V.s/rad, the same dimension as N.m/A.",
+    domain: "motors",
+    args: { voltage: num("V", "Supply voltage"), torqueConstant: num("V.s/rad", "Back-emf constant, equal to the torque constant in N.m/A") },
+    results: { value: res("rad/s", "No-load speed") },
+    run: scalar(dcMotorNoLoadSpeed, ["voltage", "torqueConstant"]),
+    // by hand: 12 / 0.05 = 240 rad/s
+    example: { args: { voltage: 12, torqueConstant: 0.05 }, expect: { value: 240 }, tolerance: 1e-9, origin: "derived by hand: 12 / 0.05 = 240 rad/s" },
+    keyed: "none",
+  },
+  {
+    id: "motors.dcMotorTorqueConstantFromGeometry",
+    title: "Torque constant of a permanent-magnet armature winding",
+    summary: "Kt = 2 n L r B for n conductor turns, stack length L, armature radius r, flux density B. SI in: lengths in metres, B in tesla; N.m/A out.",
+    domain: "motors",
+    args: { turns: num("1", "Number of turns"), stackLength: num("m", "Stack length"), armatureRadius: num("m", "Armature radius"), fluxDensity: num("T", "Flux density") },
+    results: { value: res("N.m/A", "Torque constant") },
+    run: scalar(dcMotorTorqueConstantFromGeometry, ["turns", "stackLength", "armatureRadius", "fluxDensity"]),
+    // by hand: 2 x 100 x 0.05 m x 0.02 m x 0.5 T = 0.1 N.m/A
+    example: { args: { turns: 100, stackLength: 0.05, armatureRadius: 0.02, fluxDensity: 0.5 }, expect: { value: 0.1 }, tolerance: 1e-9, origin: "derived by hand: 2 x 100 x 0.05 x 0.02 x 0.5 = 0.1" },
+    keyed: "none",
+  },
+  {
     id: "motors.dcMotorMaximumPower",
     title: "Peak power of a DC motor on its linear torque-speed line",
     summary: "P = T_stall w0 / 4, reached at half stall torque and half no-load speed. N.m times rad/s gives W.",
@@ -298,6 +334,30 @@ export const MACHINES_CALCS: CalcDef[] = [
   },
 
   // ---- machineelements.ts
+  {
+    id: "machineelements.bearingL10Life",
+    title: "Basic rating life of a rolling bearing",
+    summary: "L10 = (C / P)^p, p = 3 for ball and 10/3 for roller bearings; 90 percent reliability, no modification factors. The result is in millions of revolutions, a plain number.",
+    domain: "machine-elements",
+    args: { dynamicRating: num("N", "Basic dynamic load rating C"), equivalentLoad: num("N", "Equivalent dynamic load P"), kind: str("Bearing kind", ["ball", "roller"], { optional: true }) },
+    results: { value: res("1", "L10 life in millions of revolutions") },
+    run: scalar(bearingL10Life, ["dynamicRating", "equivalentLoad", "kind"]),
+    // by hand: (20000 / 10000)^3 = 8 million revolutions
+    example: { args: { dynamicRating: 20000, equivalentLoad: 10000 }, expect: { value: 8 }, tolerance: 1e-9, origin: "derived by hand: 2^3 = 8" },
+    keyed: "none",
+  },
+  {
+    id: "machineelements.bearingL10Hours",
+    title: "Rating life of a bearing in hours",
+    summary: "Lh = L10 x 1e6 / (60 n) for L10 in millions of revolutions and speed n in rpm.",
+    domain: "machine-elements",
+    args: { l10MillionRev: num("1", "L10 life in millions of revolutions"), rpm: num("rpm", "Speed") },
+    results: { value: res("h", "Life in hours") },
+    run: scalar(bearingL10Hours, ["l10MillionRev", "rpm"]),
+    // by hand: 8e6 rev / (60 x 1000 rev/h) = 133.333 h
+    example: { args: { l10MillionRev: 8, rpm: 1000 }, expect: { value: 133.3333333 }, tolerance: 1e-8, origin: "derived by hand: 8e6 / 60000 = 133.33 h" },
+    keyed: "none",
+  },
   {
     id: "machineelements.beltTightTension",
     title: "Belt tight-side tension from the slack side",
@@ -514,6 +574,24 @@ export const MACHINES_CALCS: CalcDef[] = [
   },
 
   // ---- vibration.ts (SI base units)
+  {
+    id: "vibration.twoDofUndampedModes",
+    title: "Modes of an undamped two-degree-of-freedom system",
+    summary: "Solves (K - w^2 M) u = 0 for symmetric positive definite M and K. Entries are generalised mass and stiffness in one consistent unit system; with SI entries the frequencies are in rad/s. The shape ratio is the second coordinate over the first.",
+    domain: "vibration",
+    args: {
+      m11: num("-", "Generalised mass entry 11, in one consistent unit system"), m12: num("-", "Generalised mass entry 12"), m22: num("-", "Generalised mass entry 22"),
+      k11: num("-", "Generalised stiffness entry 11, in the same system"), k12: num("-", "Generalised stiffness entry 12"), k22: num("-", "Generalised stiffness entry 22"),
+    },
+    results: {
+      omega1: res("-", "Lower natural frequency; rad/s for SI entries"), omega2: res("-", "Higher natural frequency; rad/s for SI entries"),
+      shapeRatio1: res("-", "Second over first coordinate, mode 1"), shapeRatio2: res("-", "Second over first coordinate, mode 2"),
+    },
+    run: record(vib.twoDofUndampedModes, ["m11", "m12", "m22", "k11", "k12", "k22"]),
+    // by hand: M = I, K = [[2, -1], [-1, 2]]: eigenvalues 1 and 3, so w = 1 and sqrt 3; mode 1 is (1, 1), mode 2 is (1, -1)
+    example: { args: { m11: 1, m12: 0, m22: 1, k11: 2, k12: -1, k22: 2 }, expect: { omega1: 1, omega2: Math.sqrt(3), shapeRatio1: 1, shapeRatio2: -1 }, tolerance: 1e-9, origin: "derived by hand: eigenvalues 1 and 3 of [[2, -1], [-1, 2]]" },
+    keyed: "published",
+  },
   {
     id: "vibration.hertzToRadPerSec",
     title: "Hertz to rad/s",

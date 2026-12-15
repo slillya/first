@@ -6,7 +6,8 @@
 export type Dimension =
   | "length" | "area" | "volume" | "inertia4" | "force" | "stress" | "moment" | "power" | "angle"
   | "angularSpeed" | "temperature" | "mass" | "time" | "dimensionless" | "stiffness" | "torsionalStiffness"
-  | "density" | "frequency" | "velocity" | "acceleration" | "energy" | "cte" | "wearRate" | "massInertia" | "damping" | "toughness";
+  | "density" | "frequency" | "velocity" | "acceleration" | "energy" | "cte" | "wearRate" | "massInertia" | "damping" | "toughness"
+  | "voltage" | "resistance" | "fluxDensity" | "motorConstant" | "pressureVelocity" | "molarMass" | "perMole" | "bendingRigidity";
 
 interface UnitDef {
   dim: Dimension;
@@ -20,6 +21,7 @@ export const CANONICAL: Record<Dimension, string> = {
   power: "W", angle: "deg", angularSpeed: "rad/s", temperature: "degC", mass: "kg", time: "s",
   dimensionless: "1", stiffness: "N/mm", torsionalStiffness: "N.mm/rad", density: "kg/m3", frequency: "Hz",
   velocity: "mm/s", acceleration: "mm/s2", energy: "N.mm", cte: "1/K", wearRate: "mm3/N.m", massInertia: "kg.m2", damping: "N.s/m", toughness: "MPa.sqrt(m)",
+  voltage: "V", resistance: "ohm", fluxDensity: "T", motorConstant: "N.m/A", pressureVelocity: "MPa.m/s", molarMass: "kg/mol", perMole: "1/mol", bendingRigidity: "N.mm2",
 };
 
 const IN = 25.4, FT = 304.8, LBF = 4.4482216152605, KIP = 1000 * LBF, PSI = 0.0068947572931683613;
@@ -49,6 +51,7 @@ add(["mm3"], "volume", 1);
 add(["cm3"], "volume", 1000);
 add(["m3"], "volume", 1e9);
 add(["in3"], "volume", IN ** 3);
+add(["L"], "volume", 1e6); // litre
 add(["mm4"], "inertia4", 1);
 add(["cm4"], "inertia4", 1e4);
 add(["m4"], "inertia4", 1e12);
@@ -150,6 +153,18 @@ add(["ksi.sqrt(in)"], "toughness", PSI * 1000 * Math.sqrt(0.0254));
 add(["1/K"], "cte", 1);
 add(["1/degC"], "cte", 1);
 add(["1/degF"], "cte", 9 / 5);
+add(["um/(m.K)"], "cte", 1e-6); // micrometre per metre per kelvin, 1e-6 per K
+// electromechanical
+add(["V"], "voltage", 1);
+add(["ohm"], "resistance", 1);
+add(["T"], "fluxDensity", 1);
+add(["N.m/A", "V.s/rad"], "motorConstant", 1); // torque per current equals back-emf per speed
+add(["MPa.m/s"], "pressureVelocity", 1); // bearing pressure-velocity product
+add(["kg/mol"], "molarMass", 1);
+add(["g/mol"], "molarMass", 1e-3);
+add(["1/mol"], "perMole", 1);
+add(["N.mm2"], "bendingRigidity", 1); // force times length squared, e.g. EI
+add(["N.m2"], "bendingRigidity", 1e6);
 
 export function unitDimension(unit: string): Dimension {
   const u = U[unit];

@@ -109,7 +109,7 @@ export const MACHINES_SOLVERS: Record<string, SolverDef> = {
         adiabaticGauge: pneu.absoluteToGaugePressure(pneu.adiabaticPressureAfterVolumeChange(p1, v1, v2, num(a, "gamma")), patm),
       };
     },
-    args: { gaugePressure: "MPa", atmosphericPressure: "MPa", initialVolume: "1", finalVolume: "1", gamma: "1" },
+    args: { gaugePressure: "MPa", atmosphericPressure: "MPa", initialVolume: "mm3", finalVolume: "mm3", gamma: "1" },
     result: { "*": "MPa" },
   },
   // Filling a tank slowly and quickly, piston force at tank pressure, and quick release.

@@ -43,7 +43,7 @@ export function solidShaftFullyPlasticTorque(R: number, tauY: number): number {
 /**
  * Saint-Venant torsion of a solid rectangle with long side a and short side b (series solution,
  * Timoshenko). Returns the torsion constant J (T = G J theta, units length^4) and the maximum
- * shear stress per unit torque tauPerT (stress per unit torque, 1/length^3), which acts at the
+ * shear stress per unit torque tauPerTorque (stress per unit torque, 1/length^3), which acts at the
  * middle of the long side:
  *   J = (a b^3 / 3) [1 - (192 b / (pi^5 a)) sum_odd tanh(n pi a / (2b)) / n^5]
  *   tau_max = (T/J) b [1 - (8/pi^2) sum_odd 1 / (n^2 cosh(n pi a / (2b)))]

@@ -13,9 +13,7 @@ export type { CalcArg, CalcDef, CalcExample, CalcResult } from "./catalog/types"
 
 export const CALCS: CalcDef[] = [...DESIGN_CALCS, ...MECHANICS_CALCS, ...MACHINES_CALCS];
 
-const UNITS = "units not established: ";
-
-/** Exported name -> why it is not in the catalog (loader, type guard, constant, helper, or a unit that cannot be established). */
+/** Exported name -> why it is not in the catalog (loader, type guard, constant, helper, or a helper). */
 export const EXCLUDED: Record<string, string> = {
   // constants and reviewed data tables
   AVOGADRO: "constant",
@@ -42,25 +40,6 @@ export const EXCLUDED: Record<string, string> = {
   strainVerdict: "helper: returns a verdict label (use snapfit.analyzeSnap, which reports verdict)",
   parseClass: "helper: splits a tolerance class such as H7 into letter and grade",
   squareVertices: "helper: returns the vertices of a square, input of sections.polygonSection",
-  // units that cannot be established from the unit table of benchmark/units.ts
-  checkPV: UNITS + "the pressure-velocity product is in MPa.m/s, which the unit table does not have",
-  pvLimit: UNITS + "the limit is in MPa.m/s, which the unit table does not have",
-  thermalClearanceChange: UNITS + "the expansion coefficients are in um/(m.K), which the unit table does not have (it has 1/K)",
-  latticeDensityCubic: UNITS + "the molar mass is in kg/mol, which the unit table does not have (the benchmark solver carries it as kg)",
-  parisCoefficientFromReference: UNITS + "the Paris coefficient C is in mm/cycle per (MPa.sqrt(m))^m, which depends on the exponent and is not in the unit table",
-  parisConstantsFromTwoPoints: UNITS + "returns the Paris coefficient C (mm/cycle per (MPa.sqrt(m))^m) and takes growth rates in mm/cycle",
-  fitParisLaw: UNITS + "returns the Paris coefficient C and takes growth rates per cycle",
-  cyclesToGrowCrack: UNITS + "takes the Paris coefficient C",
-  crackLengthAfterCycles: UNITS + "takes the Paris coefficient C",
-  fatigueLifeToFracture: UNITS + "takes the Paris coefficient C",
-  maxStressForLife: UNITS + "takes the Paris coefficient C",
-  noncircularTorsionalStiffness: UNITS + "G k1 s^4 is a torque times length per unit twist (N.mm2/rad), not in the unit table",
-  dcMotorStallTorque: UNITS + "takes volts, ohms and N.m/A, which the unit table does not have",
-  dcMotorNoLoadSpeed: UNITS + "takes volts and V.s/rad, which the unit table does not have",
-  dcMotorTorqueConstantFromGeometry: UNITS + "takes a flux density in tesla and returns N.m/A, which the unit table does not have",
-  twoDofUndampedModes: UNITS + "the coupled mass and stiffness entries mix kg, kg.m and kg.m2 (and N/m with N.m/rad) depending on the coordinates, so no single unit per argument applies",
-  bearingL10Life: UNITS + "the life is in millions of revolutions, which the unit table does not have",
-  bearingL10Hours: UNITS + "takes the life in millions of revolutions, which the unit table does not have",
 };
 
 const byId = new Map<string, CalcDef>();

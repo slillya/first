@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import * as eng from "../src/eng";
 import { CALCS, EXCLUDED, findCalc, runCalc, searchCalcs, suggestCalcIds, CalcError } from "../src/eng/catalog";
-import { knownUnits } from "../benchmark/units";
+import { convert, knownUnits } from "../benchmark/units";
 import { SOLVERS } from "../benchmark/solvers";
 import { NOT_EXTERNALLY_VERIFIED as MECH_UNVERIFIED, PARTLY_VERIFIED } from "../benchmark/solvers-mechanics";
 import { NOT_EXTERNALLY_VERIFIED as MACH_UNVERIFIED } from "../benchmark/solvers-machines";
@@ -212,5 +212,24 @@ describe("range guards in src/eng", () => {
       expect(findCalc(id), id).toBeTruthy();
       expect(() => runCalc(id, args), id).toThrow(/failed:/);
     }
+  });
+});
+
+describe("electromechanical and related units", () => {
+  const cases: [number, string, string, number][] = [
+    [1, "um/(m.K)", "1/K", 1e-6],
+    [55.847, "g/mol", "kg/mol", 0.055847],
+    [1, "V.s/rad", "N.m/A", 1],
+    [2, "L", "mm3", 2e6],
+    [1e6, "N.m2", "N.mm2", 1e12],
+  ];
+  for (const [v, from, to, want] of cases)
+    it(`converts ${v} ${from} to ${want} ${to}`, () => expect(convert(v, from, to)).toBeCloseTo(want, 9));
+  it("knows V, ohm, T, MPa.m/s and 1/mol, each only convertible to its own dimension", () => {
+    for (const u of ["V", "ohm", "T", "MPa.m/s", "1/mol", "N.mm2"]) {
+      expect(knownUnits()).toContain(u);
+      expect(convert(3, u, u)).toBe(3);
+    }
+    expect(() => convert(1, "V", "ohm")).toThrow(/different dimensions/);
   });
 });

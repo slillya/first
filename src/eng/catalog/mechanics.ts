@@ -8,7 +8,7 @@ import {
   thinCylinderStresses, thinTubeAxialForceFromStrain, trescaStressPlane, trescaStressPrincipal, vonMisesStressPlane, vonMisesStressPrincipal,
 } from "../stress";
 import {
-  hollowShaftPolarMoment, noncircularMaxShear, rectangleTorsion, shaftShearStress, shaftTwistAngle, shearModulusFromYoungs, solidShaftFullyPlasticTorque,
+  hollowShaftPolarMoment, noncircularMaxShear, noncircularTorsionalStiffness, rectangleTorsion, shaftShearStress, shaftTwistAngle, shearModulusFromYoungs, solidShaftFullyPlasticTorque,
   solidShaftLimitToYieldTorqueRatio, solidShaftMaxShearStress, solidShaftPolarMoment, solidShaftYieldTorque, squareVersusCircleShaft,
 } from "../torsion";
 import {
@@ -26,12 +26,12 @@ import {
   powerLawFlowStrength, rectangularBarElasticCapacity,
 } from "../plasticity";
 import { criticalCrackLength, criticalCrackLengthAtFractionOfYield, fractureStress, minSpecimenDimension, plasticZoneSize, stressIntensityFactor } from "../fracture";
-import { stressRangeFromLifeScaling } from "../fatigue";
+import { crackLengthAfterCycles, cyclesToGrowCrack, fatigueLifeToFracture, fitParisLaw, maxStressForLife, parisCoefficientFromReference, parisConstantsFromTwoPoints, stressRangeFromLifeScaling } from "../fatigue";
 import {
   gerberSafetyFactor, goodmanSafetyFactor, loadFactor, marinEnduranceLimit, minerDamage, reliabilityFactor, sizeFactor, soderbergSafetyFactor, surfaceFactor,
   unmodifiedEnduranceLimit,
 } from "../endurance";
-import { arr, exactly, finiteOrNull, num, numericRecords, obj, options, optionsValue, pointList, record, res, scalar, str, type Args, type CalcDef } from "./types";
+import { arr, compact, exactly, finiteOrNull, num, numericRecords, obj, options, optionsValue, pointList, record, res, scalar, str, type Args, type CalcDef } from "./types";
 
 const K = "MPa.sqrt(m)";
 const T = (name: string, mod: string, t: string) => `tests/${mod}.test.ts '${t}' (${name}; derived by hand there)`;
@@ -322,6 +322,18 @@ export const MECHANICS_CALCS: CalcDef[] = [
   },
 
   // ---- torsion.ts
+  {
+    id: "torsion.noncircularTorsionalStiffness",
+    title: "Torsional stiffness of a non-circular shaft",
+    summary: "G k1 s^4, with k1 a tabulated section constant and s the side: the torque per radian of twist per unit length, T L / theta. In N.mm2 for G in MPa and s in mm.",
+    domain: "torsion",
+    args: { G: num("MPa", "Shear modulus"), k1: num("1", "Tabulated section constant"), side: num("mm", "Side length s") },
+    results: { value: res("N.mm2", "Torque per radian of twist per unit length (torque times length per unit twist)") },
+    run: scalar(noncircularTorsionalStiffness, ["G", "k1", "side"]),
+    // by hand: G 1000 MPa x k1 0.141 x (10 mm)^4 = 1000 x 0.141 x 10000 = 1.41e6 N.mm2
+    example: { args: { G: 1000, k1: 0.141, side: 10 }, expect: { value: 1.41e6 }, tolerance: 1e-9, origin: "derived by hand: 1000 x 0.141 x 10^4 = 1.41e6" },
+    keyed: "none",
+  },
   {
     id: "torsion.shearModulusFromYoungs",
     title: "Shear modulus from Young's modulus",
@@ -981,6 +993,90 @@ export const MECHANICS_CALCS: CalcDef[] = [
   },
 
   // ---- fatigue.ts
+  {
+    id: "fatigue.parisCoefficientFromReference",
+    title: "Paris coefficient from a reference point",
+    summary: "For da/dN = da0 (dK / dK0)^m: C = da0 / dK0^m. C has the dimension mm per cycle per (MPa.sqrt(m))^m, which depends on m, so it is a plain number in exactly those units.",
+    domain: "fatigue",
+    args: { da0: num("mm", "Reference growth rate, mm per cycle"), dK0: num("MPa.sqrt(m)", "Reference stress intensity range"), m: num("1", "Paris exponent") },
+    results: { value: res("-", "Paris coefficient C in mm per cycle per (MPa.sqrt(m))^m; a plain number in exactly these units") },
+    run: scalar(parisCoefficientFromReference, ["da0", "dK0", "m"]),
+    // by hand: da0 1e-4 mm/cycle at dK0 10 with m 2: C = 1e-4 / 10^2 = 1e-6
+    example: { args: { da0: 1e-4, dK0: 10, m: 2 }, expect: { value: 1e-6 }, tolerance: 1e-9, origin: "derived by hand: 1e-4 / 100 = 1e-6" },
+    keyed: "published",
+  },
+  {
+    id: "fatigue.parisConstantsFromTwoPoints",
+    title: "Paris law through two points",
+    summary: "m = ln(r2/r1) / ln(dK2/dK1), C = r1 / dK1^m for growth rates r in mm per cycle.",
+    domain: "fatigue",
+    args: { dK1: num("MPa.sqrt(m)", "Stress intensity range at point 1"), rate1: num("mm", "Growth rate at point 1, mm per cycle"), dK2: num("MPa.sqrt(m)", "Stress intensity range at point 2"), rate2: num("mm", "Growth rate at point 2, mm per cycle") },
+    results: { m: res("1", "Paris exponent"), C: res("-", "Paris coefficient C in mm per cycle per (MPa.sqrt(m))^m; a plain number in exactly these units") },
+    run: record(parisConstantsFromTwoPoints, ["dK1", "rate1", "dK2", "rate2"]),
+    // by hand: dK 10 -> 20 and rate 1e-4 -> 8e-4: m = ln 8 / ln 2 = 3; C = 1e-4 / 10^3 = 1e-7
+    example: { args: { dK1: 10, rate1: 1e-4, dK2: 20, rate2: 8e-4 }, expect: { m: 3, C: 1e-7 }, tolerance: 1e-9, origin: "derived by hand: m = ln8/ln2 = 3, C = 1e-4/1000" },
+    keyed: "none",
+  },
+  {
+    id: "fatigue.fitParisLaw",
+    title: "Least-squares Paris law through several points",
+    summary: "Straight-line fit of ln(rate) against ln(dK) with equal weight per point; rates in mm per cycle.",
+    domain: "fatigue",
+    args: { dK: arr("MPa.sqrt(m)", "Stress intensity ranges, at least two"), rate: arr("mm", "Growth rates, mm per cycle, one per dK") },
+    results: { m: res("1", "Paris exponent"), C: res("-", "Paris coefficient C in mm per cycle per (MPa.sqrt(m))^m; a plain number in exactly these units") },
+    run: record(fitParisLaw, ["dK", "rate"]),
+    // by hand: two points on the line rate = 1e-7 dK^3 fit exactly: (10, 1e-4) and (20, 8e-4) give m 3, C 1e-7
+    example: { args: { dK: [10, 20], rate: [1e-4, 8e-4] }, expect: { m: 3, C: 1e-7 }, tolerance: 1e-9, origin: "derived by hand: two points fit exactly, m = 3, C = 1e-7" },
+    keyed: "published",
+  },
+  {
+    id: "fatigue.cyclesToGrowCrack",
+    title: "Cycles to grow a crack at constant stress range",
+    summary: "Closed-form integral of da/dN = C (Q dSigma sqrt(pi a))^m from a0 to af (lengths in mm; the sqrt(pi a) term is taken with a in m). Needs 0 < a0 < af.",
+    domain: "fatigue",
+    args: { a0: num("mm", "Initial crack length"), af: num("mm", "Final crack length"), deltaSigma: num("MPa", "Stress range"), Q: num("1", "Geometry factor"), C: num("-", "Paris coefficient C in mm per cycle per (MPa.sqrt(m))^m; a plain number in exactly these units"), m: num("1", "Paris exponent") },
+    results: { value: res("1", "Cycles") },
+    run: (a: Args) => ({ value: cyclesToGrowCrack(a.a0 as number, a.af as number, { deltaSigma: a.deltaSigma as number, Q: a.Q as number, C: a.C as number, m: a.m as number }) }),
+    // by hand: m = 2, Q 1, dSigma 100, C 1e-9: k = C (Q dSigma)^2 pi / 1000 = 1e-9 x 1e4 x pi / 1000 = pi e-8 per cycle; a0 1, af e: N = ln(e) / k = 1e8 / pi = 3.183099e7
+    example: { args: { a0: 1, af: Math.E, deltaSigma: 100, Q: 1, C: 1e-9, m: 2 }, expect: { value: 1e8 / Math.PI }, tolerance: 1e-9, origin: "derived by hand: ln(e) / (pi e-8) = 1e8 / pi" },
+    keyed: "published",
+  },
+  {
+    id: "fatigue.crackLengthAfterCycles",
+    title: "Crack length after a number of cycles",
+    summary: "Inverse of fatigue.cyclesToGrowCrack: a = a0 exp(k N) for m = 2, else the power-law solution. Null with a warning when the crack runs away (unbounded length).",
+    domain: "fatigue",
+    args: { a0: num("mm", "Initial crack length"), N: num("1", "Cycles"), deltaSigma: num("MPa", "Stress range"), Q: num("1", "Geometry factor"), C: num("-", "Paris coefficient C in mm per cycle per (MPa.sqrt(m))^m; a plain number in exactly these units"), m: num("1", "Paris exponent") },
+    results: { value: res("mm", "Crack length after N cycles") },
+    run: (a: Args) => ({ value: finiteOrNull(crackLengthAfterCycles(a.a0 as number, a.N as number, { deltaSigma: a.deltaSigma as number, Q: a.Q as number, C: a.C as number, m: a.m as number })) }),
+    // by hand: same data as cyclesToGrowCrack, m = 2: k = pi e-8; N = 1e8 / pi gives k N = 1, so a = a0 e = 2.718282
+    example: { args: { a0: 1, N: 1e8 / Math.PI, deltaSigma: 100, Q: 1, C: 1e-9, m: 2 }, expect: { value: Math.E }, tolerance: 1e-9, origin: "derived by hand: a0 exp(1) = e" },
+    keyed: "published",
+  },
+  {
+    id: "fatigue.fatigueLifeToFracture",
+    title: "Cycles to fracture under zero-to-peak loading",
+    summary: "Grows a crack from a0 to the critical length a_c = (1/pi)(Kc / (Q sigmaMax))^2 (m converted to mm) with the range equal to sigmaMax. Returns 0 when a0 is already critical.",
+    domain: "fatigue",
+    args: { a0: num("mm", "Initial crack length"), sigmaMax: num("MPa", "Peak stress, with the range equal to it"), Q: num("1", "Geometry factor"), C: num("-", "Paris coefficient C in mm per cycle per (MPa.sqrt(m))^m; a plain number in exactly these units"), m: num("1", "Paris exponent"), Kc: num("MPa.sqrt(m)", "Fracture toughness") },
+    results: { value: res("1", "Cycles to fracture") },
+    run: optionsValue(fatigueLifeToFracture),
+    // by hand: Kc 10, Q 1, sigmaMax 100: a_c = 1000 x (10/100)^2 / pi = 10/pi = 3.18310 mm; m 2, C 1e-9, a0 1: k = pi e-8; N = ln(10/pi) / k = 1.157855 x 1e8 / pi = 3.68557e7
+    example: { args: { a0: 1, sigmaMax: 100, Q: 1, C: 1e-9, m: 2, Kc: 10 }, expect: { value: (Math.log(10 / Math.PI) * 1e8) / Math.PI }, tolerance: 1e-9, origin: "derived by hand: ln(10/pi) x 1e8 / pi = 3.68557e7" },
+    keyed: "published",
+  },
+  {
+    id: "fatigue.maxStressForLife",
+    title: "Largest peak stress for a target life",
+    summary: "Bisection on fatigue.fatigueLifeToFracture: the largest zero-to-peak stress whose life is at least the target. Null with a warning (NaN) when even a vanishing stress cannot reach the life.",
+    domain: "fatigue",
+    args: { a0: num("mm", "Initial crack length"), Q: num("1", "Geometry factor"), C: num("-", "Paris coefficient C in mm per cycle per (MPa.sqrt(m))^m; a plain number in exactly these units"), m: num("1", "Paris exponent"), Kc: num("MPa.sqrt(m)", "Fracture toughness"), life: num("1", "Target life, cycles") },
+    results: { value: res("MPa", "Largest peak stress") },
+    run: (a: Args) => ({ value: finiteOrNull(maxStressForLife(compact(a) as never)) }),
+    // by hand: the inverse of fatigueLifeToFracture's example: life 3.68557e7 cycles at a0 1, Q 1, C 1e-9, m 2, Kc 10 is reached at 100 MPa
+    example: { args: { a0: 1, Q: 1, C: 1e-9, m: 2, Kc: 10, life: (Math.log(10 / Math.PI) * 1e8) / Math.PI }, expect: { value: 100 }, tolerance: 1e-6, origin: "derived by hand: inverse of the fatigueLifeToFracture example (100 MPa)" },
+    keyed: "published",
+  },
   {
     id: "fatigue.stressRangeFromLifeScaling",
     title: "Stress range for a different life",

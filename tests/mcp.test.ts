@@ -117,6 +117,18 @@ describe("units on input", () => {
   });
 });
 
+describe("plain-number arguments", () => {
+  it("refuses {value, unit} for the Paris coefficient and converts an expansion coefficient given in 1/K", async () => {
+    const C = await call("calc_run", { id: "fatigue.cyclesToGrowCrack", args: { a0: 1, af: 2, deltaSigma: 100, Q: 1, C: { value: 1e-9, unit: "1" }, m: 2 } });
+    expect(C.isError).toBe(true);
+    expect(C.data.error).toMatch(/plain number/);
+    const t = await call("calc_run", { id: "wear.thermalClearanceChange", args: { D: 50, cteHole: { value: 23e-6, unit: "1/K" }, cteShaft: 12, dT: 80 } });
+    expect(t.isError, JSON.stringify(t.data)).toBe(false);
+    expect(t.data.inputs.cteHole.value).toBeCloseTo(23, 9);
+    expect(t.data.results.value.value).toBeCloseTo(0.044, 9);
+  });
+});
+
 describe("knowledge and catalogs", () => {
   it("kb_rules works with no bundle and says where it answered from", async () => {
     const r = await call("kb_rules", { feature: "cantilever" });
