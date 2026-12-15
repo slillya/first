@@ -2,7 +2,8 @@
 // The kernel duplicates vertices per face, and STL is a triangle soup, so
 // vertices are merged by position before anything uses adjacency.
 import type { Budget } from "../budget";
-import { checkFinite, gateMesh } from "./gate";
+import { checkFinite, gateMesh, MeshDefectError } from "./gate";
+import { HEAL_EPS_FRACTION, healMesh } from "./heal";
 import type { FaceKind, ReviewMesh, Vec3 } from "../types";
 
 export interface MeshFace {
@@ -36,6 +37,8 @@ export interface MeshModel {
   notes: string[];
   /** Triangles whose winding the gate reversed (1), or null */
   flipped: Uint8Array | null;
+  /** The mesh the model was built from: the input, or the input with its cracks healed (heal.ts); triangle t of the model is triangle t here */
+  source: ReviewMesh;
 }
 
 export function vertex(m: MeshModel, i: number): Vec3 {
@@ -172,7 +175,7 @@ function weldByString(positions: ArrayLike<number>, eps: number): { P: Float64Ar
  * Weld, label and check the mesh. Throws MeshDefectError (see gate.ts) for a mesh that is not a closed, orientable
  * solid, and turns its triangles to a consistent outward winding when it can.
  */
-export function buildModel(mesh: ReviewMesh, budget?: Budget): MeshModel {
+export function buildModel(mesh: ReviewMesh, budget?: Budget, opts: { heal?: boolean } = {}): MeshModel {
   const pos = mesh.positions;
   checkFinite(pos);
   const min: Vec3 = [Infinity, Infinity, Infinity];
@@ -228,7 +231,28 @@ export function buildModel(mesh: ReviewMesh, budget?: Budget): MeshModel {
       N[3 * t + 2] = nz / l;
     }
   }
-  const { notes, flipped } = gateMesh(P, T, N, triArea, eps, budget);
+  let gate: ReturnType<typeof gateMesh>;
+  try {
+    gate = gateMesh(P, T, N, triArea, eps, budget);
+  } catch (e) {
+    // Open edges: heal the cracks (heal.ts) and build again from the healed mesh, or refuse with what is still open.
+    if (!(e instanceof MeshDefectError) || e.defect !== "open" || opts.heal === false) throw e;
+    const h = healMesh(P, T, eps, HEAL_EPS_FRACTION * diag, budget);
+    const byFace: number[][] = faces.map(() => []);
+    for (let i = 0; i < h.parent.length; i++) byFace[triFace[h.parent[i]]].push(i);
+    const indices = new Uint32Array(h.T.length);
+    const faceGroups: ReviewMesh["faceGroups"] = [];
+    let k = 0;
+    byFace.forEach((tris, gi) => {
+      faceGroups.push({ start: k, count: tris.length * 3, faceId: faces[gi].faceId });
+      for (const t of tris) for (let c = 0; c < 3; c++) indices[k++] = h.T[3 * t + c];
+    });
+    const healed: ReviewMesh = { positions: Float32Array.from(h.P), indices, faceGroups, ...(mesh.faceKinds ? { faceKinds: mesh.faceKinds } : {}) };
+    const m = buildModel(healed, budget, { heal: false });
+    m.notes.unshift(h.note);
+    return m;
+  }
+  const { notes, flipped } = gate;
   // Vertices of each face in order of first use (a stamp per vertex instead of a Set, same order).
   const stamp = new Int32Array(P.length / 3).fill(-1);
   for (const f of faces) {
@@ -246,5 +270,5 @@ export function buildModel(mesh: ReviewMesh, budget?: Budget): MeshModel {
     }
     f.verts = vs;
   }
-  return { P, T, triFace, N, triArea, faces, bbox: { min, max }, diag, eps, notes, flipped };
+  return { P, T, triFace, N, triArea, faces, bbox: { min, max }, diag, eps, notes, flipped, source: mesh };
 }

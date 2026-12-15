@@ -83,11 +83,13 @@ export function segmentMesh(positions: Float32Array, indices: Uint32Array, opts:
   }
 }
 
-function segmentWithin(positions: Float32Array, indices: Uint32Array, opts: SegmentOptions, budget: Budget): ReviewMesh {
-  const nTri = indices.length / 3;
+function segmentWithin(positions0: Float32Array, indices0: Uint32Array, opts: SegmentOptions, budget: Budget): ReviewMesh {
   budget.stage = "segment: welding and checking the mesh";
   budget.check();
-  const all = buildModel({ positions, indices, faceGroups: [{ start: 0, count: indices.length, faceId: 0 }] }, budget);
+  const all = buildModel({ positions: positions0, indices: indices0, faceGroups: [{ start: 0, count: indices0.length, faceId: 0 }] }, budget);
+  // The mesh the model was built from: the input, or the input with its cracks healed (heal.ts).
+  const { positions, indices } = all.source;
+  const nTri = indices.length / 3;
   budget.stage = "segment: adjacency";
   const adj = adjacency(all, budget);
   const N = all.N, triArea = all.triArea;

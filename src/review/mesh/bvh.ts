@@ -240,6 +240,51 @@ export class BVH {
     return bestTri < 0 ? null : { t: bestT, tri: bestTri };
   }
 
+  /** Every triangle the ray crosses with t > tMin, two-sided, in no particular order. */
+  forEachHit(o: Vec3, d: Vec3, visit: (tri: number, t: number) => void, tMin = 0): void {
+    if (!this.nodes) return;
+    const { P, T } = this.m;
+    const { bmin, bmax, left, right, start, count, order } = this;
+    const ix = 1 / d[0], iy = 1 / d[1], iz = 1 / d[2];
+    const stack = [0];
+    let visited = 0;
+    while (stack.length) {
+      const node = stack.pop()!;
+      visited++;
+      let t0 = tMin, t1 = Infinity;
+      for (let k = 0; k < 3; k++) {
+        const inv = k === 0 ? ix : k === 1 ? iy : iz;
+        let a = (bmin[3 * node + k] - o[k]) * inv, b = (bmax[3 * node + k] - o[k]) * inv;
+        if (a > b) [a, b] = [b, a];
+        if (a > t0) t0 = a;
+        if (b < t1) t1 = b;
+      }
+      if (t0 > t1 + 1e-12) continue;
+      if (left[node] >= 0) {
+        stack.push(left[node], right[node]);
+        continue;
+      }
+      for (let i = start[node]; i < start[node] + count[node]; i++) {
+        const tri = order[i];
+        const a = 3 * T[3 * tri], b = 3 * T[3 * tri + 1], c = 3 * T[3 * tri + 2];
+        const e1x = P[b] - P[a], e1y = P[b + 1] - P[a + 1], e1z = P[b + 2] - P[a + 2];
+        const e2x = P[c] - P[a], e2y = P[c + 1] - P[a + 1], e2z = P[c + 2] - P[a + 2];
+        const px = d[1] * e2z - d[2] * e2y, py = d[2] * e2x - d[0] * e2z, pz = d[0] * e2y - d[1] * e2x;
+        const det = e1x * px + e1y * py + e1z * pz;
+        if (Math.abs(det) < 1e-300) continue;
+        const sx = o[0] - P[a], sy = o[1] - P[a + 1], sz = o[2] - P[a + 2];
+        const u = (sx * px + sy * py + sz * pz) / det;
+        if (u < 0 || u > 1) continue;
+        const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x;
+        const v = (d[0] * qx + d[1] * qy + d[2] * qz) / det;
+        if (v < 0 || u + v > 1) continue;
+        const t = (e2x * qx + e2y * qy + e2z * qz) / det;
+        if (t > tMin) visit(tri, t);
+      }
+    }
+    this.budget?.tick(visited);
+  }
+
   /**
    * Triangles whose bounding box comes within `halfWidth` of the plane through `origin` with unit normal `n`
    * (a superset of the triangles that cross the plane or have a vertex that close), in no particular order.

@@ -25,9 +25,9 @@ export const REBASELINED: Record<string, string> = {
   "gen-a-mechanical-tol0.01.stl": ARM_ON_THIN_BASE,
   "gen-a-mechanical-tol0.02.stl": ARM_ON_THIN_BASE,
   "gen-a-mechanical-tol0.05.stl": ARM_ON_THIN_BASE,
-  "gen-c-triangles-200.stl": "a soup of lone triangles is not a solid: the old code reported every facet as a void; the mesh gate now refuses it as not closed (MeshDefectError, open edges counted)",
-  "gen-c-triangles-600.stl": "a soup of lone triangles is not a solid: the old code reported every facet as a void; the mesh gate now refuses it as not closed (MeshDefectError, open edges counted)",
-  "gen-c-triangles-1200.stl": "a soup of lone triangles is not a solid: the old code reported every facet as a void; the mesh gate now refuses it as not closed (MeshDefectError, open edges counted)",
+  "gen-c-triangles-200.stl": "a soup of lone triangles is not a solid: the old code reported every facet as a void; the mesh gate now refuses it as not closed (MeshDefectError: open edges, loops, longest loop, largest gap and the healing tolerance, RC12)",
+  "gen-c-triangles-600.stl": "a soup of lone triangles is not a solid: the old code reported every facet as a void; the mesh gate now refuses it as not closed (MeshDefectError: open edges, loops, longest loop, largest gap and the healing tolerance, RC12)",
+  "gen-c-triangles-1200.stl": "a soup of lone triangles is not a solid: the old code reported every facet as a void; the mesh gate now refuses it as not closed (MeshDefectError: open edges, loops, longest loop, largest gap and the healing tolerance, RC12)",
   "rotated-arm.brep": "the old code reported a void made of an open sliver shell left by the kernel's tessellation; a void now needs a closed, consistently wound shell (commit fc01783)",
 };
 

@@ -3,14 +3,19 @@
 // note for every repair it made, or throws MeshDefectError. No feature is ever reported for a mesh that fails.
 //
 // - Non-finite coordinates: error.
-// - Degenerate triangles (a repeated vertex, or height at most the weld tolerance) carry no surface: ignored here.
+// - Triangles with a repeated vertex carry no surface: ignored here. Thin ones with three distinct vertices count.
 // - An edge used by one triangle (open) or by more than two (non-manifold): error, with the count.
 // - Winding: made consistent across each shell by propagation over its edges; a shell that cannot be (one-sided,
 //   like a Moebius band) is an error.
 // - Orientation: an outermost shell must enclose positive volume; one wound inside out is turned over, with a note.
 //   A shell inside another is a void when it is wound against its container; wound the same way it is a second
-//   body inside (or overlapping) the first: error.
+//   body inside the first: error. Nesting is decided by one ray per shell (from its lexicographically smallest
+//   vertex), so two bodies that overlap are caught only when that vertex lies inside the other one.
+// - Open edges are first healed (heal.ts, called by buildModel); the gate refuses only what healing leaves open.
 import type { Budget } from "../budget";
+import type { Vec3 } from "../types";
+import { BVH } from "./bvh";
+import type { MeshModel } from "./model";
 
 export type MeshDefect = "non-finite" | "open" | "non-manifold" | "non-orientable" | "nested-body";
 
@@ -51,16 +56,14 @@ export function gateMesh(P: Float64Array, T: Uint32Array, N: Float64Array, triAr
   const notes: string[] = [];
   if (!nTri) return { notes, flipped: null };
 
-  // Degenerate triangles carry no surface and no edge of the solid.
+  // A triangle with a repeated vertex (welded together) has no surface and no edge of the solid: ignored here. A
+  // thin triangle with three distinct vertices is kept, however thin: on a finely meshed curve, triangles thinner
+  // than the weld tolerance are part of the surface, and dropping them would open the edges around them.
   const live = new Uint8Array(nTri);
   for (let t = 0; t < nTri; t++) {
     const a = T[3 * t], b = T[3 * t + 1], c = T[3 * t + 2];
-    if (a === b || b === c || a === c) continue;
-    let longest = 0;
-    for (const [p, q] of [[a, b], [b, c], [c, a]]) longest = Math.max(longest, Math.hypot(P[3 * q] - P[3 * p], P[3 * q + 1] - P[3 * p + 1], P[3 * q + 2] - P[3 * p + 2]));
-    // Height = 2 area / longest edge.
     budget?.tick();
-    if ((2 * triArea[t]) / (longest || 1) <= eps) continue;
+    if (a === b || b === c || a === c) continue;
     live[t] = 1;
   }
 
@@ -177,79 +180,64 @@ export function gateMesh(P: Float64Array, T: Uint32Array, N: Float64Array, triAr
     vol[s] = v;
   });
 
-  // Nesting: shell a lies inside shell b when b's bounds hold a's and a vertex of a is inside b (ray parity,
-  // majority of three skew directions, against b's triangles only).
-  const dirs = [
-    [0.5773, 0.5774, 0.57735],
-    [-0.6231, 0.2187, 0.7509],
-    [0.3127, -0.8436, 0.4365],
-  ];
-  const crossings = (o: number[], d: number[], list: number[]) => {
-    let n = 0;
-    for (const t of list) {
-      budget?.tick();
-      const a = T[3 * t], b = T[3 * t + 1], c = T[3 * t + 2];
-      const e1 = [P[3 * b] - P[3 * a], P[3 * b + 1] - P[3 * a + 1], P[3 * b + 2] - P[3 * a + 2]];
-      const e2 = [P[3 * c] - P[3 * a], P[3 * c + 1] - P[3 * a + 1], P[3 * c + 2] - P[3 * a + 2]];
-      const pv = [d[1] * e2[2] - d[2] * e2[1], d[2] * e2[0] - d[0] * e2[2], d[0] * e2[1] - d[1] * e2[0]];
-      const det = e1[0] * pv[0] + e1[1] * pv[1] + e1[2] * pv[2];
-      if (Math.abs(det) < 1e-300) continue;
-      const tv = [o[0] - P[3 * a], o[1] - P[3 * a + 1], o[2] - P[3 * a + 2]];
-      const u = (tv[0] * pv[0] + tv[1] * pv[1] + tv[2] * pv[2]) / det;
-      if (u < 0 || u > 1) continue;
-      const qv = [tv[1] * e1[2] - tv[2] * e1[1], tv[2] * e1[0] - tv[0] * e1[2], tv[0] * e1[1] - tv[1] * e1[0]];
-      const v = (d[0] * qv[0] + d[1] * qv[1] + d[2] * qv[2]) / det;
-      if (v < 0 || u + v > 1) continue;
-      if ((e2[0] * qv[0] + e2[1] * qv[1] + e2[2] * qv[2]) / det > 0) n++;
-    }
-    return n;
-  };
-  const meets = (b: number, a: number) => {
-    for (let k = 0; k < 3; k++) if (lo[3 * a + k] > hi[3 * b + k] + eps || hi[3 * a + k] < lo[3 * b + k] - eps) return false;
-    return true;
-  };
-  const insidePoint = (v: number, b: number) => {
-    const o = [P[3 * v], P[3 * v + 1], P[3 * v + 2]];
-    let votes = 0;
-    for (const d of dirs) if (crossings(o, d, shells[b]) % 2 === 1) votes++;
-    return votes >= 2;
-  };
-  // Up to 16 vertices spread over shell a: all inside b, a lies in b; some, the two overlap.
-  const OVERLAP = new MeshDefectError(
-    "nested-body",
-    1,
-    "two bodies overlap (one passes through the other's surface); the part cannot be analysed as one solid",
-  );
-  const inside = (a: number, b: number) => {
-    const list = shells[a];
-    const k = Math.min(16, list.length);
-    let n = 0;
-    for (let i = 0; i < k; i++) if (insidePoint(T[3 * list[Math.floor((i * list.length) / k)]], b)) n++;
-    if (n && n < k) throw OVERLAP;
-    return n === k;
-  };
+  // Nesting, bounding boxes first: only shells whose boxes meet can hold one another (a sweep along x finds those
+  // pairs). Then one ray per shell that has such a neighbour, from its lexicographically smallest vertex along a
+  // fixed skew direction, through a BVH of all the triangles: the shells it crosses an odd number of times hold it.
+  // Cost: the BVH (n log n in the triangles, built only when a pair of boxes meets) plus one ray per such shell.
   const containers: number[][] = shells.map(() => []);
   if (S > 1) {
-    // Shells by bounding-box volume, largest first: only a larger box can hold a smaller one.
+    const candidates: number[][] = shells.map(() => []);
     const boxVol = (s: number) => (hi[3 * s] - lo[3 * s]) * (hi[3 * s + 1] - lo[3 * s + 1]) * (hi[3 * s + 2] - lo[3 * s + 2]);
-    const order = Array.from({ length: S }, (_, s) => s).sort((x, y) => boxVol(y) - boxVol(x) || x - y);
-    const rank = new Int32Array(S);
-    order.forEach((s, i) => (rank[s] = i));
-    // Candidates by a sweep along x: only shells whose x ranges overlap can hold one another.
+    const meets = (b: number, a: number) => {
+      for (let k = 0; k < 3; k++) if (lo[3 * a + k] > hi[3 * b + k] + eps || hi[3 * a + k] < lo[3 * b + k] - eps) return false;
+      return true;
+    };
     const byX = Array.from({ length: S }, (_, s) => s).sort((x, y) => lo[3 * x] - lo[3 * y] || x - y);
     const active: number[] = [];
+    let any = false;
     for (const a of byX) {
       budget?.tick(1 + active.length);
-      // Drop shells that end before this one starts (they end before every later one starts too).
       let w = 0;
       for (const b of active) if (hi[3 * b] >= lo[3 * a] - eps) active[w++] = b;
       active.length = w;
-      for (const b of active) {
-        // Each overlapping pair once: the smaller box may lie in the larger.
-        const [small, big] = rank[a] > rank[b] ? [a, b] : [b, a];
-        if (meets(big, small) && inside(small, big)) containers[small].push(big);
-      }
+      for (const b of active)
+        if (meets(a, b)) {
+          // Either may hold the other, unless one box is the larger in every direction.
+          candidates[a].push(b);
+          candidates[b].push(a);
+          any = true;
+        }
       active.push(a);
+    }
+    if (any) {
+      const liveTris: number[] = [];
+      for (let t = 0; t < nTri; t++) if (live[t]) liveTris.push(t);
+      const LT = new Uint32Array(3 * liveTris.length);
+      liveTris.forEach((t, i) => LT.set(T.subarray(3 * t, 3 * t + 3), 3 * i));
+      const bvh = new BVH({ P, T: LT } as unknown as MeshModel, budget);
+      const dir: Vec3 = [0.5773, 0.5774, 0.57735];
+      const hits = new Int32Array(S);
+      for (let a = 0; a < S; a++) {
+        if (!candidates[a].length) continue;
+        // A shell can only lie in a shell whose box holds its own; by volume, a larger box first.
+        const cand = candidates[a].filter((b) => boxVol(b) >= boxVol(a) && (boxVol(b) > boxVol(a) || b < a));
+        if (!cand.length) continue;
+        let v0 = T[3 * shells[a][0]];
+        for (const t of shells[a])
+          for (let k = 0; k < 3; k++) {
+            const v = T[3 * t + k];
+            for (let c = 0; c < 3; c++) {
+              if (P[3 * v + c] === P[3 * v0 + c]) continue;
+              if (P[3 * v + c] < P[3 * v0 + c]) v0 = v;
+              break;
+            }
+          }
+        for (const b of cand) hits[b] = 0;
+        bvh.forEachHit([P[3 * v0], P[3 * v0 + 1], P[3 * v0 + 2]], dir, (i) => {
+          hits[shell[liveTris[i]]]++;
+        }, 1e-12 * (1 + Math.abs(P[3 * v0]) + Math.abs(P[3 * v0 + 1]) + Math.abs(P[3 * v0 + 2])));
+        for (const b of cand) if (hits[b] % 2 === 1) containers[a].push(b);
+      }
     }
   }
   // Outermost first; a shell's own container is the deepest one holding it.

@@ -6,6 +6,6 @@
  "part": null,
  "error": {
   "defect": "open",
-  "message": "the mesh is not closed: 1800 edges are used by only one triangle (holes or gaps in the surface); it does not enclose a solid"
+  "message": "the mesh is not closed: 1800 edges are used by only one triangle (holes or gaps in the surface), in 600 open loops, the longest 12.7 mm round; the largest gap is 4.39 mm, and cracks are closed only up to 1.77e-3 mm on this part (1e-5 of its size); it does not enclose a solid"
  }
 }
