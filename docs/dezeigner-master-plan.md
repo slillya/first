@@ -26,7 +26,7 @@ It works in two directions (section 3). **Understand**: take a model, drawing, s
 |---|---|---|
 | M0 Part reviewer (now) | Import a STEP or STL part, pick material and process, get findings with numbers and fixes (snap fits, fits, walls, bosses, ribs, draft, undercuts, overhangs) | 1 to 26 |
 | M1 Runs on the Mac | Use it from the Mac on a Claude subscription with the project's tools attached; one command prints the scoreboards | 27 to 32 |
-| M2 Understands things | Drop in an assembly: get what each part is, whether it or its features have been met before and whether it is one of the owner's, how it was probably made, how the load flows, what looks wrong, and ranked causes for a failure | 33 to 44, 97 to 100, 26 |
+| M2 Understands things | Drop in an assembly: get what each part is, whether it or its features have been met before and whether it is one of the owner's, how it was probably made, how the load flows, what looks wrong, and ranked causes for a failure | 33 to 44, 97 to 101, 26 |
 | M3 Trusted simulation | Stress, deflection, heat flow and thermal bow, each with a convergence figure and a benchmark pedigree | 45 to 50 |
 | M4 Master of the shop | For a CNC router: checks, toolpaths, nesting and verified machine code. For a moulded part: pull direction, parting line, slides, draft, clamp force and cooling time | 51 to 64 |
 | M5 Designs parts | Requirement in; exact solid, drawing, process plan and evidence pack out | 65 to 74 |
@@ -693,6 +693,7 @@ Who: **B** a builder agent on the standard model; **S** a specialist agent on th
 | 98 | Standard sizes and feature keys (section 9.7): generated thread, drill, clearance, head, pin and stock tables in inch and metric; candidates with probability and evidence | B, S reviews | 2 | Generated values agree with two published sources at 40 spot checks; on parts built with known threads at every supported size the right size comes first for exact solids, and for meshes at stated noise the true size is always among the candidates; calibration error reported |
 | 99 | Sightings and honest counts (section 9.8): origins, routes, strata, weights, effective sample size, intervals, exclusions; replaces the pooled statistics in the bundle; the seen-before card | S sets the estimator and its test, B builds | 23, 24, 97, 98 | The simulation in section 9.8 passes; a statistics lookup stays under 0.1 ms; the card shows the four counts, the stratum and the mix of sources |
 | 100 | Parts registry and marks (section 9.9): private registry, signed manifest, fields in STEP and 3MF, verdicts on import, the optional engraved mark | B, S reviews | 94, 97; 65 for the engraved mark | Export, move, change units and format, import again: the same entry found in 50 of 50 cases; changed copies reported as changed, with the planted change; an altered manifest fails its signature; the signing key is nowhere on the drive or in the repository; nothing from the registry is committed |
+| 101 | Recognizer throughput: segmentation of a mesh into faces in near-linear time, with a time budget for every model | S | 2, 25 | Results on every fixture unchanged; time measured from 10,000 to 200,000 triangles grows no faster than the size to the power 1.2; 100,000 triangles in under 5 s on the build machine |
 
 ### M3 Trusted simulation
 
@@ -780,7 +781,7 @@ Who: **B** a builder agent on the standard model; **S** a specialist agent on th
 
 1. Now: finish 13, 23, 24 and the sources register; review them.
 2. Then M1 (27 to 32) and collector hardening (33). Package 94 can start as soon as the drive exists.
-3. Then three streams side by side: understanding (34 to 44 and 97 to 100), simulation (45 to 50), the router and wood packs (51 to 57). Package 97 needs nothing that is not built, so it starts first; the counts in the bundle (99) should be right before the real crawl is counted.
+3. Then three streams side by side: understanding (34 to 44 and 97 to 101), simulation (45 to 50), the router and wood packs (51 to 57). Package 97 needs nothing that is not built, so it starts first; the counts in the bundle (99) and the recognizer's speed (101) should be right before the real crawl is analysed. Measured today, segmentation takes about 7 s at 30,000 triangles and grows roughly with the square of the size, so ingestion skips models above 20,000 triangles or 30 s until 101 is done.
 4. Then moulding and the other process packs (58 to 64), the compliance radar (75 to 80), and forward design (65 to 74).
 5. Then breadth (81 to 91) in the order the owner's work calls for, and the growth experiments (92, 93, 95, 96).
 
@@ -790,9 +791,9 @@ Packages 1 to 26 are tracked in `design-reviewer-plan.md`. A package not listed 
 
 | # | Package | State |
 |---|---|---|
-| 27 | Tool server | Calculation catalog committed (772dba7); the server is in progress |
-| 31 | Closed-form reference table | In progress |
-| 33 | Collector hardening | Done, lead-checked (151 tests run; denylist read). Tested against the local fixture server only; rate-limit and large-file behaviour has not met a real host |
+| 27 | Tool server | Done, lead-checked: 13 tools and 183 calculations; driven by a scripted client, hand-checked values reproduced, refusals read. 40 functions are left out of the catalog, 18 of them until their units are confirmed. Independent review still to run |
+| 31 | Closed-form reference table | Done, lead-checked: 62 cases, each derived by two routes in a script that does not use the project's functions; 18 formulas checked by the lead. The 27 cases an existing function covers all agree. Sources are named from memory and still to be attached |
+| 33 | Collector hardening | Done, lead-checked (151 tests run; denylist read). Tested against the local fixture server only; rate-limit and large-file behaviour has not met a real host. Independent review still to run |
 | 97 | Shape keys and confirmation | Started |
 
 ## 18. Risks
