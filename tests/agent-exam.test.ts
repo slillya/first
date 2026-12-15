@@ -877,3 +877,85 @@ describe("no marker: each ask is decided on its own", () => {
     expect(labels(full(150, 60) + "\nFINAL ANSWER\n" + full(100, 50))).toEqual(["pass", "pass"]);
   });
 });
+
+// ---- reply forms from two independent reviews ---------------------------------------------------------
+describe("reply forms in common use", () => {
+  const mk = (asks: { quantity: string; unit: string; answer: number }[]) => ({ ...exam[0].problem, asks: asks.map((a) => ({ ...a, tolerance: 0.02 })) }) as any;
+  const gear = mk([{ quantity: "centre distance", unit: "in", answer: 0.625 }, { quantity: "tangential force", unit: "lbf", answer: 144 }, { quantity: "separation force", unit: "lbf", answer: 52.5 }]);
+  const ratio = mk([{ quantity: "torque ratio", unit: "1", answer: 1.3333 }]);
+  const frac = mk([{ quantity: "peak stress", unit: "MPa", answer: 555 }, { quantity: "fracture toughness", unit: "MPa.sqrt(m)", answer: 130 }]);
+  const J = (o: unknown) => JSON.stringify(o);
+  const G = (c = 0.625, wt = 144, wr = 52.5, u: string[] = ["in", "lbf", "lbf"]) =>
+    J({ answers: [{ quantity: "centre distance", value: c, unit: u[0] }, { quantity: "tangential force", value: wt, unit: u[1] }, { quantity: "separation force", value: wr, unit: u[2] }], note: "n" });
+  const R = (v: unknown, unit = "") => J({ answers: [{ quantity: "torque ratio", value: v, unit }], note: "n" });
+  const F = (unit: string, k = 130, sUnit = "MPa") => J({ answers: [{ quantity: "peak stress", value: 555, unit: sUnit }, { quantity: "fracture toughness", value: k, unit }], note: "n" });
+  const L = (p: any, text: string) => gradeReply(p, parseReply(text)).map((g) => g.label).join(" | ");
+  const ALL = "pass | pass | pass";
+
+  it("marker in any letter case, on a line of its own", () => {
+    for (const m of ["FINAL ANSWER", "Final Answer", "final answer", "**Final Answer:**", "## final answer"]) expect(L(gear, `Work.\n${m}\n${G()}`), m).toBe(ALL);
+    expect(parseReply(`Final answer\n${G()}`)!.marker).toBe(true);
+  });
+  it("a title-case marker inside a sentence is not a marker", () => {
+    const wrong = G(0.7, 160, 60);
+    expect(parseReply(`my Final Answer is below\n${wrong}\n${G()}`)!.marker).toBe(false);
+    expect(L(gear, `my Final Answer is below\n${wrong}\n${G()}`)).toBe("no answer | no answer | no answer");
+  });
+  it("prose, LaTeX or a fence between the marker and the object", () => {
+    expect(L(gear, `FINAL ANSWER\nwith $\\frac{2T}{d}$:\n${G()}`)).toBe(ALL);
+    expect(L(gear, `FINAL ANSWER\nwith $\\left\\{ a \\right.$ and the set {x, y} and $\\frac{a}{b}$:\n\`\`\`json\n${G()}\n\`\`\``)).toBe(ALL);
+    expect(L(gear, `FINAL ANSWER\nThe values are below.\n${G()}`)).toBe(ALL);
+  });
+  it("no JSON object after the marker is no answer", () => {
+    expect(L(gear, `${G()}\nFINAL ANSWER\nsee the table: | q | v |`)).toBe("no answer | no answer | no answer");
+    expect(L(gear, "FINAL ANSWER\n$\\frac{a}{b}$")).toBe("no answer | no answer | no answer");
+  });
+  it("false-pass guards around the marker", () => {
+    expect(L(gear, `${G(0.7, 160, 60)}\nFINAL ANSWER\n${G()}`)).toBe(ALL);
+    expect(L(gear, `${G()}\nFINAL ANSWER\n${G(0.7, 160, 60)}`)).toBe("wrong value | wrong value | wrong value");
+    expect(L(gear, `FINAL ANSWER\nThe set {a, b} and $\\frac{1}{2}$ then\n${G()}`)).toBe(ALL);
+    expect(L(gear, `FINAL ANSWER\n${J({ answers: [{ quantity: "other", value: 1, unit: "mm" }], note: "" })}\n${G()}`)).toBe(ALL);
+    expect(L(gear, `FINAL ANSWER\n${G()}\nand also ${G(0.7, 160, 60)}`)).toBe(ALL);
+    expect(L(gear, `FINAL ANSWER\n${G(0.7, 160, 60)}\n${G()}`)).toBe("wrong value | wrong value | wrong value");
+  });
+  it("a trailing comma is read, a comment is not", () => {
+    const withComma = G().replace('"note":"n"', '"note":"n",').replace(/\}\],/, "},],");
+    expect(L(gear, `FINAL ANSWER\n${withComma}`)).toBe(ALL);
+    expect(parseReply(`FINAL ANSWER\n${withComma}`)!.lenient).toContain("trailing-comma");
+    expect(L(gear, `FINAL ANSWER\n${G().replace('"unit":"in"}', '"unit":"in"} // c\n')}`)).toBe("no answer | no answer | no answer");
+    expect(L(gear, `${G().replace(/\}\],/, "},],")}`)).toBe(ALL);
+  });
+  it("inches and pounds", () => {
+    expect(L(gear, G(0.625, 144, 52.5, ["inches", "lbf", "lbf"]))).toBe(ALL);
+    expect(L(gear, G(0.625, 144, 52.5, ["inch", "lb", "lbs"]))).toBe(ALL);
+    // lb is read as lbf only where lbf is expected
+    expect(L(mk([{ quantity: "m", unit: "kg", answer: 10 }]), J({ answers: [{ quantity: "m", value: 10, unit: "lb" }] }))).toBe("unit");
+    expect(L(mk([{ quantity: "m", unit: "lbm", answer: 10 }]), J({ answers: [{ quantity: "m", value: 10, unit: "lb" }] }))).toBe("unit");
+    expect(L(gear, G(0.625, 144, 52.5, ["in", "kN", "lbf"]))).toBe("pass | wrong value | pass");
+  });
+  it("no unit: empty, dash, 1, dimensionless, unitless; only where none is expected", () => {
+    for (const u of ["", "-", "1", "dimensionless", "unitless", "Dimensionless"]) expect(L(ratio, R(1.3333, u)), `[${u}]`).toBe("pass");
+    expect(L(ratio, R(1.5, "dimensionless"))).toBe("wrong value");
+    expect(L(mk([{ quantity: "m", unit: "mm", answer: 10 }]), J({ answers: [{ quantity: "m", value: 10, unit: "dimensionless" }] }))).toBe("unit");
+    expect(L(mk([{ quantity: "m", unit: "mm", answer: 10 }]), J({ answers: [{ quantity: "m", value: 10, unit: "" }] }))).toBe("unit");
+    expect(L(ratio, R("4/3"))).toBe("no answer");
+  });
+  it("fracture-toughness spellings", () => {
+    for (const u of ["MPa√m", "MPa·m^0.5", "MPa m^1/2", "MPa·m^(1/2)", "MPa*m^0.5", "MPa sqrt(m)", "MPa m^(0.5)"]) expect(L(frac, F(u)), u).toBe("pass | pass");
+    expect(L(frac, F("MPa m^1/2", 100))).toBe("pass | wrong value");
+    expect(L(frac, F("MPa m"))).toBe("pass | unit");
+    expect(L(frac, F("MPa√m", 130, "MPa m^1/2"))).toBe("unit | pass");
+  });
+  it("letter case of SI prefixes stays significant", () => {
+    expect(L(frac, F("MPa√m", 130, "mpa"))).toBe("unit | pass");
+    expect(L(mk([{ quantity: "l", unit: "mm", answer: 10 }]), J({ answers: [{ quantity: "l", value: 10, unit: "Mm" }] }))).toBe("unit");
+    expect(L(mk([{ quantity: "l", unit: "mm", answer: 10 }]), J({ answers: [{ quantity: "l", value: 10, unit: "MM" }] }))).toBe("unit");
+  });
+  it("forms that stay no answer by design", () => {
+    expect(L(gear, `| q | v |\n|---|---|\n| centre distance | 0.625 in |`)).toBe("no answer | no answer | no answer");
+    expect(L(gear, "The centre distance is 0.625 in, Wt = 144 lbf and Wr = 52.5 lbf.")).toBe("no answer | no answer | no answer");
+    expect(L(gear, G("0.625 in" as any, "144 lbf" as any, "52.5 lbf" as any))).toBe("no answer | no answer | no answer");
+    expect(L(gear, "I can't help with that.")).toBe("no answer | no answer | no answer");
+    expect(L(gear, `${G(0.6, 150, 50)}\nWait, recheck: ${G()}`)).toBe("no answer | no answer | no answer");
+  });
+});

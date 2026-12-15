@@ -4,7 +4,7 @@ import type { Shown } from "./exam";
 
 /** The line after which the answer is given, as one JSON object. The grader reads the first object after the LAST such line. */
 export const MARKER = "FINAL ANSWER";
-const MARKER_LINE = /^[ \t>*#_`]*FINAL ANSWER[ \t:*_`]*$/gm;
+const MARKER_LINE = /^[ \t>*#_`]*FINAL ANSWER[ \t:*_`\r]*$/gim;
 /** Only the last this-many characters of a reply are searched for the answer. */
 export const MAX_ANSWER_CHARS = 20_000;
 /** A value given as a string is accepted only if the whole string matches this. */
@@ -57,6 +57,8 @@ export interface ParsedReply {
   marker: boolean;
   /** Without a marker: the other candidates found earlier in the text (this one is the last). */
   alternatives: ParsedReply[];
+  /** With a marker: the other answer-shaped objects after it, in order (this one is the first). */
+  afterMarker: ParsedReply[];
 }
 
 export function systemPrompt(tools: boolean): string {
@@ -65,9 +67,9 @@ export function systemPrompt(tools: boolean): string {
     tools
       ? "You may use the provided calculation tools (calc_search, calc_describe, calc_run, unit_convert, material_list, material_get, process_search, process_get) to find and run calculations and convert units. Check each result against the problem before you answer."
       : "No tools are available. Work the problem by hand.",
-    `When you are done, write the line ${MARKER} on a line by itself, then the answer as one JSON object on the lines after it, and nothing after that object: ` +
+    `End your reply with the line ${MARKER} on a line by itself, followed by the answer as one JSON object on the lines after it, and nothing after that object: ` +
       '{"answers":[{"quantity":"<ask name, copied exactly>","value":<number>,"unit":"<unit>"}],"note":"<one or two sentences on the method>"}.',
-    "Give one entry per ask. `value` must be a plain number (no text, no units inside it). Use the unit the ask requests.",
+    "Give one entry per ask. `value` must be a JSON number, not text and with no unit inside it; the unit goes in the `unit` field. Use the unit the ask requests.",
   ].join("\n");
 }
 
@@ -89,10 +91,8 @@ function balancedFrom(t: string, start: number): string | null {
   return null;
 }
 
-/** The first JSON object in `t`, read with a string-aware scan (the object itself is well-formed JSON), else by plain counting. */
-function firstObject(t: string): unknown {
-  const start = t.indexOf("{");
-  if (start < 0) return undefined;
+/** The {...} block that starts at `start`, read as JSON text (quotes inside it are its own); null if it does not close. */
+function jsonBlockFrom(t: string, start: number): string | null {
   let depth = 0, inStr = false, esc = false;
   for (let i = start; i < t.length; i++) {
     const c = t[i];
@@ -104,26 +104,65 @@ function firstObject(t: string): unknown {
     }
     if (c === '"') inStr = true;
     else if (c === "{") depth++;
-    else if (c === "}" && --depth === 0) {
-      try {
-        return JSON.parse(t.slice(start, i + 1));
-      } catch {
-        return undefined;
-      }
-    }
+    else if (c === "}" && --depth === 0) return t.slice(start, i + 1);
   }
-  const plain = balancedFrom(t, start);
+  return null;
+}
+
+/** JSON.parse, and if that fails, once more with trailing commas before } or ] removed (outside strings). Comments stay unread. */
+function parseJson(text: string): { value: unknown; repaired: boolean } | null {
   try {
-    return plain ? JSON.parse(plain) : undefined;
+    return { value: JSON.parse(text), repaired: false };
   } catch {
-    return undefined;
+    /* try the repair */
+  }
+  let out = "", inStr = false, esc = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inStr) {
+      out += c;
+      if (esc) esc = false;
+      else if (c === "\\") esc = true;
+      else if (c === '"') inStr = false;
+      continue;
+    }
+    if (c === '"') inStr = true;
+    if (c === ",") {
+      const next = /^\s*([}\]])/.exec(text.slice(i + 1));
+      if (next) continue;
+    }
+    out += c;
+  }
+  if (out === text) return null;
+  try {
+    return { value: JSON.parse(out), repaired: true };
+  } catch {
+    return null;
   }
 }
 
-function toReply(o: unknown): ParsedReply | null {
+/** Every answer-shaped JSON object in `t`, in order. Text in braces that is not JSON (LaTeX, sets) is skipped. */
+function shapedObjects(t: string): ParsedReply[] {
+  const out: ParsedReply[] = [];
+  for (let i = t.indexOf("{"); i >= 0; i = t.indexOf("{", i + 1)) {
+    for (const block of [jsonBlockFrom(t, i), balancedFrom(t, i)]) {
+      if (!block) continue;
+      const j = parseJson(block);
+      const r = j ? toReply(j.value, j.repaired) : null;
+      if (r) {
+        out.push(r);
+        i += block.length - 1; // do not read the objects inside an answer again
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+function toReply(o: unknown, repaired = false): ParsedReply | null {
   const r = ReplySchema.safeParse(o);
   if (!r.success) return null;
-  const lenient = new Set<string>();
+  const lenient = new Set<string>(repaired ? ["trailing-comma"] : []);
   const answers = r.data.answers.map((a): ModelAnswer => {
     let value: number | null = null;
     let len: ModelAnswer["lenient"];
@@ -135,13 +174,13 @@ function toReply(o: unknown): ParsedReply | null {
     }
     return { quantity: a.quantity, value, unit: (a.unit ?? "").trim(), ...(len ? { lenient: len } : {}) };
   });
-  return { note: (r.data.note ?? "").slice(0, 2000), answers, lenient: [...lenient], marker: false, alternatives: [] };
+  return { note: (r.data.note ?? "").slice(0, 2000), answers, lenient: [...lenient], marker: false, alternatives: [], afterMarker: [] };
 }
 
 /**
  * Strict parse of the model's reply: text or an already-decoded object. Never evaluates anything.
- * With the marker line: the first JSON object after the LAST marker is the answer, and whatever follows it is ignored
- * (if that object is not an answer, there is none). Without a marker: every balanced {...} block that has the reply
+ * With the marker line (any letter case, on a line of its own): the answer is the first answer-shaped JSON object after the LAST
+ * marker that names an ask (the grader picks among `afterMarker`); prose, LaTeX or a fence may stand in between. Without one there is no answer. Without a marker: every balanced {...} block that has the reply
  * shape is a candidate; the last is returned with the earlier ones as `alternatives`, and the grader decides whether they agree.
  * A long reply is searched in its last MAX_ANSWER_CHARS characters.
  */
@@ -151,22 +190,10 @@ export function parseReply(raw: unknown): ParsedReply | null {
   let lastMarkerEnd = -1;
   for (const m of tail.matchAll(MARKER_LINE)) lastMarkerEnd = (m.index ?? 0) + m[0].length;
   if (lastMarkerEnd >= 0) {
-    const r = toReply(firstObject(tail.slice(lastMarkerEnd)));
-    return r ? { ...r, marker: true } : null;
+    const [first, ...rest] = shapedObjects(tail.slice(lastMarkerEnd));
+    return first ? { ...first, marker: true, afterMarker: rest } : null;
   }
-  const found: ParsedReply[] = [];
-  for (let i = tail.indexOf("{"); i >= 0; i = tail.indexOf("{", i + 1)) {
-    const block = balancedFrom(tail, i);
-    if (!block) continue;
-    let o: unknown;
-    try {
-      o = JSON.parse(block);
-    } catch {
-      continue;
-    }
-    const r = toReply(o);
-    if (r) found.push(r);
-  }
+  const found = shapedObjects(tail);
   if (!found.length) return null;
   const last = found[found.length - 1];
   return { ...last, alternatives: found.slice(0, -1) };

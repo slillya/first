@@ -32,8 +32,9 @@ const AS_DIFFERENCE: Record<string, string> = { K: "delta_K", degC: "delta_degC"
 const norm = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase();
 
 const KNOWN = new Set(knownUnits());
+const NO_UNIT = new Set(["", "-", "1", "dimensionless", "unitless"]);
 const SUPERSCRIPT: Record<string, string> = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9" };
-const WORDS: Record<string, string> = { percent: "%", degrees: "deg", degree: "deg", celsius: "degC", fahrenheit: "degF" };
+const WORDS: Record<string, string> = { inches: "in", inch: "in", percent: "%", degrees: "deg", degree: "deg", celsius: "degC", fahrenheit: "degF" };
 
 /**
  * Normalise the spelling of a unit before the lookup: product separators, the degree and micro signs, superscript
@@ -46,6 +47,7 @@ export function normaliseUnit(raw: string): string {
   u = u.replace(/[µμ]/g, "u");
   u = u.replace(/°\s*C\b/g, "degC").replace(/°\s*F\b/g, "degF").replace(/°/g, "deg");
   u = u.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (m) => [...m].map((c) => SUPERSCRIPT[c]).join(""));
+  u = u.replace(/\^\s*\(?\s*(?:1\/2|0?\.5)\s*\)?/g, "^0.5");
   u = u.replace(/\^\s*(-?\d+(?:\.\d+)?)/g, (_m, n) => (n === "0.5" ? "^0.5" : n));
   if (WORDS[u.toLowerCase()]) u = WORDS[u.toLowerCase()];
   u = u.replace(/[·⋅×*]/g, ".").replace(/(\w) (?=\w)/g, "$1.");
@@ -67,7 +69,10 @@ interface Read {
 /** Read one answer in the asked unit, or say why not. */
 function read(a: Ask, m: ModelAnswer): Read | "unit" {
   // A dimensionless ask accepts an empty unit.
-  let unit = m.unit === "" && a.unit === "1" ? "1" : normaliseUnit(m.unit);
+  let unit = normaliseUnit(m.unit);
+  // Only where the expected unit says so: no unit at all, or pounds-force.
+  if (a.unit === "1" && NO_UNIT.has(m.unit.trim().toLowerCase())) unit = "1";
+  if (a.unit === "lbf" && (unit === "lb" || unit === "lbs")) unit = "lbf";
   try {
     if (unitDimension(a.unit) === "temperatureDifference" && unitDimension(unit) === "temperature" && AS_DIFFERENCE[unit]) unit = AS_DIFFERENCE[unit];
     if (unitDimension(unit) !== unitDimension(a.unit)) return "unit";
@@ -105,6 +110,12 @@ function gradeAsk(p: Problem, r: ParsedReply, a: Ask, byName = false): AskGrade 
 
 export function gradeReply(p: Problem, reply: ParsedReply | null): AskGrade[] {
   if (!reply) return p.asks.map((a) => ({ quantity: a.quantity, label: "no answer" as const, actual: null, error: null }));
+  if (reply.marker && reply.afterMarker.length) {
+    // The first object after the marker that names an ask; if none does, the first one.
+    const names = (r: ParsedReply) => p.asks.some((a) => r.answers.some((x) => norm(x.quantity) === norm(a.quantity)));
+    const chosen = [reply, ...reply.afterMarker].find(names) ?? reply;
+    return p.asks.map((a) => gradeAsk(p, chosen, a));
+  }
   if (!reply.alternatives.length) return p.asks.map((a) => gradeAsk(p, reply, a));
   // No marker and several candidates: each ask is decided on its own from the candidates that name it.
   const cands = [...reply.alternatives, reply];
