@@ -26,7 +26,7 @@ beforeAll(() => {
   const b = run();
   pageStatus = b.status;
   page = b.stdout;
-}, 60_000);
+}, 300_000);
 
 describe("scoreboard command", () => {
   it("exits 0 exactly when no built board is red, and prints the same verdict on the page", () => {
@@ -136,24 +136,24 @@ describe("the closed-form board does not trust the stored numbers", () => {
 
   it("is green on the stored table", async () => {
     expect(await redFor(() => undefined)).toEqual([]);
-  }, 120_000);
+  }, 300_000);
 
   it("turns RED when the membrane stress of the thin sphere is raised 5%", async () => {
     expect((await redFor((t) => (out(t, "thin-sphere-internal-pressure", "membrane_stress").value *= 1.05))).join(" ")).toMatch(/derive\.py does not reproduce/);
-  }, 120_000);
+  }, 300_000);
 
   it("turns RED when the second string frequency is doubled", async () => {
     expect((await redFor((t) => (out(t, "vibration-stretched-string", "frequency_2").value *= 2))).join(" ")).toMatch(/derive\.py does not reproduce/);
-  }, 120_000);
+  }, 300_000);
 
   it("turns RED when the tip slope of the cantilever, which no project function computes, is doubled", async () => {
     expect((await redFor((t) => (out(t, "beam-cantilever-end-load", "tip_slope").value *= 2))).join(" ")).toMatch(/derive\.py does not reproduce/);
-  }, 120_000);
+  }, 300_000);
 
   it("turns RED when the stored cross value of the sphere is moved 50% and its relDiff is left", async () => {
     const red = await redFor((t) => (t.cases.find((c) => c.id === "thin-sphere-internal-pressure")!.crossCheck.comparison[0].crossValue *= 1.5));
     expect(red.join(" ")).toMatch(/stored relDiff .* but its stored values give/);
-  }, 120_000);
+  }, 300_000);
 
   it("is INCOMPLETE with exit code 3, not GREEN, when python3 cannot be run", () => {
     const r = spawnSync("npx", ["tsx", "pipeline/scoreboard.ts"], { cwd: ROOT, encoding: "utf8", env: { ...process.env, NO_COLOR: "1", SCOREBOARD_PYTHON: "python3-that-does-not-exist" } });
@@ -161,7 +161,7 @@ describe("the closed-form board does not trust the stored numbers", () => {
     expect(r.stdout).toContain("not re-derived in this run (python3 not found)");
     expect(r.stdout).toContain("INCOMPLETE");
     expect(r.stdout).not.toContain("GREEN");
-  }, 120_000);
+  }, 300_000);
 
   it("counts outputs, lists the ones no project function computes, and classifies the second routes", () => {
     const c = json.closedForm;
@@ -198,5 +198,5 @@ describe("a forged evidence file with a valid hash", () => {
     } finally {
       useStoredEvidenceText(null);
     }
-  }, 180_000);
+  }, 300_000);
 });

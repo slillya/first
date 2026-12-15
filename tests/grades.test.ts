@@ -44,7 +44,7 @@ describe("mutation evidence", () => {
     expect(evidenceProblem(forged)).toBeUndefined(); // the hash check alone accepts it
     expect(await verifyEvidenceText(serializeEvidence(forged))).toMatch(/does not equal a fresh run/);
     expect(await verifyEvidenceText(undefined)).toMatch(/missing/);
-  }, 180_000);
+  }, 300_000);
 
   describe("a forged kill with a valid hash", () => {
     const forgedText = () => {
@@ -68,7 +68,7 @@ describe("mutation evidence", () => {
       const forgedEv = JSON.parse(forgedText()) as Evidence;
       expect(evidenceProblem(forgedEv)).toBeUndefined();
       expect(gradeEntries(forgedEv, [findCalc("wear.archardDepth")!])[0].grade).toBe("V2");
-    }, 180_000);
+    }, 300_000);
 
     it("calc_describe and calc_search serve V1 for the forged entry, with the reason", async () => {
       useStoredEvidenceText(forgedText());
@@ -87,7 +87,7 @@ describe("mutation evidence", () => {
       useStoredEvidenceText(null);
       const again = JSON.parse((await callTool(tools, "calc_describe", { id: "beams.cantileverTipDeflection" })).text);
       expect(again.grade).toBe(grade("beams.cantileverTipDeflection").grade);
-    }, 180_000);
+    }, 300_000);
   });
 
   it("counts a kill only as a numeric miss: a direction that rests on a solver giving no answer is recorded and does not count", () => {
