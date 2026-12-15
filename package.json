@@ -19,6 +19,7 @@
     "bench": "tsx benchmark/run.ts",
     "bench:agent": "tsx benchmark/agent.ts",
     "scoreboard": "tsx pipeline/scoreboard.ts",
+    "mutation": "tsx benchmark/mutation.ts",
     "doctor": "tsx pipeline/doctor.ts",
     "eval:experts": "tsx pipeline/eval-experts.ts",
     "collect": "tsx pipeline/collect/cli.ts",
