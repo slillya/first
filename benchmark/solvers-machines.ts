@@ -96,7 +96,7 @@ export const MACHINES_SOLVERS: Record<string, SolverDef> = {
   },
 
   // ---- pneumatics.ts
-  pneumaticPistonForce: { run: positional(pneu.pneumaticPistonForce, ["pressure", "bore"]), args: { pressure: "MPa", bore: "mm" }, result: { "*": "N" } },
+  pneumaticPistonForce: { run: (a, call) => call("pneumatics.pneumaticPistonForce", { pressure: a.pressure, bore: a.bore }).value },
   // Gas in a reservoir expanding into a larger total volume: gauge pressure afterwards, isothermal and adiabatic.
   pneumaticExpansionToVolume: {
     run: (a) => {
@@ -133,9 +133,7 @@ export const MACHINES_SOLVERS: Record<string, SolverDef> = {
   // ---- vibration.ts
   // Mass on spring and damper with a sinusoidally moving support.
   baseMotionIsolation: {
-    run: positional(vib.baseMotionIsolation, ["driveFrequency", "naturalFrequency", "dampingRatio"]),
-    args: { driveFrequency: "Hz", naturalFrequency: "Hz", dampingRatio: "1" },
-    result: { frequencyRatio: "1", transmissibility: "1", responseFrequency: "Hz" },
+    run: (a, call) => call("vibration.baseMotionIsolation", { driveFrequency: a.driveFrequency, naturalFrequency: a.naturalFrequency, dampingRatio: a.dampingRatio }),
   },
   // Isolator sized for a decibel attenuation (undamped), then the transmissibility with damping at a stated frequency ratio.
   isolationTableDesign: {

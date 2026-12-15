@@ -38,6 +38,23 @@ export const pair = (value: number, unit: string): { value: number; unit: string
 /** True for a solver of the new kind. */
 export const usesBoundary = (s: SolverDef): boolean => s.args === undefined;
 
+/**
+ * Solver name to the ids of the catalog entries it calls, in call order. Only solvers of the new kind are listed.
+ * A solver of the new kind calls nothing else (tests/solver-boundary.test.ts records the calls).
+ */
+export const ENTRY: Record<string, string[]> = {
+  stressIntensityFactor: ["fracture.stressIntensityFactor"],
+  fractureStress: ["fracture.fractureStress"],
+  thinCylinderStresses: ["stress.thinCylinderStresses"],
+  partMassFromVolume: ["basic.partMassFromVolume"],
+  microcantileverResonance: ["beams.microcantileverResonance"],
+  rectangularCantileverTipStiffness: ["beams.rectangularCantileverTipStiffness"],
+  solidShaftLimitToYieldTorqueRatio: ["torsion.solidShaftLimitToYieldTorqueRatio"],
+  inclineHorizontalForceRatio: ["statics.inclineHorizontalForceRatio"],
+  pneumaticPistonForce: ["pneumatics.pneumaticPistonForce"],
+  baseMotionIsolation: ["vibration.baseMotionIsolation"],
+};
+
 /** Positional wrapper: call fn with args taken in the order of `names`. */
 export const positional = (fn: (...a: never[]) => unknown, names: string[]) => (args: ArgValues) => {
   for (const n of names) if (!(n in args)) throw new Error(`missing argument "${n}"`);

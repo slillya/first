@@ -6,7 +6,7 @@ import { callCalc, convertInputs, ToolError } from "../server/mcp/boundary";
 import { callTool, createTools } from "../server/mcp/tools";
 import { CALCS, findCalc } from "../src/eng/catalog";
 import { SOLVERS } from "../benchmark/solvers";
-import { pair, usesBoundary } from "../benchmark/solver-types";
+import { ENTRY, pair, usesBoundary } from "../benchmark/solver-types";
 import { parseProblem, runProblem } from "../benchmark/runner";
 import type { ProblemInput } from "../benchmark/schema";
 
@@ -112,8 +112,11 @@ describe("old and new solvers side by side", () => {
     expect(r.message ?? r.asks[0].actual).toBeCloseTo(0.0421875, 6);
     expect(r.status).toBe("pass");
   });
-  it("every solver now registered is of the old kind (none has moved yet)", () => {
-    expect(Object.values(SOLVERS).filter(usesBoundary)).toHaveLength(0);
+  it("the solvers of the new kind are exactly the keys of ENTRY plus the ones not moved; the registry has 75 solvers", () => {
+    // not moved and of the old kind in the registry: none is listed here; torsionalForcedResponse stays old (ruling 6)
+    const newKind = Object.keys(SOLVERS).filter((n) => usesBoundary(SOLVERS[n])).sort();
+    expect(newKind).toEqual([...Object.keys(ENTRY)].sort());
+    expect(usesBoundary(SOLVERS.torsionalForcedResponse)).toBe(false);
     expect(Object.keys(SOLVERS)).toHaveLength(75);
   });
 });

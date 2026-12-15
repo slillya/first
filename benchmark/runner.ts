@@ -147,6 +147,12 @@ export function runProblem(p: Problem): ProblemResult {
     const path = typeof pick === "string" ? pick : pick.path;
     // New kind of solver: the leaf the path names is {value, unit}, the unit being the entry's own; old kind: the solver's table.
     const leaf = path === "" || path === "." ? result : getByPath(result, path);
+    // A solver of the new kind must hand back {value, unit} at the path: the unit comes from the catalog entry, never from the pick.
+    if (usesBoundary(solver) && !(leaf !== null && typeof leaf === "object" && typeof (leaf as { value?: unknown }).value === "number" && typeof (leaf as { unit?: unknown }).unit === "string")) {
+      problems.push(`"${a.quantity}": solver "${p.solver.fn}" is of the new kind and must return {value, unit} at "${path}"`);
+      asks.push({ quantity: a.quantity, unit: a.unit, expected: a.answer, actual: null, error: null, tolerance: a.tolerance, pass: false });
+      continue;
+    }
     const pairUnit = usesBoundary(solver) && leaf !== null && typeof leaf === "object" && typeof (leaf as { unit?: unknown }).unit === "string" ? (leaf as { unit: string }).unit : undefined;
     const declared = pairUnit ?? resultUnit(solver, path);
     const fail = (why: string) => {

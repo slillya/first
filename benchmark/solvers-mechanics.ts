@@ -4,30 +4,30 @@
 // field; composite solvers only chain src/eng functions.
 import type { SolverDef } from "./solver-types";
 import { objectArg, positional } from "./solver-types";
-import { inclineHorizontalForceRatio, rigidBeamPinnedOnSpringsAtFractions } from "../src/eng/statics";
+import { rigidBeamPinnedOnSpringsAtFractions } from "../src/eng/statics";
 import {
   planeStressTransform, principalStressesPlane, thinCylinderStresses, pressureToReachVonMisesYield,
   thinTubeAxialForceFromStrain, planeStressNormalStrains, rosetteStrains, strainAlongDirection,
 } from "../src/eng/stress";
 import {
   shearModulusFromYoungs, solidShaftPolarMoment, shaftTwistAngle, solidShaftMaxShearStress,
-  solidShaftLimitToYieldTorqueRatio, squareVersusCircleShaft,
+  squareVersusCircleShaft,
 } from "../src/eng/torsion";
 import { iSectionProperties, iSectionFirstMoments, weightPerLength, rectangleSection, squareBendingShapeFactors } from "../src/eng/sections";
 import {
   bendingStress, bendingStressSymmetric, wireOnDrumStress, bendingStressRatioSameMoment, transverseShearStress,
-  simplySupportedUniformMaxMoment, simplySupportedUniformMaxShear, rectangularCantileverTipStiffness,
-  cantileverLoadFromTwoGauges, microcantileverResonance,
+  simplySupportedUniformMaxMoment, simplySupportedUniformMaxShear,
+  cantileverLoadFromTwoGauges,
 } from "../src/eng/beams";
 import { maxGradientForYieldTipHeld, laminateUniformHeating, thermoelasticStress } from "../src/eng/thermalstress";
 import {
-  stressIntensityFactor, fractureStress, plasticZoneSize, minSpecimenDimension, criticalCrackLengthAtFractionOfYield,
+  stressIntensityFactor, plasticZoneSize, minSpecimenDimension, criticalCrackLengthAtFractionOfYield,
 } from "../src/eng/fracture";
 import {
   parisCoefficientFromReference, fitParisLaw, cyclesToGrowCrack, maxStressForLife, crackLengthAfterCycles, stressRangeFromLifeScaling,
 } from "../src/eng/fatigue";
 import { maxRolledThicknessForLoad, maxCompressionSpecimenDiameter, rectangularBarElasticCapacity } from "../src/eng/plasticity";
-import { latticeDensityCubic, partMassFromVolume } from "../src/eng/basic";
+import { latticeDensityCubic } from "../src/eng/basic";
 
 type A = Record<string, unknown>;
 const n = (a: A, k: string): number => {
@@ -38,12 +38,13 @@ const n = (a: A, k: string): number => {
 
 const K = "MPa.sqrt(m)";
 
+/** The arguments a problem gave: an optional argument it did not give is left out, not passed as undefined. */
+const defined = (o: A): A => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
+
 export const MECHANICS_SOLVERS: Record<string, SolverDef> = {
   // src/eng/statics.ts
   inclineHorizontalForceRatio: {
-    run: positional(inclineHorizontalForceRatio, ["mu", "angleDeg"]),
-    args: { mu: "1", angleDeg: "deg" },
-    result: { "*": "1" },
+    run: (a, call) => call("statics.inclineHorizontalForceRatio", { mu: a.mu, angleDeg: a.angleDeg }),
   },
   rigidBeamTwoSprings: {
     // load P at loadFraction*L, springs of stiffness k at spring1Fraction*L and spring2Fraction*L, pinned at 0
@@ -70,9 +71,7 @@ export const MECHANICS_SOLVERS: Record<string, SolverDef> = {
     result: { "*": "MPa", "principal.angle1": "deg", "principal.angle2": "deg" },
   },
   thinCylinderStresses: {
-    run: objectArg(thinCylinderStresses),
-    args: { p: "MPa", t: "mm", radius: "mm", diameter: "mm", axialForce: "N", torque: "N.mm" },
-    result: { "*": "MPa" },
+    run: (a, call) => call("stress.thinCylinderStresses", defined({ p: a.p, t: a.t, radius: a.radius, diameter: a.diameter, axialForce: a.axialForce, torque: a.torque })),
   },
   thinCylinderPrincipal: {
     run: (a) => {
@@ -118,9 +117,7 @@ export const MECHANICS_SOLVERS: Record<string, SolverDef> = {
     result: { twist: "rad", maxShear: "MPa" },
   },
   solidShaftLimitToYieldTorqueRatio: {
-    run: positional(solidShaftLimitToYieldTorqueRatio, ["R", "tauY"]),
-    args: { R: "mm", tauY: "MPa" },
-    result: { "*": "1" },
+    run: (a, call) => call("torsion.solidShaftLimitToYieldTorqueRatio", { R: a.R, tauY: a.tauY }).value,
   },
   squareVersusCircleShaft: {
     run: objectArg(squareVersusCircleShaft),
@@ -189,14 +186,10 @@ export const MECHANICS_SOLVERS: Record<string, SolverDef> = {
     result: { "*": "1" },
   },
   rectangularCantileverTipStiffness: {
-    run: positional(rectangularCantileverTipStiffness, ["E", "w", "t", "L"]),
-    args: { E: "MPa", w: "mm", t: "mm", L: "mm" },
-    result: { "*": "N/mm" },
+    run: (a, call) => call("beams.rectangularCantileverTipStiffness", { E: a.E, w: a.w, t: a.t, L: a.L }).value,
   },
   microcantileverResonance: {
-    run: objectArg(microcantileverResonance),
-    args: { E: "MPa", density: "kg/m3", L: "mm", b: "mm", h: "mm", effectiveMassFactor: "1", addedMass: "kg" },
-    result: { stiffness: "N/mm", mass: "kg", omega: "rad/s", deltaOmega: "rad/s" },
+    run: (a, call) => call("beams.microcantileverResonance", { E: a.E, density: a.density, L: a.L, b: a.b, h: a.h, effectiveMassFactor: a.effectiveMassFactor, addedMass: a.addedMass }),
   },
   cantileverLoadFromTwoGauges: {
     run: objectArg(cantileverLoadFromTwoGauges),
@@ -212,9 +205,7 @@ export const MECHANICS_SOLVERS: Record<string, SolverDef> = {
     result: { "*": "kg/m3" },
   },
   partMassFromVolume: {
-    run: positional(partMassFromVolume, ["volume", "density"]),
-    args: { volume: "mm3", density: "kg/m3" },
-    result: { "*": "kg" },
+    run: (a, call) => call("basic.partMassFromVolume", { volume: a.volume, density: a.density }).value,
   },
 
   // src/eng/thermalstress.ts
@@ -242,14 +233,10 @@ export const MECHANICS_SOLVERS: Record<string, SolverDef> = {
 
   // src/eng/fracture.ts
   stressIntensityFactor: {
-    run: positional(stressIntensityFactor, ["sigma", "a", "Q"]),
-    args: { sigma: "MPa", a: "mm", Q: "1" },
-    result: { "*": K },
+    run: (a, call) => call("fracture.stressIntensityFactor", { sigma: a.sigma, a: a.a, Q: a.Q }).value,
   },
   fractureStress: {
-    run: positional(fractureStress, ["Kc", "a", "Q"]),
-    args: { Kc: K, a: "mm", Q: "1" },
-    result: { "*": "MPa" },
+    run: (a, call) => call("fracture.fractureStress", { Kc: a.Kc, a: a.a, Q: a.Q }).value,
   },
   plasticZoneAndMinSpecimenSize: {
     run: (a) => ({
