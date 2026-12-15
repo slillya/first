@@ -1,0 +1,80 @@
+{
+  "id": "snapfit-bayer-pc",
+  "topic": "I.C",
+  "source": {
+    "id": "original",
+    "title": "Cantilever snap-fit worked example (polycarbonate, tapered arm)",
+    "url": "none",
+    "license": "original",
+    "locator": "Worked example, snap-fit joints for plastics design guide"
+  },
+  "statement": "A polycarbonate snap-fit arm is 19 mm long and 9.5 mm wide, with thickness tapering to half at the tip. The hook must deflect 2.4 mm at a strain of 2 percent, using a secant modulus of 1815 MPa. Friction is 0.6 and the lead-in face is at 30 degrees. Find the root thickness, the deflection force at the tip and the push-on force.",
+  "givens": {
+    "L": {
+      "value": 19,
+      "unit": "mm"
+    },
+    "b": {
+      "value": 9.5,
+      "unit": "mm"
+    },
+    "y": {
+      "value": 2.4,
+      "unit": "mm"
+    },
+    "eps": {
+      "value": 0.02,
+      "unit": "1"
+    },
+    "E": {
+      "value": 1815,
+      "unit": "MPa"
+    },
+    "mu": {
+      "value": 0.6,
+      "unit": "1"
+    },
+    "lead": {
+      "value": 30,
+      "unit": "deg"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "root thickness",
+      "unit": "mm",
+      "answer": 3.28,
+      "tolerance": 0.01
+    },
+    {
+      "quantity": "deflection force",
+      "unit": "N",
+      "answer": 32.5,
+      "tolerance": 0.01
+    },
+    {
+      "quantity": "push-on force",
+      "unit": "N",
+      "answer": 58.5,
+      "tolerance": 0.01
+    }
+  ],
+  "solver": {
+    "fn": "snapfitDesign",
+    "args": {
+      "L": "L",
+      "b": "b",
+      "y": "y",
+      "eps": "eps",
+      "E": "E",
+      "mu": "mu",
+      "leadAngleDeg": "lead",
+      "section": "taper-thickness"
+    },
+    "pick": {
+      "root thickness": "t",
+      "deflection force": "P",
+      "push-on force": "W"
+    }
+  }
+}

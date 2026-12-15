@@ -1,0 +1,59 @@
+{
+  "id": "fit-25-h7-k6-transition",
+  "topic": "VI.B",
+  "source": {
+    "id": "original",
+    "title": "ISO 286 limits and fits, reference values from the design plan",
+    "url": "none",
+    "license": "original",
+    "locator": "ISO 286 fit 25 H7/k6"
+  },
+  "statement": "A 25 mm hole and shaft are made to H7/k6. This is a transition fit. Find the largest clearance and the largest interference.",
+  "givens": {
+    "size": {
+      "value": 25,
+      "unit": "mm"
+    },
+    "holeClass": {
+      "value": "H7",
+      "unit": "1"
+    },
+    "shaftClass": {
+      "value": "k6",
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "max clearance",
+      "unit": "um",
+      "answer": 19,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "max interference",
+      "unit": "um",
+      "answer": 15,
+      "tolerance": 0.02
+    }
+  ],
+  "solver": {
+    "fn": "fit",
+    "args": {
+      "size": "size",
+      "holeCls": "holeClass",
+      "shaftCls": "shaftClass"
+    },
+    "pick": {
+      "max clearance": {
+        "path": "maxClearance",
+        "unit": "um"
+      },
+      "max interference": {
+        "path": "maxInterference",
+        "unit": "um"
+      }
+    }
+  },
+  "notes": "Hand check from the plan values: hole 0 to +21 um, shaft +2 to +15 um, so max clearance 21-2 = 19 um and max interference 15-0 = 15 um."
+}

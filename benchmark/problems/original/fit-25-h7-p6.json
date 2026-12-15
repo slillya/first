@@ -1,0 +1,58 @@
+{
+  "id": "fit-25-h7-p6",
+  "topic": "VI.B",
+  "source": {
+    "id": "original",
+    "title": "ISO 286 limits and fits, reference values from the design plan",
+    "url": "none",
+    "license": "original",
+    "locator": "ISO 286 fit 25 H7/p6"
+  },
+  "statement": "A hole and a shaft of nominal size 25 mm are made to the 25 H7/p6 hole-basis fit. Find the smallest and largest interference.",
+  "givens": {
+    "size": {
+      "value": 25,
+      "unit": "mm"
+    },
+    "holeClass": {
+      "value": "H7",
+      "unit": "1"
+    },
+    "shaftClass": {
+      "value": "p6",
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "min interference",
+      "unit": "um",
+      "answer": 1,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "max interference",
+      "unit": "um",
+      "answer": 35,
+      "tolerance": 0.02
+    }
+  ],
+  "solver": {
+    "fn": "fit",
+    "args": {
+      "size": "size",
+      "holeCls": "holeClass",
+      "shaftCls": "shaftClass"
+    },
+    "pick": {
+      "min interference": {
+        "path": "minInterference",
+        "unit": "um"
+      },
+      "max interference": {
+        "path": "maxInterference",
+        "unit": "um"
+      }
+    }
+  }
+}

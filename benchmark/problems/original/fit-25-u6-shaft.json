@@ -1,0 +1,58 @@
+{
+  "id": "fit-25-u6-shaft",
+  "topic": "VI.B",
+  "source": {
+    "id": "original",
+    "title": "ISO 286 limits and fits, reference values from the design plan",
+    "url": "none",
+    "license": "original",
+    "locator": "ISO 286 shaft 25 u6"
+  },
+  "statement": "Give the upper and lower deviations of a 25 mm shaft made to tolerance class u6.",
+  "givens": {
+    "size": {
+      "value": 25,
+      "unit": "mm"
+    },
+    "letter": {
+      "value": "u",
+      "unit": "1"
+    },
+    "grade": {
+      "value": 6,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "upper deviation",
+      "unit": "um",
+      "answer": 61,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "lower deviation",
+      "unit": "um",
+      "answer": 48,
+      "tolerance": 0.02
+    }
+  ],
+  "solver": {
+    "fn": "shaftDeviations",
+    "args": {
+      "letter": "letter",
+      "grade": "grade",
+      "size": "size"
+    },
+    "pick": {
+      "upper deviation": {
+        "path": "upper",
+        "unit": "um"
+      },
+      "lower deviation": {
+        "path": "lower",
+        "unit": "um"
+      }
+    }
+  }
+}

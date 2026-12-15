@@ -1,0 +1,58 @@
+{
+  "id": "fit-10-h8-f7",
+  "topic": "VI.B",
+  "source": {
+    "id": "original",
+    "title": "ISO 286 limits and fits, reference values from the design plan",
+    "url": "none",
+    "license": "original",
+    "locator": "ISO 286 fit 10 H8/f7"
+  },
+  "statement": "A hole and a shaft of nominal size 10 mm are made to the 10 H8/f7 hole-basis fit. Find the smallest and largest clearance between them.",
+  "givens": {
+    "size": {
+      "value": 10,
+      "unit": "mm"
+    },
+    "holeClass": {
+      "value": "H8",
+      "unit": "1"
+    },
+    "shaftClass": {
+      "value": "f7",
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "min clearance",
+      "unit": "um",
+      "answer": 13,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "max clearance",
+      "unit": "um",
+      "answer": 50,
+      "tolerance": 0.02
+    }
+  ],
+  "solver": {
+    "fn": "fit",
+    "args": {
+      "size": "size",
+      "holeCls": "holeClass",
+      "shaftCls": "shaftClass"
+    },
+    "pick": {
+      "min clearance": {
+        "path": "minClearance",
+        "unit": "um"
+      },
+      "max clearance": {
+        "path": "maxClearance",
+        "unit": "um"
+      }
+    }
+  }
+}

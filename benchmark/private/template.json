@@ -1,0 +1,18 @@
+{
+  "id": "private-example-1",
+  "topic": "II.A",
+  "source": {
+    "id": "private-example",
+    "title": "Title, edition and author of the book you own",
+    "url": "none",
+    "license": "private",
+    "locator": "Chapter 2, problem 7"
+  },
+  "statement": "A round steel rod carries a tensile load. Find the stress.",
+  "givens": {
+    "force": { "value": 10, "unit": "kN" },
+    "diameter": { "value": 20, "unit": "mm" }
+  },
+  "asks": [{ "quantity": "stress", "unit": "MPa", "answer": 31.8, "tolerance": 0.02 }],
+  "notes": "Optional. Remove the solver block until src/eng has a function for it."
+}

@@ -1,0 +1,83 @@
+{
+  "title": "NCEES PE Mechanical: Machine Design and Materials",
+  "effective": "2025-10",
+  "totalQuestions": 80,
+  "sections": [
+    {
+      "id": "I",
+      "name": "Basic Engineering Practice",
+      "questions": [11, 17],
+      "subtopics": [
+        { "id": "I.A", "name": "Terms and drawings" },
+        { "id": "I.B", "name": "Project management and economics" },
+        { "id": "I.C", "name": "Design methodology" },
+        { "id": "I.D", "name": "Physical properties of materials" }
+      ]
+    },
+    {
+      "id": "II",
+      "name": "Mechanics of Materials",
+      "questions": [17, 26],
+      "subtopics": [
+        { "id": "II.A", "name": "Axial" },
+        { "id": "II.B", "name": "Shear and transverse" },
+        { "id": "II.C", "name": "Bending" },
+        { "id": "II.D", "name": "Buckling" },
+        { "id": "II.E", "name": "Torsion" },
+        { "id": "II.F", "name": "Combined loading" },
+        { "id": "II.G", "name": "Static failure" },
+        { "id": "II.H", "name": "Fatigue failure" },
+        { "id": "II.I", "name": "Thermal and interference stresses" }
+      ]
+    },
+    {
+      "id": "III",
+      "name": "Mechanical Attachments",
+      "questions": [9, 14],
+      "subtopics": [
+        { "id": "III.A", "name": "Bonds (welds, brazing, adhesives)" },
+        { "id": "III.B", "name": "Non-threaded fasteners (lugs, pins, rivets, retaining rings)" },
+        { "id": "III.C", "name": "Threaded fasteners" }
+      ]
+    },
+    {
+      "id": "IV",
+      "name": "Power Transmission",
+      "questions": [9, 14],
+      "subtopics": [
+        { "id": "IV.A", "name": "Gears and gear trains" },
+        { "id": "IV.B", "name": "Bearings" },
+        { "id": "IV.C", "name": "Belts, chains, clutches, brakes, power screws" },
+        { "id": "IV.D", "name": "Shafts and keys" },
+        { "id": "IV.E", "name": "Motors and engines" }
+      ]
+    },
+    {
+      "id": "V",
+      "name": "Mechanical Components and Assemblies",
+      "questions": [16, 24],
+      "subtopics": [
+        { "id": "V.A", "name": "Pressure vessels and piping" },
+        { "id": "V.B", "name": "Hydraulic and pneumatic" },
+        { "id": "V.C", "name": "Beams, trusses, frames" },
+        { "id": "V.D", "name": "Springs" },
+        { "id": "V.E", "name": "Vibration" },
+        { "id": "V.F", "name": "Machines and mechanisms" },
+        { "id": "V.G", "name": "Mechatronics" }
+      ]
+    },
+    {
+      "id": "VI",
+      "name": "Supportive Knowledge",
+      "questions": [8, 12],
+      "subtopics": [
+        { "id": "VI.A", "name": "Manufacturing methods" },
+        { "id": "VI.B", "name": "Fits and tolerances" },
+        { "id": "VI.C", "name": "Codes and standards" },
+        { "id": "VI.D", "name": "Computational methods" },
+        { "id": "VI.E", "name": "Instrumentation and quality" },
+        { "id": "VI.F", "name": "Chemical processes" }
+      ]
+    }
+  ]
+}

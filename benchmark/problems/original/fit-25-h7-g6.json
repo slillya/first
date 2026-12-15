@@ -1,0 +1,58 @@
+{
+  "id": "fit-25-h7-g6",
+  "topic": "VI.B",
+  "source": {
+    "id": "original",
+    "title": "ISO 286 limits and fits, reference values from the design plan",
+    "url": "none",
+    "license": "original",
+    "locator": "ISO 286 fit 25 H7/g6"
+  },
+  "statement": "A hole and a shaft of nominal size 25 mm are made to the 25 H7/g6 hole-basis fit. Find the smallest and largest clearance between them.",
+  "givens": {
+    "size": {
+      "value": 25,
+      "unit": "mm"
+    },
+    "holeClass": {
+      "value": "H7",
+      "unit": "1"
+    },
+    "shaftClass": {
+      "value": "g6",
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "min clearance",
+      "unit": "um",
+      "answer": 7,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "max clearance",
+      "unit": "um",
+      "answer": 41,
+      "tolerance": 0.02
+    }
+  ],
+  "solver": {
+    "fn": "fit",
+    "args": {
+      "size": "size",
+      "holeCls": "holeClass",
+      "shaftCls": "shaftClass"
+    },
+    "pick": {
+      "min clearance": {
+        "path": "minClearance",
+        "unit": "um"
+      },
+      "max clearance": {
+        "path": "maxClearance",
+        "unit": "um"
+      }
+    }
+  }
+}

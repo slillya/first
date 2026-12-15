@@ -1,0 +1,47 @@
+{
+  "id": "snapfit-abs-min-length",
+  "topic": "I.C",
+  "source": {
+    "id": "original",
+    "title": "Cantilever snap-fit, constant section",
+    "url": "none",
+    "license": "original",
+    "locator": "Hand calculation, constant-section cantilever"
+  },
+  "statement": "An ABS tab has a root thickness of 1.5 mm and a hook that needs a 1.2 mm deflection. The allowed strain for repeated use is 1.1 percent. What is the shortest arm length that keeps the strain within that limit, treating the root as rigid?",
+  "givens": {
+    "t": {
+      "value": 1.5,
+      "unit": "mm"
+    },
+    "y": {
+      "value": 1.2,
+      "unit": "mm"
+    },
+    "eps": {
+      "value": 0.011,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "min length",
+      "unit": "mm",
+      "answer": 15.67,
+      "tolerance": 0.02
+    }
+  ],
+  "solver": {
+    "fn": "minLengthForStrain",
+    "args": {
+      "eps": "eps",
+      "t": "t",
+      "y": "y",
+      "section": "constant"
+    },
+    "pick": {
+      "min length": ""
+    }
+  },
+  "notes": "Hand check: L = sqrt(t*y/((2/3)*eps)) = sqrt(1.8/0.007333) = sqrt(245.45) = 15.67 mm."
+}

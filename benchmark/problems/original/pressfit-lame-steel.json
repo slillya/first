@@ -1,0 +1,65 @@
+{
+  "id": "pressfit-lame-steel",
+  "topic": "II.I",
+  "source": {
+    "id": "original",
+    "title": "Press fit, thick-walled cylinder theory",
+    "url": "none",
+    "license": "original",
+    "locator": "Thick-walled cylinder interference, hand calculation"
+  },
+  "statement": "A solid steel shaft of 50 mm diameter is pressed into a steel hub of 100 mm outside diameter with a diametral interference of 0.05 mm. Both parts are steel with a modulus of 207000 MPa and a Poisson ratio of 0.3. Find the contact pressure and the hoop stress at the hub bore.",
+  "givens": {
+    "d": {
+      "value": 50,
+      "unit": "mm"
+    },
+    "dOuter": {
+      "value": 100,
+      "unit": "mm"
+    },
+    "delta": {
+      "value": 0.05,
+      "unit": "mm"
+    },
+    "E": {
+      "value": 207000,
+      "unit": "MPa"
+    },
+    "nu": {
+      "value": 0.3,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "contact pressure",
+      "unit": "MPa",
+      "answer": 77.6,
+      "tolerance": 0.005
+    },
+    {
+      "quantity": "hub bore hoop stress",
+      "unit": "MPa",
+      "answer": 129.3,
+      "tolerance": 0.01
+    }
+  ],
+  "solver": {
+    "fn": "pressFit",
+    "args": {
+      "d": "d",
+      "dOuter": "dOuter",
+      "delta": "delta",
+      "Eo": "E",
+      "vo": "nu",
+      "Ei": "E",
+      "vi": "nu"
+    },
+    "pick": {
+      "contact pressure": "p",
+      "hub bore hoop stress": "hubHoop"
+    }
+  },
+  "notes": "Hoop at the bore = p*(do^2+d^2)/(do^2-d^2) = p*12500/7500 = 1.667*77.6 = 129.3 MPa."
+}

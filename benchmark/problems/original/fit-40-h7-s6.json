@@ -1,0 +1,58 @@
+{
+  "id": "fit-40-h7-s6",
+  "topic": "VI.B",
+  "source": {
+    "id": "original",
+    "title": "ISO 286 limits and fits, reference values from the design plan",
+    "url": "none",
+    "license": "original",
+    "locator": "ISO 286 fit 40 H7/s6"
+  },
+  "statement": "A hole and a shaft of nominal size 40 mm are made to the 40 H7/s6 hole-basis fit. Find the smallest and largest interference.",
+  "givens": {
+    "size": {
+      "value": 40,
+      "unit": "mm"
+    },
+    "holeClass": {
+      "value": "H7",
+      "unit": "1"
+    },
+    "shaftClass": {
+      "value": "s6",
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "min interference",
+      "unit": "um",
+      "answer": 18,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "max interference",
+      "unit": "um",
+      "answer": 59,
+      "tolerance": 0.02
+    }
+  ],
+  "solver": {
+    "fn": "fit",
+    "args": {
+      "size": "size",
+      "holeCls": "holeClass",
+      "shaftCls": "shaftClass"
+    },
+    "pick": {
+      "min interference": {
+        "path": "minInterference",
+        "unit": "um"
+      },
+      "max interference": {
+        "path": "maxInterference",
+        "unit": "um"
+      }
+    }
+  }
+}

@@ -1,0 +1,173 @@
+// Unit conversion for the benchmark bank. Every given and answer carries an
+// explicit unit; solvers receive the canonical unit of its dimension. The
+// canonical system is the one src/eng already uses: mm, N, MPa, N.mm, degrees,
+// force per length (spring rate, distributed load) is "stiffness". Also W, rad/s, degC, kg, s.
+
+export type Dimension =
+  | "length" | "area" | "volume" | "inertia4" | "force" | "stress" | "moment" | "power" | "angle"
+  | "angularSpeed" | "temperature" | "mass" | "time" | "dimensionless" | "stiffness" | "torsionalStiffness"
+  | "density" | "frequency" | "velocity" | "acceleration" | "energy" | "cte";
+
+interface UnitDef {
+  dim: Dimension;
+  /** canonical = value * factor + offset */
+  factor: number;
+  offset?: number;
+}
+
+export const CANONICAL: Record<Dimension, string> = {
+  length: "mm", area: "mm2", volume: "mm3", inertia4: "mm4", force: "N", stress: "MPa", moment: "N.mm",
+  power: "W", angle: "deg", angularSpeed: "rad/s", temperature: "degC", mass: "kg", time: "s",
+  dimensionless: "1", stiffness: "N/mm", torsionalStiffness: "N.mm/rad", density: "kg/m3", frequency: "Hz",
+  velocity: "mm/s", acceleration: "mm/s2", energy: "N.mm", cte: "1/K",
+};
+
+const IN = 25.4, FT = 304.8, LBF = 4.4482216152605, KIP = 1000 * LBF, PSI = 0.0068947572931683613;
+const HP = 745.69987158227022; // mechanical horsepower, W
+const LBM = 0.45359237;
+
+const U: Record<string, UnitDef> = {};
+const add = (names: string[], dim: Dimension, factor: number, offset = 0) => {
+  for (const n of names) U[n] = { dim, factor, offset };
+};
+
+add(["mm"], "length", 1);
+add(["um", "micron"], "length", 1e-3);
+add(["cm"], "length", 10);
+add(["m"], "length", 1000);
+add(["km"], "length", 1e6);
+add(["in"], "length", IN);
+add(["ft"], "length", FT);
+add(["mil"], "length", IN / 1000);
+
+add(["mm2"], "area", 1);
+add(["cm2"], "area", 100);
+add(["m2"], "area", 1e6);
+add(["in2"], "area", IN * IN);
+add(["ft2"], "area", FT * FT);
+add(["mm3"], "volume", 1);
+add(["cm3"], "volume", 1000);
+add(["m3"], "volume", 1e9);
+add(["in3"], "volume", IN ** 3);
+add(["mm4"], "inertia4", 1);
+add(["cm4"], "inertia4", 1e4);
+add(["m4"], "inertia4", 1e12);
+add(["in4"], "inertia4", IN ** 4);
+
+add(["N"], "force", 1);
+add(["kN"], "force", 1e3);
+add(["MN"], "force", 1e6);
+add(["lbf"], "force", LBF);
+add(["kip", "kips"], "force", KIP);
+
+add(["Pa"], "stress", 1e-6);
+add(["kPa"], "stress", 1e-3);
+add(["MPa", "N/mm2"], "stress", 1);
+add(["GPa"], "stress", 1e3);
+add(["psi"], "stress", PSI);
+add(["ksi"], "stress", PSI * 1000);
+add(["Msi"], "stress", PSI * 1e6);
+
+add(["N.mm"], "moment", 1);
+add(["N.m"], "moment", 1e3);
+add(["kN.m"], "moment", 1e6);
+add(["kN.mm"], "moment", 1e3);
+add(["lbf.in"], "moment", LBF * IN);
+add(["lbf.ft"], "moment", LBF * FT);
+add(["kip.in"], "moment", KIP * IN);
+add(["kip.ft"], "moment", KIP * FT);
+add(["N.mm/rad"], "torsionalStiffness", 1);
+add(["N.m/rad"], "torsionalStiffness", 1e3);
+add(["lbf.in/rad"], "torsionalStiffness", LBF * IN);
+
+add(["J"], "energy", 1e3);
+add(["ft.lbf"], "energy", LBF * FT);
+
+add(["W"], "power", 1);
+add(["kW"], "power", 1e3);
+add(["hp"], "power", HP);
+
+add(["deg"], "angle", 1);
+add(["rad"], "angle", 180 / Math.PI);
+add(["rev"], "angle", 360);
+
+add(["rad/s"], "angularSpeed", 1);
+add(["rpm"], "angularSpeed", (2 * Math.PI) / 60);
+
+add(["degC", "C"], "temperature", 1);
+add(["K"], "temperature", 1, -273.15);
+add(["degF", "F"], "temperature", 5 / 9, -32 * (5 / 9));
+add(["delta_degC", "delta_K"], "temperature", 1);
+add(["delta_degF"], "temperature", 5 / 9);
+
+add(["kg"], "mass", 1);
+add(["g"], "mass", 1e-3);
+add(["tonne"], "mass", 1000);
+add(["lbm"], "mass", LBM);
+add(["slug"], "mass", 14.593902937206);
+
+add(["s"], "time", 1);
+add(["ms"], "time", 1e-3);
+add(["min"], "time", 60);
+add(["hr", "h"], "time", 3600);
+
+add(["1", "-", "strain", "ratio"], "dimensionless", 1);
+add(["%"], "dimensionless", 0.01);
+
+add(["N/mm"], "stiffness", 1);
+add(["N/m"], "stiffness", 1e-3);
+add(["kN/m"], "stiffness", 1);
+add(["lbf/in"], "stiffness", LBF / IN);
+add(["kip/in"], "stiffness", KIP / IN);
+add(["lbf/ft"], "stiffness", LBF / FT);
+add(["kip/ft"], "stiffness", KIP / FT);
+
+add(["kg/m3"], "density", 1);
+add(["g/cm3"], "density", 1000);
+add(["lbm/in3"], "density", LBM / (0.0254 ** 3));
+add(["lbm/ft3"], "density", LBM / (0.3048 ** 3));
+
+add(["Hz"], "frequency", 1);
+add(["mm/s"], "velocity", 1);
+add(["m/s"], "velocity", 1000);
+add(["in/s"], "velocity", IN);
+add(["ft/s"], "velocity", FT);
+add(["ft/min"], "velocity", FT / 60);
+add(["mm/s2"], "acceleration", 1);
+add(["m/s2"], "acceleration", 1000);
+add(["in/s2"], "acceleration", IN);
+add(["ft/s2"], "acceleration", FT);
+
+add(["1/K"], "cte", 1);
+add(["1/degC"], "cte", 1);
+add(["1/degF"], "cte", 9 / 5);
+
+export function unitDimension(unit: string): Dimension {
+  const u = U[unit];
+  if (!u) throw new Error(`unknown unit "${unit}"`);
+  return u.dim;
+}
+
+export function knownUnits(): string[] {
+  return Object.keys(U);
+}
+
+/** Convert a value in `unit` to the canonical unit of its dimension (mm, N, MPa, N.mm, W, rad/s, degC, ...). */
+export function toCanonical(value: number, unit: string): number {
+  const u = U[unit];
+  if (!u) throw new Error(`unknown unit "${unit}"`);
+  return value * u.factor + (u.offset ?? 0);
+}
+
+/** Convert a canonical-unit value back to `unit`. */
+export function fromCanonical(value: number, unit: string): number {
+  const u = U[unit];
+  if (!u) throw new Error(`unknown unit "${unit}"`);
+  return (value - (u.offset ?? 0)) / u.factor;
+}
+
+/** Convert between two units of the same dimension. */
+export function convert(value: number, from: string, to: string): number {
+  if (unitDimension(from) !== unitDimension(to)) throw new Error(`cannot convert ${from} to ${to}: different dimensions`);
+  return fromCanonical(toCanonical(value, from), to);
+}
