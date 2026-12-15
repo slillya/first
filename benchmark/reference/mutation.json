@@ -214,7 +214,7 @@
    }
   },
   "analyzeSnap": {
-   "calledInBenchmark": false,
+   "calledInBenchmark": true,
    "calledInCatalog": true,
    "fields": {
     "C": {
@@ -229,7 +229,8 @@
      "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
-     "up": []
+     "up": [],
+     "weak": "never"
     },
     "P": {
      "catalog": {
@@ -241,9 +242,14 @@
      "down": [],
      "noAnswerDown": [],
      "noAnswerUp": [],
-     "refDown": [],
-     "refUp": [],
-     "up": []
+     "refDown": [
+      "snapfit-bayer-pc"
+     ],
+     "refUp": [
+      "snapfit-bayer-pc"
+     ],
+     "up": [],
+     "weak": "never"
     },
     "Q": {
      "catalog": {
@@ -257,7 +263,22 @@
      "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
-     "up": []
+     "up": [],
+     "weak": "never"
+    },
+    "W": {
+     "catalog": {},
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [
+      "snapfit-bayer-pc"
+     ],
+     "refUp": [
+      "snapfit-bayer-pc"
+     ],
+     "up": [],
+     "weak": "never"
     },
     "maxThickness": {
      "catalog": {
@@ -271,7 +292,8 @@
      "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
-     "up": []
+     "up": [],
+     "weak": "never"
     },
     "minLength": {
      "catalog": {
@@ -285,7 +307,8 @@
      "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
-     "up": []
+     "up": [],
+     "weak": "never"
     },
     "permissibleStrain": {
      "catalog": {
@@ -299,7 +322,8 @@
      "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
-     "up": []
+     "up": [],
+     "weak": "never"
     },
     "retention": {
      "catalog": {
@@ -313,7 +337,8 @@
      "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
-     "up": []
+     "up": [],
+     "weak": "never"
     },
     "strain": {
      "catalog": {
@@ -327,7 +352,8 @@
      "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
-     "up": []
+     "up": [],
+     "weak": "never"
     },
     "strainRatio": {
      "catalog": {
@@ -341,7 +367,8 @@
      "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
-     "up": []
+     "up": [],
+     "weak": "never"
     }
    },
    "module": "snapfit",
@@ -388,9 +415,14 @@
     "down": [],
     "noAnswerDown": [],
     "noAnswerUp": [],
-    "refDown": [],
-    "refUp": [],
-    "up": []
+    "refDown": [
+     "snapfit-bayer-pc"
+    ],
+    "refUp": [
+     "snapfit-bayer-pc"
+    ],
+    "up": [],
+    "weak": "never"
    }
   },
   "archardDepth": {
@@ -2013,7 +2045,7 @@
    }
   },
   "fitFromString": {
-   "calledInBenchmark": false,
+   "calledInBenchmark": true,
    "calledInCatalog": true,
    "fields": {
     "hole": {
@@ -2028,7 +2060,8 @@
      "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
-     "up": []
+     "up": [],
+     "weak": "never"
     },
     "maxClearance": {
      "catalog": {
@@ -2040,9 +2073,20 @@
      "down": [],
      "noAnswerDown": [],
      "noAnswerUp": [],
-     "refDown": [],
-     "refUp": [],
-     "up": []
+     "refDown": [
+      "fit-10-h8-f7",
+      "fit-25-h7-g6",
+      "fit-25-h7-k6-transition",
+      "fit-50-h11-c11"
+     ],
+     "refUp": [
+      "fit-10-h8-f7",
+      "fit-25-h7-g6",
+      "fit-25-h7-k6-transition",
+      "fit-50-h11-c11"
+     ],
+     "up": [],
+     "weak": "never"
     },
     "maxInterference": {
      "catalog": {
@@ -2054,9 +2098,18 @@
      "down": [],
      "noAnswerDown": [],
      "noAnswerUp": [],
-     "refDown": [],
-     "refUp": [],
-     "up": []
+     "refDown": [
+      "fit-25-h7-k6-transition",
+      "fit-25-h7-p6",
+      "fit-40-h7-s6"
+     ],
+     "refUp": [
+      "fit-25-h7-k6-transition",
+      "fit-25-h7-p6",
+      "fit-40-h7-s6"
+     ],
+     "up": [],
+     "weak": "never"
     },
     "minClearance": {
      "catalog": {
@@ -2068,9 +2121,18 @@
      "down": [],
      "noAnswerDown": [],
      "noAnswerUp": [],
-     "refDown": [],
-     "refUp": [],
-     "up": []
+     "refDown": [
+      "fit-10-h8-f7",
+      "fit-25-h7-g6",
+      "fit-50-h11-c11"
+     ],
+     "refUp": [
+      "fit-10-h8-f7",
+      "fit-25-h7-g6",
+      "fit-50-h11-c11"
+     ],
+     "up": [],
+     "weak": "never"
     },
     "minInterference": {
      "catalog": {
@@ -2082,9 +2144,16 @@
      "down": [],
      "noAnswerDown": [],
      "noAnswerUp": [],
-     "refDown": [],
-     "refUp": [],
-     "up": []
+     "refDown": [
+      "fit-25-h7-p6",
+      "fit-40-h7-s6"
+     ],
+     "refUp": [
+      "fit-25-h7-p6",
+      "fit-40-h7-s6"
+     ],
+     "up": [],
+     "weak": "never"
     },
     "shaft": {
      "catalog": {
@@ -2102,7 +2171,8 @@
      "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
-     "up": []
+     "up": [],
+     "weak": "never"
     },
     "size": {
      "catalog": {},
@@ -2111,7 +2181,8 @@
      "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
-     "up": []
+     "up": [],
+     "weak": "never"
     }
    },
    "module": "fits",
@@ -2150,9 +2221,24 @@
     "down": [],
     "noAnswerDown": [],
     "noAnswerUp": [],
-    "refDown": [],
-    "refUp": [],
-    "up": []
+    "refDown": [
+     "fit-10-h8-f7",
+     "fit-25-h7-g6",
+     "fit-25-h7-k6-transition",
+     "fit-25-h7-p6",
+     "fit-40-h7-s6",
+     "fit-50-h11-c11"
+    ],
+    "refUp": [
+     "fit-10-h8-f7",
+     "fit-25-h7-g6",
+     "fit-25-h7-k6-transition",
+     "fit-25-h7-p6",
+     "fit-40-h7-s6",
+     "fit-50-h11-c11"
+    ],
+    "up": [],
+    "weak": "never"
    }
   },
   "fitParisLaw": {
@@ -8063,7 +8149,7 @@
    }
   },
   "strainAtRoot": {
-   "calledInBenchmark": false,
+   "calledInBenchmark": true,
    "calledInCatalog": true,
    "fields": {},
    "module": "snapfit",
@@ -8094,9 +8180,14 @@
     "down": [],
     "noAnswerDown": [],
     "noAnswerUp": [],
-    "refDown": [],
-    "refUp": [],
-    "up": []
+    "refDown": [
+     "snapfit-bayer-pc"
+    ],
+    "refUp": [
+     "snapfit-bayer-pc"
+    ],
+    "up": [],
+    "weak": "never"
    }
   },
   "strainVerdict": {
@@ -9330,7 +9421,7 @@
    }
   }
  },
- "inputsHash": "c14d41f5597bbfc9b1595709cf83a010fa9e9bbc8602f555d4c3344dfd9b2961",
+ "inputsHash": "992b506bf02f1b4aa609096e407b254b45abb5827f6849c020354c6577109cb6",
  "method": {
   "candidates": "every exported function of the modules of src/eng except catalog.ts, catalog/ and index.ts",
   "catalog": "ratio by which a catalog result of the entry's example changes under the mutant, when it changes by more than 1e-9 relative; mixed when its numbers do not all change by one ratio",

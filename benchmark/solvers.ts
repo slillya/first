@@ -27,7 +27,8 @@ const CORE_SOLVERS: Record<string, SolverDef> = {
     result: SNAP_RESULT,
   },
   // src/eng/fits.ts (deviations and clearances in um)
-  fit: { run: positional(eng.fit, ["size", "holeCls", "shaftCls"]), args: { size: "mm" }, result: { "*": "um", size: "mm" } },
+  // a fit given by its two class names is read through fitFromString ("H7/g6" with the size given separately), which calls fit
+  fit: { run: (a) => eng.fitFromString(`${a.holeCls}/${a.shaftCls}`, a.size as number), args: { size: "mm" }, result: { "*": "um", size: "mm" } },
   shaftDeviations: { run: positional(eng.shaftDeviations, ["letter", "grade", "size"]), args: { grade: "1", size: "mm" }, result: { "*": "um" } },
   holeDeviations: { run: positional(eng.holeDeviations, ["letter", "grade", "size"]), args: { grade: "1", size: "mm" }, result: { "*": "um" } },
   IT: { run: positional(eng.IT, ["grade", "size"]), args: { grade: "1", size: "mm" }, result: { "*": "um" } },
@@ -47,10 +48,12 @@ const CORE_SOLVERS: Record<string, SolverDef> = {
   // limit, pick the root thickness, then the deflection force and push-on force.
   snapfitDesign: {
     run: (a) => {
-      const t = eng.thicknessForStrain(a.eps as number, a.y as number, a.L as number, (a.section as eng.Section) ?? "constant");
-      const P = eng.deflectionForce(a.b as number, t, a.E as number, a.eps as number, a.L as number);
-      const W = eng.axialForce(P, a.mu as number, a.leadAngleDeg as number);
-      return { t, P, W };
+      // the thickness from the catalog's thickness function; the forces from the catalog's snap-fit analysis (which computes the strain
+      // with strainAtRoot, the deflection force with deflectionForce and the push-on force with axialForce): no formula is typed here
+      const section = (a.section as eng.Section) ?? "constant";
+      const t = eng.thicknessForStrain(a.eps as number, a.y as number, a.L as number, section);
+      const r = eng.analyzeSnap({ L: a.L as number, b: a.b as number, t, y: a.y as number, E: a.E as number, mu: a.mu as number, section, leadAngleDeg: a.leadAngleDeg as number });
+      return { t, P: r.P, W: r.W };
     },
     args: { L: "mm", b: "mm", y: "mm", eps: "1", E: "MPa", mu: "1", leadAngleDeg: "deg" },
     result: { t: "mm", P: "N", W: "N" },
