@@ -36,6 +36,8 @@ It works in two directions (section 3). **Understand**: take a model, drawing, s
 
 Each milestone leaves something usable. M2, M3 and M4 run in parallel once M1 is in place.
 
+State on 2026-12-15: 627 automated tests pass. The exam benchmark runs 68 problems: 65 pass, none fail, and three published keys are recorded as wrong with the arithmetic. The process catalog has 79 entries, none yet verified against a source. Collectors, ingestion and the fast bundle are built and tested on fixtures; the real crawl has not been run.
+
 ## 2. Ground rules
 
 1. **Tools compute, the model reasons.** Any number in an answer was produced by a tested function or solver and carries its units, inputs and source.
@@ -351,7 +353,19 @@ A pack of templates and checklists built from public sources (the NASA systems e
 
 ### 9.5 Speed
 
-One file is read by the app, not documents: quantised vectors, a flat index file, precomputed statistics and a read-only reader (package 24). The acceptance test is measured lookup, full-text and vector timings on at least 200,000 passages.
+One file is read by the app, not documents: quantised vectors, a flat index file, precomputed statistics and a read-only reader (package 24).
+
+Measured on 200,000 synthetic passages (medians from the builder's run; single-threaded JavaScript, file cache warm):
+
+| Query | Median |
+|---|---|
+| Rule lookup by feature and process | under 0.01 ms |
+| Statistics lookup | 0.02 ms |
+| Full-text search | 3.4 ms |
+| Vector search with the index | 8.7 ms (90 ms by brute force) |
+| Combined text and vector search | 12.6 ms |
+
+The files were 150 MB of database and a 75 MB index. Real text and real embeddings are less tidy than the synthetic set, so these are measured again on the first real bundle. Building the index is the slow step (about 50 s at this size) and grows with passages times clusters; at several million passages it moves to compiled code.
 
 ## 10. Codes and the compliance radar
 
