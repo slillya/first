@@ -2,7 +2,7 @@
 // mm^3/min, N, N/mm^2, kW, N.m, kPa. No material or shop values are held here: every one is an argument.
 // Grade of everything in this file: V1 (self-consistent), checked against hand-derived values only.
 import {
-  chipThinningNeglectedTerm, cuttingPower, feedPerToothForChipThickness, feedRate, maxChipThickness, meanChipThickness, millingCut, removalRate, specificCuttingForce, speedForSurfaceSpeed,
+  chipFormulaAccuracyText, chipThinningNeglectedTerm, cuttingPower, feedPerToothForChipThickness, feedRate, maxChipThickness, meanChipThickness, millingCut, removalRate, specificCuttingForce, speedForSurfaceSpeed,
   peakToothForce, spindlePowerAvailable, spindlePowerNeeded, spindleTorque, cuttingSpeed, tangentialForce, toolDeflection, vacuumLiftingHoldDown, vacuumSlidingHoldDown,
 } from "../cutting";
 import { num, options, record, res, scalar, type CalcDef } from "./types";
@@ -63,7 +63,7 @@ export const MANUFACTURING_CALCS: CalcDef[] = [
     id: "cutting.maxChipThickness",
     title: "Largest chip thickness (chip thinning)",
     summary:
-      "h = fz when the radial engagement ae is at least half the diameter D, otherwise h = 2 fz sqrt((ae/D)(1 - ae/D)): a narrow cut makes thinner chips than the feed per tooth. Assumes the cut lies against one side of the cutter (for a cut centred on the cutter the largest chip is fz at any width) and circular tooth paths: `neglected` is the first neglected term, (fz/D) cos^2(phi)/sin(phi); refused above 0.25 (the formula overstates the chip there). Against exact tooth paths (tested, 1 to 3 flutes): in up milling the true largest chip is smaller, by up to 3 x neglected (where neglected >= 0.02); in climb milling smaller by up to 1 x neglected, or larger by at most 2.2%. ae above D is refused.",
+      "h = fz when the radial engagement ae is at least half the diameter D, otherwise h = 2 fz sqrt((ae/D)(1 - ae/D)): a narrow cut makes thinner chips than fz. The cut lies against one side of the cutter; circular tooth paths: `neglected` is the first neglected term, (fz/D) cos^2(phi)/sin(phi); refused above 0.25, and where fz is more than D/10 (z fz up to D/5 is tested: two flutes at the largest feed; with more flutes check z fz). " + chipFormulaAccuracyText() + ". ae above D is refused.",
     domain: "cutting",
     args: { fz: num("mm", "Feed per tooth"), ae: num("mm", "Radial engagement (width of cut)"), D: num("mm", "Tool diameter") },
     results: { value: res("mm", "Largest chip thickness"), neglected: res("1", "First neglected term of the formula, relative to the chip thickness (refused above 0.25)") },
@@ -78,7 +78,7 @@ export const MANUFACTURING_CALCS: CalcDef[] = [
     id: "cutting.feedPerToothForChipThickness",
     title: "Feed per tooth that keeps a wanted chip thickness (chip thinning compensation)",
     summary:
-      "fz = h when ae >= D/2, otherwise fz = h / (2 sqrt((ae/D)(1 - ae/D))): the feed per tooth that gives the wanted largest chip thickness h at radial engagement ae; the inverse of the largest chip thickness. Assumes the cut lies against one side of the cutter (for a cut centred on the cutter the largest chip is fz at any width) and circular tooth paths: `neglected` is the first neglected term at that feed; above 0.25 the call is refused (the formula overstates the chip there). Against exact tooth paths the true largest chip is smaller than the formula's, in up milling by up to 3 x neglected (where neglected >= 0.02), in climb milling by up to 1 x neglected (or larger by at most 2.2%).",
+      "fz = h when ae >= D/2, otherwise fz = h / (2 sqrt((ae/D)(1 - ae/D))): the feed per tooth that gives the wanted largest chip thickness h at ae; the inverse of the largest chip thickness. The cut lies against one side of the cutter; circular tooth paths: `neglected` is the first neglected term at that feed; refused above 0.25, and where fz is more than D/10 (z fz up to D/5 is tested: two flutes at the largest feed; with more flutes check z fz). " + chipFormulaAccuracyText() + ".",
     domain: "cutting",
     args: { h: num("mm", "Wanted largest chip thickness"), ae: num("mm", "Radial engagement (width of cut)"), D: num("mm", "Tool diameter") },
     results: { value: res("mm", "Feed per tooth"), neglected: res("1", "First neglected term of the chip formula at this feed per tooth, relative to the chip thickness (refused above 0.25)") },
@@ -302,7 +302,7 @@ export const MANUFACTURING_CALCS: CalcDef[] = [
     id: "cutting.peakToothForce",
     title: "Peak force on one tooth (tool bending, hold-down)",
     summary:
-      "One tooth with a straight edge engaged over the whole axial depth (bound for a helical tool), the cut against one side of the cutter. Tangential = kc ap h_max (largest chip); radial = forceRatio x tangential; resultantBound, axialBound = per-tooth value x whole teeth in the cut. axial = tangential tan(helix) (upper estimate). Without runout the teeth share the feed equally. runoutMm (total indicated runout at the cutting diameter) adds to the chip in full, capped at the whole feed per revolution on one tooth; the nominal diameter is the least prominent tooth's, so it cuts ae + runout deep; worst order; no effect with one flute. An estimate: not yet confirmed against a measured spindle load.",
+      "One tooth, straight edge engaged over the whole axial depth (bound for a helical tool), cut against one side of the cutter. Tangential = kc ap h_max; radial = forceRatio x tangential; resultantBound, axialBound = per-tooth value x whole teeth in the cut; axial = tangential tan(helix) (upper). Refused where z fz is more than D/5 (path far from a circle). runoutMm = largest minus smallest tooth radius, as a dial on the cutting edges shows; D, ae are the least prominent tooth's; chip adds in full, capped at z fz; worst order. One flute or equal teeth: no effect (the tool cuts oversize; D, ae are what it really sweeps and cuts). An estimate: not yet confirmed against a measured spindle load.",
     domain: "cutting",
     args: {
       fz: num("mm", "Feed per tooth"), ae: num("mm", "Radial engagement (width of cut), at most D"), D: num("mm", "Tool diameter"), ap: num("mm", "Axial engagement (depth of cut)"),
@@ -310,7 +310,7 @@ export const MANUFACTURING_CALCS: CalcDef[] = [
       kc1: num("N/mm2", "Specific cutting force at a chip thickness of 1 mm (with mc); taken at the largest chip", { optional: true }), mc: num("1", "Chip-thickness exponent (with kc1)", { optional: true }),
       forceRatio: num("1", "Radial force over tangential force on a tooth, at least 0 (cutting data, required)"),
       helixDeg: num("deg", "Helix angle of the flutes, 0 to 60 (the shop profile's limit); gives the axial force", { optional: true }),
-      runoutMm: num("mm", "Total indicated runout of the cutting edges (the dial reading), at least 0; the nominal diameter and ae are those of the least prominent tooth; the largest chip of the most prominent tooth (cutting ae + runout deep) is min(fz s + runout, z fz s'), s and s' the thinning factors at (ae, D) and (ae + runout, D + 2 runout)", { optional: true }),
+      runoutMm: num("mm", "Runout: the difference between the largest and the smallest tooth radius, as a dial on the cutting edges shows it, at least 0. D and ae are those of the least prominent tooth; the largest chip of the most prominent tooth (cutting ae + runout deep) is min(fz s + runout, z fz s'), s and s' the thinning factors at (ae, D) and (ae + runout, D + 2 runout). With one flute, or with teeth all equally proud, there is no such difference and runout has no effect on the chip; the tool then simply cuts oversize, and D is the diameter it really sweeps and ae the depth it really cuts", { optional: true }),
     },
     results: {
       tangential: res("N", "Tangential force on the tooth at its peak"), radial: res("N", "Radial force on the tooth at its peak"),
@@ -345,7 +345,7 @@ export const MANUFACTURING_CALCS: CalcDef[] = [
     id: "cutting.millingCut",
     title: "One milling cut: speed, feed, chip, power, force, torque and spindle margin",
     summary:
-      "One cut, mean values over a revolution; not a check of tool bending or hold-down (use cutting.peakToothForce for those). Surface speed, feed, largest and mean chip, removal rate, cutting power, spindle power needed, mean tangential force, torque. Give kc, or kc1 with mc (kc taken at the mean chip). With the spindle rating (optional minSpeedRpm, baseSpeedRpm) it gives power available and its ratio to power needed. The largest chip is null (chipFormulaNeglected above 0.25) where its formula has broken down: power, torque and the rest do not use it and are still given. An estimate: not yet confirmed against a measured spindle load.",
+      "One cut, mean values over a revolution; not a check of tool bending or hold-down (use cutting.peakToothForce for those). Surface speed, feed, largest and mean chip, removal rate, cutting power, spindle power needed, mean tangential force, torque. Give kc, or kc1 with mc (kc taken at the mean chip). With the spindle rating (optional minSpeedRpm, baseSpeedRpm) it gives power available and its ratio to power needed. The largest chip is null where its formula is not used: chipFormulaNeglected above 0.25, or z fz above D/5; power, torque and the rest do not use it and are still given. An estimate: not yet confirmed against a measured spindle load.",
     domain: "cutting",
     args: {
       D: num("mm", "Tool diameter"), z: num("count", "Number of flutes"), n: num("rpm", "Spindle speed"), fz: num("mm", "Feed per tooth"),
@@ -360,7 +360,7 @@ export const MANUFACTURING_CALCS: CalcDef[] = [
       baseSpeedRpm: num("rpm", "Base speed of a spindle with constant power above it, below the rated speed (needs the rating); the rated speed is then the top speed", { optional: true }),
     },
     results: {
-      surfaceSpeed: res("m/min", "Surface speed"), feedRate: res("mm/min", "Feed rate"), maxChipThickness: res("mm", "Largest chip thickness (null where the formula has broken down: chipFormulaNeglected above 0.25)"), meanChipThickness: res("mm", "Mean chip thickness"),
+      surfaceSpeed: res("m/min", "Surface speed"), feedRate: res("mm/min", "Feed rate"), maxChipThickness: res("mm", "Largest chip thickness (null where the formula is not used: chipFormulaNeglected above 0.25, or z fz above D/5)"), meanChipThickness: res("mm", "Mean chip thickness"),
       removalRate: res("mm3/min", "Removal rate"), specificCuttingForce: res("N/mm2", "Specific cutting force used"), cuttingPower: res("kW", "Cutting power"),
       spindlePowerNeeded: res("kW", "Spindle power needed"), tangentialForce: res("N", "Mean tangential force: the time mean of all teeth together (cutting power over surface speed), not the force on one tooth while it cuts"), toolTorque: res("N.m", "Torque at the tool (cutting power over speed)"),
       powerAvailable: res("kW", "Power available at the speed, in the sense of the rating (null without the spindle rating)"),

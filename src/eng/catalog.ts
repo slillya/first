@@ -21,6 +21,11 @@ export const EXCLUDED: Record<string, string> = {
   // constants and reviewed data tables
   AVOGADRO: "constant",
   CHIP_FORMULA_NEGLECTED_LIMIT: "constant: the largest neglected term of the chip formula that cutting.maxChipThickness and cutting.feedPerToothForChipThickness accept (0.25)",
+  CHIP_FORMULA_FEED_PER_REV_LIMIT: "constant: the largest feed per revolution over the tool diameter, z fz / D (0.2), at which the chip formula is used (cutting.peakToothForce, cutting.millingCut)",
+  CHIP_FORMULA_FEED_PER_TOOTH_LIMIT: "constant: the same limit for the entries that do not know the flutes, fz / D (0.1: two flutes)",
+  CHIP_FORMULA_TESTED_FLUTES: "constant: the number of flutes (8) over which the stated accuracy of the chip formula was taken",
+  CHIP_FORMULA_ACCURACY: "constant: how far the exact largest chip can lie from the chip formula's, printed in the summaries of the chip entries",
+  chipFormulaAccuracyText: "helper: the sentence of the summaries that prints CHIP_FORMULA_ACCURACY",
   PREFERRED_FITS: "constant: table of preferred fits (use fits.nearestPreferredFit)",
   MATERIALS: "data table (use the material_list and material_get tools)",
   REPEATED_FACTOR: "constant",
@@ -161,6 +166,9 @@ export function suggestCalcIds(id: string, n = 5): string[] {
     .map((x) => x.id);
 }
 
+/** A value with its unit after it; a dimensionless argument (unit "1" or "count") prints the value alone. */
+const withUnit = (v: unknown, unit: string): string => (unit === "1" || unit === "count" ? `${v}` : `${v} ${unit}`);
+
 function checkArg(def: CalcDef, name: string, spec: CalcArg, v: unknown): void {
   const fail = (what: string) => {
     throw new CalcError(`${def.id}: argument "${name}" ${what}.\nArguments:\n${describeArgs(def)}`, "bad-args");
@@ -168,7 +176,7 @@ function checkArg(def: CalcDef, name: string, spec: CalcArg, v: unknown): void {
   switch (spec.kind ?? "number") {
     case "number":
       if (typeof v !== "number" || !Number.isFinite(v)) fail(`must be a finite number in ${spec.unit}`);
-      else if (outside(v, spec)) fail(`= ${v} ${spec.unit} is outside its range: it must be ${describeDomain(spec)}`);
+      else if (outside(v, spec)) fail(`= ${withUnit(v, spec.unit)} is outside its range: it must be ${describeDomain(spec)}`);
       break;
     case "string":
       if (typeof v !== "string") fail("must be a string");
@@ -182,7 +190,7 @@ function checkArg(def: CalcDef, name: string, spec: CalcArg, v: unknown): void {
       else {
         if (spec.minItems !== undefined && v.length < spec.minItems) fail(`has ${v.length} entries; it needs at least ${spec.minItems}`);
         const i = v.findIndex((x) => outside(x as number, spec));
-        if (i >= 0) fail(`entry ${i} = ${v[i]} ${spec.unit} is outside its range: every entry must be ${describeDomain(spec)}`);
+        if (i >= 0) fail(`entry ${i} = ${withUnit(v[i], spec.unit)} is outside its range: every entry must be ${describeDomain(spec)}`);
       }
       break;
     case "object":

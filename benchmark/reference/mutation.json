@@ -1205,6 +1205,22 @@
     "up": []
    }
   },
+  "chipFormulaAccuracyText": {
+   "calledInBenchmark": false,
+   "calledInCatalog": false,
+   "fields": {},
+   "module": "cutting",
+   "shape": "none",
+   "whole": {
+    "catalog": {},
+    "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
   "chipThinningNeglectedTerm": {
    "calledInBenchmark": false,
    "calledInCatalog": true,
@@ -3858,38 +3874,6 @@
      "cutting.maxChipThickness.value": {
       "down": 0.934579439252,
       "up": 1.07
-     },
-     "cutting.millingCut.maxChipThickness": {
-      "down": 0.934579439252,
-      "up": 1.07
-     },
-     "cutting.peakToothForce.axial": {
-      "down": 0.950521985983,
-      "up": 1.05205351875
-     },
-     "cutting.peakToothForce.axialBound": {
-      "down": 0.950521985983,
-      "up": 1.05205351875
-     },
-     "cutting.peakToothForce.chipOfProminentTooth": {
-      "down": 0.934579439252,
-      "up": 1.07
-     },
-     "cutting.peakToothForce.radial": {
-      "down": 0.950521985983,
-      "up": 1.05205351875
-     },
-     "cutting.peakToothForce.resultant": {
-      "down": 0.950521985983,
-      "up": 1.05205351875
-     },
-     "cutting.peakToothForce.resultantBound": {
-      "down": 0.950521985983,
-      "up": 1.05205351875
-     },
-     "cutting.peakToothForce.tangential": {
-      "down": 0.950521985983,
-      "up": 1.05205351875
      }
     },
     "down": [],
@@ -10563,7 +10547,7 @@
    }
   }
  },
- "inputsHash": "7352e54c203f6fbe3d011cc9fd44603358433c50bdfe76c9f95e24058a29f503",
+ "inputsHash": "e750caa9bc0f8f69c0dd50c03b34baae6ead56fe4313fabf8f8e7c1a276843ed",
  "method": {
   "candidates": "every exported function of the modules of src/eng except catalog.ts, catalog/ and index.ts",
   "catalog": "ratio by which a catalog result of the entry's example changes under the mutant, when it changes by more than 1e-9 relative; mixed when its numbers do not all change by one ratio",

@@ -31,6 +31,33 @@ function engagement(ae: number, D: number): number {
 export const CHIP_FORMULA_NEGLECTED_LIMIT = 0.25;
 
 /**
+ * Largest feed per revolution, relative to the tool diameter, at which the chip formula is used: q = z fz / D at most this. The tooth path departs
+ * from a circle in proportion to q (it is pi times the ratio of feed speed to surface speed); the stated accuracy was taken from exact tooth paths for q up to it.
+ */
+export const CHIP_FORMULA_FEED_PER_REV_LIMIT = 0.2;
+/** The same limit for the functions that do not know the flutes: they take two flutes at most, so fz at most this fraction of D (more flutes: the reader checks z fz). */
+export const CHIP_FORMULA_FEED_PER_TOOTH_LIMIT = CHIP_FORMULA_FEED_PER_REV_LIMIT / 2;
+/** Flutes (1 to this) over which the stated accuracy of the chip formula was taken. */
+export const CHIP_FORMULA_TESTED_FLUTES = 8;
+/**
+ * How far the exact (trochoidal) largest chip can lie from the formula's, over the whole accepted domain (1 to CHIP_FORMULA_TESTED_FLUTES flutes, q up
+ * to the limit, ae/D from the thinnest accepted cut to 1): `larger`, the exact chip exceeds the formula's by at most this fraction; `smaller`, it falls
+ * short by at most k x neglected term + y (fractions). Fitted to the worst case of the exact model of tests/cutting.test.ts: the test asserts them at every
+ * grid point, and the summaries of the catalog entries print these same numbers.
+ */
+export const CHIP_FORMULA_ACCURACY = {
+  up: { larger: 0.0035, smaller: { k: 1.8, y: 0.03 } },
+  climb: { larger: 0.03, smaller: { k: 1.2, y: 0 } },
+} as const;
+const percent = (f: number): string => `${Math.round(f * 1e4) / 100}%`;
+/** The sentence of the summaries on the accuracy of the chip formula, printed from CHIP_FORMULA_ACCURACY. */
+export function chipFormulaAccuracyText(): string {
+  const a = CHIP_FORMULA_ACCURACY;
+  const lower = (m: { k: number; y: number }) => `${m.k} x neglected${m.y > 0 ? ` + ${percent(m.y)}` : ""}`;
+  return `Against exact tooth paths (tested: 1 to ${CHIP_FORMULA_TESTED_FLUTES} flutes, z fz up to ${CHIP_FORMULA_FEED_PER_REV_LIMIT} D) the true largest chip is larger by at most ${percent(a.up.larger)} (up milling) or ${percent(a.climb.larger)} (climb), and smaller by at most ${lower(a.up.smaller)} (up) or ${lower(a.climb.smaller)} (climb)`;
+}
+
+/**
  * First term neglected by the largest-chip formula h = fz sin(phi), relative to its value, for the cut against one side of the cutter:
  * (fz / D) cos^2(phi) / sin(phi) at the angle of the largest chip, with sin(phi) = 2 sqrt(x (1 - x)), cos(phi) = 1 - 2x, x = ae/D.
  * Zero when ae >= D/2 (the largest chip is then fz at 90 degrees). Returns a number, never refuses for its size.
@@ -48,6 +75,23 @@ function neglectedTerm(fz: number, x: number, D: number): number {
 /** The chip-thinning factor s of a cut, h = fz s: 1 for ae/D = x >= 1/2, otherwise 2 sqrt(x (1 - x)). */
 function thinningFactor(x: number): number {
   return x >= 0.5 ? 1 : 2 * Math.sqrt(x * (1 - x));
+}
+/** A feed per revolution (z fz, mm) this much (relative) above the limit is a rounding error of the caller's arithmetic and is accepted. */
+const FEED_ROUNDING = 1e-9;
+function feedPerRevAbove(perRev: number, D: number): boolean {
+  return perRev > CHIP_FORMULA_FEED_PER_REV_LIMIT * D * (1 + FEED_ROUNDING);
+}
+function refuseIfFeedPerRevTooLarge(perRev: number, D: number): void {
+  if (feedPerRevAbove(perRev, D))
+    throw new Error(
+      `the feed per revolution z fz = ${perRev} mm is more than a fifth of the tool diameter D = ${D} mm (z fz / D = ${perRev / D}, limit ${CHIP_FORMULA_FEED_PER_REV_LIMIT}): the tooth path is far from a circle, so the chip formula is not tested there`,
+    );
+}
+function refuseIfFeedPerToothTooLarge(fz: number, D: number): void {
+  if (fz > CHIP_FORMULA_FEED_PER_TOOTH_LIMIT * D * (1 + FEED_ROUNDING))
+    throw new Error(
+      `the feed per tooth fz = ${fz} mm is more than a tenth of the tool diameter D = ${D} mm (fz / D = ${fz / D}): with two flutes the feed per revolution is then more than a fifth of the diameter, the tooth path is far from a circle and the chip formula is not tested there`,
+    );
 }
 function refuseIfBroken(fz: number, x: number, D: number): void {
   const t = neglectedTerm(fz, x, D);
@@ -75,21 +119,24 @@ export function feedRate(fz: number, z: number, n: number): number {
 /**
  * Largest chip thickness of a milling cutter: fz when the radial engagement is at least half the diameter,
  * otherwise 2 fz sqrt((ae/D)(1 - ae/D)) (chip thinning). ae is refused above D. The cut lies against one side of the cutter. The call is
- * refused when the first neglected term of the formula (chipThinningNeglectedTerm) exceeds CHIP_FORMULA_NEGLECTED_LIMIT.
+ * refused when the first neglected term of the formula (chipThinningNeglectedTerm) exceeds CHIP_FORMULA_NEGLECTED_LIMIT, and when fz is more than
+ * CHIP_FORMULA_FEED_PER_TOOTH_LIMIT D (the flutes are not known: two at most, so that z fz stays within CHIP_FORMULA_FEED_PER_REV_LIMIT D; with more flutes the reader checks z fz).
  */
 export function maxChipThickness(fz: number, ae: number, D: number): number {
   positive(fz, "feed per tooth fz");
   const x = engagement(ae, D);
   refuseIfBroken(fz, x, D);
+  refuseIfFeedPerToothTooLarge(fz, D);
   return fz * thinningFactor(x);
 }
 
-/** Feed per tooth that keeps a wanted largest chip thickness h at radial engagement ae: the inverse of maxChipThickness (chip thinning compensation); refused where that feed would break the formula (see CHIP_FORMULA_NEGLECTED_LIMIT). */
+/** Feed per tooth that keeps a wanted largest chip thickness h at radial engagement ae: the inverse of maxChipThickness (chip thinning compensation); refused where that feed would break the formula (see CHIP_FORMULA_NEGLECTED_LIMIT) or exceed CHIP_FORMULA_FEED_PER_TOOTH_LIMIT D. */
 export function feedPerToothForChipThickness(h: number, ae: number, D: number): number {
   positive(h, "wanted chip thickness h");
   const x = engagement(ae, D);
   const fz = x >= 0.5 ? h : h / (2 * Math.sqrt(x * (1 - x)));
   refuseIfBroken(fz, x, D);
+  refuseIfFeedPerToothTooLarge(fz, D);
   return fz;
 }
 
@@ -256,7 +303,8 @@ function checkForceGiven(a: { kc?: number; kc1?: number; mc?: number }): boolean
 }
 
 /**
- * One cut, from the functions above. With kc1 and mc the specific cutting force is taken at the mean chip thickness
+ * One cut, from the functions above (the largest chip is null where the chip formula is not used: neglected term above CHIP_FORMULA_NEGLECTED_LIMIT or z fz above
+ * CHIP_FORMULA_FEED_PER_REV_LIMIT D; the rest does not use it). With kc1 and mc the specific cutting force is taken at the mean chip thickness
  * (the usual convention of a force law written in the mean chip thickness). Power available and its ratio to the power
  * needed are null when the spindle rating is not given. Holds no formula of its own.
  */
@@ -273,7 +321,8 @@ export function millingCut(a: MillingCutInput): {
   const vf = feedRate(a.fz, a.z, a.n);
   // the power, removal rate, mean chip and torque do not use the largest chip: a cut where its formula has broken down still gets them, with a null largest chip
   const neglected = chipThinningNeglectedTerm(a.fz, ae, a.D);
-  const hMax = neglected > CHIP_FORMULA_NEGLECTED_LIMIT ? null : maxChipThickness(a.fz, ae, a.D);
+  // the largest chip is null where the formula is not used: the neglected term above its limit, or the feed per revolution above CHIP_FORMULA_FEED_PER_REV_LIMIT D
+  const hMax = neglected > CHIP_FORMULA_NEGLECTED_LIMIT || feedPerRevAbove(a.z * a.fz, a.D) ? null : a.fz * thinningFactor(engagement(ae, a.D));
   const hMean = meanChipThickness(a.fz, ae, a.D);
   const Q = removalRate(ae, a.ap, vf);
   const kc = hasKc ? positive(a.kc as number, "specific cutting force kc") : specificCuttingForce(a.kc1 as number, a.mc as number, hMean);
@@ -308,7 +357,11 @@ export interface PeakToothForceInput {
   forceRatio: number;
   /** Helix angle of the flutes, degrees, 0 <= helix < 90; gives the axial force. */
   helixDeg?: number;
-  /** Total indicated runout of the cutting edges, mm (the dial reading), at least 0: the most prominent tooth takes min(fz + runout, z fz). */
+  /**
+   * Runout, mm, at least 0: the difference between the largest and the smallest tooth radius, as a dial on the cutting edges shows it. D and ae are those of
+   * the least prominent tooth. With one flute, or with teeth all equally proud, there is no such difference and runout has no effect on the chip: the tool
+   * then simply cuts oversize, and D is the diameter it really sweeps and ae the depth it really cuts. The most prominent tooth takes min(fz s + runout, z fz s').
+   */
   runoutMm?: number;
 }
 
@@ -320,10 +373,10 @@ export interface PeakToothForceInput {
  * number at or above it, and resultantBound = resultant x maxTeethInCut bounds the force on tool and part when several teeth cut at once (they are not
  * all at their peak together and their forces are not parallel). axial = tangential tan(helix), an upper estimate (the chip flowing along the edge lowers
  * the real value), and axialBound = axial x maxTeethInCut are null without the helix angle.
- * Runout e = runoutMm (total indicated runout at the cutting diameter): the nominal diameter D and engagement ae are those of the least prominent tooth;
+ * Runout e = runoutMm (the difference between the largest and the smallest tooth radius, as a dial on the cutting edges shows it): the nominal diameter D and engagement ae are those of the least prominent tooth;
  * the most prominent tooth stands out by e, so it cuts ae + e deep on the diameter D + 2e. Its chip at angle phi is the smallest of e + fz sin(phi)
  * (against the tooth before it: the radial difference adds in full), z fz sin(phi) (against its own path one revolution earlier) and the stock wall; so
- * hMax = min(fz s + e, z fz s'), s the thinning factor of (ae, D), s' that of (ae + e, D + 2e) (a single flute has no difference between teeth: no effect). maxTeethInCut is taken from the arc
+ * hMax = min(fz s + e, z fz s'), s the thinning factor of (ae, D), s' that of (ae + e, D + 2e) (a single flute, or teeth all equally proud, has no difference between teeth and runout has no effect: the tool cuts oversize, and D and ae are what it really sweeps and cuts). maxTeethInCut is taken from the arc
  * of the most prominent tooth; the bounds stay x maxTeethInCut (the other teeth take less). The worst order of teeth is assumed.
  */
 export function peakToothForce(a: PeakToothForceInput): {
@@ -339,7 +392,11 @@ export function peakToothForce(a: PeakToothForceInput): {
   positive(a.fz, "feed per tooth fz");
   // with one flute there is no difference between teeth (runout = largest minus smallest tooth radius): no effect
   const e = a.z === 1 ? 0 : (a.runoutMm ?? 0);
-  const hNominal = maxChipThickness(a.fz, a.ae, a.D); // fz s, s the chip-thinning factor of the cut (the check of the formula is made at fz)
+  // fz s, s the chip-thinning factor of the cut; the formula is checked at fz (neglected term) and at the feed per revolution z fz (limit; with runout the capped problem is one tooth taking z fz, the same q)
+  const xNominal = engagement(a.ae, a.D);
+  refuseIfBroken(a.fz, xNominal, a.D);
+  refuseIfFeedPerRevTooLarge(a.z * a.fz, a.D);
+  const hNominal = a.fz * thinningFactor(xNominal);
   // the most prominent tooth stands out by e: it cuts ae + e deep on the diameter D + 2e
   const xProm = e > 0 ? engagement(a.ae + e, a.D + 2 * e) : engagement(a.ae, a.D);
   let hMax = hNominal;

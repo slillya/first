@@ -87,6 +87,10 @@ describe("inverses undo their forward functions over a seeded sweep", () => {
       const ae = D * between(0.01, 1);
       const fz = between(0.005, 0.3);
       if (cut.chipThinningNeglectedTerm(fz, ae, D) > cut.CHIP_FORMULA_NEGLECTED_LIMIT) continue; // refused: the formula has broken down there
+      if (fz > cut.CHIP_FORMULA_FEED_PER_TOOTH_LIMIT * D) {
+        expect(() => cut.maxChipThickness(fz, ae, D)).toThrow(/more than a tenth of the tool diameter/); // refused: the feed per tooth is beyond the tested range
+        continue;
+      }
       const h = cut.maxChipThickness(fz, ae, D);
       expect(Math.abs(cut.feedPerToothForChipThickness(h, ae, D) - fz) / fz).toBeLessThan(1e-12);
       const fz2 = between(0.005, 0.3);
@@ -94,7 +98,7 @@ describe("inverses undo their forward functions over a seeded sweep", () => {
       try {
         found = cut.feedPerToothForChipThickness(fz2, ae, D);
       } catch (e) {
-        expect(String(e)).toMatch(/broken down/); // the only refusal possible here: the feed that gives this chip breaks the formula
+        expect(String(e)).toMatch(/broken down|more than a tenth of the tool diameter/); // the only refusals possible here: the feed that gives this chip breaks the formula or is beyond the tested range
         continue;
       }
       expect(Math.abs(cut.maxChipThickness(found, ae, D) - fz2) / fz2).toBeLessThan(1e-12);
@@ -254,8 +258,8 @@ describe("refusals name the argument and the rule", () => {
 describe("catalog entries", () => {
   it("one entry per exported function, every id starts with cutting., and each is grade V1 (hand-derived only)", () => {
     const ids = CALCS.filter((c) => c.id.startsWith("cutting.")).map((c) => c.id);
-    // chipThinningNeglectedTerm is not an entry of its own: the two chip-thickness entries return it as `neglected`
-    const fns = Object.keys(cut).filter((k) => typeof (cut as Record<string, unknown>)[k] === "function" && k !== "chipThinningNeglectedTerm");
+    // chipThinningNeglectedTerm is not an entry of its own: the two chip-thickness entries return it as `neglected`; chipFormulaAccuracyText only prints the summaries' sentence
+    const fns = Object.keys(cut).filter((k) => typeof (cut as Record<string, unknown>)[k] === "function" && k !== "chipThinningNeglectedTerm" && k !== "chipFormulaAccuracyText");
     expect(ids.sort()).toEqual(fns.map((f) => `cutting.${f}`).sort());
     for (const id of ids) expect(findCalc(id)!.keyed).toBe("none");
   });
@@ -650,19 +654,18 @@ describe("round 3: axial force of all teeth, runout, spindle with a base speed, 
 
 describe("the chip formula against exact tooth paths (the model is written here, independent of src/eng/cutting.ts)", () => {
   /**
-   * Largest chip of a side cut from the tooth paths. The tool centre moves along x by z fz per revolution, c(t) = (z fz t / (2 pi), 0); the tip
-   * of the tooth at angle t is c(t) + R (sin t, cos t). The chip at angle phi (measured clockwise from +y) is the part, inside the stock, of the ray
-   * from c through the tip that lies between the earlier tooth's path (found by bisection, 80 halvings) and the tip. The stock is y >= R - ae
-   * (up milling) or y <= -(R - ae) (climb milling).
+   * Largest chip of a side cut from the tooth paths, up milling and climb milling together. The tool centre moves along x by z fz per revolution,
+   * c(t) = (z fz t / (2 pi), 0); the tip of the tooth at angle t is c(t) + R (sin t, cos t). The chip at angle phi (measured clockwise from +y) is the
+   * part, inside the stock, of the ray from c through the tip that lies between the earlier tooth's path (found by bisection, 70 halvings) and the tip.
+   * The stock is y >= R - ae (up milling) or y <= -(R - ae) (climb milling). Only the arc where the stock is engaged is scanned (a thin cut
+   * has a short arc): 1500 angles, then the best one refined three times by 60 angles over its two neighbours.
    */
-  function exactMaxChip(fz: number, ae: number, D: number, z: number, side: "up" | "down"): number {
+  function exactBoth(fz: number, ae: number, D: number, z: number): { up: number; down: number } {
     const R = D / 2;
     const pitch = (2 * Math.PI) / z;
     const wall = R - ae;
-    let best = 0;
-    const N = 3000;
-    for (let i = 1; i < N; i++) {
-      const phi = (Math.PI * i) / N;
+    const phiEngaged = ae >= R ? Math.PI : Math.min(Math.PI, Math.acos(1 - (2 * ae) / D) * 1.1 + 1e-9);
+    const chipsAt = (phi: number): [number, number] => {
       const ux = Math.sin(phi);
       const uy = Math.cos(phi);
       const cx = (fz * phi) / pitch;
@@ -673,63 +676,145 @@ describe("the chip formula against exact tooth paths (the model is written here,
       };
       let lo = phi - 0.6;
       let hi = phi + 0.6;
-      for (let k = 0; k < 80; k++) {
+      for (let k = 0; k < 70; k++) {
         const mid = 0.5 * (lo + hi);
         if (cross(mid) < 0) lo = mid;
         else hi = mid;
       }
       const [qx, qy] = prev(0.5 * (lo + hi));
       const rPrev = (qx - cx) * ux + qy * uy;
-      const s = side === "up" ? uy : -uy;
-      let from = rPrev;
-      let to = R;
-      if (s > 0) from = Math.max(from, wall / s);
-      else if (s < 0) to = Math.min(to, wall / s);
-      else if (wall >= 0) continue;
-      best = Math.max(best, to - from);
+      const chip = (s: number): number => {
+        let from = rPrev;
+        let to = R;
+        if (s > 0) from = Math.max(from, wall / s);
+        else if (s < 0) to = Math.min(to, wall / s);
+        else if (wall >= 0) return 0;
+        return to - from;
+      };
+      return [chip(uy), chip(-uy)];
+    };
+    const scan = (a: number, b: number, n: number, side: 0 | 1): [number, number] => {
+      let best = 0;
+      let at = a;
+      for (let i = 0; i <= n; i++) {
+        const phi = a + ((b - a) * i) / n;
+        if (phi <= 0 || phi >= Math.PI) continue;
+        const c = chipsAt(phi)[side];
+        if (c > best) {
+          best = c;
+          at = phi;
+        }
+      }
+      return [best, at];
+    };
+    const largest = [0, 0];
+    for (const side of [0, 1] as const) {
+      const [a, b] = side === 0 ? [0, phiEngaged] : [Math.PI - phiEngaged, Math.PI];
+      const N = 1500;
+      let [best, at] = scan(a, b, N, side);
+      const step = (b - a) / N;
+      for (let r = 0; r < 3; r++) {
+        const [b2, at2] = scan(at - 1.5 * step, at + 1.5 * step, 60, side);
+        if (b2 >= best) [best, at] = [b2, at2];
+      }
+      largest[side] = best;
     }
-    return best;
+    return { up: largest[0], down: largest[1] };
   }
   const D = 6;
-  const grid: { z: number; fzD: number; x: number; t: number; up: number; down: number }[] = [];
-  for (const z of [1, 2, 3])
-    for (const fzD of [0.005, 0.0123, 0.03, 0.0517, 0.1])
-      for (const x of [0.02, 0.05, 0.1, 0.17, 0.25, 0.4, 0.5, 0.75, 1]) {
-        const fz = fzD * D;
-        const ae = x * D;
-        const t = cut.chipThinningNeglectedTerm(fz, ae, D);
-        if (t > cut.CHIP_FORMULA_NEGLECTED_LIMIT) continue; // refused by the entries
-        const f = cut.maxChipThickness(fz, ae, D);
-        grid.push({ z, fzD, x, t, up: exactMaxChip(fz, ae, D, z, "up") / f - 1, down: exactMaxChip(fz, ae, D, z, "down") / f - 1 });
+  /** Thinnest accepted ae/D at a feed per tooth fz/D: the neglected term (fz/D) cos^2/sin equals its limit (bisection on the log scale). */
+  function thinnestAccepted(fzD: number): number {
+    let lo = 1e-12;
+    let hi = 0.5;
+    for (let i = 0; i < 200; i++) {
+      const mid = Math.sqrt(lo * hi);
+      if ((fzD * (1 - 2 * mid) ** 2) / (2 * Math.sqrt(mid * (1 - mid))) > cut.CHIP_FORMULA_NEGLECTED_LIMIT) lo = mid;
+      else hi = mid;
+    }
+    return hi * (1 + 1e-9);
+  }
+  type Point = { z: number; q: number; x: number; t: number; up: number; down: number };
+  /** The points that set the stated figures (found by the full grid of the report: 1 to 8 flutes, 16 values of q, 70 values of ae/D per cut), kept whatever the grid below holds. */
+  const WORST: [number, number, number][] = [
+    [8, 0.2, 0.1727], // climb larger (X), and up smaller (the offset)
+    [8, 0.2, 0.158],
+    [1, 0.2, 0.575], // up larger (X)
+    [1, 0.2, -1], // thinnest accepted cut, one flute: the neglected term at its limit (slope k)
+    [1, 0.2, 0.1872],
+  ];
+  const evaluate = (z: number, q: number, x: number): Point | null => {
+    const fz = (q / z) * D;
+    const ae = x * D;
+    const t = cut.chipThinningNeglectedTerm(fz, ae, D);
+    if (t > cut.CHIP_FORMULA_NEGLECTED_LIMIT) return null; // refused by the entries
+    const f = fz * (x >= 0.5 ? 1 : 2 * Math.sqrt(x * (1 - x))); // the formula
+    const r = exactBoth(fz, ae, D, z);
+    return { z, q, x, t, up: r.up / f - 1, down: r.down / f - 1 };
+  };
+  const grid: Point[] = [];
+  for (let z = 1; z <= cut.CHIP_FORMULA_TESTED_FLUTES; z++)
+    for (const q of [0.0123, 0.0317, 0.0517, 0.0731, 0.0971, 0.121, 0.149, 0.173, cut.CHIP_FORMULA_FEED_PER_REV_LIMIT]) {
+      const x0 = thinnestAccepted(q / z);
+      const xs = [x0];
+      for (let i = 1; i < 40; i++) xs.push(x0 * (0.5 / x0) ** (i / 40));
+      xs.push(0.47, 0.499, 0.5, 0.501, 0.53, 0.575, 0.7, 1);
+      for (const x of xs) {
+        const p = evaluate(z, q, x);
+        if (p) grid.push(p);
       }
-  it("the grid has the accepted cuts of 1, 2 and 3 flutes", () => {
-    expect(grid.length).toBeGreaterThan(100);
-    expect(new Set(grid.map((g) => g.z))).toEqual(new Set([1, 2, 3]));
+    }
+  for (const [z, q, x] of WORST) {
+    const p = evaluate(z, q, x === -1 ? thinnestAccepted(q / z) : x);
+    if (p) grid.push(p);
+  }
+  const A = cut.CHIP_FORMULA_ACCURACY;
+  it("the grid has the accepted cuts of 1 to 8 flutes, from the thinnest accepted cut to a full slot, up to z fz = 0.2 D", () => {
+    expect(grid.length).toBeGreaterThan(3000);
+    expect(new Set(grid.map((g) => g.z))).toEqual(new Set([1, 2, 3, 4, 5, 6, 7, 8]));
+    expect(Math.max(...grid.map((g) => g.q))).toBe(cut.CHIP_FORMULA_FEED_PER_REV_LIMIT);
+    expect(Math.max(...grid.map((g) => g.t))).toBeGreaterThan(0.249);
+    expect(grid.filter((g) => g.x === 0.5).length).toBeGreaterThanOrEqual(40);
   });
   it("an independent derivation: z 3, fz/D 0.1, ae/D 0.1, up milling: error -0.180 against a term of 0.107", () => {
-    const g = grid.find((c) => c.z === 3 && c.fzD === 0.1 && c.x === 0.1)!;
+    const g = evaluate(3, 0.3, 0.1)!; // q = z fz / D = 0.3 is outside the limit: the model still gives the number
     expect(g.up).toBeGreaterThan(-0.1797 * 1.03);
     expect(g.up).toBeLessThan(-0.180 * 0.97);
     expect(Math.abs(g.t - 0.1067) / 0.1067).toBeLessThan(0.01);
   });
-  it("up milling: the true chip is smaller, by at most 3 x the neglected term where it is 0.02 or more, and larger by at most 0.6%", () => {
+  it("up milling: the true chip is larger than the formula by at most the stated figure, and smaller by at most k x neglected + y", () => {
     for (const g of grid) {
-      if (g.t >= 0.02) expect(g.up, JSON.stringify(g)).toBeGreaterThan(-3 * g.t);
-      expect(g.up, JSON.stringify(g)).toBeLessThan(0.006);
-      if (g.t > 0.005) expect(g.up, JSON.stringify(g)).toBeLessThan(0); // the formula over-states the chip wherever the term is noticeable
+      expect(g.up, JSON.stringify(g)).toBeLessThanOrEqual(A.up.larger);
+      expect(g.up, JSON.stringify(g)).toBeGreaterThanOrEqual(-(A.up.smaller.k * g.t + A.up.smaller.y));
     }
   });
-  it("climb milling: smaller by at most 1 x the neglected term where it is 0.02 or more, larger by at most 2.2%", () => {
+  it("climb milling: larger by at most the stated figure, smaller by at most k x neglected + y", () => {
     for (const g of grid) {
-      if (g.t >= 0.02) expect(g.down, JSON.stringify(g)).toBeGreaterThan(-1 * g.t);
-      expect(g.down, JSON.stringify(g)).toBeLessThan(0.022);
+      expect(g.down, JSON.stringify(g)).toBeLessThanOrEqual(A.climb.larger);
+      expect(g.down, JSON.stringify(g)).toBeGreaterThanOrEqual(-(A.climb.smaller.k * g.t + A.climb.smaller.y));
     }
   });
-  it("from half engagement up the formula is fz and the exact chip is within -0.1% and +2.2% of it", () => {
+  it("the stated figures are tight: the grid reaches at least 90% of each (they are fitted to the worst case, not padded)", () => {
+    expect(Math.max(...grid.map((g) => g.up))).toBeGreaterThan(0.9 * A.up.larger);
+    expect(Math.max(...grid.map((g) => g.down))).toBeGreaterThan(0.9 * A.climb.larger);
+    // the safe side is a line k t + y: it is reached (within 5%) at some point of each of its two ends, the thin cut at the limit and the offset
+    for (const [side, m] of [["up", A.up.smaller], ["down", A.climb.smaller]] as const) {
+      expect(Math.max(...grid.map((g) => -g[side] / (m.k * g.t + m.y))), side).toBeGreaterThan(0.95);
+    }
+  });
+  it("from half engagement up the formula is fz: the exact chip is within -0.1% and the stated figure above it", () => {
     for (const g of grid.filter((c) => c.x >= 0.5)) {
       expect(g.up).toBeGreaterThan(-0.001);
       expect(g.down).toBeGreaterThan(-0.001);
     }
+  });
+  it("the summaries print these figures", () => {
+    const text = cut.chipFormulaAccuracyText();
+    expect(text).toContain(`1 to ${cut.CHIP_FORMULA_TESTED_FLUTES} flutes, z fz up to ${cut.CHIP_FORMULA_FEED_PER_REV_LIMIT} D`);
+    const pct = (f: number) => `${Math.round(f * 1e4) / 100}%`;
+    expect(text).toContain(`${pct(A.up.larger)} (up milling) or ${pct(A.climb.larger)} (climb)`);
+    expect(text).toContain(`${A.up.smaller.k} x neglected + ${pct(A.up.smaller.y)} (up) or ${A.climb.smaller.k} x neglected (climb)`);
+    expect(A.climb.smaller.y).toBe(0); // the climb sentence has no offset to print
+    for (const id of ["maxChipThickness", "feedPerToothForChipThickness"]) expect(findCalc(`cutting.${id}`)!.summary, id).toContain(text);
   });
 });
 
@@ -812,7 +897,7 @@ describe("the peak chip of the most prominent tooth against exact tooth paths wi
     }
     return best;
   }
-  it("(a) never above the formula by more than the equal-teeth allowance (0.6% up, 2.2% climb); (b) the worst order reaches it within 3 x the governing neglected term", () => {
+  it("(a) never above the formula by more than the equal-teeth figure (CHIP_FORMULA_ACCURACY); (b) the worst order falls short by at most k x the governing neglected term + y", () => {
     const D = 6;
     let cases = 0;
     let worstOver = -1;
@@ -828,7 +913,7 @@ describe("the peak chip of the most prominent tooth against exact tooth paths wi
             try {
               h = cut.peakToothForce({ fz, ae, D, ap: 1.7, z, kc: 900, forceRatio: 0.3, runoutMm: e }).chipOfProminentTooth;
             } catch {
-              continue; // refused: the formula has broken down
+              continue; // refused: the formula has broken down, or z fz is above its limit
             }
             const nominal = cut.maxChipThickness(fz, ae, D);
             const capped = h < nominal + e;
@@ -838,20 +923,20 @@ describe("the peak chip of the most prominent tooth against exact tooth paths wi
             for (const side of ["up", "down"] as const) {
               const ratioWorst = exactMax(fz, ae, D, worst, side) / h - 1;
               const ratioMixed = exactMax(fz, ae, D, mixed, side) / h - 1;
-              const allowance = side === "up" ? 0.006 : 0.022;
+              const allowance = side === "up" ? cut.CHIP_FORMULA_ACCURACY.up.larger : cut.CHIP_FORMULA_ACCURACY.climb.larger;
+              const smaller = side === "up" ? cut.CHIP_FORMULA_ACCURACY.up.smaller : cut.CHIP_FORMULA_ACCURACY.climb.smaller;
               const tag = JSON.stringify({ z, fzD, x, r, side, capped, term });
               expect(Math.max(ratioWorst, ratioMixed), tag).toBeLessThan(allowance);
               worstOver = Math.max(worstOver, ratioWorst, ratioMixed);
-              if (term >= 0.02) {
-                expect(ratioWorst, tag).toBeGreaterThan(-3 * term);
-                worstUnderRatio = Math.max(worstUnderRatio, -ratioWorst / term);
-              } else if (term === 0) expect(ratioWorst, tag).toBeGreaterThan(-0.001);
+              expect(ratioWorst, tag).toBeGreaterThanOrEqual(-(smaller.k * term + smaller.y));
+              if (term >= 0.02) worstUnderRatio = Math.max(worstUnderRatio, -ratioWorst / term);
+              if (term === 0) expect(ratioWorst, tag).toBeGreaterThan(-0.001);
               cases++;
             }
           }
     expect(cases).toBeGreaterThan(200);
-    expect(worstOver).toBeLessThan(0.022);
-    expect(worstUnderRatio).toBeLessThan(3);
+    expect(worstOver).toBeLessThanOrEqual(cut.CHIP_FORMULA_ACCURACY.climb.larger);
+    expect(worstUnderRatio).toBeLessThan(cut.CHIP_FORMULA_ACCURACY.up.smaller.k + cut.CHIP_FORMULA_ACCURACY.up.smaller.y / 0.02);
   }, 120000);
 });
 
@@ -861,14 +946,22 @@ describe("the cap of the most prominent tooth never breaks the chip formula wher
     const D = 8;
     let governed = 0;
     let largest = 0;
-    for (const z of [2, 3, 4, 5, 6])
+    let refusedAbove = 0;
+    // q = z fz / D: the capped problem (one tooth taking the whole feed per revolution z fz) has the same q, so the limit on q covers it
+    for (const z of [2, 3, 4, 5, 6, 7, 8])
       for (const x of [0.001, 0.003, 0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.45, 0.5, 0.7, 1])
-        for (const fzD of [0.0005, 0.002, 0.005, 0.0123, 0.03, 0.0517, 0.1, 0.2, 0.4])
+        for (const q of [0.001, 0.004, 0.0107, 0.0246, 0.0617, 0.1034, 0.157, cut.CHIP_FORMULA_FEED_PER_REV_LIMIT, 0.23, 0.4, 0.8])
           for (const rf of [0.01, 0.1, 0.3, 1, 3, 10, 30, 100]) {
             const ae = x * D;
+            const fzD = q / z;
             const fz = fzD * D;
             const e = rf * fz;
             if (cut.chipThinningNeglectedTerm(fz, ae, D) > cut.CHIP_FORMULA_NEGLECTED_LIMIT) continue; // refused at the nominal check
+            if (q > cut.CHIP_FORMULA_FEED_PER_REV_LIMIT) {
+              expect(() => cut.peakToothForce({ fz, ae, D, ap: 1.7, z, kc: 900, forceRatio: 0.3, runoutMm: e }), JSON.stringify({ z, x, q, rf })).toThrow(/more than a fifth of the tool diameter/);
+              refusedAbove++;
+              continue;
+            }
             const r = cut.peakToothForce({ fz, ae, D, ap: 1.7, z, kc: 900, forceRatio: 0.3, runoutMm: e }); // accepted: never refused because of the runout
             const capGoverns = z > 1 && r.chipOfProminentTooth < cut.maxChipThickness(fz, ae, D) + e;
             if (!capGoverns) continue;
@@ -878,6 +971,98 @@ describe("the cap of the most prominent tooth never breaks the chip formula wher
             expect(t, JSON.stringify({ z, x, fzD, rf })).toBeLessThanOrEqual(cut.CHIP_FORMULA_NEGLECTED_LIMIT);
           }
     expect(governed).toBeGreaterThan(300);
+    expect(refusedAbove).toBeGreaterThan(100);
     expect(largest).toBeLessThanOrEqual(cut.CHIP_FORMULA_NEGLECTED_LIMIT);
+  });
+});
+
+describe("round 5: the declared limit on the feed per revolution, the meaning of runout, the refusal sentence of a dimensionless argument", () => {
+  const LIM = cut.CHIP_FORMULA_FEED_PER_REV_LIMIT;
+  const base = { D: 6, n: 15000, ap: 2, kc: 800, efficiency: 0.8 };
+  it("the limit is one named constant: z fz / D at most 0.2", () => {
+    expect(LIM).toBe(0.2);
+    expect(cut.CHIP_FORMULA_FEED_PER_TOOTH_LIMIT).toBe(LIM / 2);
+  });
+  it("maxChipThickness and the inverse refuse fz above D/10 (no flutes known), and accept it at D/10; the neglected-term refusal still comes first", () => {
+    expect(cut.maxChipThickness(0.1 * 7.3, 7.3 / 2, 7.3)).toBe(0.73); // fz = D/10 exactly: accepted
+    expect(() => cut.maxChipThickness(0.0761 * 6 * 1.4, 4, 6)).toThrow(/more than a tenth of the tool diameter D = 6 mm/);
+    expect(() => cut.maxChipThickness(1.8, 3, 6)).toThrow(/more than a tenth.*chip formula is not tested there/); // fz 1.8 on D 6 (was accepted)
+    expect(() => cut.maxChipThickness(5, 1.5, 3)).toThrow(/more than a tenth/);
+    expect(() => cut.feedPerToothForChipThickness(1.2, 6, 6)).toThrow(/more than a tenth/); // ae >= D/2: the feed is h itself, 0.2 D
+    expect(cut.feedPerToothForChipThickness(0.55, 6, 6)).toBe(0.55);
+    expect(() => cut.maxChipThickness(1, 0.2, 2)).toThrow(/broken down/); // fz/D = 0.5 at x = 0.1: both refusals apply, the first is named
+    expect(() => runCalc("cutting.maxChipThickness", { fz: 1.8, ae: 3, D: 6 })).toThrow(/more than a tenth/);
+    expect(() => runCalc("cutting.feedPerToothForChipThickness", { h: 1.2, ae: 6, D: 6 })).toThrow(/more than a tenth/);
+  });
+  it("peakToothForce refuses z fz above 0.2 D with the sentence, accepts it at the limit; one flute may take fz up to 0.2 D", () => {
+    const a = { ae: 3.1, D: 6, ap: 2, kc: 800, forceRatio: 0.3 };
+    expect(() => cut.peakToothForce({ ...a, fz: 0.27, z: 5 })).toThrow(/feed per revolution z fz = 1\.35.*more than a fifth of the tool diameter.*far from a circle.*not tested there/);
+    expect(() => cut.peakToothForce({ ...a, fz: 0.41, z: 3, runoutMm: 0.02 })).toThrow(/more than a fifth/);
+    expect(cut.peakToothForce({ ...a, fz: 0.3, z: 4 }).tangential).toBeCloseTo(800 * 2 * 0.3, 9); // z fz = 1.2 = 0.2 D
+    expect(cut.peakToothForce({ ...a, fz: 1.19, z: 1 }).tangential).toBeCloseTo(800 * 2 * 1.19, 9); // one flute, fz/D = 0.198
+    expect(() => cut.peakToothForce({ ...a, fz: 1.3, z: 1 })).toThrow(/more than a fifth/);
+    expect(() => runCalc("cutting.peakToothForce", { ...a, fz: 0.27, z: 5 })).toThrow(/more than a fifth/);
+    // a rounding error in the caller's arithmetic is not a refusal
+    expect(cut.peakToothForce({ ...a, fz: 0.1 * 3 * 2, z: 1 }).tangential).toBeGreaterThan(0);
+  });
+  it("millingCut: the largest chip is null above the limit, as it is where the neglected term exceeds 0.25; power, torque and the rest are still given", () => {
+    const m = cut.millingCut({ ...base, z: 5, fz: 0.27, ae: 3.1 }); // z fz = 1.35 > 1.2
+    expect(m.maxChipThickness).toBeNull();
+    expect(m.chipFormulaNeglected).toBe(0);
+    expect(m.cuttingPower).toBeCloseTo((800 * 3.1 * 2 * (0.27 * 5 * 15000)) / 60e6, 12);
+    expect(m.meanChipThickness).toBe(cut.meanChipThickness(0.27, 3.1, 6));
+    expect(m.toolTorque).toBeGreaterThan(0);
+    const ok = cut.millingCut({ ...base, z: 4, fz: 0.3, ae: 3.1 }); // z fz = 1.2: at the limit
+    expect(ok.maxChipThickness).toBe(0.3);
+    expect(cut.millingCut({ ...base, z: 1, fz: 1.19, ae: 3.1 }).maxChipThickness).toBe(1.19);
+    const r = runCalc("cutting.millingCut", { ...base, z: 5, fz: 0.27, ae: 3.1 }).results;
+    expect(r.maxChipThickness.value).toBeNull();
+  });
+  it("the summaries state the limit, the tested range and the figures; millingCut names both conditions", () => {
+    const s = (id: string) => findCalc(`cutting.${id}`)!.summary;
+    for (const id of ["maxChipThickness", "feedPerToothForChipThickness"]) {
+      expect(s(id), id).toMatch(/more than D\/10/);
+      expect(s(id), id).toMatch(/z fz up to D\/5 is tested/);
+      expect(s(id), id).toMatch(/1 to 8 flutes, z fz up to 0\.2 D/);
+      expect(s(id), id).toMatch(/with more flutes check z fz/);
+    }
+    expect(s("peakToothForce")).toMatch(/Refused where z fz is more than D\/5/);
+    expect(s("millingCut")).toMatch(/null where its formula is not used: chipFormulaNeglected above 0\.25, or z fz above D\/5/);
+  });
+  it("runout means the same in the argument description and in the summary: largest minus smallest tooth radius as a dial shows it; D and ae are the least prominent tooth's; no effect with one flute or equal teeth, the tool cuts oversize", () => {
+    const desc = findCalc("cutting.peakToothForce")!.args.runoutMm.description;
+    const sum = findCalc("cutting.peakToothForce")!.summary;
+    expect(desc).toMatch(/difference between the largest and the smallest tooth radius, as a dial on the cutting edges shows it/);
+    expect(sum).toMatch(/largest minus smallest tooth radius, as a dial on the cutting edges shows/);
+    for (const t of [desc, sum]) {
+      expect(t).toMatch(/least prominent tooth/);
+      expect(t).toMatch(/one flute/i);
+      expect(t).toMatch(/cuts oversize/);
+      expect(t).toMatch(/D .*ae|D and ae|D, ae/);
+    }
+    expect(desc).toMatch(/teeth all equally proud/);
+    expect(sum).toMatch(/equal teeth/);
+    // no change to the calculation: one flute, or runout 0, gives the chip without runout
+    const a = { fz: 0.05, ae: 0.4, D: 8, ap: 2, kc: 800, forceRatio: 0.3 };
+    expect(cut.peakToothForce({ ...a, z: 1, runoutMm: 0.02 }).chipOfProminentTooth).toBe(cut.peakToothForce({ ...a, z: 1 }).chipOfProminentTooth);
+  });
+  it("a dimensionless argument is printed without its unit in the refusal; others keep it", () => {
+    const say = (id: string, args: Record<string, unknown>): string => {
+      try {
+        runCalc(id, args as never);
+      } catch (e) {
+        return String(e);
+      }
+      return "";
+    };
+    // unit "1": the efficiency of millingCut is a plain ratio (above 1 is outside its range); unit "count": the number of flutes
+    const eff = say("cutting.millingCut", { ...base, z: 2, fz: 0.0613, ae: 3.1, efficiency: 2.0001 });
+    expect(eff).toMatch(/"efficiency" = 2\.0001 is outside its range/);
+    expect(eff).not.toMatch(/2\.0001 1 is outside/);
+    const flutes = say("cutting.millingCut", { ...base, z: -3, fz: 0.0613, ae: 3.1 });
+    expect(flutes).toMatch(/"z" = -3 is outside its range/);
+    expect(flutes).not.toMatch(/count is outside its range/);
+    const mm = say("cutting.maxChipThickness", { fz: -0.0613, ae: 3.1, D: 6 });
+    expect(mm).toMatch(/"fz" = -0\.0613 mm is outside its range/);
   });
 });
