@@ -1640,7 +1640,12 @@ def rel_close(a, b, tol=1e-9):
 def main(argv):
     write = "--write" in argv
     show = "--print" in argv or write
-    with open(JSON_PATH) as fh:
+    # --table PATH reads another copy of the table (read only), used to check that an edited table is caught
+    table = argv[argv.index("--table") + 1] if "--table" in argv else JSON_PATH
+    if write and table != JSON_PATH:
+        print("--write only rewrites the stored table")
+        return 2
+    with open(table) as fh:
         doc = json.load(fh)
     ids = [c["id"] for c in doc["cases"]]
     problems = []

@@ -94,6 +94,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "A 3D solid or shell model with the section and length above; refine until the root/support stress concentrations are away from the sampled point; sample the stress at mid-span or away from the support face by at least one depth for the bending-stress output, and compare end-region stresses with the formula only for the value on the stated section."
     },
@@ -187,6 +188,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "A 3D solid or shell model with the section and length above; refine until the root/support stress concentrations are away from the sampled point; sample the stress at mid-span or away from the support face by at least one depth for the bending-stress output, and compare end-region stresses with the formula only for the value on the stated section."
     },
@@ -280,6 +282,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "A 3D solid or shell model with the section and length above; refine until the root/support stress concentrations are away from the sampled point; sample the stress at mid-span or away from the support face by at least one depth for the bending-stress output, and compare end-region stresses with the formula only for the value on the stated section."
     },
@@ -373,6 +376,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "A 3D solid or shell model with the section and length above; refine until the root/support stress concentrations are away from the sampled point; sample the stress at mid-span or away from the support face by at least one depth for the bending-stress output, and compare end-region stresses with the formula only for the value on the stated section."
     },
@@ -466,6 +470,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "A 3D solid or shell model with the section and length above; refine until the root/support stress concentrations are away from the sampled point; sample the stress at mid-span or away from the support face by at least one depth for the bending-stress output, and compare end-region stresses with the formula only for the value on the stated section."
     },
@@ -566,6 +571,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "A 3D solid or shell model with the section and length above; refine until the root/support stress concentrations are away from the sampled point; sample the stress at mid-span or away from the support face by at least one depth for the bending-stress output, and compare end-region stresses with the formula only for the value on the stated section."
     },
@@ -672,6 +678,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "A 3D solid or shell model with the section and length above; refine until the root/support stress concentrations are away from the sampled point; sample the stress at mid-span or away from the support face by at least one depth for the bending-stress output, and compare end-region stresses with the formula only for the value on the stated section."
     },
@@ -795,6 +802,7 @@
         ],
         "note": "The position of the maximum is located only to the integration step (0.025 mm of 578 mm), which sets the agreement; the maximum itself agrees to about 1e-9."
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "A 3D solid or shell model with the section and length above; refine until the root/support stress concentrations are away from the sampled point; sample the stress at mid-span or away from the support face by at least one depth for the bending-stress output, and compare end-region stresses with the formula only for the value on the stated section."
     },
@@ -900,6 +908,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "3D solid model with the clamped face fully fixed; the end load as a parabolic traction. Expect a few percent above the Timoshenko value from end constraint."
     },
@@ -1002,6 +1011,7 @@
           }
         ]
       },
+      "secondRoute": "same-algebra",
       "forSolver": true,
       "forSolverNote": "Rectangular or circular bars of the stated areas, ideal material, load applied as uniform traction."
     },
@@ -1081,6 +1091,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "Thin bar, gravity body load, top end fixed axially."
     },
@@ -1170,6 +1181,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true
     },
     {
@@ -1263,6 +1275,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true
     },
     {
@@ -1346,6 +1359,7 @@
         ],
         "note": "The cross-check difference is the thin-wall approximation itself, not a numerical error."
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "Shell elements on the mid-surface, or a thin 3D tube."
     },
@@ -1442,6 +1456,7 @@
           }
         ]
       },
+      "secondRoute": "same-algebra",
       "forSolver": true
     },
     {
@@ -1544,6 +1559,7 @@
         ],
         "note": "The double series converges slowly for the stress (error of order 1/N); the stated agreement reflects that truncation, not a discrepancy."
       },
+      "secondRoute": "unclassified",
       "forSolver": true
     },
     {
@@ -1632,6 +1648,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "Quarter model with symmetry planes, plate of at least 20 hole diameters, uniform edge traction on the far end."
     },
@@ -1733,6 +1750,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "Axisymmetric 2D model, quadratic elements, at least 8 elements through the wall."
     },
@@ -1806,6 +1824,7 @@
         ],
         "note": "Difference is the thin-wall approximation (about t/2R), not numerical."
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "Axisymmetric shell or solid-wall model."
     },
@@ -1868,6 +1887,7 @@
         ],
         "note": "Difference is the thin-wall approximation, not numerical."
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "Axisymmetric model of a spherical shell."
     },
@@ -1966,6 +1986,7 @@
           }
         ]
       },
+      "secondRoute": "independent",
       "forSolver": true,
       "forSolverNote": "Axisymmetric contact model, quadratic elements, mid-length sample."
     },
@@ -2057,6 +2078,7 @@
         ],
         "note": "The equilibrium residual is a differencing error, hence the looser agreement."
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "Axisymmetric plane-stress disc, angular-velocity load."
     },
@@ -2181,6 +2203,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "Axisymmetric plane-stress annulus, angular-velocity load."
     },
@@ -2282,6 +2305,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "Axisymmetric or full 3D plate with clamped edge; mesh at least 10 elements across the radius."
     },
@@ -2371,6 +2395,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "Axisymmetric or full 3D plate with edge deflection prevented."
     },
@@ -2490,6 +2515,7 @@
         ],
         "note": "Agreement to 5e-5 reflects the truncation of the double series for the moments; the deflection agrees far more closely."
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "Plate or shell with four simple supports (deflection prevented on the edges, rotation free)."
     },
@@ -2605,6 +2631,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "Plane-stress or 3D ring with symmetry; load as a pressure patch."
     },
@@ -2688,6 +2715,7 @@
         ],
         "note": "Agreement limited by the central difference step."
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "3D curved rod, clamped at one end, point load at the other."
     },
@@ -2768,6 +2796,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "3D curved rod, clamped at one end, point load normal to the plane at the other."
     },
@@ -2873,6 +2902,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": false,
       "forSolverNote": "Needs a nonlinear contact solver (not a linear static test); keep for the contact-solver rung."
     },
@@ -2966,6 +2996,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": false,
       "forSolverNote": "Needs a nonlinear contact solver; keep for the contact-solver rung."
     },
@@ -3056,6 +3087,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "Linear buckling (eigenvalue) analysis; apply a unit reference axial load and compare the eigenvalue with the critical load."
     },
@@ -3146,6 +3178,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "Linear buckling (eigenvalue) analysis; apply a unit reference axial load and compare the eigenvalue with the critical load."
     },
@@ -3236,6 +3269,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "Linear buckling (eigenvalue) analysis; apply a unit reference axial load and compare the eigenvalue with the critical load."
     },
@@ -3326,6 +3360,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "Linear buckling (eigenvalue) analysis; apply a unit reference axial load and compare the eigenvalue with the critical load."
     },
@@ -3431,6 +3466,7 @@
           }
         ]
       },
+      "secondRoute": "checks-no-output",
       "forSolver": false,
       "forSolverNote": "Formula check only; elastic eigenvalue buckling is not valid in the Johnson range."
     },
@@ -3526,6 +3562,7 @@
           }
         ]
       },
+      "secondRoute": "independent",
       "forSolver": true,
       "unitSystemNote": "SI base units (m, W, K or degC, s) because they are natural for heat transfer. units.ts has no unit for conductivity, heat-transfer coefficient, specific heat or diffusivity, so those are tagged with the nearest dimensionless unit '1' and the true unit is given in unitNote.",
       "forSolverNote": "1D slab or a prism with insulated sides; any consistent thermal solver."
@@ -3651,6 +3688,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "unitSystemNote": "SI base units (m, W, K or degC, s) because they are natural for heat transfer. units.ts has no unit for conductivity, heat-transfer coefficient, specific heat or diffusivity, so those are tagged with the nearest dimensionless unit '1' and the true unit is given in unitNote.",
       "forSolverNote": "1D multi-layer slab with convective boundaries."
@@ -3751,6 +3789,7 @@
           }
         ]
       },
+      "secondRoute": "same-integrand-numerical",
       "forSolver": true,
       "unitSystemNote": "SI base units (m, W, K or degC, s) because they are natural for heat transfer. units.ts has no unit for conductivity, heat-transfer coefficient, specific heat or diffusivity, so those are tagged with the nearest dimensionless unit '1' and the true unit is given in unitNote.",
       "forSolverNote": "Axisymmetric 2D thermal model."
@@ -3846,6 +3885,7 @@
           }
         ]
       },
+      "secondRoute": "same-integrand-numerical",
       "forSolver": true,
       "unitSystemNote": "SI base units (m, W, K or degC, s) because they are natural for heat transfer. units.ts has no unit for conductivity, heat-transfer coefficient, specific heat or diffusivity, so those are tagged with the nearest dimensionless unit '1' and the true unit is given in unitNote.",
       "forSolverNote": "Axisymmetric 2D model of the spherical shell."
@@ -3960,6 +4000,7 @@
           }
         ]
       },
+      "secondRoute": "independent",
       "forSolver": true,
       "unitSystemNote": "SI base units (m, W, K or degC, s) because they are natural for heat transfer. units.ts has no unit for conductivity, heat-transfer coefficient, specific heat or diffusivity, so those are tagged with the nearest dimensionless unit '1' and the true unit is given in unitNote.",
       "forSolverNote": "3D pin or axisymmetric model with convection on the lateral face and an insulated tip."
@@ -4064,6 +4105,7 @@
         ],
         "note": "The difference is the finite-length effect tanh(5) vs 1, not an error."
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "unitSystemNote": "SI base units (m, W, K or degC, s) because they are natural for heat transfer. units.ts has no unit for conductivity, heat-transfer coefficient, specific heat or diffusivity, so those are tagged with the nearest dimensionless unit '1' and the true unit is given in unitNote.",
       "forSolverNote": "As the insulated-tip pin fin."
@@ -4164,6 +4206,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "unitSystemNote": "SI base units (m, W, K or degC, s) because they are natural for heat transfer. units.ts has no unit for conductivity, heat-transfer coefficient, specific heat or diffusivity, so those are tagged with the nearest dimensionless unit '1' and the true unit is given in unitNote.",
       "forSolverNote": "Axisymmetric thermal model with a convective outer surface at several insulation radii."
@@ -4281,6 +4324,7 @@
           }
         ]
       },
+      "secondRoute": "independent",
       "forSolver": true,
       "unitSystemNote": "SI base units (m, W, K or degC, s) because they are natural for heat transfer. units.ts has no unit for conductivity, heat-transfer coefficient, specific heat or diffusivity, so those are tagged with the nearest dimensionless unit '1' and the true unit is given in unitNote.",
       "forSolverNote": "Axisymmetric transient conduction of the sphere with a convective boundary."
@@ -4386,6 +4430,7 @@
         ],
         "note": "Agreement limited by the finite-difference grid and the abrupt initial condition."
       },
+      "secondRoute": "independent",
       "forSolver": true,
       "unitSystemNote": "SI base units (m, W, K or degC, s) because they are natural for heat transfer. units.ts has no unit for conductivity, heat-transfer coefficient, specific heat or diffusivity, so those are tagged with the nearest dimensionless unit '1' and the true unit is given in unitNote.",
       "forSolverNote": "1D bar or thin column of the stated depth, one surface at fixed temperature, others insulated."
@@ -4522,6 +4567,7 @@
         ],
         "note": "Agreement limited by the finite-difference grid."
       },
+      "secondRoute": "independent",
       "forSolver": true,
       "unitSystemNote": "SI base units (m, W, K or degC, s) because they are natural for heat transfer. units.ts has no unit for conductivity, heat-transfer coefficient, specific heat or diffusivity, so those are tagged with the nearest dimensionless unit '1' and the true unit is given in unitNote.",
       "forSolverNote": "1D or 2D slab with symmetry, convective faces, transient."
@@ -4607,6 +4653,7 @@
         ],
         "note": "The difference is the neglected higher terms of the series, i.e. the approximation of the formula."
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "unitSystemNote": "SI base units (m, W, K or degC, s) because they are natural for heat transfer. units.ts has no unit for conductivity, heat-transfer coefficient, specific heat or diffusivity, so those are tagged with the nearest dimensionless unit '1' and the true unit is given in unitNote.",
       "forSolverNote": "1D slab with fixed-temperature faces, transient."
@@ -4693,6 +4740,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "Thermal stress analysis with a prescribed linear through-thickness temperature field."
     },
@@ -4783,6 +4831,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "Plate with symmetry planes and a prescribed linear temperature field."
     },
@@ -4862,6 +4911,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "Bar or solid with axial displacement fixed at both end faces and a uniform temperature load."
     },
@@ -4959,6 +5009,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "Two-layer shell or solid strip with bonded interface, uniform temperature load, rigid-body supports only. Use a geometrically nonlinear step if the bow approaches the total thickness."
     },
@@ -5060,6 +5111,7 @@
         ],
         "note": "This is the same model as the thermal case with renamed symbols; the cross-check checks the arithmetic, not the physics of moisture transport."
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "forSolverNote": "Thermal analogy: treat the moisture difference as a temperature difference and beta as alpha."
     },
@@ -5136,6 +5188,7 @@
           }
         ]
       },
+      "secondRoute": "independent",
       "forSolver": false,
       "unitSystemNote": "SI base units (m, kg, s, N, Pa, rad/s, Hz) because they are natural for vibration; each value carries its unit.",
       "forSolverNote": "Algebraic; not a finite-element test (kept as a calculator check)."
@@ -5253,6 +5306,7 @@
         ],
         "note": "The bound check is an upper bound for the first mode by Rayleigh's principle; the other comparisons agree to rounding."
       },
+      "secondRoute": "independent",
       "forSolver": true,
       "unitSystemNote": "SI base units (m, kg, s, N, Pa, rad/s, Hz) because they are natural for vibration; each value carries its unit.",
       "forSolverNote": "Modal (eigenfrequency) analysis with the stated supports."
@@ -5363,6 +5417,7 @@
           }
         ]
       },
+      "secondRoute": "independent",
       "forSolver": true,
       "unitSystemNote": "SI base units (m, kg, s, N, Pa, rad/s, Hz) because they are natural for vibration; each value carries its unit.",
       "forSolverNote": "Modal (eigenfrequency) analysis with the stated supports."
@@ -5473,6 +5528,7 @@
           }
         ]
       },
+      "secondRoute": "independent",
       "forSolver": true,
       "unitSystemNote": "SI base units (m, kg, s, N, Pa, rad/s, Hz) because they are natural for vibration; each value carries its unit.",
       "forSolverNote": "Modal (eigenfrequency) analysis with the stated supports."
@@ -5562,6 +5618,7 @@
         ],
         "note": "Ritz gives an upper bound that converges to the exact value as terms are added; the three-term result is within the stated agreement."
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "unitSystemNote": "SI base units (m, kg, s, N, Pa, rad/s, Hz) because they are natural for vibration; each value carries its unit.",
       "forSolverNote": "Modal analysis; shell or thin 3D plate with clamped edge."
@@ -5649,6 +5706,7 @@
           }
         ]
       },
+      "secondRoute": "independent",
       "forSolver": true,
       "unitSystemNote": "SI base units (m, kg, s, N, Pa, rad/s, Hz) because they are natural for vibration; each value carries its unit.",
       "forSolverNote": "Modal analysis of the shaft with a rigid or solid disc at the end."
@@ -5727,6 +5785,7 @@
         ],
         "note": "The cross-check is an upper bound (Rayleigh); its difference of about 0.66% is the shape error of the trial function."
       },
+      "secondRoute": "unclassified",
       "forSolver": true,
       "unitSystemNote": "SI base units (m, kg, s, N, Pa, rad/s, Hz) because they are natural for vibration; each value carries its unit.",
       "forSolverNote": "Prestressed (pretensioned) cable or truss elements with geometric stiffness."
@@ -5840,6 +5899,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": false,
       "forSolverNote": "Algebraic; a point-wise post-processing check, not a mesh test."
     },
@@ -5952,6 +6012,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": false,
       "forSolverNote": "Algebraic; a point-wise post-processing check, not a mesh test."
     },
@@ -6072,6 +6133,7 @@
           }
         ]
       },
+      "secondRoute": "unclassified",
       "forSolver": false,
       "forSolverNote": "Algebraic; a point-wise post-processing check."
     }

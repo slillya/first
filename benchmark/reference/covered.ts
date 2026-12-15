@@ -6,6 +6,9 @@
 //
 // Coverage (case id: function(s) of src/eng, and what is checked): see the header of tests/closed-form.test.ts.
 // Outputs not listed for a case have no src/eng function and are covered by the table's own cross-check only.
+// A case is listed only when every comparison computes the output with a project function: a comparison whose answer is read back from the
+// table (the effective length factor of the fixed-pinned column, the principal stresses of the three-dimensional state) or whose moment
+// coefficient is typed here (w L^2 / 12 and w L^2 / 8) checks nothing and is not counted.
 import { rectangleSection } from "../../src/eng/sections";
 import {
   bendingStress, cantileverTipDeflection, cantileverUniformTipDeflection, simplySupportedCentreLoadDeflection,
@@ -14,7 +17,7 @@ import {
 import {
   solidShaftPolarMoment, solidShaftMaxShearStress, shaftTwistAngle, hollowShaftPolarMoment, shaftShearStress, rectangleTorsion,
 } from "../../src/eng/torsion";
-import { thinCylinderStresses, principalStressesPlane, vonMisesStressPlane, trescaStressPlane, vonMisesStressPrincipal, trescaStressPrincipal } from "../../src/eng/stress";
+import { thinCylinderStresses, principalStressesPlane, vonMisesStressPlane, trescaStressPlane } from "../../src/eng/stress";
 import { pressFit } from "../../src/eng/pressfit";
 import {
   eulerCriticalLoad, radiusOfGyration, slendernessRatio, eulerCriticalStress, johnsonTransitionSlenderness, johnsonCriticalStress, columnCriticalLoad,
@@ -52,8 +55,6 @@ export const COVERED: Record<string, Run> = {
   "beam-simply-supported-centre-load": (i) => ({ midspan_deflection: simplySupportedCentreLoadDeflection(i.P, i.L, i.E, rect(i).I), max_bending_stress: bendingStress((i.P * i.L) / 4, rect(i).I, rect(i).c) }),
   "beam-simply-supported-uniform-load": (i) => ({ midspan_deflection: simplySupportedUniformDeflection(i.w, i.L, i.E, rect(i).I), max_bending_stress: bendingStress(simplySupportedUniformMaxMoment(i.w, i.L), rect(i).I, rect(i).c) }),
   "beam-fixed-fixed-centre-load": (i) => ({ midspan_deflection: fixedFixedCentreLoadDeflection(i.P, i.L, i.E, rect(i).I), max_bending_stress: bendingStress((i.P * i.L) / 8, rect(i).I, rect(i).c) }),
-  "beam-fixed-fixed-uniform-load": (i) => ({ max_bending_stress: bendingStress((i.w * i.L ** 2) / 12, rect(i).I, rect(i).c) }),
-  "beam-propped-cantilever-uniform-load": (i) => ({ max_bending_stress: bendingStress((i.w * i.L ** 2) / 8, rect(i).I, rect(i).c) }),
   "beam-deep-cantilever-shear-deformation": (i) => ({ bending_part: cantileverTipDeflection(i.P, i.L, i.E, rect(i).I) }),
   "torsion-solid-round-shaft": (i) => {
     const J = solidShaftPolarMoment(i.d);
@@ -89,7 +90,6 @@ export const COVERED: Record<string, Run> = {
   },
   "column-euler-pinned-pinned": columnRun(() => 1),
   "column-euler-fixed-free": columnRun(() => 2),
-  "column-euler-fixed-pinned": columnRun((e) => e.effective_length_factor),
   "column-euler-fixed-fixed": columnRun(() => 0.5),
   "column-johnson-short": (i) => {
     const I = colI(i);
@@ -132,10 +132,6 @@ export const COVERED: Record<string, Run> = {
   },
   "stress-plane-state-a": planeRun(),
   "stress-plane-state-b": planeRun(),
-  "stress-state-three-dimensional": (i, e) => ({
-    von_mises: vonMisesStressPrincipal(e.sigma_1, e.sigma_2, e.sigma_3),
-    tau_max: trescaStressPrincipal(e.sigma_1, e.sigma_2, e.sigma_3) / 2,
-  }),
 };
 
 function planeRun(): Run {
@@ -155,7 +151,7 @@ function planeRun(): Run {
 }
 
 /** Run one covered case through its functions and compare every output with the table at the case's tolerance. */
-export function checkCovered(c: ClosedFormCase): { outputs: number; worstRelativeError: number; disagreements: string[] } {
+export function checkCovered(c: ClosedFormCase): { outputs: number; compared: string[]; notCompared: string[]; worstRelativeError: number; disagreements: string[] } {
   const run = COVERED[c.id];
   const inp = Object.fromEntries(c.inputs.map((q) => [q.name, q.value]));
   const exp = Object.fromEntries(c.outputs.map((q) => [q.name, q.value]));
@@ -171,5 +167,6 @@ export function checkCovered(c: ClosedFormCase): { outputs: number; worstRelativ
     worst = Math.max(worst, Number.isFinite(rel) ? rel : Infinity);
     if (!(rel <= c.tolerance.relative)) disagreements.push(`${c.id}.${name}: function ${got[name]} vs table ${exp[name]} (relative difference ${rel}, tolerance ${c.tolerance.relative})`);
   }
-  return { outputs: Object.keys(got).length, worstRelativeError: worst, disagreements };
+  const compared = Object.keys(got).filter((n) => n in exp);
+  return { outputs: Object.keys(got).length, compared, notCompared: c.outputs.map((o) => o.name).filter((n) => !(n in got)), worstRelativeError: worst, disagreements };
 }

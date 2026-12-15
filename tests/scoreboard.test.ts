@@ -1,14 +1,15 @@
 // The scoreboard command (pipeline/scoreboard.ts): it runs, exits 0 when every built board is green, and the figures on
 // the page equal the same figures computed directly from the code, the benchmark and the property checks.
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { CALCS } from "../src/eng/catalog";
 import { buildReport, loadProblems } from "../benchmark/runner";
 import { ROOT, computeGrades, countByGrade } from "../benchmark/grades";
 import { checkDeclaredProperties, checkDimensionalScaling, checkToolBoundary, checkUnitInvariance } from "../benchmark/properties";
-import { BUILT_BOARDS, planBoards, render, type Scoreboard } from "../pipeline/scoreboard";
+import { BUILT_BOARDS, collect, planBoards, render, type Scoreboard } from "../pipeline/scoreboard";
 
 const run = (...args: string[]) => spawnSync("npx", ["tsx", "pipeline/scoreboard.ts", ...args], { cwd: ROOT, encoding: "utf8", env: { ...process.env, NO_COLOR: "1" } });
 
@@ -87,5 +88,63 @@ describe("scoreboard command", () => {
 
   it("carries no model names or personal details", () => {
     expect(page).not.toMatch(/claude|anthropic|opus|sonnet|haiku|@[a-z]+\.[a-z]+|\/home\//i);
+  });
+});
+
+describe("the closed-form board does not trust the stored numbers", () => {
+  type Table = { cases: { id: string; outputs: { name: string; value: number }[]; crossCheck: { comparison: { quantity: string; crossValue: number }[] } }[] };
+  const table = (): Table => JSON.parse(readFileSync(join(ROOT, "benchmark", "reference", "closed-form.json"), "utf8"));
+  const redFor = async (edit: (t: Table) => void) => {
+    const t = table();
+    edit(t);
+    const dir = mkdtempSync(join(tmpdir(), "cf-"));
+    try {
+      const f = join(dir, "closed-form.json");
+      writeFileSync(f, JSON.stringify(t, null, 2) + "\n");
+      return (await collect({ table: f })).red.filter((x) => x.startsWith("closed-form"));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  const out = (t: Table, id: string, name: string) => t.cases.find((c) => c.id === id)!.outputs.find((o) => o.name === name)!;
+
+  it("is green on the stored table", async () => {
+    expect(await redFor(() => undefined)).toEqual([]);
+  }, 120_000);
+
+  it("turns RED when the membrane stress of the thin sphere is raised 5%", async () => {
+    expect((await redFor((t) => (out(t, "thin-sphere-internal-pressure", "membrane_stress").value *= 1.05))).join(" ")).toMatch(/derive\.py does not reproduce/);
+  }, 120_000);
+
+  it("turns RED when the second string frequency is doubled", async () => {
+    expect((await redFor((t) => (out(t, "vibration-stretched-string", "frequency_2").value *= 2))).join(" ")).toMatch(/derive\.py does not reproduce/);
+  }, 120_000);
+
+  it("turns RED when the tip slope of the cantilever, which no project function computes, is doubled", async () => {
+    expect((await redFor((t) => (out(t, "beam-cantilever-end-load", "tip_slope").value *= 2))).join(" ")).toMatch(/derive\.py does not reproduce/);
+  }, 120_000);
+
+  it("turns RED when the stored cross value of the sphere is moved 50% and its relDiff is left", async () => {
+    const red = await redFor((t) => (t.cases.find((c) => c.id === "thin-sphere-internal-pressure")!.crossCheck.comparison[0].crossValue *= 1.5));
+    expect(red.join(" ")).toMatch(/stored relDiff .* but its stored values give/);
+  }, 120_000);
+
+  it("is INCOMPLETE with exit code 3, not GREEN, when python3 cannot be run", () => {
+    const r = spawnSync("npx", ["tsx", "pipeline/scoreboard.ts"], { cwd: ROOT, encoding: "utf8", env: { ...process.env, NO_COLOR: "1", SCOREBOARD_PYTHON: "python3-that-does-not-exist" } });
+    expect(r.status).toBe(3);
+    expect(r.stdout).toContain("not re-derived in this run (python3 not found)");
+    expect(r.stdout).toContain("INCOMPLETE");
+    expect(r.stdout).not.toContain("GREEN");
+  }, 120_000);
+
+  it("counts outputs, lists the ones no project function computes, and classifies the second routes", () => {
+    const c = json.closedForm;
+    expect(c.outputsWithSecondRoute).toBeLessThan(c.outputs);
+    expect(c.comparedOutputs).toBeLessThan(c.coveredOutputs);
+    expect(c.notCompared).toContain("beam-cantilever-end-load.tip_slope");
+    for (const gone of ["column-euler-fixed-pinned", "stress-state-three-dimensional", "beam-fixed-fixed-uniform-load", "beam-propped-cantilever-uniform-load"]) expect(c.notCompared.join(" ")).not.toContain(gone);
+    expect(Object.keys(c.secondRoute).sort()).toEqual(["checks-no-output", "independent", "same-algebra", "same-integrand-numerical", "unclassified"]);
+    expect(page).toContain("second route is:");
+    expect(page).toContain("outputs in");
   });
 });

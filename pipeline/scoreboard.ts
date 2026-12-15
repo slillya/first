@@ -1,13 +1,13 @@
 // npm run scoreboard [-- --json]
 // One page that says how far each part of the system has been checked. Every figure is derived from the code, the
 // benchmark and the tests (benchmark/grades.ts, benchmark/properties.ts); nothing on it is typed in. It needs no network,
-// no database and no data drive. Exit code 1 when any built board is red (a benchmark failure, a closed-form disagreement,
+// no database and no data drive. Exit code 1 when any built board is red, 3 when no board is red but a check could not run (INCOMPLETE) (a benchmark failure, a closed-form disagreement,
 // a property failure, a grade inconsistency); the boards of master plan section 12.1 that are not built say so.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { CALCS } from "../src/eng/catalog";
-import { GRADES, ROOT, computeGrades, countByGrade, type Grade, type GradeReport } from "../benchmark/grades";
+import { GRADES, ROOT, closedFormSummary, computeGrades, countByGrade, type Grade, type GradeReport } from "../benchmark/grades";
 import { checkDeclaredProperties, checkDimensionalScaling, domainSummary, checkToolBoundary, checkUnitInvariance, type Failure } from "../benchmark/properties";
 
 /** Boards of the plan (section 12.1) that this page builds, by number. The other rows of that table are listed as not built. */
@@ -43,7 +43,7 @@ export interface Scoreboard {
     invalid: string[];
     suspect: string[];
   };
-  closedForm: { cases: number; schemaValid: boolean; crossChecksDone: number; crossChecksAgreeing: number; covered: number; agreeing: number; disagreements: string[] };
+  closedForm: Omit<GradeReport["closedForm"], never>;
   grades: {
     calculations: { total: number; byGrade: Record<Grade, number> };
     solvers: { total: number; byGrade: Record<Grade, number> };
@@ -63,10 +63,12 @@ export interface Scoreboard {
   };
   notBuilt: Board[];
   red: string[];
+  /** Checks that could not run in this environment: the verdict is INCOMPLETE, not GREEN. */
+  incomplete: string[];
 }
 
-export async function collect(): Promise<Scoreboard> {
-  const g: GradeReport = computeGrades();
+export async function collect(opts: { table?: string; python?: string } = {}): Promise<Scoreboard> {
+  const g: GradeReport = computeGrades(undefined, undefined, undefined, opts.table || opts.python ? closedFormSummary(opts.table, opts.python) : undefined);
   const r = g.report;
   const p1 = await checkUnitInvariance();
   const p2 = checkDimensionalScaling();
@@ -88,7 +90,7 @@ export async function collect(): Promise<Scoreboard> {
       invalid: r.invalid.map((i) => `${i.file}: ${i.message}`),
       suspect: r.keySuspect.map((k) => k.id),
     },
-    closedForm: { cases: cf.cases, schemaValid: cf.schemaValid, crossChecksDone: cf.crossChecksDone, crossChecksAgreeing: cf.crossChecksAgreeing, covered: cf.covered, agreeing: cf.agreeing, disagreements: cf.disagreements },
+    closedForm: cf,
     grades: {
       calculations: count(g.calculations),
       solvers: count(g.solvers),
@@ -123,6 +125,7 @@ export async function collect(): Promise<Scoreboard> {
     },
     notBuilt: planBoards().filter((b) => !(b.number in BUILT_BOARDS)),
     red: [],
+    incomplete: [],
   };
   const red = sb.red;
   const t = sb.benchmark.totals;
@@ -130,7 +133,10 @@ export async function collect(): Promise<Scoreboard> {
   if (sb.benchmark.invalid.length) red.push(`benchmark: ${sb.benchmark.invalid.length} invalid problem file(s)`);
   if (!cf.schemaValid) red.push("closed-form: the table does not validate against its schema");
   if (cf.crossChecksAgreeing !== cf.crossChecksDone || cf.crossChecksDone !== cf.cases) red.push(`closed-form: ${cf.cases - cf.crossChecksAgreeing} case(s) without an agreeing cross-check`);
+  for (const x of cf.relDiffProblems) red.push(`closed-form: ${x}`);
   if (cf.agreeing !== cf.covered) red.push(`closed-form: ${cf.covered - cf.agreeing} covered case(s) disagree with their function`);
+  if (cf.derive.status === "mismatch") red.push(`closed-form: derive.py does not reproduce the stored values: ${cf.derive.message.split("\n").filter((l) => l.trim()).slice(0, 4).join(" | ")}`);
+  if (cf.derive.status === "unavailable") sb.incomplete.push(cf.derive.message);
   for (const k of ["P1", "P2", "P3", "P4"] as const) if (sb.properties[k].failing) red.push(`properties ${k}: ${sb.properties[k].failing} failure(s)`);
   if (g.evidenceProblem) red.push(g.evidenceProblem);
   if (g.inconsistencies.length) red.push(`grades: ${g.inconsistencies.length} inconsistenc${g.inconsistencies.length === 1 ? "y" : "ies"}`);
@@ -153,7 +159,12 @@ export function render(sb: Scoreboard): string {
   L.push("");
   const c = sb.closedForm;
   L.push("2. Closed-form table");
-  L.push(`cases ${c.cases}   schema ${c.schemaValid ? "valid" : "INVALID"}   cross-checks agreeing ${c.crossChecksAgreeing}/${c.cases}   covered by a function ${c.covered}   function agrees ${c.agreeing}/${c.covered}   not covered ${c.cases - c.covered}`);
+  L.push(`cases ${c.cases}   schema ${c.schemaValid ? "valid" : "INVALID"}`);
+  L.push(`second route (relative difference recomputed from the stored values): ${c.outputsWithSecondRoute} of ${c.outputs} outputs in ${c.cases} cases; cases agreeing ${c.crossChecksAgreeing}/${c.cases}`);
+  L.push(`second route is: ${Object.entries(c.secondRoute).map(([k, n]) => `${k} ${n}`).join(", ")}`);
+  L.push(`a project function agrees on ${c.comparedOutputs} of ${c.coveredOutputs} outputs in ${c.covered} cases (${c.agreeing} cases agree on every output compared)`);
+  if (c.notCompared.length) L.push(`   not compared (no project function computes them): ${c.notCompared.join(", ")}`);
+  L.push(c.derive.status === "ok" ? `re-derived from the stated formulas by derive.py: every stored value reproduced (${c.cases} cases)` : c.derive.status === "unavailable" ? c.derive.message : "re-derived by derive.py: MISMATCH (see RED)");
   L.push("");
   const g = sb.grades;
   L.push("3. Grades (V0 entered, V1 self-consistent, V2 from mutation evidence against a published key)");
@@ -196,17 +207,21 @@ export function render(sb: Scoreboard): string {
     for (const x of sb.red) L.push(`  ${x}`);
     for (const k of ["P1", "P2", "P3", "P4"] as const) for (const f of sb.properties[k].failures.slice(0, 12)) L.push(`  ${f.id}: ${f.message}`);
     for (const x of sb.grades.inconsistencies.slice(0, 12)) L.push(`  ${x}`);
+  } else if (sb.incomplete.length) {
+    L.push("");
+    L.push("INCOMPLETE: no built board fails, but a check could not run");
+    for (const x of sb.incomplete) L.push(`  ${x}`);
   } else {
     L.push("");
-    L.push("GREEN: every built board passes");
+    L.push("GREEN: every built board passes and every check ran");
   }
   return L.join("\n");
 }
 
 async function main() {
-  const sb = await collect();
+  const sb = await collect({ python: process.env.SCOREBOARD_PYTHON });
   console.log(process.argv.includes("--json") ? JSON.stringify(sb, null, 2) : render(sb));
-  process.exitCode = sb.red.length ? 1 : 0;
+  process.exitCode = sb.red.length ? 1 : sb.incomplete.length ? 3 : 0;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

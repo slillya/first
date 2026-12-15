@@ -3,6 +3,13 @@
 // The expected values in the JSON are produced by benchmark/reference/derive.py from the stated formulas.
 import { z } from "zod";
 
+/**
+ * What the second route of a case's cross-check is: "independent" (a different method: a determinant, a finite-difference or
+ * Runge-Kutta solution), "same-algebra" (the same equations rearranged), "same-integrand-numerical" (the same integrand integrated
+ * numerically), "checks-no-output" (checks a consistency condition, not an output), "unclassified" (not yet judged).
+ */
+export const SECOND_ROUTES = ["independent", "same-algebra", "same-integrand-numerical", "checks-no-output", "unclassified"] as const;
+
 export const DISCIPLINES = ["statics", "torsion", "plates", "pressure", "contact", "buckling", "heat", "thermal-stress", "vibration"] as const;
 
 /** A named value with a unit from benchmark/units.ts. `unitNote` gives the true unit when units.ts has none for it. */
@@ -64,6 +71,7 @@ export const caseSchema = z.object({
   /** "cited": a public textbook is named (title and authors only, no page). "reference to attach": the classical name only. */
   sourceStatus: z.enum(["cited", "reference to attach"]),
   crossCheck,
+  secondRoute: z.enum(SECOND_ROUTES),
   forSolver: z.boolean(),
   forSolverNote: z.string().optional(),
 }).strict().superRefine((c, ctx) => {

@@ -9,6 +9,7 @@
 // Rules and checks are graded mechanically: a seed rule's grade follows its status; a review rule (src/review/rules.ts) is V1 when a
 // test file names its id, else V0; a manufacturing capability value is V0 until it is verified against a named source.
 // No rule is above V0 until its threshold is confirmed against two sources (plan section 8.1): the figures below say so.
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -69,10 +70,26 @@ export interface FunctionGrade {
 export interface ClosedFormSummary {
   cases: number;
   schemaValid: boolean;
+  /** Cases whose second route was done, and of them those whose comparisons all agree with the bound when the difference is recomputed from the stored values. */
   crossChecksDone: number;
   crossChecksAgreeing: number;
+  /** Outputs in the table, and those a second-route comparison names. */
+  outputs: number;
+  outputsWithSecondRoute: number;
+  /** Cases that covered.ts runs through project functions, and of them those that agree on every output compared. */
   covered: number;
   agreeing: number;
+  /** Outputs of the covered cases, and those a project function computes and the table agrees with. */
+  coveredOutputs: number;
+  comparedOutputs: number;
+  /** "case.output" of a covered case that no project function computes. */
+  notCompared: string[];
+  /** Cases by what their second route is. */
+  secondRoute: Record<string, number>;
+  /** A stored relDiff that is not what its stored values give, or a relDiff above the case's bound. */
+  relDiffProblems: string[];
+  /** derive.py re-derives every stored value: "ok", "mismatch" (with the lines), or "unavailable" (python3 not found). */
+  derive: { status: "ok" | "mismatch" | "unavailable"; message: string };
   disagreements: string[];
 }
 
@@ -101,31 +118,83 @@ const countBy = (items: { grade: Grade }[]): Record<Grade, number> => {
 };
 export const countByGrade = countBy;
 
-export function closedFormSummary(): ClosedFormSummary {
-  const raw = JSON.parse(readFileSync(join(ROOT, "benchmark", "reference", "closed-form.json"), "utf8"));
+const deriveMemo = new Map<string, ClosedFormSummary["derive"]>();
+/** Runs benchmark/reference/derive.py (the script tests/closed-form.test.ts runs): it recomputes every stored output and cross-check value from the stated formulas. */
+export function runDerive(cases: number, table: string, python: string = "python3"): ClosedFormSummary["derive"] {
+  const key = `${python}|${table}`;
+  const hit = deriveMemo.get(key);
+  if (hit && hit.status !== "unavailable") return hit;
+  const r = spawnSync(python, ["-I", join(ROOT, "benchmark", "reference", "derive.py"), "--table", table], { encoding: "utf8" });
+  const out0 = `${r.stdout ?? ""}${r.stderr ?? ""}`.trim();
+  const res: ClosedFormSummary["derive"] = r.error
+    ? { status: "unavailable", message: "not re-derived in this run (python3 not found)" }
+    : r.status === 0 && out0.includes(`ok: ${cases} cases reproduced`) ? { status: "ok", message: out0 }
+    : { status: "mismatch", message: out0 || `derive.py exited with status ${r.status}` };
+  if (table === DEFAULT_TABLE) deriveMemo.set(key, res);
+  return res;
+}
+const DEFAULT_TABLE = join(ROOT, "benchmark", "reference", "closed-form.json");
+
+const baseName = (q: string) => q.replace(/\s*\(.*$/, "").trim();
+
+export function closedFormSummary(tablePath: string = DEFAULT_TABLE, python: string = "python3"): ClosedFormSummary {
+  const raw = JSON.parse(readFileSync(tablePath, "utf8"));
   const parsed = closedFormSchema.safeParse(raw);
   const cases: ClosedFormCase[] = parsed.success ? parsed.data.cases : [];
   const disagreements: string[] = [];
+  const relDiffProblems: string[] = [];
   let crossDone = 0;
   let crossAgree = 0;
+  let outputs = 0;
+  let withRoute = 0;
+  const secondRoute: Record<string, number> = {};
   for (const c of cases) {
+    outputs += c.outputs.length;
+    secondRoute[c.secondRoute] = (secondRoute[c.secondRoute] ?? 0) + 1;
     if (c.crossCheck.status !== "done") continue;
     crossDone++;
     const bound = c.crossCheck.agreeWithin;
-    if (c.crossCheck.comparison.every((m) => m.relDiff <= bound)) crossAgree++;
-    else disagreements.push(`${c.id}: the stored cross-check differs by more than ${bound}`);
+    let agrees = true;
+    for (const m of c.crossCheck.comparison) {
+      // the difference is recomputed from the two stored values: the stored relDiff is not trusted
+      const recomputed = m.formulaValue !== 0 ? Math.abs(m.crossValue - m.formulaValue) / Math.abs(m.formulaValue) : m.relDiff;
+      if (m.formulaValue !== 0 && !(Math.abs(recomputed - m.relDiff) <= 5e-7)) {
+        relDiffProblems.push(`${c.id}: ${m.quantity}: stored relDiff ${m.relDiff} but its stored values give ${recomputed}`);
+        agrees = false;
+      }
+      if (!(recomputed <= bound) || !(m.relDiff <= bound)) {
+        relDiffProblems.push(`${c.id}: ${m.quantity}: relative difference ${Math.max(recomputed, m.relDiff)} is above the case's limit ${bound}`);
+        agrees = false;
+      }
+    }
+    if (agrees) crossAgree++;
+    else disagreements.push(`${c.id}: the stored cross-check does not agree within ${bound}`);
+    const names = new Set(c.crossCheck.comparison.map((m) => baseName(m.quantity)));
+    withRoute += c.outputs.filter((o) => names.has(o.name)).length;
   }
   let covered = 0;
   let agreeing = 0;
+  let coveredOutputs = 0;
+  let comparedOutputs = 0;
+  const notCompared: string[] = [];
   for (const c of cases) {
     if (!(c.id in COVERED)) continue;
     covered++;
+    coveredOutputs += c.outputs.length;
     const r = checkCovered(c);
-    if (r.disagreements.length === 0 && r.outputs > 0) agreeing++;
-    else disagreements.push(...r.disagreements);
+    notCompared.push(...r.notCompared.map((n) => `${c.id}.${n}`));
+    if (r.disagreements.length === 0 && r.outputs > 0) {
+      agreeing++;
+      comparedOutputs += r.compared.length;
+    } else {
+      comparedOutputs += r.compared.length - r.disagreements.length;
+      disagreements.push(...r.disagreements);
+    }
   }
   for (const id of Object.keys(COVERED)) if (!cases.some((c) => c.id === id)) disagreements.push(`${id}: covered by a function but not in the table`);
-  return { cases: cases.length, schemaValid: parsed.success, crossChecksDone: crossDone, crossChecksAgreeing: crossAgree, covered, agreeing, disagreements };
+  const d = runDerive(cases.length, tablePath, python);
+  if (d.status === "mismatch") disagreements.push(`derive.py: ${d.message.split("\n").filter((l) => l.trim()).slice(0, 6).join(" | ")}`);
+  return { cases: cases.length, schemaValid: parsed.success, crossChecksDone: crossDone, crossChecksAgreeing: crossAgree, outputs, outputsWithSecondRoute: withRoute, covered, agreeing, coveredOutputs, comparedOutputs, notCompared, secondRoute, relDiffProblems, derive: d, disagreements };
 }
 
 const isPublishedPass = (p: ProblemRef) => p.status === "pass" && p.keyOrigin === "published";
@@ -152,14 +221,14 @@ function quantitiesIn(node: unknown): { verified: boolean }[] {
   return Object.values(o).flatMap(quantitiesIn);
 }
 
-export function computeGrades(loaded?: LoadedFile[], report?: Report, evidence?: Evidence | undefined): GradeReport {
+export function computeGrades(loaded?: LoadedFile[], report?: Report, evidence?: Evidence | null, closedFormOverride?: ClosedFormSummary): GradeReport {
   loaded ??= loadProblems([join(ROOT, "benchmark", "problems"), join(ROOT, "benchmark", "private")], ROOT);
   report ??= buildReport(loaded);
-  if (arguments.length < 3) evidence = readEvidence(ROOT);
-  const problem = evidenceProblem(evidence);
-  const usable = problem ? undefined : evidence;
+  const stored = evidence === undefined ? readEvidence(ROOT) : (evidence ?? undefined);
+  const problem = evidenceProblem(stored);
+  const usable = problem ? undefined : stored;
   const inconsistencies: string[] = [];
-  const closedForm = closedFormSummary();
+  const closedForm = closedFormOverride ?? closedFormSummary();
 
   // ---- functions of src/eng, from the evidence (candidates are read from the source, not from the call map)
   const names = new Set(candidates().map((c) => c.fn));
