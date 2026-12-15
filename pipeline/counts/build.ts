@@ -1,13 +1,17 @@
 // Bundle-time side of the seen-before counts (package 99 part B, section 3): reads the counts tables, builds one Collection per
 // geometry, calls the estimator and writes count_stats, replacing the previous build. Every statistical decision is made in
 // src/counts (and src/standards for the windows); this file only arranges rows into the shapes those functions take.
+// Round 6 (section 11): it marks the designs whose independence is in question (a shape class several unlinked origins hold,
+// a fork network's design of anyone but the root's owner), applies the owner's decisions that settle them, and writes the
+// outer bounds and the gate (gateOf) with each row.
 import { execFileSync } from "node:child_process";
 import type { SqlDriver } from "../../knowledge/driver";
 import {
-  buildIndex, designChance, offSizeDensity, percentile, possibleRepostSites, possiblyOneAuthor, proportion, statRows,
-  type ChanceInput, type CollectedDesign, type CollectedOrigin, type Collection, type PossibleLink, type RepostCandidate, type Route, type Sighting,
+  buildIndex, designChance, gateOf, offSizeDensity, percentile, possibleRepostSites, possiblyOneAuthor, proportion, statRows,
+  type ChanceInput, type CollectedDesign, type CollectedOrigin, type Collection, type PossibleLink, type QuestionedReason, type RepostCandidate, type Route, type Sighting,
   type StatRow, type Stratum, type Thresholds,
 } from "../../src/counts";
+import { countsSql } from "../ingest/db";
 import type { ManifestEntry } from "../collect/types";
 import type { BodyLoader } from "./bodies";
 import { applyForks, type ForkReport } from "./forks";
@@ -56,9 +60,16 @@ export interface BuildReport {
   geometriesWithoutRows: Geometry[];
   /** What the fork rule did (section 10). */
   forks: ForkReport;
+  /** Section 11: shape classes held by two or more origins that are not one linked group and that no decision settled, with
+   * the hash of one file of the class (the handle of a decision) and the origins; for the owner's review. */
+  questionedShapes: { geometry: Geometry; sha256: string; origins: string[] }[];
+  /** Section 11: designs marked questioned, per geometry and reason. */
+  questioned: { geometry: Geometry; reason: QuestionedReason; designs: number }[];
+  /** Section 11: decisions of the owner that could not be applied, and why. */
+  ignoredDecisions: string[];
 }
 
-interface HoldingRow { file_id: number; origin: string; route: string; item_url: string; source_class: string; process: string; domain: string }
+interface HoldingRow { file_id: number; origin: string; route: string; item_url: string; source_class: string; process: string; domain: string; questioned?: QuestionedReason }
 interface Design {
   id: string;
   origin: string;
@@ -68,6 +79,8 @@ interface Design {
   stratum: Stratum;
   routes: Set<string>;
   classes: Set<number>;
+  /** Section 11: the design's independence is in question (set from the fork marks, then from shared shapes). */
+  questioned?: QuestionedReason;
 }
 
 /** The short hash of the last commit that changed src/counts, or "unknown" outside a git working tree. */
@@ -147,7 +160,45 @@ export async function buildCounts(db: SqlDriver, opts: BuildOptions = {}): Promi
   const storedHoldings = await db.all<HoldingRow>("SELECT file_id, origin, route, item_url, source_class, process, domain FROM count_holdings ORDER BY file_id, origin, route");
   // a file of a fork counts under whoever made it (section 10)
   const forked = await applyForks(db, storedHoldings, new Set(analysed.keys()), (fid) => (shapes.has(fid) ? `c${shapes.get(fid)!.shape_class}` : `f${fid}`), opts.samePartAsParent);
-  const holdings = forked.holdings as HoldingRow[];
+  // ---- the owner's decisions that settle questioned designs (section 11.5) ----
+  const ignoredDecisions: string[] = [];
+  const authorReviews = new Set((await db.all<{ origin: string }>("SELECT origin FROM count_author_reviews WHERE decision = 'independent-author'")).map((r) => r.origin));
+  const shapeReviews = await db.all<{ sha256: string; decision: "owner" | "nobody" | "each"; origin: string | null }>("SELECT sha256, decision, origin FROM count_shape_reviews ORDER BY sha256");
+  const linkReviewsEarly = await db.all<{ a: string; b: string; decision: string }>("SELECT a, b, decision FROM count_link_reviews");
+  const groupsEarly = groupsOf(await db.all<{ origin: string; grp: string }>("SELECT origin, grp FROM count_groups"), linkReviewsEarly);
+  const unitOf = (o: string) => groupsEarly.get(o) ?? o;
+  const fileOfSha = new Map(files.map((f) => [f.sha256, f.file_id]));
+  const classOfFile = (fid: number): number | null => shapes.get(fid)?.shape_class ?? null;
+  const shapeDecision = new Map<number, { decision: "owner" | "nobody" | "each"; origin: string | null; sha256: string }>();
+  for (const r of shapeReviews) {
+    const fid = fileOfSha.get(r.sha256);
+    const cls = fid === undefined ? null : classOfFile(fid);
+    if (cls === null) {
+      ignoredDecisions.push(`shape ${r.sha256}: no analysed file with a shape has this hash`);
+      continue;
+    }
+    if (shapeDecision.has(cls)) {
+      ignoredDecisions.push(`shape ${r.sha256}: its shape class already has a decision (shape ${shapeDecision.get(cls)!.sha256})`);
+      continue;
+    }
+    if (r.decision === "owner" && !forked.holdings.some((h) => analysed.has(h.file_id) && classOfFile(h.file_id) === cls && unitOf(h.origin) === unitOf(r.origin ?? ""))) {
+      ignoredDecisions.push(`shape ${r.sha256}: ${r.origin ?? "(no origin)"} holds no file of this shape`);
+      continue;
+    }
+    shapeDecision.set(cls, { decision: r.decision, origin: r.origin, sha256: r.sha256 });
+  }
+  const holdings: HoldingRow[] = [];
+  for (const h of forked.holdings as HoldingRow[]) {
+    const cls = classOfFile(h.file_id);
+    const dec = cls === null ? undefined : shapeDecision.get(cls);
+    // a copy of a shape that is another origin's design, or nobody's: certain, and not counted
+    if (dec && (dec.decision === "nobody" || (dec.decision === "owner" && unitOf(h.origin) !== unitOf(dec.origin!)))) continue;
+    // the owner says whose it is, or that this origin is an independent author: its fork marks no longer apply
+    if (h.questioned && (authorReviews.has(h.origin) || (dec && dec.decision === "owner"))) {
+      const { questioned: _q, ...plain } = h;
+      holdings.push(plain);
+    } else holdings.push(h);
+  }
   const holes = await db.all<{ file_id: number; d: number; depth: number; through: number; ck: number; key: string | null; nominal: number | null; window: number | null }>(
     "SELECT h.file_id, h.d, h.depth, h.through, h.ck, k.key, k.nominal, k.window FROM count_holes h LEFT JOIN count_keys k ON k.key_id = h.key_id ORDER BY h.file_id, h.hole",
   );
@@ -171,8 +222,8 @@ export async function buildCounts(db: SqlDriver, opts: BuildOptions = {}): Promi
   const holdingsOf = new Map<string, HoldingRow[]>(); // by origin
   for (const h of holdings) if (analysed.has(h.file_id)) (holdingsOf.get(h.origin) ?? holdingsOf.set(h.origin, []).get(h.origin)!).push(h);
 
-  const report: BuildReport = { buildId: 0, rows: 0, strata: [], refused, openPairs: [], repostCandidates: [], classesChanged, geometriesWithoutRows: [], forks: forked.report };
-  const statRowsOut: { row: StatRow; geometry: Geometry; chance: ChanceNote | null; gate: string }[] = [];
+  const report: BuildReport = { buildId: 0, rows: 0, strata: [], refused, openPairs: [], repostCandidates: [], classesChanged, geometriesWithoutRows: [], forks: forked.report, questionedShapes: [], questioned: [], ignoredDecisions };
+  const statRowsOut: { row: StatRow; geometry: Geometry; chance: ChanceNote | null; gate: string; gateReason: string | null }[] = [];
   const newReviews: { a: string; b: string }[] = [];
 
   for (const geometry of GEOMETRIES) {
@@ -204,11 +255,15 @@ export async function buildCounts(db: SqlDriver, opts: BuildOptions = {}): Promi
       for (const members of by.values()) {
         const first = mine.find((h) => members.includes(h.file_id))!;
         const own = members.slice().sort((a, b) => a - b);
+        // section 11: certain when one of its holdings is; else the reason of its first questioned holding
+        const its = mine.filter((h) => members.includes(h.file_id));
+        const questioned = its.every((h) => h.questioned) ? its[0].questioned : undefined;
         designs.push({
           id: `${origin}|${own[0]}`, origin, files: own, ownFiles: own,
           stratum: { sourceClass: first.source_class, process: first.process, domain: first.domain, unitSystem: "undetermined", decade: "unknown" },
-          routes: new Set(mine.filter((h) => members.includes(h.file_id)).map((h) => h.route)),
+          routes: new Set(its.map((h) => h.route)),
           classes: new Set(own.flatMap((id) => (shapes.has(id) ? [shapes.get(id)!.shape_class] : []))),
+          ...(questioned ? { questioned } : {}),
         });
       }
     }
@@ -244,6 +299,13 @@ export async function buildCounts(db: SqlDriver, opts: BuildOptions = {}): Promi
     }
     const kept = own.filter((d) => !folded.has(d)).sort((a, b) => byText(a.id, b.id));
 
+    // ---- section 11.1: a shape class held by two or more voting units (origins, or a linked group) that no decision settled
+    // is questioned for every holder, however many; the fork marks were set above ----
+    const holders = new Map<number, Set<string>>();
+    for (const d of kept) for (const c of d.classes) (holders.get(c) ?? holders.set(c, new Set()).get(c)!).add(unitOf(d.origin));
+    const shared = new Set([...holders].filter(([c, us]) => us.size > 1 && shapeDecision.get(c)?.decision !== "each").map(([c]) => c));
+    for (const d of kept) if (!d.questioned && [...d.classes].some((c) => shared.has(c))) d.questioned = "shared-shape";
+
     // ---- the collection ----
     const originNames = [...new Set(kept.map((d) => d.origin))].sort(byText);
     const origins: CollectedOrigin[] = originNames.map((origin) => {
@@ -251,7 +313,7 @@ export async function buildCounts(db: SqlDriver, opts: BuildOptions = {}): Promi
       const group = groups.get(origin);
       return { origin, entries, kind: siteOrigins.has(origin) ? ("site" as const) : (kindOf.get(origin) ?? "author"), ...(group ? { group } : {}) };
     });
-    const designRows: CollectedDesign[] = kept.map((d) => ({ design: d.id, origin: d.origin, stratum: d.stratum, routes: [...d.routes].sort(byText).map(routeOf) }));
+    const designRows: CollectedDesign[] = kept.map((d) => ({ design: d.id, origin: d.origin, stratum: d.stratum, routes: [...d.routes].sort(byText).map(routeOf), ...(d.questioned ? { questioned: d.questioned } : {}) }));
     const sightings: Sighting[] = [];
     for (const d of kept) {
       const ownerHoldings = (holdingsOf.get(d.origin) ?? []);
@@ -269,7 +331,7 @@ export async function buildCounts(db: SqlDriver, opts: BuildOptions = {}): Promi
       }
     }
     const collection: Collection = { origins, designs: designRows, sightings };
-    return { kept, designRows, sightings, collection };
+    return { kept, designRows, sightings, collection, shared };
     };
     // The pairs of a confirmed repost site are read before its copies are folded away: they are different authors, and no longer open.
     if (siteOrigins.size) {
@@ -277,7 +339,16 @@ export async function buildCounts(db: SqlDriver, opts: BuildOptions = {}): Promi
         if ((siteOrigins.has(l.a) || siteOrigins.has(l.b)) && !linkReviews.some((r) => (r.a === l.a && r.b === l.b) || (r.a === l.b && r.b === l.a)) && !newReviews.some((r) => r.a === l.a && r.b === l.b)) newReviews.push({ a: l.a, b: l.b });
       }
     }
-    const { kept, designRows, sightings, collection } = assemble(true);
+    const { kept, designRows, sightings, collection, shared } = assemble(true);
+    for (const reason of ["shared-shape", "fork-design", "stand-in-new-shape"] as const) {
+      const n = kept.filter((d) => d.questioned === reason).length;
+      if (n) report.questioned.push({ geometry, reason, designs: n });
+    }
+    for (const c of [...shared].sort((a, b) => a - b)) {
+      const ds = kept.filter((d) => d.classes.has(c));
+      const fid = Math.min(...ds.flatMap((d) => d.ownFiles.filter((f) => shapes.get(f)?.shape_class === c)));
+      report.questionedShapes.push({ geometry, sha256: analysed.get(fid)!.sha256, origins: [...new Set(ds.map((d) => d.origin))].sort(byText) });
+    }
     // A geometry with no counted hole gets no rows: meshes are not counted yet (open question Q2), and nothing else could be said.
     const strataCounts = UNIT_SYSTEMS.map((u) => ({ geometry, unitSystem: u, designs: designRows.filter((d) => d.stratum.unitSystem === u).length, origins: new Set(designRows.filter((d) => d.stratum.unitSystem === u).map((d) => groups.get(d.origin) ?? d.origin)).size }));
     report.strata.push(...strataCounts);
@@ -345,8 +416,8 @@ export async function buildCounts(db: SqlDriver, opts: BuildOptions = {}): Promi
         const n = percentile(index, k.key, filter, [0.5, 0.9], { of: "perDesign" });
         for (const [stat, isP] of [[p, true], [v, false], [n, false]] as const) {
           for (const row of statRows(stat)) {
-            const gate = row.openAuthorLinks > 0 ? "withheld" : row.verdict === "estimate" ? "published" : "too-few";
-            statRowsOut.push({ row, geometry, chance: isP ? note : null, gate });
+            const g = gateOf(row);
+            statRowsOut.push({ row, geometry, chance: isP ? note : null, gate: g.gate, gateReason: g.reason });
           }
         }
       }
@@ -357,6 +428,13 @@ export async function buildCounts(db: SqlDriver, opts: BuildOptions = {}): Promi
   const [prev] = await db.all<{ m: number | null }>("SELECT MAX(build_id) AS m FROM count_builds");
   const buildId = (prev?.m ?? 0) + 1;
   report.buildId = buildId;
+  // a database made before round 6 has a count_stats without the bound and gate-reason columns: the table is rebuilt in full by
+  // every build, so it is dropped and created again from counts.sql
+  const statCols = await db.all<{ name: string }>("SELECT name FROM pragma_table_info('count_stats')");
+  if (!statCols.some((c) => c.name === "gate_reason")) {
+    await db.run("DROP TABLE IF EXISTS count_stats");
+    await db.exec(countsSql());
+  }
   await db.exec("BEGIN");
   try {
     for (const r of newReviews) {
@@ -364,17 +442,19 @@ export async function buildCounts(db: SqlDriver, opts: BuildOptions = {}): Promi
       await db.run("INSERT OR IGNORE INTO count_link_reviews (a, b, decision, reviewer, at, note) VALUES (?, ?, 'different', 'build', ?, 'pair of a confirmed repost site')", [a, b, now]);
     }
     await db.run("DELETE FROM count_stats");
-    for (const { row: r, geometry, chance, gate } of statRowsOut) {
+    for (const { row: r, geometry, chance, gate, gateReason } of statRowsOut) {
       await db.run(
         `INSERT INTO count_stats (key, stratum, statistic, q, geometry, sightings, parts, designs, origins, sample_designs, sample_origins, sample_origin_names, ess_kish, ess_used, estimate, lo, hi, lo_all_origins, hi_all_origins,
            influential_origin, influential_designs, estimate_without, verdict, level, interval_method, robust_to, min_designs, min_origins, min_origins_per_tail, exclude_searched_for_other_keys, linked_origins, entry_handling,
-           open_author_links, excluded_search_this_key, excluded_search_other_keys, excluded_catalogue, excluded_owner, listed_in_catalogues, mix, wording, chance_f, chance_lambda, chance_h, chance_n, chance_note, lo_widened, gate, build_id)
-         VALUES (${Array(48).fill("?").join(", ")})`,
+           open_author_links, excluded_search_this_key, excluded_search_other_keys, excluded_catalogue, excluded_owner, listed_in_catalogues, mix, wording, chance_f, chance_lambda, chance_h, chance_n, chance_note, lo_widened, gate, build_id,
+           gate_reason, bound_lo, bound_hi, questioned_designs, questioned_origins, questioned_only_origins)
+         VALUES (${Array(54).fill("?").join(", ")})`,
         [
           r.key, r.stratum, r.statistic, r.q, geometry, r.sightings, r.parts, r.designs, r.origins, r.sampleDesigns, r.sampleOrigins, r.sampleOriginNames, r.essKish, r.essUsed, r.estimate, r.lo, r.hi, r.loAllOrigins, r.hiAllOrigins,
           r.influentialOrigin, r.influentialDesigns, r.estimateWithout, r.verdict, r.level, r.intervalMethod, r.robustTo, r.minDesigns, r.minOrigins, r.minOriginsPerTail, r.excludeSearchedForOtherKeys ? 1 : 0, r.linkedOrigins ? 1 : 0, r.entryHandling,
           r.openAuthorLinks, r.excludedSearchThisKey, r.excludedSearchOtherKeys, r.excludedCatalogue, r.excludedOwner, r.listedInCatalogues, r.mix, r.wording,
           r.chanceF ?? null, chance?.lambda ?? null, chance?.h ?? null, chance?.n ?? null, chance?.reason ?? (chance && chance.cells > 1 ? `averaged over ${chance.cells} density cells (source class and unit system)` : null), r.loWidened ?? null, gate, buildId,
+          gateReason, r.boundLo, r.boundHi, r.questionedDesigns, r.questionedOrigins, r.questionedOnlyOrigins,
         ],
       );
     }
@@ -391,6 +471,8 @@ export async function buildCounts(db: SqlDriver, opts: BuildOptions = {}): Promi
   report.rows = statRowsOut.length;
   for (const p of report.openPairs) log(`open pair for review: ${p.a} and ${p.b} (${p.reason}: ${p.evidence}, ${p.count})`);
   for (const r of report.repostCandidates) log(`repost-site candidate for review: ${r.origin} (shares parts with ${r.copiesFrom.join(", ")})`);
+  for (const q of report.questionedShapes) log(`questioned shape for review (${q.geometry}): ${q.sha256} held by ${q.origins.join(", ")}`);
+  for (const d of ignoredDecisions) log(`decision not applied: ${d}`);
   return report;
 }
 

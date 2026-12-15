@@ -7,6 +7,6 @@ export { offSizeDensity, designChance, widenedLower, CHANCE_BAND_MM, CHANCE_MIN_
 export type { OffSizeDensity, DensityInput } from "./chance";
 export { forkFileOrigin, forkNetworkRoles, forkNetworkLineage } from "./forks";
 export type { ForkFile, ForkHolder, ForkAttribution, ForkFileOrigin, NetworkFile, NetworkRole, LineageTree, LineageFork, LineageFile, LineageRole } from "./forks";
-export { statRows, stratumCode, ENTRY_HANDLING } from "./rows";
-export type { StatRow } from "./rows";
+export { statRows, stratumCode, gateOf, ENTRY_HANDLING } from "./rows";
+export type { StatRow, Gate, GateReason } from "./rows";
 export { wilson, kornGraubard, betaQuantile, lnGamma, kishEss, weightedQuantile, weightedQuantileSorted, median, tQuantile, normalQuantile, makeRng } from "./stats";

@@ -103,6 +103,27 @@ CREATE TABLE IF NOT EXISTS count_origin_reviews (
   at TEXT NOT NULL DEFAULT ''
 );
 
+-- Section 11 (round 6): decisions that settle questioned designs. Each row is read as it stands by the next build and nothing is
+-- derived from it in other tables, so deleting a row gives exactly the build without that decision.
+-- An origin decided to be an independent author: the designs the fork rule gives it count (they are questioned without this).
+CREATE TABLE IF NOT EXISTS count_author_reviews (
+  origin TEXT PRIMARY KEY,
+  decision TEXT NOT NULL CHECK (decision IN ('independent-author')),
+  reviewer TEXT NOT NULL DEFAULT '',
+  at TEXT NOT NULL DEFAULT ''
+);
+-- Whose a shape held by several origins is, named by the hash of one file of the shape class. owner: the design of origin
+-- (or of its linked group), the other holders' files are copies and count nothing. nobody: a part nobody in the collection
+-- designed (a vendor or standard part), counted for no holder. each: an independent design of every holder.
+CREATE TABLE IF NOT EXISTS count_shape_reviews (
+  sha256 TEXT PRIMARY KEY,
+  decision TEXT NOT NULL CHECK (decision IN ('owner', 'nobody', 'each')),
+  origin TEXT,
+  reviewer TEXT NOT NULL DEFAULT '',
+  at TEXT NOT NULL DEFAULT '',
+  CHECK ((decision = 'owner') = (origin IS NOT NULL))
+);
+
 -- Origins known to be one author under several names. Written only for same-author decisions.
 CREATE TABLE IF NOT EXISTS count_groups (
   origin TEXT PRIMARY KEY,
@@ -159,6 +180,12 @@ CREATE TABLE IF NOT EXISTS count_stats (
   lo_widened REAL,
   gate TEXT NOT NULL CHECK (gate IN ('published', 'withheld', 'too-few')),
   build_id INTEGER NOT NULL,
+  gate_reason TEXT CHECK (gate_reason IN ('open-author-links', 'questioned-designs')),
+  bound_lo REAL,
+  bound_hi REAL,
+  questioned_designs INTEGER NOT NULL DEFAULT 0,
+  questioned_origins INTEGER NOT NULL DEFAULT 0,
+  questioned_only_origins INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (key, stratum, statistic, q, geometry)
 );
 

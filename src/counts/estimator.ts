@@ -41,6 +41,14 @@
 // three names, 0.00 at five); possiblyOneAuthor reports candidate links. The estimate stays the all-units estimate and
 // "too few" is judged on the full sample only. Both leave-one-out unions are exact, at any number of units.
 //
+// QUESTIONED DESIGNS (round 6, specification section 11). A design marked questioned (CollectedDesign.questioned) is one
+// whose independence the data leave open: a shape several unlinked origins hold, a fork owner's part. The figure, the
+// interval, the counts and the sample rest on the certain designs only; an origin with no certain design is not in the
+// sample. Each statistic also gives outer bounds: the lowest and the highest figure that any settlement of the questioned
+// designs could give, each questioned design counted for its holder or not, an origin that exists only through questioned
+// designs present or absent (proportionBounds and quantileBounds below). The build publishes a figure only when its bounds
+// lie inside its interval (rows.ts gateOf).
+//
 // WHAT RESTS ON SIMULATION ONLY (tests/counts-simulation.test.ts), not on a derivation: the starting thresholds of
 // 30 designs from 10 origins; nEff = m at shares 0 and 1; the 2.5 origins per tail of a percentile is derived (types.ts,
 // Thresholds.minOriginsPerTail) and confirmed by simulation.
@@ -49,7 +57,7 @@ import {
   STRATUM_FIELDS, TOO_FEW,
   type CollectedDesign, type CollectedOrigin, type Collection, type Counts, type EstimatorOptions, type Excluded, type Exclusions,
   type FramedCount, type Influence, type OwnerCount, type PercentileMethod, type PercentilePoint, type PercentileStat, type PossibleLink,
-  type ProportionStat, type ChanceAllowance, type ChanceInput, type RateResult, type RepostCandidate, type SearchSplit, type Route, type Sighting, type SourceMix, type StatSettings, type Stratum, type StratumField,
+  type ProportionStat, type ChanceAllowance, type ChanceInput, type QuestionedReason, type QuestionedSummary, type RateResult, type RepostCandidate, type SearchSplit, type Route, type Sighting, type SourceMix, type StatSettings, type Stratum, type StratumField,
   type StratumFilter, type Thresholds,
 } from "./types";
 
@@ -78,6 +86,8 @@ interface DesignEntry {
   stratum: Stratum;
   routes: Route[];
   ownerDerived: boolean;
+  /** Section 11: set when the design's independence is in question; it is then outside every figure. */
+  questioned?: QuestionedReason;
   byKey: Map<string, KeyTally>;
 }
 export interface CountIndex {
@@ -147,7 +157,7 @@ export function buildIndex(collection: Collection, options: EstimatorOptions = {
     const g = oe.o.group;
     byId.set(d.design, {
       design: d.design, origin: d.origin, unit: g !== undefined ? `g:${g}` : `o:${d.origin}`, unitLabel: g ?? d.origin,
-      ...(oe.o.kind ? { originKind: oe.o.kind } : {}), entries: oe.entries, originSearchOnly: oe.entries.every((r) => r.kind === "search"), stratum: { ...d.stratum }, routes, ownerDerived: !!d.ownerDerived, byKey: new Map() });
+      ...(oe.o.kind ? { originKind: oe.o.kind } : {}), entries: oe.entries, originSearchOnly: oe.entries.every((r) => r.kind === "search"), stratum: { ...d.stratum }, routes, ownerDerived: !!d.ownerDerived, ...(d.questioned ? { questioned: d.questioned } : {}), byKey: new Map() });
   }
   const raw = new Map<DesignEntry, Map<string, RawTally>>();
   for (const s of collection.sightings) {
@@ -243,6 +253,8 @@ function stratumLabel(f: StratumFilter): string {
 
 interface Split {
   sample: DesignEntry[];
+  /** Designs that pass the route rules but whose independence is questioned: outside the figure, inside the bounds. */
+  questioned: DesignEntry[];
   excluded: Exclusions;
   listedInCatalogues: number;
   searchSplit: { thisKey: SearchSplit; otherKeys: SearchSplit };
@@ -251,6 +263,7 @@ function split(index: CountIndex, key: string, filter: StratumFilter): Split {
   const blank = (): Excluded => ({ designs: 0, designsWithKey: 0, sightings: 0 });
   const excluded: Exclusions = { searchedForThisKey: blank(), searchedForOtherKeys: blank(), catalogue: blank(), owner: blank() };
   const sample: DesignEntry[] = [];
+  const questioned: DesignEntry[] = [];
   const searchSplit = { thisKey: { found: 0, crawled: 0 }, otherKeys: { found: 0, crawled: 0 } };
   for (const d of index.designs) {
     if (!matches(d.stratum, filter)) continue;
@@ -258,7 +271,7 @@ function split(index: CountIndex, key: string, filter: StratumFilter): Split {
     if (k === "searchedForThisKey") searchSplit.thisKey[crawled ? "crawled" : "found"]++;
     if (k === "searchedForOtherKeys") searchSplit.otherKeys[crawled ? "crawled" : "found"]++;
     if (k === "included") {
-      sample.push(d);
+      (d.questioned ? questioned : sample).push(d);
       continue;
     }
     const t = d.byKey.get(key);
@@ -268,7 +281,7 @@ function split(index: CountIndex, key: string, filter: StratumFilter): Split {
       excluded[k].sightings += t.sightings;
     }
   }
-  return { sample, excluded, listedInCatalogues: excluded.catalogue.designsWithKey, searchSplit };
+  return { sample, questioned, excluded, listedInCatalogues: excluded.catalogue.designsWithKey, searchSplit };
 }
 
 /** The four counts; origins counts voting units (linked origins once). */
@@ -368,6 +381,127 @@ function openLinks(index: CountIndex, designs: readonly DesignEntry[]): number {
   for (const [a, b] of index.openCandidates) if (voting.has(a) && voting.has(b)) n++;
   return n;
 }
+/** Section 11: the questioned designs of a statistic (after the route rules) and the units they belong to. */
+function questionedSummary(sample: readonly DesignEntry[], questioned: readonly DesignEntry[], key: string): QuestionedSummary {
+  const certain = new Set(sample.map((d) => d.unit));
+  const units = new Set(questioned.map((d) => d.unit));
+  let only = 0;
+  for (const u of units) if (!certain.has(u)) only++;
+  return { designs: questioned.length, designsWithKey: questioned.filter((d) => d.byKey.has(key)).length, origins: units.size, onlyQuestioned: only };
+}
+
+/**
+ * Outer bounds of the proportion over every settlement of the questioned designs (section 11.3). Each questioned design is
+ * counted for its holder or not, independently. A unit with c certain designs, cK of them with the key, and qK, qN
+ * questioned designs with and without the key has a share between cK / (c + qN) (every questioned design without the key
+ * counted, none with it) and (cK + qK) / (c + qK); both ends are reached. A unit with no certain design is absent or
+ * present; present, its share is 0 only if it has a questioned design without the key and 1 only if it has one with the
+ * key. With m certain units, L and H the sums of their lowest and highest shares, n0 the questioned-only units with a
+ * design without the key and n1 those with one with the key, every settlement gives a figure in
+ *     [ L / (m + n0),  (H + n1) / (m + n1) ]
+ * (for fixed shares the mean is lowest with every unit that can be 0 present and highest with every unit that can be 1
+ * present). The ends are reached when settlements of different designs are independent; when one design's settlement
+ * fixes another's (a shape is one holder's, so it is not the others'), the true range is narrower: outer, as required.
+ */
+function proportionBounds(sample: readonly DesignEntry[], questioned: readonly DesignEntry[], key: string): [number, number] {
+  const t = new Map<string, { c: number; cK: number; qK: number; qN: number }>();
+  const get = (u: string) => t.get(u) ?? t.set(u, { c: 0, cK: 0, qK: 0, qN: 0 }).get(u)!;
+  for (const d of sample) {
+    const x = get(d.unit);
+    x.c++;
+    if (d.byKey.has(key)) x.cK++;
+  }
+  for (const d of questioned) {
+    const x = get(d.unit);
+    if (d.byKey.has(key)) x.qK++;
+    else x.qN++;
+  }
+  let m = 0;
+  let L = 0;
+  let H = 0;
+  let n0 = 0;
+  let n1 = 0;
+  for (const x of t.values()) {
+    if (x.c > 0) {
+      m++;
+      L += x.cK / (x.c + x.qN);
+      H += (x.cK + x.qK) / (x.c + x.qK);
+    } else {
+      if (x.qN > 0) n0++;
+      if (x.qK > 0) n1++;
+    }
+  }
+  return [L / (m + n0), (H + n1) / (m + n1)];
+}
+
+/**
+ * Outer bounds of each q-quantile over every settlement of the questioned designs (section 11.3). The estimate is the
+ * smallest x with F(x) >= q, F(x) = (1/M) sum_u F_u(x) over the M units with designs in the statistic, F_u(x) the share of
+ * unit u's designs with a value <= x. For a unit with c certain designs (a of them <= x) and q questioned (b of them <= x),
+ * any settlement gives F_u(x) between a / (c + q - b) and (a + b) / (c + b); a unit with no certain design is absent, or
+ * present with F_u(x) = 1 (possible when b > 0) or 0 (possible when b < q). So every settlement has
+ *     F-(x) = sum_u a/(c+q-b) / (m + n0(x))  <=  F(x)  <=  F+(x) = (sum_u (a+b)/(c+b) + n1(x)) / (m + n1(x)),
+ * n1(x) the questioned-only units with a value <= x, n0(x) those with a value > x. Both are nondecreasing step functions,
+ * so the q-quantile of every settlement lies between the smallest x with F+(x) >= q and the smallest x with F-(x) >= q.
+ * One pass over the sorted values; the same tolerance as the estimate's own quantile.
+ */
+function quantileBounds(certain: readonly { u: string; v: number }[], questioned: readonly { u: string; v: number }[], qs: readonly number[]): [number, number][] {
+  if (questioned.length === 0) return [];
+  interface T { c: number; q: number; a: number; b: number; plus: number; minus: number }
+  const units = new Map<string, T>();
+  const get = (u: string) => units.get(u) ?? units.set(u, { c: 0, q: 0, a: 0, b: 0, plus: 0, minus: 0 }).get(u)!;
+  for (const x of certain) get(x.u).c++;
+  for (const x of questioned) get(x.u).q++;
+  let m = 0;
+  let n0 = 0;
+  let n1 = 0;
+  for (const t of units.values()) {
+    if (t.c > 0) m++;
+    else n0++;
+  }
+  const ev = [...certain.map((x) => ({ ...x, sure: true })), ...questioned.map((x) => ({ ...x, sure: false }))].sort((x, y) => x.v - y.v);
+  let Sp = 0;
+  let Sm = 0;
+  const xs: number[] = [];
+  const Fp: number[] = [];
+  const Fm: number[] = [];
+  for (let i = 0; i < ev.length; ) {
+    const v = ev[i].v;
+    for (; i < ev.length && ev[i].v === v; i++) {
+      const t = units.get(ev[i].u)!;
+      if (ev[i].sure) t.a++;
+      else t.b++;
+      if (t.c > 0) {
+        Sp -= t.plus;
+        Sm -= t.minus;
+        t.plus = (t.a + t.b) / (t.c + t.b);
+        t.minus = t.a / (t.c + t.q - t.b);
+        Sp += t.plus;
+        Sm += t.minus;
+      } else {
+        if (t.b === 1) n1++;
+        if (t.b === t.q) n0--;
+      }
+    }
+    xs.push(v);
+    Fp.push((Sp + n1) / (m + n1));
+    Fm.push(m + n0 > 0 ? Sm / (m + n0) : 1);
+  }
+  const first = (F: number[], q: number) => {
+    const i = F.findIndex((f) => f >= q * (1 - 1e-12));
+    return xs[i < 0 ? xs.length - 1 : i];
+  };
+  return qs.map((q) => [first(Fp, q), first(Fm, q)]);
+}
+
+const QUESTIONED = "it is not settled that they are independent designs of those origins (a shape other origins hold too, or a fork owner's part)";
+/** The sentence about questioned designs (section 11), with the bounds when there is a figure. */
+function questionedWords(s: QuestionedSummary, bounds: string | null): string {
+  if (s.designs === 0) return "";
+  const only = s.onlyQuestioned ? `; ${plural(s.onlyQuestioned, "origin has", "origins have")} no other design and ${s.onlyQuestioned === 1 ? "is" : "are"} not in the sample` : "";
+  return ` Not counted: ${nDesigns(s.designs)} (${s.designsWithKey} with the key) of ${plural(s.origins, "origin", "origins")}, because ${QUESTIONED}${only}${bounds ? `; settled either way, ${bounds}` : ""}.`;
+}
+
 /** The sentence about sites, only when some voting origin is a site or says nothing of its kind. */
 const noAuthorWords = (designs: readonly DesignEntry[]) => (designs.some((d) => d.originKind !== "author") ? ` ${NO_AUTHOR}` : "");
 const tooFewWords = (have: { designs: number; origins: number }, t: Thresholds) =>
@@ -409,8 +543,9 @@ export interface ProportionOptions {
 
 export function proportion(index: CountIndex, key: string, filter: StratumFilter = {}, options: ProportionOptions = {}): ProportionStat {
   const { thresholds: t, level } = index.options;
-  const { sample, excluded, listedInCatalogues, searchSplit } = split(index, key, filter);
+  const { sample, questioned: qd, excluded, listedInCatalogues, searchSplit } = split(index, key, filter);
   const counts = keyCounts(sample, key);
+  const questioned = questionedSummary(sample, qd, key);
   const groups = byUnit(sample);
   const m = groups.size;
   const names = [...groups.values()].map((g) => sample[g[0]].unitLabel);
@@ -430,14 +565,14 @@ export function proportion(index: CountIndex, key: string, filter: StratumFilter
   const open = openLinks(index, sample);
   const common = {
     kind: "proportion" as const, intervalMethod: "korn-graubard" as const, key, stratum: { ...filter }, pooledOver: pooledFields(filter), counts,
-    sample: have, settings: settingsOf(index), essKish, excluded, mix, listedInCatalogues, searchSplit, openAuthorLinks: open,
+    sample: have, settings: settingsOf(index), essKish, excluded, questioned, mix, listedInCatalogues, searchSplit, openAuthorLinks: open,
   };
   const listed = listedInCatalogues ? ` Listed in ${plural(listedInCatalogues, "catalogue entry", "catalogue entries")}: it exists as a standard size (not counted as use).` : "";
   const linked = index.linkedOrigins ? ` ${LINKED}` : "";
   if (sample.length < t.minDesigns || m < t.minOrigins || m < 3) {
     return {
       ...common, essUsed: 0, figure: { verdict: TOO_FEW, need: { ...t }, have: { designs: have.designs, origins: have.origins } },
-      wording: `${key}, of what has been collected (${where}): ${tooFewWords(have, t)}.${exclusionWords(excluded, searchSplit)}${listed}${openWords(open)}`,
+      wording: `${key}, of what has been collected (${where}): ${tooFewWords(have, t)}.${questionedWords(questioned, null)}${exclusionWords(excluded, searchSplit)}${listed}${openWords(open)}`,
     };
   }
   // All units, then each unit left out, from running sums (O(m)): S = sum z, S2 = sum z^2, R = sum 1/n_u (sum of
@@ -487,15 +622,16 @@ export function proportion(index: CountIndex, key: string, filter: StratumFilter
     }
   }
   const moves = mostInfluential ? ` The most influential origin (${nDesigns(mostInfluential.designs)}) moves the average from ${share(p)} to ${share(mostInfluential.estimateWithout)}.` : "";
+  const bounds: [number, number] = qd.length ? proportionBounds(sample, qd, key) : [p, p];
   return {
     ...common, essUsed: all.n,
-    figure: { verdict: "estimate", level, estimate: p, interval, intervalAllOrigins: all.iv, ...(mostInfluential ? { mostInfluential } : {}) },
+    figure: { verdict: "estimate", level, estimate: p, interval, intervalAllOrigins: all.iv, ...(mostInfluential ? { mostInfluential } : {}), bounds },
     ...(chance ? { chance } : {}),
     wording:
       `${key}, of what has been collected (${where}): on average an origin has it in ${share(p)} of its designs, each origin weighted equally ` +
       `(${pct(level)} interval ${share(interval[0])} to ${share(interval[1])}); ${counts.origins} of ${originWords(have)} use it at all, ` +
       `in ${counts.designs} of ${nDesigns(sample.length)}. Effective size ${fmt(all.n, 1)} designs (${m - 1} degrees of freedom from ${plural(m, "origin", "origins")}); ${ONE_ORIGIN}.${linked}${moves}${noAuthorWords(sample)} ` +
-      `Sources: ${mixWords(mix)}.${exclusionWords(excluded, searchSplit)}${listed}${openWords(open)}`,
+      `Sources: ${mixWords(mix)}.${questionedWords(questioned, `the average would lie between ${share(bounds[0])} and ${share(bounds[1])}`)}${exclusionWords(excluded, searchSplit)}${listed}${openWords(open)}`,
   };
 }
 
@@ -626,18 +762,30 @@ export function percentile(index: CountIndex, key: string, filter: StratumFilter
   const method = options.method ?? "woodruff";
   if (qs.length === 0) throw new Error("percentile needs at least one q");
   for (const q of qs) if (!(q > 0 && q < 1)) throw new Error(`percentile q must be in (0, 1), got ${q}`);
-  const { sample: all, excluded, searchSplit } = split(index, key, filter);
+  const { sample: all, questioned: allQ, excluded, searchSplit } = split(index, key, filter);
+  const valueOf = (d: DesignEntry): number | null => {
+    const tl = d.byKey.get(key);
+    if (!tl) return null;
+    if (of === "value") return tl.values.length === 0 ? null : median(tl.values);
+    return tl.sightings;
+  };
   const sample: DesignEntry[] = [];
   const val: number[] = [];
   for (const d of all) {
-    const tl = d.byKey.get(key);
-    if (!tl) continue;
-    if (of === "value") {
-      if (tl.values.length === 0) continue;
-      val.push(median(tl.values));
-    } else val.push(tl.sightings);
+    const v = valueOf(d);
+    if (v === null) continue;
+    val.push(v);
     sample.push(d);
   }
+  const qd: DesignEntry[] = [];
+  const qval: number[] = [];
+  for (const d of allQ) {
+    const v = valueOf(d);
+    if (v === null) continue;
+    qval.push(v);
+    qd.push(d);
+  }
+  const questioned = questionedSummary(sample, qd, key);
   const counts = keyCounts(sample, key);
   const groups = byUnit(sample);
   const m = groups.size;
@@ -658,7 +806,7 @@ export function percentile(index: CountIndex, key: string, filter: StratumFilter
   const essKish = m > 0 ? (m * m) / size.reduce((a, n) => a + 1 / n, 0) : 0;
   const common = {
     kind: "percentile" as const, of, method, qs: [...qs], key, stratum: { ...filter }, pooledOver: pooledFields(filter), counts, sample: have,
-    settings: settingsOf(index), essKish, excluded, mix, searchSplit, openAuthorLinks: open,
+    settings: settingsOf(index), essKish, excluded, questioned, mix, searchSplit, openAuthorLinks: open,
   };
   if (sample.length < t.minDesigns || m < t.minOrigins || m < 3) {
     // A key that is seen but carries no measured value is said so, not as too few sightings.
@@ -668,7 +816,7 @@ export function percentile(index: CountIndex, key: string, filter: StratumFilter
       : tooFewWords(have, t);
     return {
       ...common, essUsed: 0, figure: { verdict: TOO_FEW, need: { ...t }, have: { designs: have.designs, origins: have.origins } },
-      wording: `${key}, ${what}, of what has been collected (${where}): ${lead}.${exclusionWords(excluded, searchSplit)}${openWords(open)}`,
+      wording: `${key}, ${what}, of what has been collected (${where}): ${lead}.${questionedWords(questioned, null)}${exclusionWords(excluded, searchSplit)}${openWords(open)}`,
     };
   }
   const S = sortedOf(val, unitOf, size);
@@ -710,9 +858,10 @@ export function percentile(index: CountIndex, key: string, filter: StratumFilter
   const robust = method === "woodruff";
   const essUsed = woodruffLeaveOut(S, -1, [0.5], level)[0].n;
   const perTail = t.minOriginsPerTail ?? DEFAULT_THRESHOLDS.minOriginsPerTail;
+  const qb = quantileBounds(sample.map((d, i) => ({ u: d.unit, v: val[i] })), qd.map((d, i) => ({ u: d.unit, v: qval[i] })), qs);
   const points: PercentilePoint[] = qs.map((q, i) =>
     Math.min(q, 1 - q) * m >= perTail - 1e-9
-      ? { q, verdict: "estimate", estimate: estimates[i], interval: intervals[i], intervalAllOrigins: robust ? intervalsAll[i] : intervals[i], essUsed: full[i].n, ...(influence[i] ? { mostInfluential: influence[i] } : {}) }
+      ? { q, verdict: "estimate", estimate: estimates[i], interval: intervals[i], intervalAllOrigins: robust ? intervalsAll[i] : intervals[i], essUsed: full[i].n, ...(influence[i] ? { mostInfluential: influence[i] } : {}), bounds: qb.length ? qb[i] : [estimates[i], estimates[i]] }
       : { q, verdict: TOO_FEW, needOrigins: Math.ceil(perTail / Math.min(q, 1 - q) - 1e-9) },
   );
   const ord = (q: number) => `${Math.round(q * 100)}th percentile`;
@@ -725,13 +874,16 @@ export function percentile(index: CountIndex, key: string, filter: StratumFilter
     ? undefined
     : ([...points].sort((a, b) => Math.abs(a.q - 0.5) - Math.abs(b.q - 0.5) || a.q - b.q).find((p) => p.verdict === "estimate" && p.mostInfluential) as Extract<PercentilePoint, { verdict: "estimate" }> | undefined);
   const moves = mid?.mostInfluential ? ` The most influential origin (${nDesigns(mid.mostInfluential.designs)}) moves the ${ord(mid.q)} from ${fmt(mid.estimate)} to ${fmt(mid.mostInfluential.estimateWithout)}.` : "";
+  const qbWords = points.some((p) => p.verdict === "estimate")
+    ? points.flatMap((p) => (p.verdict === "estimate" ? [`the ${ord(p.q)} would lie between ${fmt(p.bounds[0])} and ${fmt(p.bounds[1])}`] : [])).join(", ")
+    : null;
   const how = robust ? `${pct(level)} intervals; ${ONE_ORIGIN}` : `${pct(level)} intervals by bootstrap over origins, not widened for an unrepresentative origin and known to be too narrow at the 10th and 90th percentiles`;
   const linked = index.linkedOrigins ? ` ${LINKED}` : "";
   return {
     ...common, essUsed, figure: { verdict: "estimate", level, points },
     wording:
       `${key}, ${what}, of what has been collected (${where}), across ${nDesigns(sample.length)} from ${originWords(have)}, each origin weighted equally: ` +
-      `${pts}; ${how}.${linked}${moves}${noAuthorWords(sample)} Sources: ${mixWords(mix)}.${exclusionWords(excluded, searchSplit)}${openWords(open)}`,
+      `${pts}; ${how}.${linked}${moves}${noAuthorWords(sample)} Sources: ${mixWords(mix)}.${questionedWords(questioned, qbWords)}${exclusionWords(excluded, searchSplit)}${openWords(open)}`,
   };
 }
 

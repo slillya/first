@@ -76,8 +76,22 @@ describe("a repost site", () => {
     await addWorld(withSite, bodies, [...authors(), ...copies()]);
     const before = await buildCounts(withSite.db, { thresholds: small });
     expect(before.repostCandidates.map((r) => r.origin)).toContain("SITE");
-    expect((await proportion(withSite)).gate).toBe("withheld");
-    expect((await proportion(withSite)).open_author_links as number).toBeGreaterThan(0);
+    // round 6 (section 11): the three shapes the site and the authors both hold are questioned for every holder, so the site, which
+    // has nothing else, is not in the sample and no unreviewed pair votes. The figure rests on the other designs and is published
+    // because no settlement can move it outside its interval: the row of the world without the site lies inside the bounds.
+    // (was: withheld, with open_author_links above 0)
+    const held = await proportion(withSite);
+    expect(held.open_author_links).toBe(0);
+    expect(held.questioned_designs).toBe(6);
+    expect(held.questioned_only_origins).toBe(1);
+    expect(before.questionedShapes.map((q) => q.origins)).toEqual([["O1", "SITE"], ["O2", "SITE"], ["O3", "SITE"]]);
+    const noSite = await openMemoryDb();
+    await addWorld(noSite, new Map(), authors());
+    await buildCounts(noSite.db, { thresholds: small });
+    const plain = (await proportion(noSite)).estimate as number;
+    expect(held.bound_lo as number).toBeLessThanOrEqual(plain);
+    expect(held.bound_hi as number).toBeGreaterThanOrEqual(plain);
+    expect(held.gate).toBe((held.bound_lo as number) >= (held.lo as number) && (held.bound_hi as number) <= (held.hi as number) ? "published" : "withheld");
 
     await applyReview(withSite.db, { kind: "origin", origin: "SITE", decision: "repost-site" }, WHO);
     const after = await buildCounts(withSite.db, { thresholds: small });

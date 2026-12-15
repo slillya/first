@@ -2,12 +2,16 @@
 // This file records what the rule needs (the fork's parent and root, the trees, the paths and blob ids of the fork's files) and applies
 // its answer to the holdings before the collection is assembled. Rounds 5c and 5d: path lineage (forkNetworkLineage): a file a fork derived
 // from a maker's file is the maker's, and the origins a network adds beyond its makers do not grow with the number of forks.
+// Round 6 (section 11): a holding the rule gives to anyone but the network's root owner (a fork owner's own part, a part of a
+// parent that holds bytes the root does not, a fold into either) is marked questioned ("fork-design"): it is not in any
+// figure until the owner decides that origin is an independent author. A stand-in holding is certain, except when the root's
+// owner is in the collection and does not hold the stand-in's shape class itself ("stand-in-new-shape").
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { SqlDriver } from "../../knowledge/driver";
 import type { ManifestEntry } from "../collect/types";
-import { forkNetworkLineage, type LineageFile, type LineageFork, type LineageTree } from "../../src/counts";
+import { forkNetworkLineage, type LineageFile, type LineageFork, type LineageTree, type QuestionedReason } from "../../src/counts";
 
 /** What the collector records on a fork's clone entry (meta.fork). */
 export interface ForkMeta {
@@ -83,7 +87,11 @@ export async function syncForks(db: SqlDriver, root: string, manifest: readonly 
   return forks.size;
 }
 
-export interface HoldingLike { file_id: number; origin: string; route: string; item_url: string; source_class: string; process: string; domain: string }
+export interface HoldingLike {
+  file_id: number; origin: string; route: string; item_url: string; source_class: string; process: string; domain: string;
+  /** Section 11: set on a holding the fork rule made whose independence is in question. */
+  questioned?: QuestionedReason;
+}
 
 export interface ForkReport {
   /** Forks whose files were attributed. */
@@ -98,6 +106,8 @@ export interface ForkReport {
   stale: number;
   /** Files given to the root's owner because a tree was missing. */
   standIn: number;
+  /** Section 11: holdings the rule made that are questioned (a fork owner's or a parent's design, a stand-in of a new shape). */
+  questioned: number;
   /** New-path files folded into a maker's or an earlier fork's design by shape class. */
   folded: number;
   /** The maker's current files that stand for variants and that nobody collected: the maker is not in the collection and no
@@ -119,7 +129,7 @@ export interface ForkResult {
  * The last parameter is kept for the build's call and is not used: path lineage replaced the download of case 3.
  */
 export async function applyForks(db: SqlDriver, holdings: readonly HoldingLike[], analysed: ReadonlySet<number>, classOf: (fileId: number) => string, _samePartAsParent?: (repo: string, filePath: string, fileId: number) => boolean): Promise<ForkResult> {
-  const report: ForkReport = { attributed: 0, withoutTrees: [], withoutSourceTrees: [], reattributed: 0, stale: 0, standIn: 0, folded: 0, makerCurrentMissing: [] };
+  const report: ForkReport = { attributed: 0, withoutTrees: [], withoutSourceTrees: [], reattributed: 0, stale: 0, standIn: 0, questioned: 0, folded: 0, makerCurrentMissing: [] };
   const out: ForkResult = { holdings: [...holdings], entries: new Map(), created: new Set(), report };
   const forks = await db.all<{ repo: string; origin: string; parent: string; source: string; created: string; ahead_by: number | null; changed_paths: string | null }>("SELECT * FROM count_forks ORDER BY repo");
   if (!forks.length) return out;
@@ -153,13 +163,14 @@ export async function applyForks(db: SqlDriver, holdings: readonly HoldingLike[]
   const result: HoldingLike[] = [...base];
   const addEntry = (origin: string, route: string) => (out.entries.get(origin) ?? out.entries.set(origin, new Set()).get(origin)!).add(route);
   const holdingOf = new Map(holdings.map((h) => [forkKey(h.file_id, h.origin, h.route), h]));
-  const asHolding = (g: (typeof mine)[number], origin: string) => {
+  const asHolding = (g: (typeof mine)[number], origin: string, questioned?: QuestionedReason) => {
     const h = holdingOf.get(forkKey(g.file_id, g.origin, g.route))!;
     if (!present.has(origin) && !forkOwners.has(origin) && !out.created.has(origin)) {
       out.created.add(origin);
       addEntry(origin, "browse");
     }
-    result.push({ ...h, origin });
+    const { questioned: _q, ...plain } = h;
+    result.push({ ...plain, origin, ...(questioned ? { questioned } : {}) });
     addEntry(origin, g.route);
   };
 
@@ -169,7 +180,10 @@ export async function applyForks(db: SqlDriver, holdings: readonly HoldingLike[]
     (byNetwork.get(s) ?? byNetwork.set(s, []).get(s)!).push(f);
   }
   const missingCurrent = new Map<string, { origin: string; blob: string }>();
-  for (const [, group] of [...byNetwork].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))) {
+  for (const [network, group] of [...byNetwork].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))) {
+    // the network's root owner: the only origin whose designs the network gives for certain (section 11.1)
+    const rootOwner = ownerOf(network);
+    const rootClasses = new Set(base.filter((h) => h.origin === rootOwner && analysed.has(h.file_id)).map((h) => classOf(h.file_id)));
     const makers = new Set<string>();
     for (const g of group) {
       const fk = forkOf.get(g.repo)!;
@@ -191,7 +205,10 @@ export async function applyForks(db: SqlDriver, holdings: readonly HoldingLike[]
       const r = roles[i];
       attributed.add(g.repo);
       if (r.role === "maker-variant") report.stale++;
-      else if (r.role === "own-design") asHolding(g, r.origin);
+      else if (r.role === "own-design") {
+        report.questioned++;
+        asHolding(g, r.origin, "fork-design");
+      }
       else {
         report.reattributed++;
         if (r.role === "stand-in") {
@@ -200,7 +217,11 @@ export async function applyForks(db: SqlDriver, holdings: readonly HoldingLike[]
           if (!list.includes(g.repo)) list.push(g.repo);
         }
         if (r.role === "folded") report.folded++;
-        asHolding(g, r.role === "folded" ? r.into : r.origin);
+        const to = r.role === "folded" ? r.into : r.origin;
+        const q: QuestionedReason | undefined = to !== rootOwner ? "fork-design"
+          : r.role === "stand-in" && present.has(rootOwner) && !rootClasses.has(classOf(g.file_id)) ? "stand-in-new-shape" : undefined;
+        if (q) report.questioned++;
+        asHolding(g, to, q);
       }
     });
     for (const m of makerCurrent) if (!present.has(m.origin) && !forkBlobs.has(m.blob)) missingCurrent.set(`${m.origin}\u0000${m.blob}`, m);

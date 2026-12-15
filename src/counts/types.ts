@@ -56,6 +56,27 @@ export interface CollectedDesign {
   stratum: Stratum;
   routes: Route[];
   ownerDerived?: boolean;
+  /** Round 6 (specification section 11): the data leave open whether this is the origin's own independent design. A
+   * questioned design is not in any figure; it moves only the bounds (each questioned design counted for its holder or
+   * not). The reason is for the report and the card. Absent: certain. */
+  questioned?: QuestionedReason;
+}
+
+/** Why a design is questioned (section 11.1). "shared-shape": its shape class is held by two or more origins that are not
+ * one linked group, and no decision settled whose it is. "fork-design": inside a fork network, a file the lineage rule gives
+ * to anyone but the network's root owner (a fork owner's own part, a part of a parent that holds bytes the root does not,
+ * or a fold into one of those). "stand-in-new-shape": a stand-in file (a tree was not recorded) whose shape class the
+ * root's owner, who is in the collection, does not hold itself. */
+export type QuestionedReason = "shared-shape" | "fork-design" | "stand-in-new-shape";
+
+/** The designs of a statistic whose independence is in question (after the exclusions by route), and the voting units
+ * they belong to. onlyQuestioned: units that have no certain design in the statistic and exist only through questioned
+ * ones (they are not in the sample). */
+export interface QuestionedSummary {
+  designs: number;
+  designsWithKey: number;
+  origins: number;
+  onlyQuestioned: number;
 }
 
 /** One origin: how it entered the collection, and optionally the group of origins it is linked to.
@@ -202,6 +223,8 @@ interface StatCommon {
    * percentile, at the median; each point carries its own). */
   essUsed: number;
   excluded: Exclusions;
+  /** Questioned designs (section 11): set aside from the figure; they set the bounds only. */
+  questioned: QuestionedSummary;
   mix: SourceMix;
   /** Plain words for the owner; always says "of what has been collected" and names a pooled figure as pooled. */
   wording: string;
@@ -222,8 +245,10 @@ export interface ProportionStat extends StatCommon {
   intervalMethod: "korn-graubard";
   /** interval: the reported interval, the union of the all-origins interval and every leave-one-origin-out interval;
    * it holds even if any one collected origin is unrepresentative (not several). intervalAllOrigins: the interval from
-   * all origins alone. mostInfluential: the origin whose removal moves the estimate most. */
-  figure: Figure<{ estimate: number; interval: [number, number]; intervalAllOrigins: [number, number]; mostInfluential?: Influence }>;
+   * all origins alone. mostInfluential: the origin whose removal moves the estimate most.
+   * bounds: the lowest and the highest figure any settlement of the questioned designs could give (outer bounds, section
+   * 11.3); equal to [estimate, estimate] when nothing is questioned. */
+  figure: Figure<{ estimate: number; interval: [number, number]; intervalAllOrigins: [number, number]; mostInfluential?: Influence; bounds: [number, number] }>;
   /** Catalogue designs listing the key: it exists as a standard size. Not use. */
   listedInCatalogues: number;
   /** Present only when proportion was given the chance option and the figure is an estimate. */
@@ -252,7 +277,8 @@ export interface Influence {
 }
 
 export type PercentilePoint =
-  | { q: number; verdict: "estimate"; estimate: number; interval: [number, number]; intervalAllOrigins: [number, number]; essUsed: number; mostInfluential?: Influence }
+  /** bounds: the lowest and the highest q-quantile any settlement of the questioned designs could give (section 11.3). */
+  | { q: number; verdict: "estimate"; estimate: number; interval: [number, number]; intervalAllOrigins: [number, number]; essUsed: number; mostInfluential?: Influence; bounds: [number, number] }
   | { q: number; verdict: typeof TOO_FEW; needOrigins: number };
 
 export type PercentileMethod = "woodruff" | "bootstrap-origins";

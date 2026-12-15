@@ -58,6 +58,14 @@ export interface StatRow {
   /** JSON of the source mix. */
   mix: string;
   wording: string;
+  /** Section 11: questioned designs of this row's statistic (after the route rules), the voting units they belong to, and
+   * the units that exist only through them (not in the sample). */
+  questionedDesigns: number;
+  questionedOrigins: number;
+  questionedOnlyOrigins: number;
+  /** Outer bounds of the figure over every settlement of the questioned designs; null when there is no figure. */
+  boundLo: number | null;
+  boundHi: number | null;
   /** Only on a proportion row computed with the chance option: f and the widened lower end (null when not estimable). */
   chanceF?: number | null;
   loWidened?: number;
@@ -81,22 +89,44 @@ export function statRows(stat: ProportionStat | PercentileStat): StatRow[] {
     excludedCatalogue: stat.excluded.catalogue.designs, excludedOwner: stat.excluded.owner.designs,
     listedInCatalogues: stat.kind === "proportion" ? stat.listedInCatalogues : stat.excluded.catalogue.designsWithKey,
     mix: JSON.stringify(stat.mix), wording: stat.wording,
+    questionedDesigns: stat.questioned.designs, questionedOrigins: stat.questioned.origins, questionedOnlyOrigins: stat.questioned.onlyQuestioned,
   };
-  const none = { essUsed: null, estimate: null, lo: null, hi: null, loAllOrigins: null, hiAllOrigins: null, influentialOrigin: null, influentialDesigns: null, estimateWithout: null };
-  const fig = (ess: number, estimate: number, iv: [number, number], all: [number, number], inf?: Influence) => ({
+  const none = { essUsed: null, estimate: null, lo: null, hi: null, loAllOrigins: null, hiAllOrigins: null, influentialOrigin: null, influentialDesigns: null, estimateWithout: null, boundLo: null, boundHi: null };
+  const fig = (ess: number, estimate: number, iv: [number, number], all: [number, number], bounds: [number, number], inf?: Influence) => ({
     essUsed: ess, estimate, lo: iv[0], hi: iv[1], loAllOrigins: all[0], hiAllOrigins: all[1],
-    influentialOrigin: inf?.origin ?? null, influentialDesigns: inf?.designs ?? null, estimateWithout: inf?.estimateWithout ?? null,
+    influentialOrigin: inf?.origin ?? null, influentialDesigns: inf?.designs ?? null, estimateWithout: inf?.estimateWithout ?? null, boundLo: bounds[0], boundHi: bounds[1],
   });
   if (stat.kind === "proportion") {
     const f = stat.figure;
     const ch = stat.chance ? { chanceF: stat.chance.estimable ? stat.chance.f : null, loWidened: stat.chance.lower } : {};
-    return [{ ...base, statistic: "proportion", q: 0, ...(f.verdict === "estimate" ? fig(stat.essUsed, f.estimate, f.interval, f.intervalAllOrigins, f.mostInfluential) : none), ...ch }];
+    return [{ ...base, statistic: "proportion", q: 0, ...(f.verdict === "estimate" ? fig(stat.essUsed, f.estimate, f.interval, f.intervalAllOrigins, f.bounds, f.mostInfluential) : none), ...ch }];
   }
   const f = stat.figure;
   if (f.verdict !== "estimate") return stat.qs.map((q) => ({ ...base, statistic: stat.of, q, ...none }));
   return f.points.map((p) =>
     p.verdict === "estimate"
-      ? { ...base, statistic: stat.of, q: p.q, ...fig(p.essUsed, p.estimate, p.interval, p.intervalAllOrigins, p.mostInfluential) }
+      ? { ...base, statistic: stat.of, q: p.q, ...fig(p.essUsed, p.estimate, p.interval, p.intervalAllOrigins, p.bounds, p.mostInfluential) }
       : { ...base, statistic: stat.of, q: p.q, verdict: p.verdict, ...none },
   );
+}
+
+/** Why a row is withheld: same-author pairs nobody reviewed (section 3.4), or questioned designs whose settlement could move
+ * the figure outside its interval (section 11.4). */
+export type GateReason = "open-author-links" | "questioned-designs";
+export type Gate = { gate: "published"; reason: null } | { gate: "too-few"; reason: null } | { gate: "withheld"; reason: GateReason };
+
+/**
+ * The publication gate of a row (sections 3.4 and 11.4), in order: open same-author pairs withhold; too few is too few; a
+ * figure is withheld when its outer bounds are not inside its reported interval [lo, hi] (the interval before the chance
+ * widening, which only lowers lo: the stricter test); otherwise it is published. With no questioned design the bounds are
+ * the estimate itself, which lies inside its interval, so this changes nothing for such a row.
+ */
+export function gateOf(row: Pick<StatRow, "openAuthorLinks" | "verdict" | "lo" | "hi" | "boundLo" | "boundHi">): Gate {
+  if (row.openAuthorLinks > 0) return { gate: "withheld", reason: "open-author-links" };
+  if (row.verdict !== "estimate" || row.lo === null || row.hi === null) return { gate: "too-few", reason: null };
+  const lo = row.boundLo ?? -Infinity;
+  const hi = row.boundHi ?? Infinity;
+  const tol = 1e-12;
+  if (lo < row.lo - tol || hi > row.hi + tol) return { gate: "withheld", reason: "questioned-designs" };
+  return { gate: "published", reason: null };
 }
