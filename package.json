@@ -17,7 +17,10 @@
     "kb:review": "tsx pipeline/kb.ts review",
     "bench": "tsx benchmark/run.ts",
     "bench:agent": "tsx benchmark/agent.ts",
-    "eval:experts": "tsx pipeline/eval-experts.ts"
+    "eval:experts": "tsx pipeline/eval-experts.ts",
+    "collect": "tsx pipeline/collect/cli.ts",
+    "ingest": "tsx pipeline/ingest.ts",
+    "bundle": "tsx pipeline/bundle.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.12.0",

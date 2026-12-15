@@ -8,3 +8,4 @@ dist-artifact
 test-results
 knowledge/*.sqlite
 knowledge/*.sqlite-*
+data/
