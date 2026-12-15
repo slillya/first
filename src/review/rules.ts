@@ -1,7 +1,7 @@
 // PartFeatures x material x process -> Finding[], with the numbers attached.
 // Every number comes from src/eng (formulas and data files); every finding names
 // the seed rule and source behind it. Pure: runs in the browser and in Node.
-import { axialForce, deflectionForce, friction, getMaterial, getProcess, isSelfLocking, matchClearanceHole, type Material, permissibleStrain, type Process, RELEASABLE_BELOW_DEG, rootKt, SCREWS, type Section, SECTION_C, strainVerdict } from "../eng";
+import { axialForce, deflectionForce, friction, getMaterial, getProcess, isSelfLocking, matchClearanceHole, type Material, permissibleStrain, type Process, type ProfileStation, RELEASABLE_BELOW_DEG, rootKt, SCREWS, SECTION_C, strainForProfile, strainVerdict } from "../eng";
 import { defaultScrewSeries } from "../eng/processes";
 import { seedRule } from "../../knowledge/seed-search";
 import type {
@@ -28,8 +28,6 @@ export interface ReviewContext {
  * Judgement calls not fixed by the plan, kept in one place for review.
  */
 export const RULE_SETTINGS = {
-  /** Treat an arm as "thickness tapered to half" (C = 1.09) when tip/root is within this band; otherwise constant (C = 2/3, conservative). */
-  taperBand: [0.45, 0.55] as [number, number],
   /** Strain ratio at which lengthen-first and taper advice is added. */
   adviseAtRatio: 0.8,
   /** Wall variation limit for im.uniform-wall (plan: about 25%). */
@@ -69,18 +67,34 @@ function finding(ruleId: string | null, featureId: string | null, f: Omit<Findin
 
 const xyz = (c: Vec3) => ({ x: c[0], y: c[1], z: c[2] });
 
-/** Section used for the snap-fit formula, from the measured root and tip thickness. */
-export function sectionOf(c: CantileverFeature): Section {
-  const r = c.thicknessTip / c.thicknessRoot;
-  return r >= RULE_SETTINGS.taperBand[0] && r <= RULE_SETTINGS.taperBand[1] ? "taper-thickness" : "constant";
-}
-
-/** Strain at a hook deflection y and the section label, for one arm. */
+/**
+ * Strain along one arm at a hook deflection y: the measured profile (thickness and width at each station, a through
+ * window taking its width out between its ends) integrated exactly by strainForProfile, the same way for every arm.
+ * Without a profile, the root and tip thickness at the measured width make a two-station profile.
+ */
 function armStrain(c: CantileverFeature, y: number): { strain: number; at: number; root: number; C: number; label: string } {
-  const section = sectionOf(c);
-  const C = SECTION_C[section];
-  const e = (c.thicknessRoot * y) / (C * c.length * c.length);
-  return { strain: e, at: 0, root: e, C, label: section === "constant" ? "constant section" : "thickness tapered to half" };
+  const L = c.length;
+  let st: ProfileStation[] = (c.profile?.length ?? 0) >= 2
+    ? c.profile!.map((p) => ({ s: p.s, t: p.thickness, b: p.width }))
+    : [{ s: 0, t: c.thicknessRoot, b: c.width }, { s: L, t: c.thicknessTip, b: c.widthTip ?? c.width }];
+  const w = c.window;
+  if (w && w.width > 0 && w.length > 0) {
+    // A step in width at each end of the window, as a ramp over a negligible length.
+    const e = 1e-6 * L, s0 = w.start, s1 = w.start + w.length;
+    const at = (s: number) => {
+      const i = Math.max(1, st.findIndex((p) => p.s >= s));
+      const a = st[i - 1], b = st[Math.min(i, st.length - 1)];
+      const f = b.s > a.s ? (s - a.s) / (b.s - a.s) : 0;
+      return { s, t: a.t + f * (b.t - a.t), b: a.b + f * (b.b - a.b) };
+    };
+    const cuts = [s0 - e, s0, s1, s1 + e].filter((s) => s > 0 && s < L);
+    const all = [...st, ...cuts.map(at)].sort((p, q) => p.s - q.s).filter((p, i, a) => i === 0 || p.s - a[i - 1].s > e / 2);
+    st = all.map((p) => ({ ...p, b: p.s >= s0 && p.s <= s1 ? Math.max(1e-6, p.b - w.width) : p.b }));
+  }
+  const r = strainForProfile(st, y);
+  const tapered = Math.abs(c.thicknessTip - c.thicknessRoot) > 0.01 * c.thicknessRoot || (c.widthTip != null && c.widthTip < 0.99 * c.width);
+  const label = `${w ? "measured profile with a window" : tapered ? "measured taper" : "constant section"}, C ${fmt(r.C, 3)}`;
+  return { strain: r.strainMax, at: r.sMax, root: r.strainRoot, C: r.C, label };
 }
 
 const permissibleText = (eps: number, mat: Material) => `the permissible strain of ${pct(eps)} for ${mat.name} (a design limit)`;

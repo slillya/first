@@ -9022,6 +9022,105 @@
     "weak": "never"
    }
   },
+  "strainForProfile": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {
+    "C": {
+     "catalog": {
+      "snapfit.strainForProfile.C": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "L": {
+     "catalog": {
+      "snapfit.strainForProfile.L": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "sMax": {
+     "catalog": {},
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "strainMax": {
+     "catalog": {
+      "snapfit.strainForProfile.strainMax": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "strainRoot": {
+     "catalog": {
+      "snapfit.strainForProfile.strainRoot": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    }
+   },
+   "module": "snapfit",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "snapfit.strainForProfile.C": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "snapfit.strainForProfile.L": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "snapfit.strainForProfile.strainMax": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "snapfit.strainForProfile.strainRoot": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
   "strainVerdict": {
    "calledInBenchmark": false,
    "calledInCatalog": true,
@@ -10407,7 +10506,7 @@
    }
   }
  },
- "inputsHash": "cbce6d1f5075135928a98f16c068535fb93b6df81f3dfbcfa9325b21fe77a8a9",
+ "inputsHash": "d6809ab280772b0b5f33a44b28f1dd74cf73876bae2ad3fa8a77ae3f99a41cc3",
  "method": {
   "candidates": "every exported function of the modules of src/eng except catalog.ts, catalog/ and index.ts",
   "catalog": "ratio by which a catalog result of the entry's example changes under the mutant, when it changes by more than 1e-9 relative; mixed when its numbers do not all change by one ratio",

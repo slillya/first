@@ -134,11 +134,19 @@ describe("snap-fit review on recognised fixtures", () => {
     expect(s.values.permissibleStrain).toBe(0.024);
   });
 
-  it("tapered to half uses C = 4(4 ln 2 - 2.5) = 1.090355 (the Bayer guide rounds it to 1.09)", () => {
+  it("tapered to half: the measured profile's strain, within 0.2% of the designed arm (C = 4(4 ln 2 - 2.5))", async () => {
     const pf = features(F.taperedArm({ L: 12, b: 8, t: 2, H: 1.2, leadDeg: 30, returnDeg: 90 }, 1));
     const c = pf.features.find((f) => f.type === "cantilever") as CantileverFeature;
     const [s] = byRule(reviewPart(pf, { material: "pom", process: "im" }), "snap.strain");
-    expect(s.values.strain).toBeCloseTo((c.thicknessRoot * 1.2) / (4 * (4 * Math.LN2 - 2.5) * c.length ** 2), 6);
+    // (a) The designed arm, 2 -> 1 mm over 12 mm with a 1.2 mm hook: exact strain t y / (C L^2), C = 4(4 ln 2 - 2.5).
+    // The recogniser reads the root as 1.9983 for a designed 2, so the rule (which integrates the measured profile) is
+    // held to the design within 0.2%.
+    const designed = (2 * 1.2) / (4 * (4 * Math.LN2 - 2.5) * 12 ** 2);
+    expect(Math.abs((s.values.strain as number) / designed - 1)).toBeLessThan(0.002);
+    // (b) Wiring: the rule's strain is the catalog's snapfit.strainForProfile on the feature's own profile.
+    const { runCalc } = await import("../src/eng/catalog");
+    const r = runCalc("snapfit.strainForProfile", { stations: c.profile!.map((p) => ({ s: p.s, t: p.thickness, b: p.width })), y: c.hook!.height });
+    expect(Math.abs((s.values.strain as number) - (r.results.strainMax.value as number))).toBeLessThan(1e-12);
   });
 
   it("metal arm uses yield strain", () => {

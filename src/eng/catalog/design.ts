@@ -1,14 +1,14 @@
 // Catalog entries for the design-screening modules: snap-fit, ISO 286 fits, press fit, wear, process
 // limits and basic properties. Units are those the functions' own doc comments state (snapfit.ts: mm, N,
 // MPa, degrees), written as the unit strings of benchmark/units.ts.
-import { analyzeSnap, axialForce, deflectionForce, minLengthForStrain, rootCompliance, rootKt, strainAtRoot, thicknessForStrain, type Section } from "../snapfit";
+import { analyzeSnap, axialForce, deflectionForce, minLengthForStrain, rootCompliance, rootKt, strainAtRoot, strainForProfile, thicknessForStrain, type Section } from "../snapfit";
 import { fit, fitFromString, gradeForTolerance, gradeRequiredForTolerance, holeDeviations, IT, nearestPreferredFit, processITGrades, shaftDeviations } from "../fits";
 import { pressFit } from "../pressfit";
 import { archardDepth, bearingPressure, checkPV, pvLimit, surfaceSpeed, thermalClearanceChange } from "../wear";
 import { iso2768, processTolerance, requireProcess } from "../processes";
 import { permissibleStrain, requireMaterial } from "../materials";
 import { latticeDensityCubic, partMassFromVolume } from "../basic";
-import { bool, finiteOrNull, num, obj, options, res, scalar, str, type Args, type CalcDef } from "./types";
+import { bool, finiteOrNull, num, numericRecords, obj, options, res, scalar, str, type Args, type CalcDef } from "./types";
 
 const SECTIONS = ["constant", "taper-thickness", "taper-width"];
 const sectionArg = str("Cross-section: constant (C = 2/3), taper-thickness (thickness tapered to half at the tip, C = 4(4 ln 2 - 2.5) = 1.0904) or taper-width (width tapered to a quarter, C = (8/27)(1.5 + ln 4) = 0.8552). The Bayer guide rounds these to 1.09 and 0.86. Default constant.", SECTIONS, { optional: true });
@@ -191,6 +191,37 @@ export const DESIGN_CALCS: CalcDef[] = [
       origin: "docs/design-reviewer-plan.md package 4 and tests/eng.test.ts 'verdict thresholds' (strain (1.5*1.2)/((2/3)*64); minLength sqrt((1.5*1.2)/((2/3)*0.011)))",
     },
     keyed: "plan-reference",
+  },
+  {
+    id: "snapfit.strainForProfile",
+    title: "Snap-fit strain along a measured profile",
+    summary: "Outer-fibre strain along a rectangular cantilever whose thickness and width vary linearly between measured stations, for a tip deflection y at the last station: y = F int (L-x)^2/(E I) dx with I = b t^3/12, eps(x) = F (L-x) t/(2 E I); E cancels. Integrated exactly for the piecewise-linear profile. Returns the largest strain and where it is (not always the root), the root strain, and C = y t_root/(eps_root L^2). Rigid root, linear elastic.",
+    domain: "snap-fit",
+    args: {
+      stations: obj("-", "Stations from the root (s = 0) to the load point [{s: mm from the root, t: thickness mm, b: width mm}, ...], s strictly increasing", { fields: { s: "mm", t: "mm", b: "mm" }, minItems: 2 }),
+      y: num("mm", "Tip deflection during assembly (hook height)", { exclusiveMin: 0 }),
+    },
+    results: {
+      strainMax: { ...res("1", "Largest outer-fibre strain along the arm (fraction)"), nonNegative: true },
+      sMax: { ...res("mm", "Where the largest strain is, from the root"), nonNegative: true },
+      strainRoot: { ...res("1", "Strain at the root (fraction)"), nonNegative: true },
+      C: { ...res("1", "Geometry factor C = y t_root / (eps_root L^2): 2/3 for a constant section"), nonNegative: true },
+      L: { ...res("mm", "Arm length (the last station)"), nonNegative: true },
+    },
+    run: (a: Args) => ({ ...strainForProfile(numericRecords<{ s: number; t: number; b: number }>(a.stations, "stations", ["s", "t", "b"], 2), a.y as number) }),
+    example: {
+      // Thickness tapered to half (2.4 -> 1.2 mm) over L 13 mm, width 6.3 mm constant, y 1.3 mm. By hand: with
+      // t = t0 (1 - x/(2L)) and u = x/L, y = (12 F L^3/(E b t0^3)) J with J = int_0^1 (1-u)^2/(1-u/2)^3 du
+      // = 16 ln 2 - 10.5 (substitute v = 1 - u/2); eps_root = 6 F L/(E b t0^2), so C = y t0/(eps_root L^2) = 2 J
+      // = 4(4 ln 2 - 2.5) = 1.090355, and eps_root = t0 y/(C L^2) = 2.4 * 1.3/(1.090355 * 169) = 0.0169317. Along
+      // the arm eps ~ (1-u)/(1-u/2)^2, whose log-derivative -1/(1-u) + 1/(1-u/2) is negative on [0, 1): the largest
+      // strain is at the root, sMax = 0. Width cancels.
+      args: { stations: [{ s: 0, t: 2.4, b: 6.3 }, { s: 13, t: 1.2, b: 6.3 }], y: 1.3 },
+      expect: { C: 4 * (4 * Math.LN2 - 2.5), strainRoot: 0.0169317, strainMax: 0.0169317, sMax: 0 }, tolerance: 1e-5,
+      origin: "Bayer's C for a thickness taper to half, 4(4 ln 2 - 2.5), derived in closed form; the strain from eps = t y/(C L^2); tests/recognize-strain-profile.test.ts checks it against numerical integration",
+    },
+    keyed: "none",
+    properties: [{ kind: "power", arg: "y", result: "strainRoot", exponent: 1, statement: "Strain is proportional to the deflection (linear elastic)." }],
   },
   {
     id: "materials.permissibleStrain",
