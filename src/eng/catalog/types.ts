@@ -14,12 +14,37 @@ export interface CalcArg {
    * number inside it is in that unit.
    */
   fields?: Record<string, string>;
+  /** Domain: the numeric argument must be at least / at most this value (in the argument's unit). */
+  min?: number;
+  max?: number;
+  /** Strict limits: the argument must be greater than / less than this value. */
+  exclusiveMin?: number;
+  exclusiveMax?: number;
+  /** Whole numbers only (a count, an IT grade). */
+  integer?: boolean;
+  /** For a list argument: the fewest entries. */
+  minItems?: number;
+  /**
+   * Domain of the numeric fields of an object or list-of-objects argument, by field name (for example { k: { exclusiveMin: 0 } }).
+   * A field of the list not named here is not limited.
+   */
+  fieldDomains?: Record<string, Domain>;
+  /**
+   * Why the domain is wider than the physics of a size-like quantity suggests (a coordinate, a force that may act either way,
+   * zero for "none added"). Required of a length, area, volume, modulus, mass, density or stiffness argument that is not strictly positive.
+   */
+  looseBecause?: string;
 }
+
+/** The limits of a numeric argument (see CalcArg). */
+export type Domain = Pick<CalcArg, "min" | "max" | "exclusiveMin" | "exclusiveMax" | "integer">;
 
 export interface CalcResult {
   /** Unit string of benchmark/units.ts; "-" marks text, a flag or a count of nothing (no unit). */
   unit: string;
   description: string;
+  /** The quantity cannot be negative (a size, a mass, a frequency, a life): a negative answer is a defect, checked by the P4 property check. */
+  nonNegative?: boolean;
 }
 
 export interface CalcExample {
@@ -81,6 +106,8 @@ export interface CalcDef {
   properties?: CalcProperty[];
   /** Declared exception to, or adjustment of, the dimensional scaling check; see CalcScaling. */
   scaling?: CalcScaling;
+  /** Conditions between arguments that no single-argument domain can state (a bore smaller than the outer diameter): the reason, or nothing when the arguments are acceptable. */
+  check?: (args: Record<string, unknown>) => string | undefined;
 }
 
 export type Args = Record<string, unknown>;

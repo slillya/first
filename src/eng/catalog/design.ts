@@ -313,9 +313,9 @@ export const DESIGN_CALCS: CalcDef[] = [
     results: { value: res("1", "IT grade; null when none qualifies") },
     run: (a: Args) => ({ value: gradeForTolerance(a.size as number, a.toleranceUm as number) }),
     example: {
-      // IT7 at 25 mm is 21 um (< 25), IT8 is 33 um (>= 25): the finest qualifying grade is 8. (A wanted tolerance exactly equal to a table value, 21 um,
-      // is a knife edge: gradeForTolerance compares with >= and no margin, so a unit conversion that rounds to 20.999999999999996 gives the next grade.)
-      args: { size: 25, toleranceUm: 25 }, expect: { value: 8 }, tolerance: 1e-9,
+      // 21 um is the IT7 value at 25 mm: a wanted tolerance exactly on the table value belongs to IT7 (the function compares with a 1e-9 relative margin),
+      // so the unit invariance check exercises the boundary in every length unit.
+      args: { size: 25, toleranceUm: 21 }, expect: { value: 7 }, tolerance: 1e-9,
       origin: "derived by hand from the ISO 286-1 table (IT7 = 21 um, IT8 = 33 um for 18 to 30 mm); IT7 = 21 um is also asserted in tests/eng.test.ts",
     },
     scaling: { kind: "exempt", why: "table", reason: "ISO 286-1 table of fundamental deviations and tolerance grades, in micrometres by size band: a look-up with fixed units, not a formula" },
@@ -474,7 +474,7 @@ export const DESIGN_CALCS: CalcDef[] = [
     title: "Density of a cubic crystal from its unit cell",
     summary: "rho = n M / (N_A a^3) for n atoms per cell, molar mass M, cube edge a. Perfect lattice, no vacancies.",
     domain: "basic",
-    args: { atomsPerCell: num("1", "Atoms per cell, net"), molarMassKgPerMol: num("kg/mol", "Molar mass"), edgeMm: num("mm", "Cube edge"), avogadro: num("1/mol", "Avogadro constant; default 6.02214076e23", { optional: true }) },
+    args: { atomsPerCell: num("count", "Atoms per cell, net"), molarMassKgPerMol: num("kg/mol", "Molar mass"), edgeMm: num("mm", "Cube edge"), avogadro: num("1/mol", "Avogadro constant; default 6.02214076e23", { optional: true }) },
     results: { value: res("kg/m3", "Density") },
     run: scalar(latticeDensityCubic, ["atomsPerCell", "molarMassKgPerMol", "edgeMm", "avogadro"]),
     // by hand, FCC copper: a = 3.615e-10 m, a^3 = 4.72416e-29 m3; N_A a^3 = 6.02214076e23 x 4.72416e-29 = 2.84496e-5; 4 x 0.063546 / 2.84496e-5 = 8934.5 kg/m3

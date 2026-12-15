@@ -154,8 +154,12 @@ export function processITGrades(process: string): [number, number] | null {
   return Array.isArray(g) ? (g as [number, number]) : null;
 }
 
-/** Finest IT grade (number) whose tolerance at `size` is at least `toleranceUm`. Null if even IT16 is tighter. */
+/**
+ * Finest IT grade (number) whose tolerance at `size` is at least `toleranceUm`. Null if even IT16 is tighter.
+ * A wanted tolerance equal to a table value (21 um for IT7 at 25 mm) belongs to that grade even when a unit conversion
+ * has moved it by rounding (20.999999999999996): the comparison allows a relative margin of 1e-9.
+ */
 export function gradeForTolerance(size: number, toleranceUm: number): number | null {
-  for (let g = 4; g <= 16; g++) if (IT(g, size) >= toleranceUm) return g;
+  for (let g = 4; g <= 16; g++) if (IT(g, size) >= toleranceUm * (1 - 1e-9)) return g;
   return null;
 }

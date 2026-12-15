@@ -392,7 +392,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     run: scalar(hollowShaftPolarMoment, ["dOuter", "dInner"]),
     example: { args: { dOuter: 20, dInner: 10 }, expect: { value: 14726.215 }, tolerance: 1e-6, origin: T("hollow 20/10: 14726.2", MECH, "solid and hollow polar moments") },
     properties: [
-      { kind: "increasing", arg: "dOuter", over: [0.5, 1.5], statement: "polar moment increases with the outer diameter" },
+      { kind: "increasing", arg: "dOuter", over: [1.1, 1.5], statement: "polar moment increases with the outer diameter" },
       { kind: "decreasing", arg: "dInner", over: [0.5, 1.5], statement: "polar moment decreases as the bore grows" },
     ],
     keyed: "none",
@@ -749,11 +749,11 @@ export const MECHANICS_CALCS: CalcDef[] = [
   {
     id: "beams.microcantileverResonance",
     title: "Resonant cantilever sensor",
-    summary: "k = 3 E I / L^3 (I = b h^3/12); effective mass = factor x beam mass (0.2427 uniform beam); omega = sqrt(k / m_eff). Added mass shifts omega by -(omega/2)(added/beam mass), first order.",
+    summary: "k = 3 E I / L^3 (I = b h^3/12); effective mass = factor x beam mass (0.2427 uniform beam); omega = sqrt(k / m_eff). The added mass is spread uniformly along the beam (not a point mass at the tip): it shifts omega by -(omega/2)(added/beam mass), first order. A point mass at the tip with the same effective-mass factor would give a shift about four times larger (it would be weighted by 1, not by the factor 0.2427).",
     domain: "beams",
     args: {
       E: num("MPa", "Young's modulus"), density: num("kg/m3", "Density"), L: num("mm", "Length"), b: num("mm", "Width"), h: num("mm", "Thickness"),
-      effectiveMassFactor: num("1", "Effective mass over beam mass"), addedMass: num("kg", "Added mass"),
+      effectiveMassFactor: num("1", "Effective mass over beam mass"), addedMass: num("kg", "Added mass, spread uniformly along the beam (not concentrated at the tip)"),
     },
     results: { stiffness: res("N/mm", "Tip stiffness"), mass: res("kg", "Beam mass"), omega: res("rad/s", "First natural frequency"), deltaOmega: res("rad/s", "Shift of omega from the added mass (negative)") },
     run: options(microcantileverResonance),
@@ -1144,7 +1144,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     summary: "Closed-form integral of da/dN = C (Q dSigma sqrt(pi a))^m from a0 to af (lengths in mm; the sqrt(pi a) term is taken with a in m). Needs 0 < a0 < af.",
     domain: "fatigue",
     args: { a0: num("mm", "Initial crack length"), af: num("mm", "Final crack length"), deltaSigma: num("MPa", "Stress range"), Q: num("1", "Geometry factor"), C: num("-", "Paris coefficient C in mm per cycle per (MPa.sqrt(m))^m; a plain number in exactly these units"), m: num("1", "Paris exponent") },
-    results: { value: res("1", "Cycles") },
+    results: { value: res("count", "Cycles") },
     run: (a: Args) => ({ value: cyclesToGrowCrack(a.a0 as number, a.af as number, { deltaSigma: a.deltaSigma as number, Q: a.Q as number, C: a.C as number, m: a.m as number }) }),
     // by hand: m = 2, Q 1, dSigma 100, C 1e-9: k = C (Q dSigma)^2 pi / 1000 = 1e-9 x 1e4 x pi / 1000 = pi e-8 per cycle; a0 1, af e: N = ln(e) / k = 1e8 / pi = 3.183099e7
     example: { args: { a0: 1, af: Math.E, deltaSigma: 100, Q: 1, C: 1e-9, m: 2 }, expect: { value: 1e8 / Math.PI }, tolerance: 1e-9, origin: "derived by hand: ln(e) / (pi e-8) = 1e8 / pi" },
@@ -1156,7 +1156,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     title: "Crack length after a number of cycles",
     summary: "Inverse of fatigue.cyclesToGrowCrack: a = a0 exp(k N) for m = 2, else the power-law solution. Null with a warning when the crack runs away (unbounded length).",
     domain: "fatigue",
-    args: { a0: num("mm", "Initial crack length"), N: num("1", "Cycles"), deltaSigma: num("MPa", "Stress range"), Q: num("1", "Geometry factor"), C: num("-", "Paris coefficient C in mm per cycle per (MPa.sqrt(m))^m; a plain number in exactly these units"), m: num("1", "Paris exponent") },
+    args: { a0: num("mm", "Initial crack length"), N: num("count", "Cycles"), deltaSigma: num("MPa", "Stress range"), Q: num("1", "Geometry factor"), C: num("-", "Paris coefficient C in mm per cycle per (MPa.sqrt(m))^m; a plain number in exactly these units"), m: num("1", "Paris exponent") },
     results: { value: res("mm", "Crack length after N cycles") },
     run: (a: Args) => ({ value: finiteOrNull(crackLengthAfterCycles(a.a0 as number, a.N as number, { deltaSigma: a.deltaSigma as number, Q: a.Q as number, C: a.C as number, m: a.m as number })) }),
     // by hand: same data as cyclesToGrowCrack, m = 2: k = pi e-8; N = 1e8 / pi gives k N = 1, so a = a0 e = 2.718282
@@ -1170,7 +1170,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     summary: "Grows a crack from a0 to the critical length a_c = (1/pi)(Kc / (Q sigmaMax))^2 (m converted to mm) with the range equal to sigmaMax. Returns 0 when a0 is already critical.",
     domain: "fatigue",
     args: { a0: num("mm", "Initial crack length"), sigmaMax: num("MPa", "Peak stress, with the range equal to it"), Q: num("1", "Geometry factor"), C: num("-", "Paris coefficient C in mm per cycle per (MPa.sqrt(m))^m; a plain number in exactly these units"), m: num("1", "Paris exponent"), Kc: num("MPa.sqrt(m)", "Fracture toughness") },
-    results: { value: res("1", "Cycles to fracture") },
+    results: { value: res("count", "Cycles to fracture") },
     run: optionsValue(fatigueLifeToFracture),
     // by hand: Kc 10, Q 1, sigmaMax 100: a_c = 1000 x (10/100)^2 / pi = 10/pi = 3.18310 mm; m 2, C 1e-9, a0 1: k = pi e-8; N = ln(10/pi) / k = 1.157855 x 1e8 / pi = 3.68557e7
     example: { args: { a0: 1, sigmaMax: 100, Q: 1, C: 1e-9, m: 2, Kc: 10 }, expect: { value: (Math.log(10 / Math.PI) * 1e8) / Math.PI }, tolerance: 1e-9, origin: "derived by hand: ln(10/pi) x 1e8 / pi = 3.68557e7" },
@@ -1182,7 +1182,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     title: "Largest peak stress for a target life",
     summary: "Bisection on fatigue.fatigueLifeToFracture: the largest zero-to-peak stress whose life is at least the target. Null with a warning (NaN) when even a vanishing stress cannot reach the life.",
     domain: "fatigue",
-    args: { a0: num("mm", "Initial crack length"), Q: num("1", "Geometry factor"), C: num("-", "Paris coefficient C in mm per cycle per (MPa.sqrt(m))^m; a plain number in exactly these units"), m: num("1", "Paris exponent"), Kc: num("MPa.sqrt(m)", "Fracture toughness"), life: num("1", "Target life, cycles") },
+    args: { a0: num("mm", "Initial crack length"), Q: num("1", "Geometry factor"), C: num("-", "Paris coefficient C in mm per cycle per (MPa.sqrt(m))^m; a plain number in exactly these units"), m: num("1", "Paris exponent"), Kc: num("MPa.sqrt(m)", "Fracture toughness"), life: num("count", "Target life, cycles") },
     results: { value: res("MPa", "Largest peak stress") },
     run: (a: Args) => ({ value: finiteOrNull(maxStressForLife(compact(a) as never)) }),
     // by hand: the inverse of fatigueLifeToFracture's example: life 3.68557e7 cycles at a0 1, Q 1, C 1e-9, m 2, Kc 10 is reached at 100 MPa
@@ -1195,7 +1195,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     title: "Stress range for a different life",
     summary: "When life scales as range^(-m): range2 = range1 (N1 / N2)^(1/m).",
     domain: "fatigue",
-    args: { range1: num("MPa", "Stress range with life N1"), N1: num("1", "Life at range1, cycles"), N2: num("1", "Wanted life, cycles"), m: num("1", "Exponent") },
+    args: { range1: num("MPa", "Stress range with life N1"), N1: num("count", "Life at range1, cycles"), N2: num("count", "Wanted life, cycles"), m: num("1", "Exponent") },
     results: { value: res("MPa", "Stress range for life N2") },
     run: scalar(stressRangeFromLifeScaling, ["range1", "N1", "N2", "m"]),
     example: { args: { range1: 100, N1: 1600, N2: 100, m: 4 }, expect: { value: 200 }, tolerance: 1e-9, origin: T("life scales as range^-m: 16x shorter life doubles the range for m = 4", MECH, "life scales as range^-m") },
@@ -1322,7 +1322,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     title: "Miner's rule cumulative damage",
     summary: "D = sum n_i / N_i; failure is predicted at D = 1. Lists must have the same length.",
     domain: "endurance",
-    args: { cycles: arr("1", "Applied cycles at each stress level"), lives: arr("1", "Cycles to failure at each stress level") },
+    args: { cycles: arr("count", "Applied cycles at each stress level"), lives: arr("count", "Cycles to failure at each stress level") },
     results: { value: res("1", "Damage D") },
     run: scalar(minerDamage, ["cycles", "lives"]),
     example: { args: { cycles: [1e4, 5e4], lives: [1e5, 2e5] }, expect: { value: 0.35 }, tolerance: 1e-9, origin: T("1e4/1e5 + 5e4/2e5 = 0.35", MECH, "Miner damage") },

@@ -29,6 +29,7 @@ export const WHOLE_ITEM_ALLOWLIST: Record<string, string> = {
   "torsion.solidShaftLimitToYieldTorqueRatio": "constant: the limit-to-yield torque ratio is 4/3 for any radius and yield stress",
   "snapfit.analyzeSnap": "coincidence, not a copy: a permissible strain of 0.011 against the item's single answer of 0.11 N/m, different quantity and unrelated givens",
   "fits.fit": "coincidence, not a copy: a minimum clearance of 7 um against the item's single answer of 700 N; the table values of 25 H7/g6 are fixed by ISO 286",
+  "fits.gradeForTolerance": "coincidence, not a copy: the IT grade 7 (the grade of a 21 um tolerance at 25 mm) against the item's single answer of 700 N",
   "fits.nearestPreferredFit": "coincidence, not a copy: the same fit table values (7 um) against the item's single answer of 700 N",
 };
 

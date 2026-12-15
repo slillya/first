@@ -5,7 +5,7 @@
 
 export type Dimension =
   | "length" | "area" | "volume" | "inertia4" | "force" | "stress" | "moment" | "power" | "angle"
-  | "angularSpeed" | "temperature" | "mass" | "time" | "dimensionless" | "stiffness" | "torsionalStiffness"
+  | "angularSpeed" | "temperature" | "temperatureDifference" | "mass" | "time" | "dimensionless" | "count" | "stiffness" | "torsionalStiffness"
   | "density" | "frequency" | "velocity" | "acceleration" | "energy" | "cte" | "wearRate" | "massInertia" | "damping" | "toughness"
   | "voltage" | "resistance" | "fluxDensity" | "motorConstant" | "pressureVelocity" | "molarMass" | "perMole" | "bendingRigidity";
 
@@ -18,8 +18,8 @@ interface UnitDef {
 
 export const CANONICAL: Record<Dimension, string> = {
   length: "mm", area: "mm2", volume: "mm3", inertia4: "mm4", force: "N", stress: "MPa", moment: "N.mm",
-  power: "W", angle: "deg", angularSpeed: "rad/s", temperature: "degC", mass: "kg", time: "s",
-  dimensionless: "1", stiffness: "N/mm", torsionalStiffness: "N.mm/rad", density: "kg/m3", frequency: "Hz",
+  power: "W", angle: "deg", angularSpeed: "rad/s", temperature: "degC", temperatureDifference: "delta_K", mass: "kg", time: "s",
+  dimensionless: "1", count: "count", stiffness: "N/mm", torsionalStiffness: "N.mm/rad", density: "kg/m3", frequency: "Hz",
   velocity: "mm/s", acceleration: "mm/s2", energy: "N.mm", cte: "1/K", wearRate: "mm3/N.m", massInertia: "kg.m2", damping: "N.s/m", toughness: "MPa.sqrt(m)",
   voltage: "V", resistance: "ohm", fluxDensity: "T", motorConstant: "N.m/A", pressureVelocity: "MPa.m/s", molarMass: "kg/mol", perMole: "1/mol", bendingRigidity: "N.mm2",
 };
@@ -101,8 +101,10 @@ add(["rpm"], "angularSpeed", (2 * Math.PI) / 60);
 add(["degC", "C"], "temperature", 1);
 add(["K"], "temperature", 1, -273.15);
 add(["degF", "F"], "temperature", 5 / 9, -32 * (5 / 9));
-add(["delta_degC", "delta_K"], "temperature", 1);
-add(["delta_degF"], "temperature", 5 / 9);
+// A temperature difference is not a temperature: it has no offset, so it is its own dimension and an
+// absolute scale (degC, K, degF) is never converted into it, nor the other way round (see convert).
+add(["delta_degC", "delta_K"], "temperatureDifference", 1);
+add(["delta_degF"], "temperatureDifference", 5 / 9);
 
 add(["kg"], "mass", 1);
 add(["g"], "mass", 1e-3);
@@ -117,6 +119,9 @@ add(["hr", "h"], "time", 3600);
 
 add(["1", "-", "strain", "ratio"], "dimensionless", 1);
 add(["%"], "dimensionless", 0.01);
+// A count (teeth, coils, servos, cycles) is a number of things, not a ratio: it has its own dimension, so "%" and
+// "strain" are refused for it. Only "1" (a plain number) is taken as a count, see convert.
+add(["count"], "count", 1);
 
 add(["N/mm"], "stiffness", 1);
 add(["N/m"], "stiffness", 1e-3);
@@ -192,6 +197,16 @@ export function fromCanonical(value: number, unit: string): number {
 
 /** Convert between two units of the same dimension. */
 export function convert(value: number, from: string, to: string): number {
-  if (unitDimension(from) !== unitDimension(to)) throw new Error(`cannot convert ${from} to ${to}: different dimensions`);
+  const df = unitDimension(from);
+  const dt = unitDimension(to);
+  if (df !== dt) {
+    if ((from === "1" && to === "count") || (from === "count" && to === "1")) return value;
+    if (df === "temperature" && dt === "temperatureDifference" && from === "K") return fromCanonical(value, to); // a value in kelvin for a difference is a difference in kelvin
+    if (df === "temperature" && dt === "temperatureDifference")
+      throw new Error(`cannot convert ${from} to ${to}: a temperature difference is not an absolute temperature; give delta_K, delta_degC or delta_degF (only K is taken as a difference in kelvin)`);
+    if (df === "temperatureDifference" && dt === "temperature")
+      throw new Error(`cannot convert ${from} to ${to}: an absolute temperature is not a temperature difference; give degC, K or degF`);
+    throw new Error(`cannot convert ${from} to ${to}: different dimensions`);
+  }
   return fromCanonical(toCanonical(value, from), to);
 }

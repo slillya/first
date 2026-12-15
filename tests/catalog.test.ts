@@ -82,11 +82,13 @@ describe("units", () => {
       const s = SOLVERS[solverName];
       expect(c, id).toBeTruthy();
       expect(s, solverName).toBeTruthy();
-      for (const [name, unit] of Object.entries(s.args)) if (name in c.args) expect(c.args[name].unit, `${id} argument ${name}`).toBe(unit);
+      // The catalog labels a count "count" where a solver, which predates that unit, writes "1" (a plain number): the same quantity.
+      const plain = (u: string) => (u === "count" ? "1" : u);
+      for (const [name, unit] of Object.entries(s.args)) if (Object.hasOwn(c.args, name)) expect(plain(c.args[name].unit), `${id} argument ${name}`).toBe(plain(unit));
       const resultPairs = id === "fits.fit" ? [] : Object.entries(c.results).filter(([, r]) => r.unit !== "-");
       for (const [name, r] of resultPairs) {
         const declared = name in s.result ? s.result[name] : s.result["*"];
-        if (declared) expect(r.unit, `${id} result ${name}`).toBe(declared);
+        if (declared) expect(plain(r.unit), `${id} result ${name}`).toBe(plain(declared));
       }
     }
   });
@@ -231,5 +233,21 @@ describe("electromechanical and related units", () => {
       expect(convert(3, u, u)).toBe(3);
     }
     expect(() => convert(1, "V", "ohm")).toThrow(/different dimensions/);
+  });
+});
+
+describe("fits.gradeForTolerance on a table value", () => {
+  it("gives IT7 for 21 um at 25 mm, whichever unit the tolerance was converted through", async () => {
+    const { gradeForTolerance } = await import("../src/eng/fits");
+    const { convert } = await import("../benchmark/units");
+    const ex = findCalc("fits.gradeForTolerance")!.example;
+    expect(ex.args).toEqual({ size: 25, toleranceUm: 21 });
+    expect(ex.expect.value).toBe(7);
+    for (const unit of ["um", "mm", "cm", "m", "km"]) expect(gradeForTolerance(25, convert(convert(21, "um", unit), unit, "um")), unit).toBe(7);
+    // the values a unit conversion really produces for 21 um, among them one just below 21
+    for (const x of [21, 20.999999999999996, 21.000000000000004, 21 * (1 - 1e-10)]) expect(gradeForTolerance(25, x), String(x)).toBe(7);
+    // the margin is a rounding allowance, not a change of grade: 21.01 um is already IT8
+    expect(gradeForTolerance(25, 21.01)).toBe(8);
+    expect(gradeForTolerance(25, 20.9)).toBe(7);
   });
 });

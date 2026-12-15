@@ -33,9 +33,11 @@ export const DIMENSION_EXPONENTS: Record<Dimension, Exponents> = {
   angle: e({}),
   angularSpeed: e({ T: -1 }),
   temperature: e({ Th: 1 }),
+  temperatureDifference: e({ Th: 1 }),
   mass: e({ F: 1, T: 2, L: -1 }),
   time: e({ T: 1 }),
   dimensionless: e({}),
+  count: e({}),
   stiffness: e({ F: 1, L: -1 }),
   torsionalStiffness: e({ F: 1, L: 1 }),
   density: e({ F: 1, T: 2, L: -4 }),
@@ -79,7 +81,7 @@ const PSI = 6894.757293168361;
 const atom = (si: number, x: Partial<Exponents>): Atom => ({ si, exp: e(x) });
 const ATOMS: Record<string, Atom> = {};
 const put = (names: string[], a: Atom) => names.forEach((n) => (ATOMS[n] = a));
-put(["1", "-", "strain", "ratio", "rad"], atom(1, {}));
+put(["1", "-", "strain", "ratio", "rad", "count"], atom(1, {}));
 put(["%"], atom(0.01, {}));
 put(["deg"], atom(Math.PI / 180, {}));
 put(["rev"], atom(2 * Math.PI, {}));

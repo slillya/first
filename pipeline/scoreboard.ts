@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { CALCS } from "../src/eng/catalog";
 import { GRADES, ROOT, computeGrades, countByGrade, type Grade, type GradeReport } from "../benchmark/grades";
-import { checkDeclaredProperties, checkDimensionalScaling, checkToolBoundary, checkUnitInvariance, type Failure } from "../benchmark/properties";
+import { checkDeclaredProperties, checkDimensionalScaling, domainSummary, checkToolBoundary, checkUnitInvariance, type Failure } from "../benchmark/properties";
 
 /** Boards of the plan (section 12.1) that this page builds, by number. The other rows of that table are listed as not built. */
 export const BUILT_BOARDS: Record<number, string> = { 1: "benchmark", 2: "closed-form", 11: "properties" };
@@ -57,7 +57,7 @@ export interface Scoreboard {
     P1: { name: string; tested: number; skipped: number; failing: number; failures: Failure[] };
     P2: { name: string; tested: number; adjusted: Record<string, number>; exempt: Record<string, number>; failing: number; failures: Failure[] };
     P3: { name: string; entries: number; statements: number; failing: number; failures: Failure[] };
-    P4: { name: string; tested: number; probes: number; errors: number; finite: number; failing: number; failures: Failure[]; acceptedNonPositive: number; negativeResults: number };
+    P4: { name: string; tested: number; probes: number; errors: number; finite: number; failing: number; failures: Failure[]; acceptedNonPositive: number; negativeResults: number; undeclared: number; domains: Record<string, number>; named: string[] };
   };
   notBuilt: Board[];
   red: string[];
@@ -95,7 +95,7 @@ export async function collect(): Promise<Scoreboard> {
       P1: { name: "unit invariance", tested: p1.tested, skipped: p1.noConvertibleArgument.length, failing: p1.failures.length, failures: p1.failures },
       P2: { name: "dimensional scaling", tested: p2.tested, adjusted: Object.fromEntries(Object.entries(p2.adjusted).map(([k, v]) => [k, v.length])), exempt: Object.fromEntries(Object.entries(p2.exempt).map(([k, v]) => [k, v.length])), failing: p2.failures.length, failures: p2.failures },
       P3: { name: "declared properties", entries: p3.entries, statements: p3.statements, failing: p3.failures.length, failures: p3.failures },
-      P4: { name: "tool boundary", tested: p4.tested, probes: p4.probes, errors: p4.errors, finite: p4.finite, failing: p4.failures.length, failures: p4.failures, acceptedNonPositive: p4.acceptedNonPositive.length, negativeResults: p4.negativeResults.length },
+      P4: { name: "tool boundary", tested: p4.tested, probes: p4.probes, errors: p4.errors, finite: p4.finite, failing: p4.failures.length, failures: p4.failures, acceptedNonPositive: p4.acceptedNonPositive.length, negativeResults: p4.negativeResults.length, undeclared: p4.undeclared.length, domains: domainSummary(), named: [...new Set(p4.acceptedNonPositive.map((x) => `${x.id}.${x.arg}: ${x.reason}`))] },
     },
     notBuilt: planBoards().filter((b) => !(b.number in BUILT_BOARDS)),
     red: [],
@@ -148,7 +148,10 @@ export function render(sb: Scoreboard): string {
   const adj = Object.entries(p.P2.adjusted);
   L.push(`P2 ${p.P2.name}: tested ${p.P2.tested}${adj.length ? ` (scale adjusted: ${adj.map(([k, n]) => `${k} ${n}`).join(", ")})` : ""}   exempt ${ex.reduce((a, [, n]) => a + n, 0)}${ex.length ? ` (${ex.map(([k, n]) => `${k} ${n}`).join(", ")})` : ""}   failing ${p.P2.failing}`);
   L.push(`P3 ${p.P3.name}: entries ${p.P3.entries}   statements ${p.P3.statements}   failing ${p.P3.failing}`);
-  L.push(`P4 ${p.P4.name}: entries ${p.P4.tested}   probes ${p.P4.probes} (error ${p.P4.errors}, finite ${p.P4.finite})   failing ${p.P4.failing}   finite answers to a non-positive length-like input ${p.P4.acceptedNonPositive}, negative length-like results ${p.P4.negativeResults}`);
+  L.push(`P4 ${p.P4.name}: entries ${p.P4.tested}   probes ${p.P4.probes} (error ${p.P4.errors}, finite ${p.P4.finite})   failing ${p.P4.failing}   finite answers to a non-positive size-like input ${p.P4.acceptedNonPositive} (each named below with its reason), negative results of non-negative quantities ${p.P4.negativeResults}, arguments without a domain ${p.P4.undeclared}`);
+  const d = p.P4.domains;
+  L.push(`   domains: ${d.arguments} numeric arguments: strictly positive ${d.positive}, non-negative ${d.nonNegative}, bounded range ${d.bounded}, whole-number ${d.integer}, list or field limits ${d.listLimits}, open with a stated reason ${d.openWithReason}; cross-argument checks on ${d.crossArgumentChecks} entries`);
+  for (const x of p.P4.named) L.push(`   open on purpose: ${x}`);
   L.push("");
   L.push("5. Other boards of the plan (section 12.1)");
   for (const b of sb.notBuilt) L.push(`${pad(b.number, 3, true)}  ${b.name}: not built`);

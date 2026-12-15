@@ -10,7 +10,7 @@
 //   P3 declared properties  monotonic, proportional and symmetric statements declared on catalog entries, tested over a range.
 //   P4 tool boundary        runCalc never returns NaN or Infinity as a number; each numeric argument set in turn to 0, a negative
 //                           value and 1e30 gives a clear error (CalcError) or finite results.
-import { CALCS, CalcError, runCalc, type CalcDef, type CalcProperty } from "../src/eng/catalog";
+import { CALCS, CalcError, runCalc, type CalcArg, type CalcDef, type CalcProperty } from "../src/eng/catalog";
 import { callTool, createTools, defaultEnv } from "../server/mcp/tools";
 import { BASES, scaleFactor, type ScaleFactors } from "./dimensions";
 import { convert, knownUnits, toCanonical, fromCanonical, unitDimension } from "./units";
@@ -47,12 +47,12 @@ const resultsOf = (id: string, args: Record<string, unknown>): Record<string, un
 // ---------------------------------------------------------------------------------------------------------------------
 // P1
 
-const isDelta = (u: string) => u.startsWith("delta_");
 /** Other units of the same dimension an argument can be given in (a temperature difference only in another difference unit). */
 function alternatives(unit: string): string[] {
   if (unit === "-") return [];
+  if (unit === "count") return ["1"]; // the only other label a count may carry
   const dim = unitDimension(unit);
-  return knownUnits().filter((u) => u !== unit && unitDimension(u) === dim && isDelta(u) === isDelta(unit) && u !== "-");
+  return knownUnits().filter((u) => u !== unit && unitDimension(u) === dim && u !== "-");
 }
 
 export async function checkUnitInvariance(calcs: CalcDef[] = CALCS, passes = 2): Promise<CheckResult & { noConvertibleArgument: string[] }> {
@@ -116,13 +116,11 @@ export function randomScales(seed: number, gravity: boolean): ScaleFactors {
   return s;
 }
 
-const ABSOLUTE_TEMPERATURE = new Set(["degC", "C", "K", "degF", "F"]);
-
 /** An absolute temperature scales as the thermodynamic temperature (kelvin) and is returned on its own scale; differences scale directly. */
 function scaleNumber(x: number, unit: string, s: ScaleFactors): number {
   if (unit === "-") return x;
   const dim = unitDimension(unit);
-  if (dim === "temperature" && ABSOLUTE_TEMPERATURE.has(unit)) {
+  if (dim === "temperature") {
     const kelvin = toCanonical(x, unit) + 273.15;
     return fromCanonical(kelvin * s.Th - 273.15, unit);
   }
@@ -215,7 +213,9 @@ export function checkProperty(c: CalcDef, p: CalcProperty): string | null {
     const x0 = base[p.arg];
     if (typeof x0 !== "number" || x0 === 0) return `argument ${p.arg} must be a nonzero number in the example`;
     const [lo, hi] = p.over ?? [0.5, 2];
-    const ms = geometric(lo, hi, 9);
+    let ms = geometric(lo, hi, 9);
+    // a whole-number argument (teeth) takes whole-number values: the factors are those of the nearest whole numbers
+    if (c.args[p.arg]?.integer) ms = [...new Set(ms.map((m) => Math.max(1, Math.round(x0 * m))))].sort((a, b) => a - b).map((v) => v / x0);
     const rs = ms.map((m) => resultNumber(resultsOf(c.id, { ...base, [p.arg]: x0 * m }), resultName));
     if (p.kind === "power") {
       const r0 = resultNumber(resultsOf(c.id, base), resultName);
@@ -276,23 +276,56 @@ export interface BoundaryCheck extends CheckResult {
   probes: number;
   errors: number;
   finite: number;
-  /** A length, area, mass or similar given as 0 or a negative number that the function accepted and answered with finite numbers. */
-  acceptedNonPositive: Probe[];
-  /** A negative number in a result whose own dimension cannot be negative (a length, area, mass, time, ...), from the example or any probe. */
+  /**
+   * A length, area, mass, stiffness or similar given as 0 or a negative number that the entry accepted and answered with finite numbers:
+   * only arguments whose domain says why (looseBecause: a coordinate, a load that may act either way, zero for "none added").
+   * Any other one is a failure.
+   */
+  acceptedNonPositive: (Probe & { reason: string })[];
+  /** A negative number in a result the catalog declares non-negative (a size, a mass, a frequency, a life), from any probe. Each is also a failure. */
   negativeResults: { id: string; call: string; result: string; value: number }[];
+  /** Numeric arguments with no declared domain and no stated reason for having none. Each is also a failure. */
+  undeclared: string[];
 }
 
-const NEGATIVE_RESULT_DIMENSIONS = new Set(["length", "area", "volume", "inertia4", "mass", "time", "density", "frequency"]);
+/** Whether an argument has any declared limit, or a reason for having none. */
+export const hasDomain = (a: CalcArg): boolean =>
+  [a.min, a.max, a.exclusiveMin, a.exclusiveMax].some((x) => x !== undefined) || a.integer === true || a.minItems !== undefined || a.fieldDomains !== undefined || a.looseBecause !== undefined;
+
+/** How the numeric arguments of the catalog are limited, counted once per argument (an argument counts under every kind that applies, bounded and integer separately). */
+export function domainSummary(calcs: CalcDef[] = CALCS): Record<string, number> {
+  const n: Record<string, number> = { arguments: 0, positive: 0, nonNegative: 0, bounded: 0, integer: 0, listLimits: 0, openWithReason: 0, undeclared: 0, crossArgumentChecks: 0 };
+  for (const c of calcs) {
+    if (c.check) n.crossArgumentChecks++;
+    for (const a of Object.values(c.args)) {
+      if (!["number", "number[]", "object"].includes(a.kind ?? "number")) continue;
+      n.arguments++;
+      if (!hasDomain(a)) n.undeclared++;
+      if ((a.exclusiveMin ?? -1) >= 0 || (a.min ?? 0) > 0) n.positive++;
+      else if (a.min === 0 && a.max === undefined && a.exclusiveMax === undefined && !a.looseBecause) n.nonNegative++;
+      if (a.max !== undefined || a.exclusiveMax !== undefined || (a.min !== undefined && a.min !== 0) || (a.exclusiveMin !== undefined && a.exclusiveMin !== 0)) n.bounded++;
+      if (a.integer) n.integer++;
+      if (a.minItems !== undefined || a.fieldDomains) n.listLimits++;
+      if (a.looseBecause) n.openWithReason++;
+    }
+  }
+  return n;
+}
 
 export function checkToolBoundary(calcs: CalcDef[] = CALCS): BoundaryCheck {
   const failures: Failure[] = [];
-  const acceptedNonPositive: Probe[] = [];
+  const acceptedNonPositive: BoundaryCheck["acceptedNonPositive"] = [];
   const negativeResults: BoundaryCheck["negativeResults"] = [];
+  const undeclared: string[] = [];
   let probes = 0;
   let errors = 0;
   let finite = 0;
   for (const c of calcs) {
     for (const [k, spec] of Object.entries(c.args)) {
+      if (["number", "number[]", "object"].includes(spec.kind ?? "number") && !hasDomain(spec)) {
+        undeclared.push(`${c.id}.${k}`);
+        failures.push({ id: c.id, message: `P4: argument "${k}" declares no domain (give its limits, or looseBecause with the reason it has none)` });
+      }
       const v = c.example.args[k];
       const isList = Array.isArray(v) && v.every((x) => typeof x === "number");
       if (!(typeof v === "number" || isList) || (spec.kind ?? "number") === "object") continue;
@@ -306,11 +339,16 @@ export function checkToolBoundary(calcs: CalcDef[] = CALCS): BoundaryCheck {
           const run = runCalc(c.id, args);
           for (const [rn, r] of Object.entries(run.results)) {
             if (!isFiniteDeep(r.value)) failures.push({ id: c.id, message: `P4: ${call} returned a non-finite number in result ${rn}` });
-            const dim = c.results[rn].unit === "-" ? undefined : unitDimension(c.results[rn].unit);
-            if (dim && NEGATIVE_RESULT_DIMENSIONS.has(dim) && typeof r.value === "number" && r.value < 0) negativeResults.push({ id: c.id, call, result: rn, value: r.value });
+            if (c.results[rn].nonNegative && typeof r.value === "number" && r.value < 0) {
+              negativeResults.push({ id: c.id, call, result: rn, value: r.value });
+              failures.push({ id: c.id, message: `P4: ${call} gave ${rn} = ${r.value}, but the result is declared non-negative` });
+            }
           }
           finite++;
-          if (probe !== "huge" && spec.unit !== "-" && POSITIVE_ONLY.has(unitDimension(spec.unit))) acceptedNonPositive.push({ id: c.id, arg: k, probe, value, outcome: "finite" });
+          if (probe !== "huge" && spec.unit !== "-" && POSITIVE_ONLY.has(unitDimension(spec.unit))) {
+            acceptedNonPositive.push({ id: c.id, arg: k, probe, value, outcome: "finite", reason: spec.looseBecause ?? "" });
+            if (!spec.looseBecause) failures.push({ id: c.id, message: `P4: ${call} was accepted and answered, but ${k} is a size-like quantity with no stated reason to allow it` });
+          }
         } catch (e) {
           if (e instanceof CalcError) errors++;
           else failures.push({ id: c.id, message: `P4: ${call} threw something other than a CalcError: ${(e as Error).message.split("\n")[0]}` });
@@ -318,5 +356,5 @@ export function checkToolBoundary(calcs: CalcDef[] = CALCS): BoundaryCheck {
       }
     }
   }
-  return { tested: calcs.length, exempt: {}, failures, probes, errors, finite, acceptedNonPositive, negativeResults };
+  return { tested: calcs.length, exempt: {}, failures, probes, errors, finite, acceptedNonPositive, negativeResults, undeclared };
 }

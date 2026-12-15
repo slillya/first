@@ -7,11 +7,13 @@
 import { DESIGN_CALCS } from "./catalog/design";
 import { MACHINES_CALCS } from "./catalog/machines";
 import { MECHANICS_CALCS } from "./catalog/mechanics";
-import type { CalcArg, CalcDef } from "./catalog/types";
+import { applyDomains } from "./catalog/domains";
+import type { CalcArg, CalcDef, Domain } from "./catalog/types";
 
-export type { CalcArg, CalcDef, CalcExample, CalcProperty, CalcResult, CalcScaling } from "./catalog/types";
+export type { CalcArg, CalcDef, CalcExample, CalcProperty, CalcResult, CalcScaling, Domain } from "./catalog/types";
 
 export const CALCS: CalcDef[] = [...DESIGN_CALCS, ...MECHANICS_CALCS, ...MACHINES_CALCS];
+applyDomains(CALCS);
 
 /** Exported name -> why it is not in the catalog (loader, type guard, constant, helper, or a helper). */
 export const EXCLUDED: Record<string, string> = {
@@ -60,10 +62,37 @@ export class CalcError extends Error {
   }
 }
 
-/** Every argument with its unit, one per line: shown with a bad call so the caller can correct it. */
+/** The limits of a domain in words, for example "> 0", "-1 < x <= 0.5" or "whole number >= 1"; empty when there are none. */
+export function describeDomain(d: Domain): string {
+  const parts: string[] = [];
+  if (d.exclusiveMin !== undefined) parts.push(`> ${d.exclusiveMin}`);
+  if (d.min !== undefined) parts.push(`>= ${d.min}`);
+  if (d.exclusiveMax !== undefined) parts.push(`< ${d.exclusiveMax}`);
+  if (d.max !== undefined) parts.push(`<= ${d.max}`);
+  if (d.integer) parts.push("whole number");
+  return parts.join(" and ");
+}
+
+/** Why a number is outside the domain, or undefined when it is inside. */
+function outside(x: number, d: Domain): boolean {
+  return (
+    (d.exclusiveMin !== undefined && !(x > d.exclusiveMin)) ||
+    (d.min !== undefined && !(x >= d.min)) ||
+    (d.exclusiveMax !== undefined && !(x < d.exclusiveMax)) ||
+    (d.max !== undefined && !(x <= d.max)) ||
+    (d.integer === true && !Number.isInteger(x))
+  );
+}
+
+/** Every argument with its unit and its limits, one per line: shown with a bad call so the caller can correct it. */
 export function describeArgs(def: CalcDef): string {
   return Object.entries(def.args)
-    .map(([name, a]) => `  ${name} [${a.unit}]${a.optional ? " (optional)" : ""}${a.values ? ` one of ${a.values.join(", ")}` : ""}: ${a.description}`)
+    .map(([name, a]) => {
+      const dom = describeDomain(a);
+      const fields = a.fieldDomains ? Object.entries(a.fieldDomains).map(([f, d]) => `${f} ${describeDomain(d)}`).join(", ") : "";
+      const limits = [dom, a.minItems !== undefined ? `at least ${a.minItems} entries` : "", fields].filter(Boolean).join("; ");
+      return `  ${name} [${a.unit}]${limits ? ` {${limits}}` : ""}${a.optional ? " (optional)" : ""}${a.values ? ` one of ${a.values.join(", ")}` : ""}: ${a.description}`;
+    })
     .join("\n");
 }
 
@@ -135,6 +164,7 @@ function checkArg(def: CalcDef, name: string, spec: CalcArg, v: unknown): void {
   switch (spec.kind ?? "number") {
     case "number":
       if (typeof v !== "number" || !Number.isFinite(v)) fail(`must be a finite number in ${spec.unit}`);
+      else if (outside(v, spec)) fail(`= ${v} ${spec.unit} is outside its range: it must be ${describeDomain(spec)}`);
       break;
     case "string":
       if (typeof v !== "string") fail("must be a string");
@@ -145,9 +175,26 @@ function checkArg(def: CalcDef, name: string, spec: CalcArg, v: unknown): void {
       break;
     case "number[]":
       if (!Array.isArray(v) || !v.every((x) => typeof x === "number" && Number.isFinite(x))) fail(`must be a list of finite numbers in ${spec.unit}`);
+      else {
+        if (spec.minItems !== undefined && v.length < spec.minItems) fail(`has ${v.length} entries; it needs at least ${spec.minItems}`);
+        const i = v.findIndex((x) => outside(x as number, spec));
+        if (i >= 0) fail(`entry ${i} = ${v[i]} ${spec.unit} is outside its range: every entry must be ${describeDomain(spec)}`);
+      }
       break;
     case "object":
       if (v === null || typeof v !== "object") fail("must be an object or list as described");
+      else {
+        if (Array.isArray(v) && spec.minItems !== undefined && v.length < spec.minItems) fail(`has ${v.length} entries; it needs at least ${spec.minItems}`);
+        if (spec.fieldDomains) {
+          const items = Array.isArray(v) ? v : [v];
+          items.forEach((it, i) => {
+            for (const [f, d] of Object.entries(spec.fieldDomains!)) {
+              const x = it && typeof it === "object" ? (it as Record<string, unknown>)[f] : undefined;
+              if (typeof x === "number" && outside(x, d)) fail(`${Array.isArray(v) ? `entry ${i} ` : ""}field "${f}" = ${x} is outside its range: it must be ${describeDomain(d)}`);
+            }
+          });
+        }
+      }
       break;
   }
 }
@@ -177,12 +224,13 @@ export function runCalc(id: string, args: Record<string, unknown>): CalcRun {
     throw new CalcError(`unknown calculation "${id}". Nearest ids: ${near.join(", ")}. Use calc_search to find a calculation by name or topic.`, "unknown-id", near);
   }
   if (args === null || typeof args !== "object" || Array.isArray(args)) throw new CalcError(`${def.id}: args must be an object of named arguments.\nArguments:\n${describeArgs(def)}`, "bad-args");
-  const unknown = Object.keys(args).filter((k) => !(k in def.args));
+  // Own properties only: "constructor", "toString" and the like are not argument names.
+  const unknown = Object.keys(args).filter((k) => !Object.hasOwn(def.args, k));
   if (unknown.length) throw new CalcError(`${def.id}: unknown argument(s) ${unknown.map((u) => `"${u}"`).join(", ")}.\nArguments:\n${describeArgs(def)}`, "bad-args");
   const given: Record<string, unknown> = {};
   const missing: string[] = [];
   for (const [name, spec] of Object.entries(def.args)) {
-    const v = args[name];
+    const v = Object.hasOwn(args, name) ? args[name] : undefined;
     if (v === undefined || v === null) {
       if (!spec.optional) missing.push(name);
       continue;
@@ -191,6 +239,9 @@ export function runCalc(id: string, args: Record<string, unknown>): CalcRun {
     given[name] = v;
   }
   if (missing.length) throw new CalcError(`${def.id}: missing required argument(s) ${missing.map((m) => `"${m}"`).join(", ")}.\nArguments:\n${describeArgs(def)}`, "bad-args");
+
+  const conflict = def.check?.(given);
+  if (conflict) throw new CalcError(`${def.id}: ${conflict}.\nArguments:\n${describeArgs(def)}`, "bad-args");
 
   let out: Record<string, unknown>;
   try {
