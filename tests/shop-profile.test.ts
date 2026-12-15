@@ -604,7 +604,7 @@ describe("spindleFromProfile and the cutting model", () => {
     expect(r).toEqual({ runoutMm: 0.02 });
     expect(Object.keys(r).every((k) => k in findCalc("cutting.peakToothForce")!.args)).toBe(true);
     const f = runCalc("cutting.peakToothForce", { fz: 0.05, ae: 3, D: 6, ap: 2, z: 2, kc: 1000, forceRatio: 0.4, ...r });
-    expect(f.results.feedOfProminentTooth.value).toBeCloseTo(0.07, 12);
+    expect(f.results.chipOfProminentTooth.value).toBeCloseTo(0.07, 12);
     expect(runoutOfTool(profile, "T2")).toEqual({});
     expect(() => runoutOfTool(profile, "nothing")).toThrow(/no tool/);
   });

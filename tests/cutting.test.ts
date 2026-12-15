@@ -499,10 +499,10 @@ describe("the summaries state what the numbers assume", () => {
 
 describe("round 3: axial force of all teeth, runout, spindle with a base speed, no refusal of a power estimate", () => {
   const slot = { fz: 0.03, ae: 6, D: 6, ap: 2, z: 2, kc: 1000, forceRatio: 0.35, helixDeg: 30 };
-  it("axialBound = axial x maxTeethInCut, null without the helix angle; the feed of the prominent tooth is fz without runout", () => {
+  it("axialBound = axial x maxTeethInCut, null without the helix angle; the chip of the prominent tooth is the nominal one without runout", () => {
     const r = cut.peakToothForce(slot);
     expect(r.axialBound as number).toBeCloseTo(34.64101615137754 * 1, 11); // one whole tooth in a two-flute slot
-    expect(r.feedOfProminentTooth).toBe(0.03);
+    expect(r.chipOfProminentTooth).toBe(0.03);
     // 5-flute full slot: 2.5 teeth, 3 whole: axialBound = 3 x axial
     const five = cut.peakToothForce({ ...slot, z: 5 });
     expect(five.maxTeethInCut).toBe(3);
@@ -510,35 +510,95 @@ describe("round 3: axial force of all teeth, runout, spindle with a base speed, 
     const { helixDeg: _h, ...noHelix } = slot;
     expect(cut.peakToothForce(noHelix).axialBound).toBeNull();
   });
-  it("runout 0.013 on the plan slot: feed 0.043, tangential 86 N, resultant 86 sqrt(1.1225), one whole tooth, axial 86 tan 30 deg", () => {
+  const thin = (x: number) => (x >= 0.5 ? 1 : 2 * Math.sqrt(x * (1 - x))); // the thinning factor, written here independently
+  it("runout 0.013 on the plan slot: chip 0.043, tangential 86 N, resultant 86 sqrt(1.1225), one whole tooth, axial 86 tan 30 deg", () => {
+    // full slot: s = 1, fz s + e = 0.043; cap z fz s' = 2 x 0.03 x 1 = 0.06 (x' = 6.013 / 6.026 >= 1/2); 1000 x 2 x 0.043 = 86
     const r = cut.peakToothForce({ ...slot, runoutMm: 0.013 });
-    expect(r.feedOfProminentTooth).toBeCloseTo(0.043, 14);
+    expect(r.chipOfProminentTooth).toBeCloseTo(0.043, 14);
     expect(r.tangential).toBeCloseTo(86, 10);
     expect(r.resultant).toBeCloseTo(86 * Math.sqrt(1.1225), 10);
     expect(r.maxTeethInCut).toBe(1);
     expect(r.axial as number).toBeCloseTo(86 * Math.tan(Math.PI / 6), 10);
     expect(r.axialBound as number).toBeCloseTo(r.axial as number, 10);
   });
-  it("runout 0.05 saturates at z fz = 0.06 (tangential 120 N); with one flute any runout changes nothing; runout 0 changes nothing", () => {
+  it("runout 0.05 saturates at the whole feed per revolution on one tooth (0.06, tangential 120 N); runout 0 changes nothing", () => {
     const r = cut.peakToothForce({ ...slot, runoutMm: 0.05 });
-    expect(r.feedOfProminentTooth).toBeCloseTo(0.06, 14);
+    expect(r.chipOfProminentTooth).toBeCloseTo(0.06, 14);
     expect(r.tangential).toBeCloseTo(120, 10);
-    const one = { ...slot, z: 1 };
-    expect(cut.peakToothForce({ ...one, runoutMm: 0.04 })).toEqual(cut.peakToothForce(one));
     expect(cut.peakToothForce({ ...slot, runoutMm: 0 })).toEqual(cut.peakToothForce(slot));
     expect(() => cut.peakToothForce({ ...slot, runoutMm: -0.01 })).toThrow(/runout/);
   });
-  it("the chip-formula check uses the feed of the prominent tooth", () => {
+  it("runout adds to the chip in full: fz 0.06, ae 2.4, D 8, z 3, runout 0.025 gives 0.0799909 (the cap is 0.165167)", () => {
+    // x = 0.3, s = 2 sqrt(0.21) = 0.916515; fz s + e = 0.0549909 + 0.025 = 0.0799909; x' = 2.425 / 8.05 = 0.301242, s' = 0.917604, cap = 3 x 0.06 s' = 0.165167
+    const a = { fz: 0.06, ae: 2.4, D: 8, ap: 2, z: 3, kc: 1000, forceRatio: 0.4, runoutMm: 0.025 };
+    const r = cut.peakToothForce(a);
+    expect(Math.abs(r.chipOfProminentTooth - (0.06 * thin(0.3) + 0.025)) / r.chipOfProminentTooth).toBeLessThan(1e-12);
+    expect(r.chipOfProminentTooth).toBeCloseTo(0.0799909, 7);
+    expect(3 * 0.06 * thin(2.425 / 8.05)).toBeCloseTo(0.165167, 6);
+    expect(Math.abs(r.tangential - 1000 * 2 * r.chipOfProminentTooth) / r.tangential).toBeLessThan(1e-12);
+  });
+  it("a thin radial cut: fz 0.05, ae 0.4, D 8, z 2: runout 0.02 gives 0.0417945 (cap 0.0445016), runout 0.05 gives the cap 0.0458123", () => {
+    // x = 0.05, s = 0.435890, fz s = 0.0217945; e 0.02: + e = 0.0417945; x' = 0.42 / 8.04, s' = 0.445015, cap = 2 x 0.05 s' = 0.0445016
+    // e 0.05: fz s + e = 0.0717945; x' = 0.45 / 8.1 = 0.055556, s' = 0.458123, cap = 0.1 s' = 0.0458123 (the formula without the deeper arc gave 0.043589)
+    const a = { fz: 0.05, ae: 0.4, D: 8, ap: 3, z: 2, kc: 900, forceRatio: 0.3 };
+    const r = cut.peakToothForce({ ...a, runoutMm: 0.02 });
+    expect(r.chipOfProminentTooth).toBeCloseTo(0.0417945, 7);
+    expect(Math.abs(r.chipOfProminentTooth - (0.05 * thin(0.05) + 0.02)) / r.chipOfProminentTooth).toBeLessThan(1e-12);
+    expect(2 * 0.05 * thin(0.42 / 8.04)).toBeCloseTo(0.0445016, 7);
+    const capped = cut.peakToothForce({ ...a, runoutMm: 0.05 });
+    expect(capped.chipOfProminentTooth).toBeCloseTo(0.0458123, 7);
+    expect(Math.abs(capped.chipOfProminentTooth - 2 * 0.05 * thin(0.45 / 8.1)) / capped.chipOfProminentTooth).toBeLessThan(1e-12);
+    expect(cut.peakToothForce(a).chipOfProminentTooth).toBe(cut.maxChipThickness(0.05, 0.4, 8)); // no runout: the nominal largest chip
+  });
+  it("one flute is no special case: the tooth cuts ae + runout deep, chip fz s'", () => {
+    // z 1, fz 0.05, ae 0.4, D 8, e 0.02: s' = 0.445015: 0.0222508 (the nominal chip is 0.0217945)
+    const r = cut.peakToothForce({ fz: 0.05, ae: 0.4, D: 8, ap: 3, z: 1, kc: 900, forceRatio: 0.3, runoutMm: 0.02 });
+    expect(r.chipOfProminentTooth).toBeCloseTo(0.0222508, 7);
+    expect(Math.abs(r.chipOfProminentTooth - 0.05 * thin(0.42 / 8.04)) / r.chipOfProminentTooth).toBeLessThan(1e-12);
+  });
+  it("maxTeethInCut is taken from the arc of the most prominent tooth; teethInCut stays nominal", () => {
+    // z 6, ae 1.92, D 8: nominal x = 0.24, phi = 2 asin(sqrt(0.24)) = 1.0245, 6 phi / (2 pi) = 0.978 -> 1 tooth;
+    // runout 0.2: x' = 2.12 / 8.4 = 0.252381, phi' = 2 asin(sqrt(0.252381)) = 1.0501, 6 phi' / (2 pi) = 1.0027 -> 2 teeth
+    const a = { fz: 0.04, ae: 1.92, D: 8, ap: 3, z: 6, kc: 900, forceRatio: 0.3 };
+    const nominal = (6 * 2 * Math.asin(Math.sqrt(0.24))) / (2 * Math.PI);
+    const prominent = (6 * 2 * Math.asin(Math.sqrt(2.12 / 8.4))) / (2 * Math.PI);
+    expect(nominal).toBeLessThan(1);
+    expect(prominent).toBeGreaterThan(1);
+    expect(cut.peakToothForce(a).maxTeethInCut).toBe(1);
+    const r = cut.peakToothForce({ ...a, runoutMm: 0.2 });
+    expect(r.maxTeethInCut).toBe(2);
+    expect(r.teethInCut).toBeCloseTo(nominal, 12);
+    expect(r.resultantBound).toBeCloseTo(2 * r.resultant, 10);
+  });
+  it("with kc1 and mc, kc is taken at the chip of the prominent tooth", () => {
+    const a = { fz: 0.05, ae: 0.4, D: 8, ap: 3, z: 2, kc1: 700, mc: 0.25, forceRatio: 0.3, runoutMm: 0.02 };
+    const h = 0.05 * thin(0.05) + 0.02;
+    const r = cut.peakToothForce(a);
+    expect(Math.abs(r.tangential - 700 * h ** -0.25 * 3 * h) / r.tangential).toBeLessThan(1e-12);
+  });
+  it("refusals: the formula check at the feed per tooth, and at the capped problem when the cap governs", () => {
     const a = { fz: 0.1, ae: 0.06, D: 4, ap: 2, z: 3, kc: 900, forceRatio: 0.3 };
     expect(() => cut.peakToothForce(a)).not.toThrow();
-    expect(() => cut.peakToothForce({ ...a, runoutMm: 0.2 })).toThrow(/broken down/); // feed 0.3 at ae/D = 0.015: term 0.29 (0.097 at 0.1)
+    expect(() => cut.peakToothForce({ ...a, fz: 0.47 })).toThrow(/broken down/);
+    // runout 0.2: the cap governs; capped problem: feed 0.3, depth 0.26, diameter 4.4: x' = 0.0591, term = (0.3 / 4.4) cos^2 / sin = 0.0682 x 0.7774 / 0.4713 = 0.112 < 0.25: accepted
+    expect(() => cut.peakToothForce({ ...a, runoutMm: 0.2 })).not.toThrow();
+    // a search over z 1 to 4, fz 0.1 to 0.5, ae 0.02 to 0.2, D 4 and runout 0.01 to 1 found no cut that the nominal check accepts and the capped problem
+    // (feed z fz, depth ae + e, diameter D + 2e) refuses: the capped term is the smaller one wherever the cap governs
   });
   it("the catalog entry returns the new results and takes runoutMm", () => {
     const r = runCalc("cutting.peakToothForce", { ...slot, runoutMm: 0.013 }).results;
     expect(r.tangential.value as number).toBeCloseTo(86, 10);
-    expect(r.feedOfProminentTooth.value as number).toBeCloseTo(0.043, 14);
+    expect(r.chipOfProminentTooth.value as number).toBeCloseTo(0.043, 14);
+    expect(r.feedOfProminentTooth).toBeUndefined();
     expect(r.axialBound.value as number).toBeCloseTo(86 * Math.tan(Math.PI / 6), 10);
     expect(() => runCalc("cutting.peakToothForce", { ...slot, helixDeg: 61 })).toThrow(/helixDeg/);
+  });
+  it("the neglected term is 0 from half engagement up, in millingCut and in the chip entries", () => {
+    const a = { D: 6, z: 2, n: 18000, fz: 0.03, ap: 2, kc: 1000, efficiency: 0.8 };
+    expect(cut.millingCut({ ...a, ae: 3.4 }).chipFormulaNeglected).toBe(0);
+    expect(cut.millingCut({ ...a, ae: 6 }).chipFormulaNeglected).toBe(0);
+    expect(runCalc("cutting.maxChipThickness", { fz: 0.03, ae: 3.4, D: 6 }).results.neglected.value).toBe(0);
+    expect(findCalc("cutting.millingCut")!.results.tangentialForce.description).toMatch(/time mean of all teeth together/);
   });
 
   it("spindle with a base speed: 2.2 kW rated at 24,000, base 12,000", () => {
@@ -702,4 +762,95 @@ describe("round 3: mutants, limits", () => {
     expect(() => runCalc("cutting.toolDeflection", { force: 40, overhang: 30, elasticModulus: 600000, diameter: 6, shankDiameter: -3 })).toThrow(/shankDiameter/);
     expect(findCalc("cutting.vacuumLiftingHoldDown")!.summary).toMatch(/axialBound/);
   });
+});
+
+describe("the peak chip of the most prominent tooth against exact tooth paths with unequal tooth radii (model written here)", () => {
+  /**
+   * Largest chip over all teeth, from the paths: tooth j has radius R + e[j] and the angle t + 2 pi j / z; the earlier passes of the z teeth before it
+   * (k = 1..z pitches earlier, each at its own radius, found by bisection) bound the chip along the ray from the tool centre through its tip, and the stock wall
+   * (y >= R - ae for up milling, y <= -(R - ae) for climb milling, R the nominal radius) cuts it off; ae is the depth of the nominal radius.
+   */
+  function exactMax(fz: number, ae: number, D: number, e: number[], side: "up" | "down"): number {
+    const z = e.length;
+    const R = D / 2;
+    const pitch = (2 * Math.PI) / z;
+    const wall = R - ae;
+    const N = 700;
+    let best = 0;
+    for (let i = 1; i < N; i++) {
+      const phi = (Math.PI * i) / N;
+      const ux = Math.sin(phi);
+      const uy = Math.cos(phi);
+      const cx = (fz * phi) / pitch;
+      const s = side === "up" ? uy : -uy;
+      for (let j = 0; j < z; j++) {
+        let rPrev = -Infinity;
+        for (let k = 1; k <= z; k++) {
+          const Rm = R + e[(((j - k) % z) + z) % z];
+          const q = (psi: number): [number, number] => [(fz * (psi - k * pitch)) / pitch + Rm * Math.sin(psi), Rm * Math.cos(psi)];
+          const cross = (psi: number) => {
+            const [qx, qy] = q(psi);
+            return (qx - cx) * uy - qy * ux;
+          };
+          let lo = phi - 1.2;
+          let hi = phi + 1.2;
+          for (let it = 0; it < 50; it++) {
+            const mid = 0.5 * (lo + hi);
+            if (cross(mid) < 0) lo = mid;
+            else hi = mid;
+          }
+          const [qx, qy] = q(0.5 * (lo + hi));
+          rPrev = Math.max(rPrev, (qx - cx) * ux + qy * uy);
+        }
+        let from = rPrev;
+        let to = R + e[j];
+        if (s > 0) from = Math.max(from, wall / s);
+        else if (s < 0) to = Math.min(to, wall / s);
+        else if (wall >= 0) continue;
+        best = Math.max(best, to - from);
+      }
+    }
+    return best;
+  }
+  it("(a) never above the formula by more than the equal-teeth allowance (0.6% up, 2.2% climb); (b) the worst order reaches it within 3 x the governing neglected term", () => {
+    const D = 6;
+    let cases = 0;
+    let worstOver = -1;
+    let worstUnderRatio = 0;
+    for (const z of [2, 3, 4])
+      for (const fzD of [0.0123, 0.0517])
+        for (const x of [0.02, 0.05, 0.1, 0.25, 0.5, 1])
+          for (const r of [0.1, 0.5, 1.3, 3]) {
+            const fz = fzD * D;
+            const ae = x * D;
+            const e = r * fz;
+            let h: number;
+            try {
+              h = cut.peakToothForce({ fz, ae, D, ap: 1.7, z, kc: 900, forceRatio: 0.3, runoutMm: e }).chipOfProminentTooth;
+            } catch {
+              continue; // refused: the formula has broken down
+            }
+            const nominal = cut.maxChipThickness(fz, ae, D);
+            const capped = h < nominal + e;
+            const term = capped ? cut.chipThinningNeglectedTerm(z * fz, ae + e, D + 2 * e) : cut.chipThinningNeglectedTerm(fz, ae, D);
+            const worst = Array.from({ length: z }, (_, j) => (j === 0 ? e : 0));
+            const mixed = Array.from({ length: z }, (_, j) => (j === 0 ? e : j === 1 ? 0 : 0.4 * e));
+            for (const side of ["up", "down"] as const) {
+              const ratioWorst = exactMax(fz, ae, D, worst, side) / h - 1;
+              const ratioMixed = exactMax(fz, ae, D, mixed, side) / h - 1;
+              const allowance = side === "up" ? 0.006 : 0.022;
+              const tag = JSON.stringify({ z, fzD, x, r, side, capped, term });
+              expect(Math.max(ratioWorst, ratioMixed), tag).toBeLessThan(allowance);
+              worstOver = Math.max(worstOver, ratioWorst, ratioMixed);
+              if (term >= 0.02) {
+                expect(ratioWorst, tag).toBeGreaterThan(-3 * term);
+                worstUnderRatio = Math.max(worstUnderRatio, -ratioWorst / term);
+              } else if (term === 0) expect(ratioWorst, tag).toBeGreaterThan(-0.001);
+              cases++;
+            }
+          }
+    expect(cases).toBeGreaterThan(200);
+    expect(worstOver).toBeLessThan(0.022);
+    expect(worstUnderRatio).toBeLessThan(3);
+  }, 120000);
 });

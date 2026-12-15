@@ -306,7 +306,7 @@ export const MANUFACTURING_CALCS: CalcDef[] = [
     id: "cutting.peakToothForce",
     title: "Peak force on one tooth (tool bending, hold-down)",
     summary:
-      "One tooth with a straight edge engaged over the whole axial depth (an upper bound for a helical tool), the cut against one side of the cutter. Tangential = kc ap h_max at the largest chip; radial = forceRatio x tangential (cutting data). resultantBound and axialBound = per-tooth value x whole teeth in the cut. axial = tangential tan(helix) is an upper estimate (null without helixDeg). Without runoutMm the teeth share the feed equally; runout raises the force on the most prominent tooth (bounds stay on the safe side). An estimate: not yet confirmed against a measured spindle load.",
+      "One tooth with a straight edge engaged over the whole axial depth (bound for a helical tool), the cut against one side of the cutter. Tangential = kc ap h_max (largest chip); radial = forceRatio x tangential. resultantBound, axialBound = per-tooth value x whole teeth in the cut. axial = tangential tan(helix), an upper estimate. Without runoutMm the teeth share the feed equally. runoutMm (total indicated runout at the cutting diameter) adds to the chip in full, capped at the whole feed per revolution on one tooth; the nominal diameter is the least prominent tooth's, so the most prominent cuts ae + runout deep; worst order. An estimate: not yet confirmed against a measured spindle load.",
     domain: "cutting",
     args: {
       fz: num("mm", "Feed per tooth"), ae: num("mm", "Radial engagement (width of cut), at most D"), D: num("mm", "Tool diameter"), ap: num("mm", "Axial engagement (depth of cut)"),
@@ -314,26 +314,26 @@ export const MANUFACTURING_CALCS: CalcDef[] = [
       kc1: num("N/mm2", "Specific cutting force at a chip thickness of 1 mm (with mc); taken at the largest chip", { optional: true }), mc: num("1", "Chip-thickness exponent (with kc1)", { optional: true }),
       forceRatio: num("1", "Radial force over tangential force on a tooth, at least 0 (cutting data, required)"),
       helixDeg: num("deg", "Helix angle of the flutes, 0 to 60 (the shop profile's limit); gives the axial force", { optional: true }),
-      runoutMm: num("mm", "Total indicated runout of the cutting edges (the dial reading), at least 0; the most prominent tooth takes min(fz + runout, z fz), fz for one flute", { optional: true }),
+      runoutMm: num("mm", "Total indicated runout of the cutting edges (the dial reading), at least 0; the nominal diameter and ae are those of the least prominent tooth; the largest chip of the most prominent tooth (cutting ae + runout deep) is min(fz s + runout, z fz s'), s and s' the thinning factors at (ae, D) and (ae + runout, D + 2 runout)", { optional: true }),
     },
     results: {
       tangential: res("N", "Tangential force on the tooth at its peak"), radial: res("N", "Radial force on the tooth at its peak"),
-      resultant: res("N", "Peak force on one tooth in the plane across the tool axis"), teethInCut: res("1", "Mean number of teeth in the cut"),
-      maxTeethInCut: res("count", "Whole number of teeth at or above the mean"), resultantBound: res("N", "Upper bound of the force on tool and part: resultant x maxTeethInCut"),
+      resultant: res("N", "Peak force on one tooth in the plane across the tool axis"), teethInCut: res("1", "Nominal mean number of teeth in the cut (without runout)"),
+      maxTeethInCut: res("count", "Whole number of teeth at or above the mean; with runoutMm taken from the arc of the most prominent tooth"), resultantBound: res("N", "Upper bound of the force on tool and part: resultant x maxTeethInCut"),
       axial: res("N", "Axial force on one tooth, upper estimate (null without helixDeg)"),
-      axialBound: res("N", "Axial force of all the teeth in the cut: axial x maxTeethInCut (null without helixDeg)"), feedOfProminentTooth: res("mm", "Feed of the most prominent tooth: fz without runoutMm"),
+      axialBound: res("N", "Axial force of all the teeth in the cut: axial x maxTeethInCut (null without helixDeg)"), chipOfProminentTooth: res("mm", "Largest chip thickness of the most prominent tooth: the nominal largest chip without runoutMm"),
     },
     run: options(peakToothForce),
     // side cut, ae/D = 7/8 (at least 1/2), so h_max = fz = 0.08 mm; kc = 700 x 0.08^(-1/4) = 700 / 0.531830 = 1316.21 N/mm2
     // (0.08^(1/4) = sqrt(sqrt(0.08)) = sqrt(0.282843) = 0.531830); tangential = 1316.21 x 4.5 x 0.08 = 473.84 N; radial = 0.45 x 473.84 = 213.23 N;
     // resultant = 473.84 sqrt(1 + 0.2025) = 473.84 x 1.096586 = 519.60 N; cos(phi) = 1 - 2 x 7/8 = -3/4, phi = acos(-0.75) = 2.418858 rad,
     // teeth in cut = 3 x 2.418858 / (2 pi) = 1.15492, so 2 whole teeth; bound = 2 x 519.60 = 1039.20 N; axial = 473.84 tan 35 deg = 473.84 x 0.700208 = 331.78 N;
-    // axialBound = 2 x 331.78 = 663.57 N; no runout, so the feed of the most prominent tooth is fz = 0.08 mm.
+    // axialBound = 2 x 331.78 = 663.57 N; no runout, so the chip of the most prominent tooth is the nominal 0.08 mm.
     // (the aluminium slot of plan section 8.2 is a test: D 6, z 2, fz 0.03, ae 6, ap 2, kc 1000, ratio 0.35, helix 30: 60 N, 21 N, 63.5689 N, 34.6410 N)
     example: {
       args: { fz: 0.08, ae: 7, D: 8, ap: 4.5, z: 3, kc1: 700, mc: 0.25, forceRatio: 0.45, helixDeg: 35 },
       expect: {
-        tangential: 473.8359897288856, radial: 213.22619537799852, resultant: 519.6017278240412, teethInCut: 1.154919815756076, maxTeethInCut: 2, resultantBound: 1039.2034556480824, axial: 331.78353188322427, axialBound: 663.5670637664485, feedOfProminentTooth: 0.08,
+        tangential: 473.8359897288856, radial: 213.22619537799852, resultant: 519.6017278240412, teethInCut: 1.154919815756076, maxTeethInCut: 2, resultantBound: 1039.2034556480824, axial: 331.78353188322427, axialBound: 663.5670637664485, chipOfProminentTooth: 0.08,
       },
       tolerance: 1e-9, origin: HAND("kc = 700 x 0.08^(-1/4) = 1316.21; 1316.21 x 4.5 x 0.08 = 473.84 N; x sqrt(1.2025) = 519.60 N; 1.155 teeth, 2 whole: 1039.20 N; 473.84 tan 35 deg = 331.78 N; axialBound 2 x 331.78 = 663.57 N"),
     },
@@ -366,7 +366,7 @@ export const MANUFACTURING_CALCS: CalcDef[] = [
     results: {
       surfaceSpeed: res("m/min", "Surface speed"), feedRate: res("mm/min", "Feed rate"), maxChipThickness: res("mm", "Largest chip thickness (null where the formula has broken down: chipFormulaNeglected above 0.25)"), meanChipThickness: res("mm", "Mean chip thickness"),
       removalRate: res("mm3/min", "Removal rate"), specificCuttingForce: res("N/mm2", "Specific cutting force used"), cuttingPower: res("kW", "Cutting power"),
-      spindlePowerNeeded: res("kW", "Spindle power needed"), tangentialForce: res("N", "Mean tangential force"), toolTorque: res("N.m", "Torque at the tool (cutting power over speed)"),
+      spindlePowerNeeded: res("kW", "Spindle power needed"), tangentialForce: res("N", "Mean tangential force: the time mean of all teeth together (cutting power over surface speed), not the force on one tooth while it cuts"), toolTorque: res("N.m", "Torque at the tool (cutting power over speed)"),
       powerAvailable: res("kW", "Power available at the speed, in the sense of the rating (null without the spindle rating)"),
       availableToNeededRatio: res("1", "Power available over power needed, both in the sense of the rating (null without the spindle rating)"),
       chipFormulaNeglected: res("1", "First neglected term of the largest-chip formula, relative to it"),

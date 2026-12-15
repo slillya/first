@@ -3871,6 +3871,10 @@
       "down": 0.950521985983,
       "up": 1.05205351875
      },
+     "cutting.peakToothForce.chipOfProminentTooth": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
      "cutting.peakToothForce.radial": {
       "down": 0.950521985983,
       "up": 1.05205351875
@@ -5117,9 +5121,9 @@
      "refUp": [],
      "up": []
     },
-    "feedOfProminentTooth": {
+    "chipOfProminentTooth": {
      "catalog": {
-      "cutting.peakToothForce.feedOfProminentTooth": {
+      "cutting.peakToothForce.chipOfProminentTooth": {
        "down": 0.934579439252,
        "up": 1.07
       }
@@ -5228,7 +5232,7 @@
       "down": 0.934579439252,
       "up": 1.07
      },
-     "cutting.peakToothForce.feedOfProminentTooth": {
+     "cutting.peakToothForce.chipOfProminentTooth": {
       "down": 0.934579439252,
       "up": 1.07
      },
@@ -10559,7 +10563,7 @@
    }
   }
  },
- "inputsHash": "3c5223262000495ad62dd4514af3138415aee99272801512434b842d557fe8fd",
+ "inputsHash": "78c41dd71aad96f01bd65ffe3000856b2cad69580ca57d7fd0a79e76d24f4925",
  "method": {
   "candidates": "every exported function of the modules of src/eng except catalog.ts, catalog/ and index.ts",
   "catalog": "ratio by which a catalog result of the entry's example changes under the mutant, when it changes by more than 1e-9 relative; mixed when its numbers do not all change by one ratio",

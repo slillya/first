@@ -45,11 +45,15 @@ function neglectedTerm(fz: number, x: number, D: number): number {
   const cos = 1 - 2 * x;
   return ((fz / D) * cos * cos) / sin;
 }
-function refuseIfBroken(fz: number, x: number, D: number): void {
+/** The chip-thinning factor s of a cut, h = fz s: 1 for ae/D = x >= 1/2, otherwise 2 sqrt(x (1 - x)). */
+function thinningFactor(x: number): number {
+  return x >= 0.5 ? 1 : 2 * Math.sqrt(x * (1 - x));
+}
+function refuseIfBroken(fz: number, x: number, D: number, because = ""): void {
   const t = neglectedTerm(fz, x, D);
   if (t > CHIP_FORMULA_NEGLECTED_LIMIT)
     throw new Error(
-      `the first-order chip-thinning formula has broken down: at feed per tooth fz = ${fz} mm, tool diameter D = ${D} mm and ae/D = ${x} the neglected term is ${t} of the chip thickness, above the limit ${CHIP_FORMULA_NEGLECTED_LIMIT}; the formula overstates the chip there (a force from it would be on the safe side, a check for rubbing would not)`,
+      `${because}the first-order chip-thinning formula has broken down: at feed per tooth fz = ${fz} mm, tool diameter D = ${D} mm and ae/D = ${x} the neglected term is ${t} of the chip thickness, above the limit ${CHIP_FORMULA_NEGLECTED_LIMIT}; the formula overstates the chip there (a force from it would be on the safe side, a check for rubbing would not)`,
     );
 }
 
@@ -77,7 +81,7 @@ export function maxChipThickness(fz: number, ae: number, D: number): number {
   positive(fz, "feed per tooth fz");
   const x = engagement(ae, D);
   refuseIfBroken(fz, x, D);
-  return x >= 0.5 ? fz : 2 * fz * Math.sqrt(x * (1 - x));
+  return fz * thinningFactor(x);
 }
 
 /** Feed per tooth that keeps a wanted largest chip thickness h at radial engagement ae: the inverse of maxChipThickness (chip thinning compensation); refused where that feed would break the formula (see CHIP_FORMULA_NEGLECTED_LIMIT). */
@@ -312,14 +316,18 @@ export interface PeakToothForceInput {
  * Peak force on one tooth: one tooth with a straight cutting edge engaged over the whole axial depth at once (an upper bound for a helical tool,
  * whose edge enters the cut gradually), the cut lying against one side of the cutter. The force on a tooth grows with its chip, so the peak is at
  * the largest chip hMax: tangential = kc(hMax) ap hMax, radial = forceRatio x tangential, resultant = tangential sqrt(1 + forceRatio^2) in the plane
- * across the tool axis. teethInCut = z phi / (2 pi) with phi = 2 asin(sqrt(ae/D)) is the mean number of teeth in the cut, maxTeethInCut the whole
+ * across the tool axis. teethInCut = z phi / (2 pi) with phi = 2 asin(sqrt(ae/D)) is the nominal mean number of teeth in the cut, maxTeethInCut the whole
  * number at or above it, and resultantBound = resultant x maxTeethInCut bounds the force on tool and part when several teeth cut at once (they are not
- * all at their peak together and their forces are not parallel). axial = tangential tan(helix), an upper estimate (the chip flowing along the edge lowers the real value), and
- * axialBound = axial x maxTeethInCut are null without the helix angle. With runoutMm the most prominent tooth has the feed min(fz + runout, z fz) (fz when z = 1)
- * and the forces of one tooth are its; the bounds stay x maxTeethInCut (the other teeth take less). Without it the teeth share the feed equally.
+ * all at their peak together and their forces are not parallel). axial = tangential tan(helix), an upper estimate (the chip flowing along the edge lowers
+ * the real value), and axialBound = axial x maxTeethInCut are null without the helix angle.
+ * Runout e = runoutMm (total indicated runout at the cutting diameter): the nominal diameter D and engagement ae are those of the least prominent tooth;
+ * the most prominent tooth stands out by e, so it cuts ae + e deep on the diameter D + 2e. Its chip at angle phi is the smallest of e + fz sin(phi)
+ * (against the tooth before it: the radial difference adds in full), z fz sin(phi) (against its own path one revolution earlier) and the stock wall; so
+ * hMax = min(fz s + e, z fz s'), s the thinning factor of (ae, D), s' that of (ae + e, D + 2e) (a single flute: fz s'). maxTeethInCut is taken from the arc
+ * of the most prominent tooth; the bounds stay x maxTeethInCut (the other teeth take less). The worst order of teeth is assumed.
  */
 export function peakToothForce(a: PeakToothForceInput): {
-  tangential: number; radial: number; resultant: number; teethInCut: number; maxTeethInCut: number; resultantBound: number; axial: number | null; axialBound: number | null; feedOfProminentTooth: number;
+  tangential: number; radial: number; resultant: number; teethInCut: number; maxTeethInCut: number; resultantBound: number; axial: number | null; axialBound: number | null; chipOfProminentTooth: number;
 } {
   const hasKc = checkForceGiven(a);
   positive(a.ap, "axial engagement ap");
@@ -329,16 +337,28 @@ export function peakToothForce(a: PeakToothForceInput): {
   if (a.helixDeg !== undefined && !(Number.isFinite(a.helixDeg) && a.helixDeg >= 0 && a.helixDeg < 90)) fail("helix angle", "a finite number of at least 0 and below 90 degrees", a.helixDeg);
   if (a.runoutMm !== undefined) atLeast(a.runoutMm, "runout", 0);
   positive(a.fz, "feed per tooth fz");
-  const feed = a.runoutMm === undefined || a.z === 1 ? a.fz : Math.min(a.fz + a.runoutMm, a.z * a.fz);
-  const hMax = maxChipThickness(feed, a.ae, a.D);
+  const e = a.runoutMm ?? 0;
+  const hNominal = maxChipThickness(a.fz, a.ae, a.D); // fz s, s the chip-thinning factor of the cut (the check of the formula is made at fz)
+  // the most prominent tooth stands out by e: it cuts ae + e deep on the diameter D + 2e
+  const xProm = e > 0 ? engagement(a.ae + e, a.D + 2 * e) : engagement(a.ae, a.D);
+  let hMax = hNominal;
+  if (e > 0) {
+    const cap = a.z * a.fz * thinningFactor(xProm);
+    const againstPrevious = hNominal + e;
+    if (a.z === 1 || cap < againstPrevious) {
+      refuseIfBroken(a.z * a.fz, xProm, a.D + 2 * e, `with a runout of ${e} mm the most prominent tooth cuts ${a.ae + e} mm deep on ${a.D + 2 * e} mm, and `);
+      hMax = cap;
+    } else hMax = againstPrevious;
+  }
   const kc = hasKc ? positive(a.kc as number, "specific cutting force kc") : specificCuttingForce(a.kc1 as number, a.mc as number, hMax);
   const tangential = kc * a.ap * hMax;
   const resultant = tangential * Math.sqrt(1 + a.forceRatio ** 2);
-  const teethInCut = (a.z * 2 * Math.asin(Math.sqrt(engagement(a.ae, a.D)))) / (2 * Math.PI);
-  const maxTeethInCut = Math.max(1, Math.ceil(teethInCut - 1e-9));
+  const teethOf = (x: number) => (a.z * 2 * Math.asin(Math.sqrt(x))) / (2 * Math.PI);
+  const teethInCut = teethOf(engagement(a.ae, a.D));
+  const maxTeethInCut = Math.max(1, Math.ceil(teethOf(xProm) - 1e-9));
   const axial = a.helixDeg === undefined ? null : tangential * Math.tan((a.helixDeg * Math.PI) / 180);
   return {
     tangential, radial: a.forceRatio * tangential, resultant, teethInCut, maxTeethInCut, resultantBound: resultant * maxTeethInCut,
-    axial, axialBound: axial === null ? null : axial * maxTeethInCut, feedOfProminentTooth: feed,
+    axial, axialBound: axial === null ? null : axial * maxTeethInCut, chipOfProminentTooth: hMax,
   };
 }
