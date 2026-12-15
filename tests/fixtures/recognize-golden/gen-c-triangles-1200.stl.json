@@ -2,32 +2,10 @@
  "name": "gen-c-triangles-1200.stl",
  "triangles": 1200,
  "input": "3f9292daa1ff1ef1",
- "segmentation": {
-  "faces": 1200,
-  "hash": "8b97b84d198ce8b6"
- },
- "part": {
-  "bbox": {
-   "max": [
-    101.8056,
-    101.9617,
-    101.4466
-   ],
-   "min": [
-    -1.5435,
-    -1.4349,
-    -1.5306
-   ]
-  },
-  "features": [],
-  "thickness": {
-   "median": 20.5734,
-   "min": 1.1799,
-   "minAt": [
-    57.9015,
-    62.6758,
-    9.2757
-   ]
-  }
+ "segmentation": null,
+ "part": null,
+ "error": {
+  "defect": "open",
+  "message": "the mesh is not closed: 3600 edges are used by only one triangle (holes or gaps in the surface); it does not enclose a solid"
  }
 }

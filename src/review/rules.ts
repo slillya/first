@@ -1,7 +1,7 @@
 // PartFeatures x material x process -> Finding[], with the numbers attached.
 // Every number comes from src/eng (formulas and data files); every finding names
 // the seed rule and source behind it. Pure: runs in the browser and in Node.
-import { analyzeSnap, friction, getMaterial, getProcess, matchClearanceHole, type Material, permissibleStrain, type Process, rootKt, SCREWS, type Section, SECTION_C } from "../eng";
+import { axialForce, deflectionForce, friction, getMaterial, getProcess, isSelfLocking, matchClearanceHole, type Material, permissibleStrain, type Process, RELEASABLE_BELOW_DEG, rootKt, SCREWS, type Section, SECTION_C, strainVerdict } from "../eng";
 import { defaultScrewSeries } from "../eng/processes";
 import { seedRule } from "../../knowledge/seed-search";
 import type {
@@ -75,131 +75,179 @@ export function sectionOf(c: CantileverFeature): Section {
   return r >= RULE_SETTINGS.taperBand[0] && r <= RULE_SETTINGS.taperBand[1] ? "taper-thickness" : "constant";
 }
 
+/** Strain at a hook deflection y and the section label, for one arm. */
+function armStrain(c: CantileverFeature, y: number): { strain: number; at: number; root: number; C: number; label: string } {
+  const section = sectionOf(c);
+  const C = SECTION_C[section];
+  const e = (c.thicknessRoot * y) / (C * c.length * c.length);
+  return { strain: e, at: 0, root: e, C, label: section === "constant" ? "constant section" : "thickness tapered to half" };
+}
+
+const permissibleText = (eps: number, mat: Material) => `the permissible strain of ${pct(eps)} for ${mat.name} (a design limit)`;
+const overText = "risk of whitening, permanent set or cracking at assembly";
+
 /**
  * `undercut`: from the undercut analysis, the trapped area on this arm (null: none, the hook can be moulded straight).
  * Undefined when no analysis ran: then every moulded hook is flagged, as the seed rule states.
+ *
+ * What is printed depends on what the recogniser knows (CantileverFeature.certainty and form):
+ *  - a clear snap arm (free on three sides, L/t >= 3, a hook with a lead-in ramp) gets the strain verdict: error over
+ *    the permissible strain, warning within 20% of it;
+ *  - a doubtful hooked arm (a lip with no ramp, L/b < 0.5 or L/t < 3) gets one conditional info line and nothing at
+ *    warning or error level: it may be a stop or a shelf;
+ *  - a hook-less arm gets no strain verdict: only how far it can deflect at the permissible strain, at info level;
+ *    a plate standing on a wall (between a rib and a spring finger, DEFINITIONS in recognize.ts) also gets its rib
+ *    reading at info level. The sink rule (thickness over 60% of the wall it stands on) applies to every form.
  */
 export function snapFindings(c: CantileverFeature, mat: Material, proc: Process | undefined, mating: ReviewContext["matingMaterial"], undercut?: { area: number } | null): Finding[] {
   const out: Finding[] = [];
-  const section = sectionOf(c);
-  const C = SECTION_C[section];
   const t = c.thicknessRoot;
   const L = c.length;
   const mu = mating === "steel" ? friction(mat, "steel") : friction(mat, mating ? getMaterial(mating) ?? null : null);
   const permissible = { single: permissibleStrain(mat, "single"), repeated: permissibleStrain(mat, "repeated") };
+  const clear = !!c.hook && (c.certainty ?? "clear") === "clear";
+  const form = c.form ?? (c.hook ? "snap-arm" : "spring-finger");
+  const what = c.hook ? "arm" : form === "plate" ? "plate" : "finger";
 
   if (c.hook) {
-    const s = analyzeSnap({
-      L,
-      b: c.width,
-      t,
-      y: c.hook.height,
-      E: mat.E,
-      mu,
-      section,
-      leadAngleDeg: c.hook.leadAngleDeg,
-      returnAngleDeg: c.hook.returnAngleDeg,
-      permissible,
-      rootRadius: c.rootRadius,
-    });
-    const ratio = s.strainRatio!;
-    const yMax = (s.permissibleStrain! * C * L * L) / t;
+    const y = c.hook.height;
+    const ra = c.hook.returnAngleDeg;
+    const use: "single" | "repeated" = ra != null && ra >= RELEASABLE_BELOW_DEG ? "single" : "repeated";
+    const eps = permissible[use];
+    const k = armStrain(c, y);
+    const ratio = k.strain / eps;
+    // Strain is proportional to y and to t at a fixed shape, and to 1/L^2 when the arm is stretched.
+    const minLength = L * Math.sqrt(ratio), maxThickness = t / ratio, yMax = y / ratio;
+    const P = deflectionForce(c.width, t, mat.E, k.root, L);
+    const W = c.hook.leadAngleDeg == null ? null : axialForce(P, mu, c.hook.leadAngleDeg);
+    const retention = ra == null ? null : axialForce(P, mu, ra);
+    const selfLocking = ra != null && isSelfLocking(mu, ra);
     const values: Record<string, number> = {
-      strain: s.strain,
-      permissibleStrain: s.permissibleStrain!,
-      strainRatio: ratio,
-      deflectionForce: s.P,
-      length: L,
-      width: c.width,
-      thickness: t,
-      deflection: c.hook.height,
-      minLength: s.minLength!,
-      maxThickness: s.maxThickness!,
-      maxDeflection: yMax,
-      E: mat.E,
-      mu,
+      strain: k.strain, strainAt: k.at, rootStrain: k.root, C: k.C, permissibleStrain: eps, strainRatio: ratio, deflectionForce: P,
+      length: L, width: c.width, thickness: t, deflection: y, minLength, maxThickness, maxDeflection: yMax, E: mat.E, mu,
     };
-    if (s.W != null) values.matingForce = s.W;
-    if (s.retention != null) values.retentionForce = s.retention;
-    const useText = s.use === "repeated" ? `${pct(s.permissibleStrain!)} permissible for repeated use (releasable or unknown return angle)` : `${pct(s.permissibleStrain!)} permissible for a single, permanent assembly`;
-    const core = `Root strain ${pct(s.strain)} at ${fmt(c.hook.height)} mm hook deflection (L ${fmt(L)} mm, t ${fmt(t)} mm, ${section === "constant" ? "constant section" : "thickness tapered to half"}) against ${useText} for ${mat.name}: ratio ${fmt(ratio)}.`;
-    const fix = `Lengthen to >= ${fmtUp(s.minLength!, 1)} mm, or thin the root to <= ${fmtDown(s.maxThickness!, 2)} mm, or cut the hook to <= ${fmtDown(yMax, 2)} mm.`;
-    if (s.verdict === "over-strained")
-      out.push(finding("snap.strain", c.id, { severity: "error", title: "Snap tab over-strained", detail: `${core} It will crack or set on assembly.`, values, fix }));
-    else if (s.verdict === "marginal")
-      out.push(finding("snap.strain", c.id, { severity: "warn", title: "Snap tab strain marginal", detail: `${core} Within 20% of the limit.`, values, fix }));
-    else
-      out.push(finding("snap.strain", c.id, { severity: "info", title: "Snap tab strain within limit", detail: core, values, fix: "None needed." }));
-
-    if (ratio >= RULE_SETTINGS.adviseAtRatio) {
+    if (W != null) values.matingForce = W;
+    if (retention != null && Number.isFinite(retention)) values.retentionForce = retention;
+    const useText = use === "repeated" ? "repeated use (releasable or unknown return angle)" : "a single, permanent assembly";
+    const where = k.at > 1e-6 ? ` ${fmt(k.at)} mm from the root` : " at the root";
+    if (!clear) {
+      const doubt = c.doubts?.length ? ` (${c.doubts.join("; ")})` : "";
+      const noun = c.hook.leadAngleDeg == null || (c.doubts ?? []).some((d) => d.startsWith("no lead-in")) ? "lip" : "arm";
       out.push(
-        finding("snap.lengthen-first", c.id, {
+        finding("snap.strain", c.id, {
           severity: "info",
-          title: "Lengthen before thinning",
-          detail: `Strain falls with 1/L^2 but force with t^3: lengthening to ${fmtUp(s.minLength!, 1)} mm meets the limit without making the tab weaker.`,
-          values: { minLength: s.minLength!, length: L },
-          fix: `Lengthen the arm to >= ${fmtUp(s.minLength!, 1)} mm (the root can move into the wall with a U-slot).`,
+          title: "Possible snap arm",
+          detail:
+            ratio > 1
+              ? `If this ${noun} has to deflect by its ${fmt(y)} mm height to assemble, the strain would be ${pct(k.strain)}${where}, over ${permissibleText(eps, mat)} for ${useText}: ratio ${fmt(ratio)}. If it is a stop or a shelf, ignore this${doubt}.`
+              : `If this ${noun} has to deflect by its ${fmt(y)} mm height to assemble, the strain would be ${pct(k.strain)}${where}, within ${permissibleText(eps, mat)} for ${useText}: ratio ${fmt(ratio)}. If it is a stop or a shelf, ignore this${doubt}.`,
+          values,
+          fix: ratio > 1 ? `If it deflects: lengthen to >= ${fmtUp(minLength, 1)} mm, or thin it to <= ${fmtDown(maxThickness, 2)} mm, or lower the lip to <= ${fmtDown(yMax, 2)} mm.` : "None needed.",
         }),
       );
-      if (section === "constant") {
-        const tapered = (t * c.hook.height) / (SECTION_C["taper-thickness"] * L * L);
+    } else {
+      const head = `Strain ${pct(k.strain)}${where} at ${fmt(y)} mm hook deflection (L ${fmt(L)} mm, t ${fmt(t)} mm, ${k.label})`;
+      const core = `${head} against ${permissibleText(eps, mat)} for ${useText}: ratio ${fmt(ratio)}.`;
+      const fix = `Lengthen to >= ${fmtUp(minLength, 1)} mm, or thin the root to <= ${fmtDown(maxThickness, 2)} mm, or cut the hook to <= ${fmtDown(yMax, 2)} mm.`;
+      const verdict = strainVerdict(ratio);
+      if (verdict === "over-strained")
+        out.push(finding("snap.strain", c.id, { severity: "error", title: "Snap tab over-strained", detail: `${head}: over ${permissibleText(eps, mat)} for ${useText}: ${overText} (ratio ${fmt(ratio)}).`, values, fix }));
+      else if (verdict === "marginal")
+        out.push(finding("snap.strain", c.id, { severity: "warn", title: "Snap tab strain marginal", detail: `${core} Within 20% of the limit.`, values, fix }));
+      else out.push(finding("snap.strain", c.id, { severity: "info", title: "Snap tab strain within limit", detail: core, values, fix: "None needed." }));
+
+      if (ratio >= RULE_SETTINGS.adviseAtRatio) {
         out.push(
-          finding("snap.taper", c.id, {
+          finding("snap.lengthen-first", c.id, {
             severity: "info",
-            title: "Taper the arm",
-            detail: `Tapering the thickness to half at the tip would cut the root strain to ${pct(tapered)} (ratio ${fmt(tapered / s.permissibleStrain!)}).`,
-            values: { taperedStrain: tapered, taperedRatio: tapered / s.permissibleStrain! },
-            fix: `Taper from ${fmt(t)} mm at the root to ${fmt(t / 2)} mm at the hook.`,
+            title: "Lengthen before thinning",
+            detail: `Strain falls with 1/L^2 but force with t^3: lengthening to ${fmtUp(minLength, 1)} mm meets the limit without making the arm weaker.`,
+            values: { minLength, length: L },
+            fix: `Lengthen the arm to >= ${fmtUp(minLength, 1)} mm (the root can move into the wall with a U-slot).`,
           }),
         );
+        if (k.C < SECTION_C["taper-thickness"] * 0.95) {
+          const tapered = (t * y) / (SECTION_C["taper-thickness"] * L * L);
+          out.push(
+            finding("snap.taper", c.id, {
+              severity: "info",
+              title: "Taper the arm",
+              detail: `Tapering the thickness to half at the tip would cut the root strain to ${pct(tapered)} (ratio ${fmt(tapered / eps)}).`,
+              values: { taperedStrain: tapered, taperedRatio: tapered / eps },
+              fix: `Taper from ${fmt(t)} mm at the root to ${fmt(t / 2)} mm at the hook.`,
+            }),
+          );
+        }
       }
+      if (W != null && W > 40)
+        out.push(
+          finding("snap.mating-force", c.id, {
+            severity: "info",
+            title: "High mating force",
+            detail: `Push-on force about ${fmt(W, 1)} N (deflection force ${fmt(P, 1)} N, mu ${mu}, lead ${fmt(c.hook.leadAngleDeg!, 1)} deg); finger assembly is comfortable under roughly 40 N.`,
+            values: { matingForce: W, deflectionForce: P },
+            fix: "Lower the lead angle toward 25-35 deg, lengthen or thin the arm.",
+          }),
+        );
+      if (c.hook.leadAngleDeg != null && c.hook.leadAngleDeg > 45)
+        out.push(
+          finding("snap.lead-angle", c.id, {
+            severity: "warn",
+            title: "Steep lead-in angle",
+            detail: `Lead angle ${fmt(c.hook.leadAngleDeg, 1)} deg; mating force rises steeply above about 45 deg${W != null ? ` (now ${fmt(W, 1)} N)` : ""}.`,
+            values: { leadAngleDeg: c.hook.leadAngleDeg, ...(W != null ? { matingForce: W } : {}) },
+            fix: "Use a 25-35 deg lead-in.",
+          }),
+        );
     }
-    if (s.W != null && s.W > 40)
-      out.push(
-        finding("snap.mating-force", c.id, {
-          severity: "info",
-          title: "High mating force",
-          detail: `Push-on force about ${fmt(s.W, 1)} N (deflection force ${fmt(s.P, 1)} N, mu ${mu}, lead ${fmt(c.hook.leadAngleDeg!, 1)} deg); finger assembly is comfortable under roughly 40 N.`,
-          values: { matingForce: s.W, deflectionForce: s.P },
-          fix: "Lower the lead angle toward 25-35 deg, lengthen or thin the arm.",
-        }),
-      );
-    if (c.hook.leadAngleDeg != null && c.hook.leadAngleDeg > 45)
-      out.push(
-        finding("snap.lead-angle", c.id, {
-          severity: "warn",
-          title: "Steep lead-in angle",
-          detail: `Lead angle ${fmt(c.hook.leadAngleDeg, 1)} deg; mating force rises steeply above about 45 deg${s.W != null ? ` (now ${fmt(s.W, 1)} N)` : ""}.`,
-          values: { leadAngleDeg: c.hook.leadAngleDeg, ...(s.W != null ? { matingForce: s.W } : {}) },
-          fix: "Use a 25-35 deg lead-in.",
-        }),
-      );
-    if (c.hook.returnAngleDeg != null) {
-      const ra = c.hook.returnAngleDeg;
-      const kind = s.selfLocking ? (ra >= 90 ? "permanent (90 deg return)" : `self-locking (tan ${fmt(ra, 1)} deg >= 1/mu = ${fmt(1 / mu)})`) : "releasable";
+    if (ra != null) {
+      const kind = selfLocking ? (ra >= 90 ? "permanent (90 deg return)" : `self-locking (tan ${fmt(ra, 1)} deg >= 1/mu = ${fmt(1 / mu)})`) : "releasable";
       out.push(
         finding("snap.return-angle", c.id, {
           severity: "info",
-          title: s.selfLocking ? "Permanent snap" : "Releasable snap",
-          detail: `Return angle ${fmt(ra, 1)} deg: ${kind}; retention force ${s.retention === Infinity ? "unlimited until the hook or arm fails" : `${fmt(s.retention!, 1)} N`}.`,
-          values: { returnAngleDeg: ra, ...(Number.isFinite(s.retention!) ? { retentionForce: s.retention! } : {}) },
-          fix: s.selfLocking ? "Use a 35-45 deg return if it must come apart." : "Steepen the return angle if it must hold harder.",
+          title: selfLocking ? "Permanent snap" : "Releasable snap",
+          detail: `Return angle ${fmt(ra, 1)} deg: ${kind}; retention force ${retention === Infinity ? "unlimited until the hook or arm fails" : `${fmt(retention!, 1)} N`}.`,
+          values: { returnAngleDeg: ra, ...(Number.isFinite(retention!) ? { retentionForce: retention! } : {}) },
+          fix: selfLocking ? "Use a 35-45 deg return if it must come apart." : "Steepen the return angle if it must hold harder.",
         }),
       );
     }
   } else {
-    const eps = permissibleStrain(mat, "repeated");
-    const yMax = (eps * C * L * L) / t;
+    // No hook: no strain verdict, only how far it can deflect.
+    const eps = permissible.repeated;
+    const k = armStrain(c, 1);
+    const yMax = eps / k.strain;
     out.push(
       finding("snap.strain", c.id, {
         severity: "info",
-        title: "Cantilever without a hook",
-        detail: `No hook found, so the assembly deflection is unknown. At ${pct(eps)} (repeated use, ${mat.name}) this arm can deflect at most ${fmt(yMax, 2)} mm at ${fmt(L)} mm.`,
-        values: { maxDeflection: yMax, permissibleStrain: eps, length: L, thickness: t },
-        fix: `Keep the working deflection under ${fmt(yMax, 2)} mm.`,
+        title: form === "plate" ? "Plate standing on a wall: as a spring" : "Spring finger without a hook",
+        detail: `No hook found, so nothing shows how far it deflects. Read as a spring, at ${pct(eps)} (repeated use, ${mat.name}) this ${what} can deflect at most ${fmt(yMax, 2)} mm at ${fmt(L)} mm (L ${fmt(L)}, b ${fmt(c.width)}, t ${fmt(t)} mm).`,
+        values: { maxDeflection: yMax, permissibleStrain: eps, length: L, thickness: t, width: c.width },
+        fix: `If it deflects in use, keep the deflection under ${fmt(yMax, 2)} mm.`,
       }),
     );
+    if (form === "plate" && c.baseThickness)
+      out.push(
+        finding("im.rib", c.id, {
+          severity: "info",
+          title: "Plate standing on a wall: as a rib",
+          detail: `Read as a rib, it is ${fmt(L)} mm high on a ${fmt(c.baseThickness)} mm wall (${fmt(L / c.baseThickness, 2)} x the wall; ribs are usually kept to 3 x) and ${fmt(t)} mm thick (${pct(t / c.baseThickness)} of the wall; 40-60% is usual).`,
+          values: { height: L, thickness: t, wallThickness: c.baseThickness },
+          fix: "None if it is a spring; as a rib, keep it under 3 x the wall high.",
+        }),
+      );
   }
+  // Sink marks opposite any plate thicker than 60% of the wall it stands on (moulded parts).
+  if (proc?.id === "im" && c.baseThickness && t / c.baseThickness > 0.6 + RULE_SETTINGS.limitSlack)
+    out.push(
+      finding("im.rib", c.id, {
+        severity: "warn",
+        title: "Sink mark opposite the root",
+        detail: `The ${what} is ${fmt(t)} mm thick at its root, ${pct(t / c.baseThickness)} of the ${fmt(c.baseThickness)} mm wall it stands on (over 60%: sink marks opposite it).`,
+        values: { thickness: t, wallThickness: c.baseThickness, thicknessRatio: t / c.baseThickness },
+        fix: `Thin the root to <= ${fmtDown(0.6 * c.baseThickness)} mm, or core it out.`,
+      }),
+    );
 
   // Root fillet: only where the arm meets thicker material (a protruding arm); a U-slot tab of wall thickness has no step.
   if (!c.inWall) {
@@ -208,16 +256,16 @@ export function snapFindings(c: CantileverFeature, mat: Material, proc: Process 
       const kt = r > 0 ? rootKt(r, t) : null;
       out.push(
         finding("snap.root-radius", c.id, {
-          severity: "warn",
+          severity: clear ? "warn" : "info",
           title: r > 0 ? "Small root fillet" : "Sharp root",
-          detail: `Root radius ${fmt(r, 2)} mm is r/t = ${fmt(r / t, 2)} (below 0.25)${kt ? `; stress concentration about Kt ${fmt(kt, 2)} (approximate)` : ", a stress raiser"}.`,
+          detail: `Root radius ${fmt(r, 2)} mm is r/t = ${fmt(r / t, 2)} (below 0.25)${kt ? `; stress concentration about Kt ${fmt(kt, 2)} (approximate)` : ", a stress raiser"}${clear ? "" : " if it is loaded in bending"}.`,
           values: { rootRadius: r, rOverT: r / t, ...(kt ? { Kt: kt } : {}) },
           fix: `Fillet the root with r >= ${fmtUp(0.5 * t, 2)} mm (0.5 t).`,
         }),
       );
     }
   }
-  if (L / t < 5)
+  if (L / t < 5 && c.hook)
     out.push(
       finding("snap.short-beam", c.id, {
         severity: "info",
@@ -230,9 +278,9 @@ export function snapFindings(c: CantileverFeature, mat: Material, proc: Process 
   if (proc?.id === "fdm")
     out.push(
       finding("snap.fdm-orientation", c.id, {
-        severity: "warn",
+        severity: clear ? "warn" : "info",
         title: "Print the arm along its length",
-        detail: `Layers must run along the arm (axis ${c.axis.map((v) => fmt(v, 2)).join(", ")}); across layers strength is 40-70% of in-plane and failure is brittle.`,
+        detail: `Layers must run along the ${what} (axis ${c.axis.map((v) => fmt(v, 2)).join(", ")}); across layers strength is 40-70% of in-plane and failure is brittle${clear ? "" : ", if it is loaded in bending"}.`,
         values: {},
         fix: "Orient the part so the arm lies flat on the bed, or along the print plane.",
       }),

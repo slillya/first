@@ -42,6 +42,7 @@ export function topology(m: MeshModel, budget?: Budget): Topology {
   const edgeTris = new Map<number, number[]>();
   for (let t = 0; t < nTri; t++)
     for (let e = 0; e < 3; e++) {
+      budget?.tick();
       const a = m.T[3 * t + e], b = m.T[3 * t + ((e + 1) % 3)];
       const key = a < b ? a * nV + b : b * nV + a;
       const l = edgeTris.get(key);
@@ -56,8 +57,8 @@ export function topology(m: MeshModel, budget?: Budget): Topology {
     while (parent[x] !== x) x = parent[x] = parent[parent[x]];
     return x;
   };
-  budget?.tick(nTri);
   for (const [key, tris] of edgeTris) {
+    budget?.tick();
     if (tris.length !== 2) continue;
     const [t1, t2] = tris;
     const r1 = find(t1), r2 = find(t2);
@@ -88,6 +89,7 @@ export function topology(m: MeshModel, budget?: Budget): Topology {
   }
   const byRoot = new Map<number, number[]>();
   for (let t = 0; t < nTri; t++) {
+    budget?.tick();
     const r = find(t);
     const l = byRoot.get(r);
     if (l) l.push(t);
@@ -97,11 +99,11 @@ export function topology(m: MeshModel, budget?: Budget): Topology {
   const triShell = new Int32Array(nTri);
   const shellVolume: number[] = [];
   const shellCentroid: Vec3[] = [];
-  budget?.tick(nTri);
   shells.forEach((tris, si) => {
     let v = 0;
     const c: Vec3 = [0, 0, 0];
     for (const t of tris) {
+      budget?.tick();
       triShell[t] = si;
       const p0 = vertex(m, m.T[3 * t]), p1 = vertex(m, m.T[3 * t + 1]), p2 = vertex(m, m.T[3 * t + 2]);
       const dv = dot(p0, cross(p1, p2)) / 6;
@@ -113,6 +115,7 @@ export function topology(m: MeshModel, budget?: Budget): Topology {
   });
   const shellClosed = shells.map(() => true);
   for (const [key, tris] of edgeTris) {
+    budget?.tick();
     let ok = tris.length === 2;
     if (ok) {
       // Opposite directions: a -> b in one triangle, b -> a in the other.
@@ -125,6 +128,5 @@ export function topology(m: MeshModel, budget?: Budget): Topology {
     }
     if (!ok) for (const t of tris) shellClosed[triShell[t]] = false;
   }
-  budget?.tick(edgeTris.size);
   return { faceEdges, faceNeighbours, shells, shellVolume, shellCentroid, shellClosed, triShell };
 }

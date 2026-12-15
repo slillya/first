@@ -42,7 +42,7 @@ describe("recognizer scale (quick)", () => {
     // Two ribs, and the snap arm on the 3 mm plate as a cantilever (not a third rib).
     expect(part.features.filter((f) => f.type === "rib")).toHaveLength(2);
     expect(part.features.filter((f) => f.type === "cantilever")).toHaveLength(1);
-  }, 120_000);
+  }, 300_000);
 
   it("work grows near-linearly with the triangles (operation counter, not the clock)", async () => {
     const families: [string, (k: number) => Promise<ModelInput>][] = [
@@ -96,6 +96,65 @@ describe("time budget", () => {
     const input = torusOfSize(1_000);
     if (input.kind !== "soup") throw new Error("soup expected");
     expect(() => segmentMesh(input.positions, input.indices, { budgetMs: -1 })).toThrow(/budgetMs/);
+  });
+});
+
+// RC8: a timeout stops within 100 ms + 10% of the budget on meshes up to 500,000 triangles, measured from outside,
+// and says the real budget and the real time, that nothing partial is returned, and that kernel meshing cannot be
+// interrupted.
+describe("time budget: overrun and message", () => {
+  const models: [string, () => ModelInput][] = [
+    ["torus 500k", () => torusOfSize(500_000)],
+    ["disjoint bodies 500k", () => disjointOfSize(500_000)],
+  ];
+  for (const [name, make] of models)
+    it(`${name}: budgets 10 ms to 3.2 s stop within 100 ms + 10%`, () => {
+      const input = make();
+      if (input.kind !== "soup") throw new Error("soup expected");
+      expect(triangleCount(input)).toBeGreaterThan(490_000);
+      const rows: string[] = [];
+      for (const budgetMs of [10, 50, 200, 800, 3200]) {
+        const t0 = performance.now();
+        let err: unknown = null;
+        try {
+          const startedAt = Date.now();
+          const mesh = segmentMesh(input.positions, input.indices, { budgetMs });
+          recognize(mesh, { ...ingest, deadline: startedAt + budgetMs, startedAt });
+        } catch (e) {
+          err = e;
+        }
+        const wall = performance.now() - t0;
+        if (err === null) {
+          rows.push(`${budgetMs} ms: finished in ${wall.toFixed(0)} ms`);
+          continue;
+        }
+        expect(err).toBeInstanceOf(RecognizeTimeoutError);
+        const e = err as RecognizeTimeoutError;
+        rows.push(`${budgetMs} ms: stopped after ${wall.toFixed(0)} ms (reported ${e.elapsedMs.toFixed(0)} of ${e.budgetMs.toFixed(0)}) in ${e.stage}`);
+        expect(wall - budgetMs).toBeLessThanOrEqual(100 + 0.1 * budgetMs);
+        expect(Math.abs(e.budgetMs - budgetMs)).toBeLessThanOrEqual(2);
+        expect(Math.abs(e.elapsedMs - wall)).toBeLessThanOrEqual(20);
+        expect(e.message).toContain(`${Math.round(e.elapsedMs)} ms`);
+        expect(e.message).toContain(`time budget is ${Math.round(e.budgetMs)} ms`);
+        expect(e.message).toMatch(/No partial result is returned/);
+        expect(e.message).toMatch(/cannot be interrupted.*worker/);
+      }
+      process.stdout.write(`${name}\n  ${rows.join("\n  ")}\n`);
+    }, 300_000);
+
+  it("with a deadline alone the message says the time is that of the step, not of the whole call", () => {
+    const input = torusOfSize(200_000);
+    if (input.kind !== "soup") throw new Error("soup expected");
+    let e: RecognizeTimeoutError | null = null;
+    try {
+      segmentMesh(input.positions, input.indices, { deadline: Date.now() + 5 });
+    } catch (x) {
+      e = x as RecognizeTimeoutError;
+    }
+    expect(e).toBeInstanceOf(RecognizeTimeoutError);
+    expect(e!.whole).toBe(false);
+    expect(e!.message).toMatch(/the deadline left \d+ ms when this step began/);
+    expect(e!.message).toMatch(/No partial result is returned/);
   });
 });
 

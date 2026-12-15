@@ -2,6 +2,7 @@
 // The kernel duplicates vertices per face, and STL is a triangle soup, so
 // vertices are merged by position before anything uses adjacency.
 import type { Budget } from "../budget";
+import { checkFinite, gateMesh } from "./gate";
 import type { FaceKind, ReviewMesh, Vec3 } from "../types";
 
 export interface MeshFace {
@@ -31,6 +32,10 @@ export interface MeshModel {
   diag: number;
   /** Length tolerance used for welding and geometric comparisons */
   eps: number;
+  /** Repairs the mesh gate made (winding made consistent, inside-out turned), in words */
+  notes: string[];
+  /** Triangles whose winding the gate reversed (1), or null */
+  flipped: Uint8Array | null;
 }
 
 export function vertex(m: MeshModel, i: number): Vec3 {
@@ -163,8 +168,13 @@ function weldByString(positions: ArrayLike<number>, eps: number): { P: Float64Ar
   return { P: new Float64Array(out), remap };
 }
 
+/**
+ * Weld, label and check the mesh. Throws MeshDefectError (see gate.ts) for a mesh that is not a closed, orientable
+ * solid, and turns its triangles to a consistent outward winding when it can.
+ */
 export function buildModel(mesh: ReviewMesh, budget?: Budget): MeshModel {
   const pos = mesh.positions;
+  checkFinite(pos);
   const min: Vec3 = [Infinity, Infinity, Infinity];
   const max: Vec3 = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < pos.length; i += 3)
@@ -184,6 +194,7 @@ export function buildModel(mesh: ReviewMesh, budget?: Budget): MeshModel {
   mesh.faceGroups.forEach((g, gi) => {
     const face: MeshFace = { index: gi, faceId: g.faceId, tris: [], verts: [], area: 0, kind: mesh.faceKinds?.[g.faceId] ?? null };
     for (let k = g.start / 3; k < (g.start + g.count) / 3; k++) {
+      budget?.tick();
       triFace[k] = gi;
       face.tris.push(k);
     }
@@ -201,6 +212,7 @@ export function buildModel(mesh: ReviewMesh, budget?: Budget): MeshModel {
   const N = new Float64Array(triCount * 3);
   const triArea = new Float64Array(triCount);
   for (let t = 0; t < triCount; t++) {
+    budget?.tick();
     const a = remap[mesh.indices[3 * t]], b = remap[mesh.indices[3 * t + 1]], c = remap[mesh.indices[3 * t + 2]];
     T[3 * t] = a;
     T[3 * t + 1] = b;
@@ -216,13 +228,13 @@ export function buildModel(mesh: ReviewMesh, budget?: Budget): MeshModel {
       N[3 * t + 2] = nz / l;
     }
   }
-  budget?.tick(triCount);
+  const { notes, flipped } = gateMesh(P, T, N, triArea, eps, budget);
   // Vertices of each face in order of first use (a stamp per vertex instead of a Set, same order).
   const stamp = new Int32Array(P.length / 3).fill(-1);
   for (const f of faces) {
-    budget?.tick(f.tris.length);
     const vs: number[] = [];
     for (const t of f.tris) {
+      budget?.tick();
       f.area += triArea[t];
       for (let k = 0; k < 3; k++) {
         const v = T[3 * t + k];
@@ -234,5 +246,5 @@ export function buildModel(mesh: ReviewMesh, budget?: Budget): MeshModel {
     }
     f.verts = vs;
   }
-  return { P, T, triFace, N, triArea, faces, bbox: { min, max }, diag, eps };
+  return { P, T, triFace, N, triArea, faces, bbox: { min, max }, diag, eps, notes, flipped };
 }

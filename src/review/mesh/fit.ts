@@ -175,6 +175,12 @@ function solve3(A: number[][], b: number[]): number[] | null {
   return [m[0][3] / m[0][0], m[1][3] / m[1][1], m[2][3] / m[2][2]];
 }
 
+/**
+ * A facet of a tessellated cylinder faces along the radius through its centroid to within half its angular step;
+ * 30 degrees allows steps up to 60 degrees (a 6-sided tessellation of a small fillet).
+ */
+const COS_FACET_RADIAL = Math.cos((30 * Math.PI) / 180);
+
 export function fitCylinder(m: MeshModel, f: MeshFace): CylinderFit | null {
   if (f.verts.length < 4) return null;
   // Axis: the direction most perpendicular to every face normal.
@@ -210,7 +216,7 @@ export function fitCylinder(m: MeshModel, f: MeshFace): CylinderFit | null {
     smax = Math.max(smax, s);
   }
   // Concavity and angular coverage from the triangles.
-  let inward = 0;
+  let inward = 0, misfacing = 0;
   const BINS = 72;
   const bins = new Uint8Array(BINS);
   const ang = (p: Vec3) => {
@@ -224,6 +230,10 @@ export function fitCylinder(m: MeshModel, f: MeshFace): CylinderFit | null {
     const rx = dot(cen, e1) - c.cx, ry = dot(cen, e2) - c.cy;
     const radial: Vec3 = [e1[0] * rx + e2[0] * ry, e1[1] * rx + e2[1] * ry, e1[2] * rx + e2[2] * ry];
     inward += dot(n, radial) < 0 ? m.triArea[t] : -m.triArea[t];
+    // On a cylinder every facet faces along the radius through it. A plane with a small fillet beside it fits a
+    // circle of huge radius within that radius's tolerance, but its fillet facets face every way: not a cylinder.
+    const rl = Math.hypot(rx, ry);
+    if (rl > 0 && Math.abs(dot(n, radial)) / rl < COS_FACET_RADIAL) misfacing += m.triArea[t];
     // Mark the angular span of the triangle (shortest way round).
     const as = vs.map(ang);
     const wrap = (x: number) => (x > Math.PI ? x - 2 * Math.PI : x <= -Math.PI ? x + 2 * Math.PI : x);
@@ -232,6 +242,7 @@ export function fitCylinder(m: MeshModel, f: MeshFace): CylinderFit | null {
     const step = (2 * Math.PI) / BINS;
     for (let k = Math.floor(lo / step); k <= Math.floor((hi - 1e-9) / step); k++) bins[((k % BINS) + BINS) % BINS] = 1;
   }
+  if (misfacing > 0.02 * f.area) return null;
   let covered = 0;
   for (const b of bins) covered += b;
   return { kind: "cylinder", axis, origin, radius: c.r, maxDev, concave: inward > 0, coverage: covered / BINS, smin, smax };

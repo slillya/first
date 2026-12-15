@@ -15,7 +15,8 @@ import type { PartFeatures } from "./types";
  * `budgetMs` and `deadline` cover the whole call: one deadline is fixed on entry and shared by meshing,
  * segmentation and recognition, and a RecognizeTimeoutError names the stage that ran out. Meshing is done by
  * the kernel in one step that cannot be interrupted: the clock is looked at when it returns, so a slow
- * tessellation is caught only once it has finished.
+ * tessellation is caught only once it has finished. For a hard limit, run analyzeShape in a worker and stop the
+ * worker. No partial result is ever returned: the call either finishes or throws.
  */
 export function analyzeShape(shape: Shape3D, segmented: boolean, options?: RecognizeOptions): PartFeatures {
   const { budgetMs, deadline: given, ...rest } = options ?? {};

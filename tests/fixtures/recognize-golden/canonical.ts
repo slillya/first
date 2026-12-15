@@ -1,6 +1,6 @@
 // Canonical form of recognizer output for the golden dump, and the comparison used by the golden test.
 import { createHash } from "node:crypto";
-import { recognize } from "../../../src/review/recognize";
+import { MeshDefectError, recognize } from "../../../src/review/recognize";
 import { segmentMesh } from "../../../src/review/mesh/segment";
 import type { PartFeatures, ReviewMesh } from "../../../src/review/types";
 import { type GoldenCase, inputHash, triangleCount } from "./models";
@@ -12,7 +12,16 @@ export interface GoldenRecord {
   /** For soups: the segmentation (face count and a hash of the regrouped mesh) */
   segmentation: { faces: number; hash: string } | null;
   part: unknown;
+  /** Set instead of part when the mesh gate refuses the input (MeshDefectError): its defect and message */
+  error?: { defect: string; message: string };
 }
+
+/**
+ * Fields added by the package-105 fix round (RC3, RC6, RC7, RC9). A record written before them has none; they are left
+ * out of the comparison when the expected record lacks them (their values are held by tests/recognize-*.test.ts), so
+ * every number the old dump pinned is still pinned.
+ */
+export const ADDED_FIELDS = new Set(["limits", "notes", "widthTip", "window", "profile", "form", "certainty", "doubts", "baseThickness"]);
 
 const sig = (x: number) => (Number.isFinite(x) ? Number(x.toPrecision(12)) : x);
 
@@ -44,7 +53,7 @@ export function canonical(part: PartFeatures): unknown {
 /** Type, then every field except ids, with numbers to 6 figures so last-digit noise does not reorder. */
 export function featureKey(f: Record<string, unknown>): string {
   const coarse = (v: unknown): unknown =>
-    typeof v === "number" ? Number(v.toPrecision(6)) : Array.isArray(v) ? v.map(coarse) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([k]) => !/^(id|shaftId|holeId)$/.test(k)).map(([k, x]) => [k, coarse(x)])) : v;
+    typeof v === "number" ? Number(v.toPrecision(6)) : Array.isArray(v) ? v.map(coarse) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([k]) => !/^(id|shaftId|holeId)$/.test(k) && !ADDED_FIELDS.has(k)).map(([k, x]) => [k, coarse(x)])) : v;
   return `${f.type}|${JSON.stringify(coarse(f))}`;
 }
 
@@ -59,12 +68,18 @@ export async function runCase(c: GoldenCase, budget?: { deadlineMs?: number }): 
   const input = await c.make();
   let mesh: ReviewMesh;
   let segmentation: GoldenRecord["segmentation"] = null;
-  if (input.kind === "soup") {
-    mesh = segmentMesh(input.positions, input.indices, budget as never);
-    segmentation = { faces: mesh.faceGroups.length, hash: segmentationHash(mesh) };
-  } else mesh = input.mesh;
-  const part = recognize(mesh, { ...c.options, ...(budget ?? {}) } as never);
-  return { name: c.name, triangles: triangleCount(input), input: inputHash(input), segmentation, part: canonical(part) };
+  const head = { name: c.name, triangles: triangleCount(input), input: inputHash(input) };
+  try {
+    if (input.kind === "soup") {
+      mesh = segmentMesh(input.positions, input.indices, budget as never);
+      segmentation = { faces: mesh.faceGroups.length, hash: segmentationHash(mesh) };
+    } else mesh = input.mesh;
+    const part = recognize(mesh, { ...c.options, ...(budget ?? {}) } as never);
+    return { ...head, segmentation, part: canonical(part) };
+  } catch (e) {
+    if (e instanceof MeshDefectError) return { ...head, segmentation: null, part: null, error: { defect: e.defect, message: e.message } };
+    throw e;
+  }
 }
 
 /** Differences between two canonical records: numbers within 1e-9 relative (1e-9 absolute near zero). */
@@ -85,7 +100,10 @@ export function diff(expected: unknown, actual: unknown, path = "", out: string[
   }
   if (expected && typeof expected === "object" && actual && typeof actual === "object") {
     const keys = new Set([...Object.keys(expected), ...Object.keys(actual)]);
-    for (const k of keys) diff((expected as Record<string, unknown>)[k], (actual as Record<string, unknown>)[k], `${path}.${k}`, out);
+    for (const k of keys) {
+      if (ADDED_FIELDS.has(k) && !(k in expected)) continue;
+      diff((expected as Record<string, unknown>)[k], (actual as Record<string, unknown>)[k], `${path}.${k}`, out);
+    }
     return out;
   }
   if (expected !== actual) out.push(`${path}: ${JSON.stringify(expected)} -> ${JSON.stringify(actual)}`);

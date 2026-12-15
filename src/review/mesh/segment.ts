@@ -40,9 +40,15 @@ export interface SegmentOptions extends BudgetOptions {
   planeDeg?: number;
   /** A peeled plane must hold at least this share of its region's area. Default 0.1. */
   minPlaneShare?: number;
+  /**
+   * ... or have triangles at least this many times the region's median triangle on average (a CAD-exported flat face
+   * is a few large triangles beside the many small ones of the fillet it blends into). Default 20; the sweep over the
+   * golden soups and the pose fixtures is in the package-105 report.
+   */
+  minPlaneFacets?: number;
 }
 
-function adjacency(m: MeshModel): Int32Array {
+function adjacency(m: MeshModel, budget: Budget): Int32Array {
   // Three neighbours per triangle (-1 on a boundary or non-manifold edge).
   const nTri = m.T.length / 3;
   const nV = m.P.length / 3;
@@ -50,6 +56,7 @@ function adjacency(m: MeshModel): Int32Array {
   const edges = new Map<number, number>();
   for (let t = 0; t < nTri; t++)
     for (let e = 0; e < 3; e++) {
+      budget.tick();
       const a = m.T[3 * t + e], b = m.T[3 * t + ((e + 1) % 3)];
       const key = a < b ? a * nV + b : b * nV + a;
       const other = edges.get(key);
@@ -78,12 +85,11 @@ export function segmentMesh(positions: Float32Array, indices: Uint32Array, opts:
 
 function segmentWithin(positions: Float32Array, indices: Uint32Array, opts: SegmentOptions, budget: Budget): ReviewMesh {
   const nTri = indices.length / 3;
-  budget.stage = "segment: welding vertices";
+  budget.stage = "segment: welding and checking the mesh";
   budget.check();
   const all = buildModel({ positions, indices, faceGroups: [{ start: 0, count: indices.length, faceId: 0 }] }, budget);
   budget.stage = "segment: adjacency";
-  const adj = adjacency(all);
-  budget.tick(nTri);
+  const adj = adjacency(all, budget);
   const N = all.N, triArea = all.triArea;
   const cosSmooth = Math.cos(((opts.smoothDeg ?? 20) * Math.PI) / 180);
   const cosPlane = Math.cos(((opts.planeDeg ?? 0.5) * Math.PI) / 180);
@@ -162,6 +168,10 @@ function segmentWithin(positions: Float32Array, indices: Uint32Array, opts: Segm
     }
     const area = tris.reduce((a, t) => a + triArea[t], 0);
     const need = minShare * area;
+    // A flat face exported from CAD is a few large triangles; the fillets it blends into are many small ones. A patch
+    // whose own triangles are on average this many times the region's median triangle is a plane whatever its share.
+    const areas = tris.map((t) => triArea[t]).sort((a, b) => a - b);
+    const bigFacet = (opts.minPlaneFacets ?? 20) * areas[areas.length >> 1];
     const order = tris.slice().sort((a, b) => triArea[b] - triArea[a]);
     // Area per normal cell (triangles whose normal cannot pass the test are left out).
     const cells = new Map<number, number>();
@@ -191,12 +201,12 @@ function segmentWithin(positions: Float32Array, indices: Uint32Array, opts: Segm
       budget.tick();
       // Exact shortcuts: a patch that cannot reach the area is rejected unseen, and a seed inside a rejected patch
       // with the very same normal would grow a subset of that patch (claims only remove triangles).
-      if (reach(seed) + 1e-9 * area < need) continue;
+      if (reach(seed) + 1e-9 * area < need && triArea[seed] < bigFacet) continue;
       const r = rejectedBy[seed];
       if (r >= 0 && N[3 * r] === N[3 * seed] && N[3 * r + 1] === N[3 * seed + 1] && N[3 * r + 2] === N[3 * seed + 2]) continue;
       const plane = grow(seed, 1e9, (_a, b) => inThis(b) && ndot(seed, b) >= cosPlane);
       const pa = plane.reduce((a, t) => a + triArea[t], 0);
-      if (pa >= need) {
+      if (pa >= need || pa >= bigFacet * plane.length) {
         faces.push(plane);
         for (const t of plane) {
           region[t] = faces.length; // claimed
@@ -225,12 +235,14 @@ function segmentWithin(positions: Float32Array, indices: Uint32Array, opts: Segm
   faces.forEach((tris, id) => {
     faceGroups.push({ start: k, count: tris.length * 3, faceId: id });
     for (const t of tris) {
+      // The gate's repairs: a reversed triangle is written the other way round.
+      const r = all.flipped?.[t] ? 1 : 0;
       outIdx[k++] = indices[3 * t];
-      outIdx[k++] = indices[3 * t + 1];
-      outIdx[k++] = indices[3 * t + 2];
+      outIdx[k++] = indices[3 * t + 1 + r];
+      outIdx[k++] = indices[3 * t + 2 - r];
     }
   });
-  return { positions, indices: outIdx, faceGroups };
+  return { positions, indices: outIdx, faceGroups, ...(all.notes.length ? { notes: all.notes } : {}) };
 }
 
 /** STL bytes straight to recognizer input. */

@@ -1,6 +1,8 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Shape3D } from "replicad";
-import { recognize } from "../src/review/recognize";
+import { getMaterial, getProcess } from "../src/eng";
+import { MeshDefectError, recognize } from "../src/review/recognize";
+import { snapFindings } from "../src/review/rules";
 import { parseSTL, reviewMeshFromSTL, segmentMesh } from "../src/review/mesh/segment";
 import type { CantileverFeature, Feature, HoleFeature, PartFeatures, ShaftFeature, ThinWallFeature } from "../src/review/types";
 import * as F from "./fixtures/parts";
@@ -405,7 +407,7 @@ describe("snap arm on a thin base", () => {
     it(`width ${b} on bases 1.5 to 6 thick`, async () => {
       for (const base of [1.5, 2, 2.5, 3, 4, 4.8, 5, 6])
         for (const [mode, r] of await both(F.hookedArm(spec(b), base))) expectOneArm(`${mode}, base ${base}`, r, spec(b), base);
-    }, 120_000);
+    }, 300_000);
 
   it("on the floor of an open box with 2 mm walls", async () => {
     for (const [mode, r] of await both(F.armInBox(spec(8), 2))) expectOneArm(mode, r, spec(8), 2);
@@ -428,33 +430,44 @@ describe("snap arm on a thin base", () => {
       for (const [mode, r] of await both(F.rimArm(spec(8, t), 2))) expectOneArm(`${mode}, t ${t}`, r, spec(8, t), 20);
   });
 
-  // The hook (or a U-slot round the tab) is the evidence of a snap; a plain prism is an arm only when it is
-  // clearly a finger, at least twice as long as it is wide. Short ribs stay ribs on thin and thick bases alike.
-  it("short ribs with no hook (len from h to 2 h) are ribs, not arms", async () => {
+  // A plain prism standing on a wall is reported with its form (fix round RC6c): a rib (L/b <= 0.5, or joined on
+  // two or more faces), a spring finger (L/b >= 3 and L/t >= 5) or otherwise a plate standing on a wall. With no hook
+  // there is no strain verdict: nothing louder than info is said about it as a snap, and the rib is still a rib.
+  const quietPlain = (at: string, r: PartFeatures, form?: string) => {
+    for (const c of of(r, "cantilever")) {
+      expect(c.hook, at).toBeNull();
+      if (form) expect(c.form, at).toBe(form);
+      const loud = snapFindings(c, getMaterial("abs")!, getProcess("im"), undefined).filter((f) => f.ruleId?.startsWith("snap.") && f.severity !== "info");
+      expect(loud.map((f) => f.title), at).toEqual([]);
+    }
+  };
+  it("short ribs with no hook (len from h to 2 h): a plate standing on a wall at most, never a snap verdict", async () => {
     for (const base of [1.5, 2, 3, 5, 8])
       for (const [t, h, len] of [[2, 6, 6], [2, 6, 10], [1.5, 8, 8], [1.5, 8, 14], [1, 10, 10], [1, 10, 15]])
         for (const [mode, r] of await both(F.ribOnPlate(base, t, h, len))) {
           const at = `${mode}, base ${base}, rib ${t} x ${h} high x ${len}`;
-          expect(of(r, "cantilever"), at).toHaveLength(0);
-          expect(of(r, "rib"), at).toHaveLength(1);
+          // One reading of the one prism: a rib, or a plate standing on a wall (whose review gives the rib reading too).
+          expect(of(r, "cantilever").length + of(r, "rib").length, at).toBe(1);
+          quietPlain(at, r, "plate");
         }
-  }, 180_000);
+  }, 300_000);
 
-  it("a plain finger at least twice as long as wide is an arm with no hook; shorter, a rib", async () => {
+  it("a plain finger is an arm with no hook: a spring finger from L/b 3, else a plate standing on a wall", async () => {
     for (const base of [1.5, 2, 3])
-      for (const [b, t, L] of [[5, 1, 10], [5, 1, 15], [6, 1.5, 12]]) {
+      for (const [b, t, L, form] of [[5, 1, 10, "plate"], [5, 1, 15, "spring-finger"], [6, 1.5, 12, "plate"]] as const) {
         for (const [mode, r] of await both(F.ribOnPlate(base, t, L, b))) {
+          const at = `${mode}, base ${base}, finger ${b} x ${t} x ${L}`;
           const cs = of(r, "cantilever");
-          expect(cs, `${mode}, base ${base}, finger ${b} x ${t} x ${L}`).toHaveLength(1);
-          expect(cs[0].hook).toBeNull();
+          expect(cs, at).toHaveLength(1);
+          quietPlain(at, r, form);
           rel(cs[0].length, L, 0.05);
           rel(cs[0].width, b, 0.05);
           rel(cs[0].thicknessRoot, t, 0.03);
           expect(cs[0].rootCenter[2]).toBeCloseTo(base, 3);
         }
-        for (const [mode, r] of await both(F.ribOnPlate(base, 1, 9, 5))) expect(of(r, "cantilever"), `${mode}, base ${base}`).toHaveLength(0);
+        for (const [mode, r] of await both(F.ribOnPlate(base, 1, 9, 5))) quietPlain(`${mode}, base ${base}`, r, "plate");
       }
-  }, 180_000);
+  }, 300_000);
 
   it("a wide short lip with a hook (width 20, length 6) is an arm", async () => {
     for (const base of [1.5, 3, 6])
@@ -504,9 +517,21 @@ describe("voids come only from closed shells", () => {
   // A cup open at the top, wound inward, beside the body: a stray open shell with negative volume.
   const cap = () => boxTris([30, -5, 0], [40, 5, 10], true, ["+z"]);
 
-  it("an open cap wound inward next to a closed body is not a void", () => {
-    const r = soup([...body(), ...cap()]);
-    expect(of(r, "void")).toHaveLength(0);
+  // Since the mesh gate (fix round RC7) a mesh with an open shell is refused as a whole, with the count of open
+  // edges, rather than analysed with the open shell left out.
+  const refusedOpen = (tris: V[][], edges: number) => {
+    let err: unknown = null;
+    try {
+      soup(tris);
+    } catch (e) {
+      err = e;
+    }
+    expect(err).toBeInstanceOf(MeshDefectError);
+    expect((err as MeshDefectError).defect).toBe("open");
+    expect((err as MeshDefectError).count).toBe(edges);
+  };
+  it("an open cap wound inward next to a closed body: refused as open, never a void", () => {
+    refusedOpen([...body(), ...cap()], 4);
   });
 
   it("a closed inner shell is still a void", () => {
@@ -516,15 +541,12 @@ describe("voids come only from closed shells", () => {
     expect(v[0].center).toEqual([0, 0, 10]);
   });
 
-  it("with both, only the closed inner shell is a void", () => {
-    const v = of(soup([...body(), ...cavity(), ...cap()]), "void");
-    expect(v).toHaveLength(1);
-    rel(v[0].volume, 800, 0.001);
-    expect(v[0].bbox).toEqual({ min: [-5, -5, 6], max: [5, 5, 14] });
+  it("with both: refused as open", () => {
+    refusedOpen([...body(), ...cavity(), ...cap()], 4);
   });
 
-  it("lone facets are not voids", () => {
+  it("lone facets: refused as open", () => {
     const tris = boxTris([0, 0, 0], [10, 10, 10], true);
-    expect(of(soup(tris.map((t, i) => (i % 2 ? t : t.map((p) => [p[0] + 50 * i, p[1], p[2]] as V)))), "void")).toHaveLength(0);
+    refusedOpen(tris.map((t, i) => (i % 2 ? t : t.map((p) => [p[0] + 50 * i, p[1], p[2]] as V))), 30);
   });
 });

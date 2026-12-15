@@ -7,16 +7,20 @@ import { type CylinderFit, fitFace, type PlaneFit, type SurfaceFit } from "./mes
 import { buildModel, type MeshModel, triNormal, unusedVertices, vertex } from "./mesh/model";
 import { frameOf, slice, straightEdges, to3, type Edge2 } from "./mesh/slice";
 import { bossesAndPairs, type FeatureInput, insideCorners, ribs, voids } from "./mesh/features";
-import { topology } from "./mesh/topology";
+import { type Topology, topology } from "./mesh/topology";
 import { type DirectionInput, draftAnalysis, overhangAnalysis, undercutAnalysis, unitDirection } from "./mesh/direction";
 import { add, canonicalDir, dot, madd, median, norm, rng, round, roundVec, scale, sub } from "./mesh/vec";
 import { Budget, type BudgetOptions } from "./budget";
 
 export { RecognizeTimeoutError, type WorkCounter } from "./budget";
+export { MeshDefectError, type MeshDefect } from "./mesh/gate";
 
 /**
  * Options. With `budgetMs` or `deadline` the recognizer checks the clock as it goes and throws
- * RecognizeTimeoutError when the time is up; the time never changes what is found, only whether it finishes.
+ * RecognizeTimeoutError when the time is up; the time never changes what is found, only whether it finishes, and no
+ * partial result is ever returned. The overrun past the budget is at most 100 ms + 10% of the budget on meshes up to
+ * 500,000 triangles (tests/recognize-scale.test.ts sweeps it). Meshing a solid in the CAD kernel (analyzeShape) is
+ * one call that cannot be interrupted: for a hard limit, run the analysis in a worker and stop the worker.
  */
 export interface RecognizeOptions extends BudgetOptions {
   /** Ray samples for thickness, spread over the surface by area. Default 4000. */
@@ -31,6 +35,41 @@ export interface RecognizeOptions extends BudgetOptions {
 }
 
 /**
+ * Definitions (these numbers define words; they are not tuned):
+ * - An arm is free on three sides: no material beside either long side or beyond the tip, over its length.
+ * - A rib is a plate joined on two or more faces, or a hook-less plate with length / width at most 0.5.
+ * - A spring finger is a hook-less arm with length / width at least 3 and length / thickness at least 5.
+ * - Any other hook-less arm is a "plate standing on a wall": geometry cannot tell a rib from a spring there.
+ * - A hooked arm is "clear" when it is free on three sides, length / thickness is at least 3, length / width at
+ *   least 0.5, and its hook has a lead-in face inclined to the arm (a ramp is there to push the arm aside);
+ *   otherwise "doubtful", with the reasons.
+ */
+export const DEFINITIONS = {
+  ribMaxLengthOverWidth: 0.5,
+  fingerMinLengthOverWidth: 3,
+  fingerMinLengthOverT: 5,
+  clearMinLengthOverT: 3,
+  clearMinLengthOverWidth: 0.5,
+  /** A lead-in face steeper than this to the arm axis is no ramp (90 degrees is a square step). */
+  rampMaxDeg: 80,
+};
+
+/**
+ * What the recogniser does not look for. Every PartFeatures carries this list (`limits`) and the review prints it at
+ * the end, so a clean review is not read as "nothing there".
+ */
+export const LIMITS: readonly string[] = [
+  "Snap arms on curved walls (for example a U-slot in a tube) and annular or torsional snap joints are not recognised.",
+  "Arms curved in plan or bent along their length are not recognised; an arm is a straight strip between two flat faces.",
+  "Arm sections other than a rectangle (round, T, L or ribbed sections) are not recognised as snap arms.",
+  "Living hinges, ball-and-socket joints, press-fit pins and other compliant joints are not recognised.",
+  "A hook is found only where it is joined to the part through its arm; a catch on the mating part is not seen.",
+  "Strain assumes a rigid root and small deflection (beam theory); root compliance and large deflection are not included.",
+  "The assembly deflection is taken as the hook height; the mating part and the assembly direction are not known.",
+  "Arms shorter than twice their thickness or a quarter of their width, or narrower than 0.8 times their thickness, are not recognised (THRESHOLDS).",
+];
+
+/**
  * Thresholds. Engineering judgement, not from a standard; listed here so they can be reviewed.
  */
 export const THRESHOLDS = {
@@ -43,20 +82,24 @@ export const THRESHOLDS = {
   /** A wall pair is searched for cantilevers when sqrt(area) / thickness is at least this. */
   slabAspect: 2,
   /**
-   * Cantilever: minimum length / thickness, width / thickness and length / width. The length / width limit is
-   * for an arm with a hook: the hook is the evidence of a snap, and a wide short lip with a hook (a lid lip, a
-   * bead segment) is still one, down to a length of a quarter of its width.
+   * Cantilever detection limits: minimum length / thickness and width / thickness, and the least length / width of
+   * an arm with a hook (a wide short lip with a hook, a lid lip or a bead segment, is still a snap down to a length
+   * of a quarter of its width; below half its width it is reported as doubtful, see `DEFINITIONS`).
    */
   minLengthOverT: 2,
   minWidthOverT: 0.8,
   minLengthOverWidth: 0.25,
   /**
-   * With no hook and not in a U-slot, nothing says the protrusion is a spring: a short rib, a gusset or a
-   * locating tab has the same plain prismatic shape, and is far commoner on a moulded part. It is a cantilever
-   * only when it is clearly a finger, at least this many widths long (and long against its thickness as above);
-   * otherwise it is left to the rib and thin-wall checks. Not keyed on the base: thin and thick bases alike.
+   * Detection parameter: the two sides of an arm may converge (a width taper) by up to this angle between them, and
+   * the width at the end of the sides may fall to `minTipWidthRatio` of the root width (the lower limit the lead
+   * set). 45 degrees covers the steepest taper in that range, a plate narrowing to a fifth over a length of one width
+   * (2 atan 0.4 = 43.6 degrees). Sweep (package-105 report; 14 width tapers, root 8, end/root 0.2 to 1, lengths 6
+   * to 25, and the 84 pose fixtures): at 10 / 20 / 30 degrees 7 / 3 / 1 tapers and 3 / 1 / 0 positive fixtures
+   * are lost; from 40 to 89 degrees all are found and no negative fixture prints a snap error or warning.
    */
-  plainFingerLengthOverWidth: 2,
+  maxSideAngleDeg: 45,
+  /** Requirement value, not tuned: the lead set the range of width tapers to end-of-sides / root width 0.2. */
+  minTipWidthRatio: 0.2,
   /** The free end of an arm may run on past its straight sides by up to this fraction of the width (rounded tips). */
   tipRunout: 0.6,
   /** Side faces whose outward ray meets material within this many widths make an in-wall (U-slot) tab. */
@@ -95,6 +138,7 @@ interface Ctx {
   fillets: number[];
   /** Largest coordinate magnitude, for rounding margins */
   big: number;
+  topo: Topology;
 }
 
 const r4 = (v: number) => round(v, 4);
@@ -121,7 +165,9 @@ function recognizeWithin(mesh: ReviewMesh, opts: RecognizeOptions, budget: Budge
   });
   const big = Math.max(...m.bbox.min.map(Math.abs), ...m.bbox.max.map(Math.abs));
   const fillets = fits.flatMap((f, i) => (f.kind === "cylinder" && f.concave && f.coverage <= 0.5 ? [i] : []));
-  const ctx: Ctx = { m, bvh, fits, tol: Math.max(1e-3, m.diag * 1e-4), budget, fillets, big };
+  budget.stage = "recognize: topology";
+  const topo = topology(m, budget);
+  const ctx: Ctx = { m, bvh, fits, tol: Math.max(1e-3, m.diag * 1e-4), budget, fillets, big, topo };
 
   budget.stage = "recognize: thickness rays";
   const samples = sampleThickness(ctx, opts.samples ?? 4000);
@@ -147,8 +193,6 @@ function recognizeWithin(mesh: ReviewMesh, opts: RecognizeOptions, budget: Budge
     if (l) l.push(s.dist);
     else byFace.set(s.face, [s.dist]);
   }
-  budget.stage = "recognize: topology";
-  const topo = topology(m, budget);
   budget.stage = "recognize: bosses, ribs, corners and voids";
   const fin: FeatureInput = {
     m, fits, tol: ctx.tol, topo, budget,
@@ -166,6 +210,9 @@ function recognizeWithin(mesh: ReviewMesh, opts: RecognizeOptions, budget: Budge
     thickness: { min: r4(dists.length ? min.t : 0), minAt: roundVec(min.at), median: r4(dists.length ? median(dists.map((s) => s.dist)) : 0) },
     features,
   };
+  out.limits = [...LIMITS];
+  const notes = [...(mesh.notes ?? []), ...m.notes];
+  if (notes.length) out.notes = notes;
   const din: DirectionInput = { m, bvh, fits, topo, tol: ctx.tol, budget };
   const pull = opts.pullDirection === undefined ? ([0, 0, 1] as Vec3) : opts.pullDirection;
   if (pull) {
@@ -411,25 +458,39 @@ function thinWalls(ctx: Ctx, pairs: Pair[], cantilevers: CantileverFeature[]): T
 
 interface Strip {
   frame: ReturnType<typeof frameOf>;
-  /** In-plane: width direction (outward normal of side 1), axis from root to tip */
+  /** In-plane: width direction (outward of side 1), axis from root to tip along the centre line */
   w2: [number, number];
   axis2: [number, number];
+  /** Centre line offset along w2 (constant: the axis bisects the two sides) */
   cMid: number;
-  b: number;
   sRoot: number;
+  /** Where the straight sides end at the tip end */
+  sSide: number;
+  /** Where the material runs out on the centre line beyond the sides */
   sTip: number;
+  /** Width at the root, and its change per unit length (0 for parallel sides, negative when narrowing) */
+  bRoot: number;
+  db: number;
+  /** A through window on the centre line, in strip coordinates (along the axis) */
+  window: { s0: number; s1: number; width: number; w0: number; w1: number } | null;
 }
+
+const widthAt = (st: Strip, s: number) => st.bRoot + st.db * (s - st.sRoot);
 
 function findCantilevers(ctx: Ctx, pairs: Pair[]): CantileverFeature[] {
   const { m, fits, tol } = ctx;
   const planes = new Set<string>();
   const found: CantileverFeature[] = [];
   for (const p of pairs.slice().sort((x, y) => x.t - y.t)) {
-    if (Math.sqrt(p.area) / p.t < THRESHOLDS.slabAspect) continue;
+    // A part made to the limit (a 3 x 3 x 12 pin: sqrt(36)/3 = 2) is in, whatever the rounding of its pose.
+    if (Math.sqrt(p.area) / p.t < THRESHOLDS.slabAspect * (1 - 1e-6)) continue;
     const fa = fits[p.a] as PlaneFit, fb = fits[p.b] as PlaneFit;
     const n = norm(sub(fa.normal, fb.normal));
     const origin = p.center;
-    const key = `${roundVec(canonicalDir(n), 3).join(",")}:${Math.round(Math.abs(dot(n, origin)) / (tol * 10))}`;
+    // One slice per mid-plane. The key is the plane's canonical normal and its signed offset along that same
+    // normal: with |offset| two mirrored parallel planes (y = +10 and y = -10) would share a key and one be lost.
+    const cn = canonicalDir(n);
+    const key = `${roundVec(cn, 3).join(",")}:${Math.round(dot(cn, origin) / (tol * 10))}`;
     if (planes.has(key)) continue;
     planes.add(key);
     const frame = frameOf(origin, n);
@@ -446,11 +507,10 @@ function findCantilevers(ctx: Ctx, pairs: Pair[]): CantileverFeature[] {
 }
 
 /**
- * For edge i, the edges j (ascending) that can pass strips' first test, e1.m . e2.m <= -0.9995: unit normals
- * that far apart point within 1.82 degrees of opposite ways, so a sorted list of normal angles gives them
- * (window 2.5 degrees). Normals that are not unit are always included. Few edges: all of them.
+ * For edge i, the edges j (ascending) whose outward normals are within `maxDeg` of opposite to i's (the sides of
+ * a strip, parallel or converging), with a margin; normals that are not unit are always included.
  */
-function antiparallelPartners(edges: Edge2[]): (i: number) => Iterable<number> {
+function opposedPartners(edges: Edge2[], maxDeg: number): (i: number) => Iterable<number> {
   const n = edges.length;
   if (n <= 32) {
     const all = Array.from({ length: n }, (_, j) => j);
@@ -471,13 +531,12 @@ function antiparallelPartners(edges: Edge2[]): (i: number) => Iterable<number> {
     }
     return lo;
   };
-  const W = (2.5 * Math.PI) / 180;
+  const W = ((maxDeg + 0.7) * Math.PI) / 180;
   return (i: number) => {
     const out = odd.slice();
     if (Number.isFinite(ang[i])) {
       let c = ang[i] + Math.PI;
       if (c > Math.PI) c -= 2 * Math.PI;
-      // The window [c - W, c + W], wrapped into [-pi, pi].
       const ranges: [number, number][] = [[c - W, c + W]];
       if (c - W < -Math.PI) ranges.push([c - W + 2 * Math.PI, Math.PI + 1]);
       if (c + W > Math.PI) ranges.push([-Math.PI - 1, c + W - 2 * Math.PI]);
@@ -487,64 +546,224 @@ function antiparallelPartners(edges: Edge2[]): (i: number) => Iterable<number> {
   };
 }
 
+/**
+ * Candidate arms in one mid-plane slice: two straight edges facing away from each other (parallel, or converging
+ * toward the tip), attached at one end (material on both sides just past it), free at the other, and free on
+ * three sides over their length.
+ */
 function strips(ctx: Ctx, frame: Strip["frame"], edges: Edge2[], t: number): Strip[] {
   const { bvh, tol } = ctx;
   const out: Strip[] = [];
-  const inside = (s: number, w: number, w2: [number, number], ax: [number, number]) =>
-    bvh.inside(to3(frame, w2[0] * w + ax[0] * s, w2[1] * w + ax[1] * s));
-  const partners = antiparallelPartners(edges);
+  const cosMax = Math.cos((THRESHOLDS.maxSideAngleDeg * Math.PI) / 180);
+  const partners = opposedPartners(edges, THRESHOLDS.maxSideAngleDeg);
+  const extent = (e: Edge2, tau: [number, number]): [number, number] => {
+    const x0 = (e.c * e.m[0] + e.s0 * e.tau[0]) * tau[0] + (e.c * e.m[1] + e.s0 * e.tau[1]) * tau[1];
+    const x1 = (e.c * e.m[0] + e.s1 * e.tau[0]) * tau[0] + (e.c * e.m[1] + e.s1 * e.tau[1]) * tau[1];
+    return [Math.min(x0, x1), Math.max(x0, x1)];
+  };
   for (let i = 0; i < edges.length; i++)
     for (const j of partners(i)) {
       ctx.budget.tick();
       const e1 = edges[i], e2 = edges[j];
-      if (i === j || e1.m[0] * e2.m[0] + e1.m[1] * e2.m[1] > -0.9995) continue;
+      if (i === j || e1.m[0] * e2.m[0] + e1.m[1] * e2.m[1] > -cosMax) continue;
       // Count each unordered pair once: the one whose first edge has the larger angle.
       if (Math.atan2(e1.m[1], e1.m[0]) < Math.atan2(e2.m[1], e2.m[0])) continue;
-      const b = e1.c + e2.c;
-      if (b <= tol || b < THRESHOLDS.minWidthOverT * t) continue;
-      // Along e1's tangent, e2 runs the other way.
-      const lo1 = e1.s0, hi1 = e1.s1, lo2 = -e2.s1, hi2 = -e2.s0;
+      // Width direction bisects the two normals; the axis is perpendicular to it, so it bisects the two sides and
+      // the centre line between them is a straight line along it.
+      const dx = e1.m[0] - e2.m[0], dy = e1.m[1] - e2.m[1], dl = Math.hypot(dx, dy);
+      const w2: [number, number] = [dx / dl, dy / dl];
+      const tau: [number, number] = [-w2[1], w2[0]];
+      const g = e1.m[0] * w2[0] + e1.m[1] * w2[1];
+      const a = e1.m[0] * tau[0] + e1.m[1] * tau[1];
+      const width = (s: number) => (e1.c + e2.c - 2 * a * s) / g;
+      const cMid = (e1.c - e2.c) / (2 * g);
+      const [lo1, hi1] = extent(e1, tau), [lo2, hi2] = extent(e2, tau);
       const o0 = Math.max(lo1, lo2), o1 = Math.min(hi1, hi2);
       if (o1 - o0 < Math.max(THRESHOLDS.minLengthOverT * t * 0.5, tol * 10)) continue;
-      const endTol = Math.max(tol * 5, 0.3 * b);
+      const b0 = width(o0), b1 = width(o1);
+      if (!(Math.min(b0, b1) > tol) || Math.max(b0, b1) < THRESHOLDS.minWidthOverT * t) continue;
+      const endTol = Math.max(tol * 5, 0.3 * Math.max(b0, b1));
       const lowEnds = Math.abs(lo1 - o0) <= endTol && Math.abs(lo2 - o0) <= endTol;
       const highEnds = Math.abs(hi1 - o1) <= endTol && Math.abs(hi2 - o1) <= endTol;
       if (!lowEnds || !highEnds) continue;
-      const w2: [number, number] = e1.m;
-      const tau = e1.tau;
-      const cMid = e1.c - b / 2;
-      const ds = Math.min(0.25 * b, 0.25 * (o1 - o0));
-      // The strip must be material.
-      if (!inside(o0 + ds, cMid, w2, tau) || !inside(o1 - ds, cMid, w2, tau)) continue;
+      const at = (s: number, w: number): [number, number] => [w2[0] * w + tau[0] * s, w2[1] * w + tau[1] * s];
+      const inside = (s: number, w: number) => {
+        const q = at(s, w);
+        return bvh.inside(to3(frame, q[0], q[1]));
+      };
+      const ds = Math.min(0.25 * Math.min(b0, b1), 0.25 * (o1 - o0));
+      // The strip must be material near both ends: on its centre line, or (a window there) on a side rail.
+      const solidAt = (s: number) => [cMid, cMid + 0.4 * width(s), cMid - 0.4 * width(s)].find((w) => inside(s, w));
+      const wLow = solidAt(o0 + ds), wHigh = solidAt(o1 - ds);
+      if (wLow === undefined || wHigh === undefined) continue;
       const ends = [
-        { s: o0, dir: -1 },
-        { s: o1, dir: 1 },
-      ].map(({ s, dir }) => {
-        const ax: [number, number] = [tau[0] * dir, tau[1] * dir];
+        { s: o0, dir: -1, w: wLow },
+        { s: o1, dir: 1, w: wHigh },
+      ].map(({ s, dir, w }) => {
+        const bs = width(s);
         const start = s - dir * ds;
-        const o3 = to3(frame, w2[0] * cMid + tau[0] * start, w2[1] * cMid + tau[1] * start);
-        const d3 = norm(sub(to3(frame, ax[0], ax[1]), frame.origin));
+        const q = at(start, w);
+        const o3 = to3(frame, q[0], q[1]);
+        const d3 = norm(sub(to3(frame, tau[0] * dir, tau[1] * dir), frame.origin));
         const h = bvh.raycast(o3, d3, tol);
         const beyond = (h ? h.t : Infinity) - ds;
         // A root is where the strip is attached: material on both sides of it just past the end of its sides.
-        // That decides root and tip, not how soon the material behind the end runs out: an arm on a base
-        // thinner than tipRunout x its width has its root end running out that soon too.
-        const past = s + dir * Math.min(0.25 * t, 0.1 * b, 0.5) + dir * tol;
-        const dw = b / 2 + Math.min(0.25 * t, 0.1 * b, 0.5) + tol;
-        const root = inside(past, cMid + dw, w2, tau) && inside(past, cMid - dw, w2, tau);
-        const tip = !root && beyond <= THRESHOLDS.tipRunout * b + tol;
+        // That decides root and tip, not how soon the material behind the end runs out (an arm on a thin base
+        // has its root end running out that soon too).
+        const past = s + dir * Math.min(0.25 * t, 0.1 * bs, 0.5) + dir * tol;
+        const dw = bs / 2 + Math.min(0.25 * t, 0.1 * bs, 0.5) + tol;
+        const root = inside(past, cMid + dw) && inside(past, cMid - dw);
+        const tip = !root && beyond <= THRESHOLDS.tipRunout * bs + tol;
         return { s, dir, tip, root, beyond };
       });
       const tipEnd = ends.find((e) => e.tip);
       const rootEnd = ends.find((e) => e.root);
       if (!tipEnd || !rootEnd || tipEnd === rootEnd) continue;
-      const axis2: [number, number] = [tau[0] * tipEnd.dir, tau[1] * tipEnd.dir];
-      // Positions along axis2, root at its end of the sides, tip where the material runs out.
-      const sRoot = rootEnd.s * tipEnd.dir;
-      const sTip = tipEnd.s * tipEnd.dir + Math.max(0, tipEnd.beyond);
-      out.push({ frame, w2, axis2, cMid, b, sRoot, sTip });
+      const dir = tipEnd.dir;
+      const axis2: [number, number] = [tau[0] * dir, tau[1] * dir];
+      const bRoot = width(rootEnd.s), bSide = width(tipEnd.s);
+      // Parallel or narrowing toward the tip, to no less than a fifth of the root width.
+      if (bSide > bRoot * 1.02 + tol || bSide < THRESHOLDS.minTipWidthRatio * bRoot * (1 - 1e-6)) continue;
+      const sRoot = rootEnd.s * dir, sSide = tipEnd.s * dir;
+      const st: Strip = {
+        frame, w2, axis2, cMid, sRoot, sSide,
+        sTip: sSide + Math.max(0, tipEnd.beyond),
+        bRoot, db: (bSide - bRoot) / (sSide - sRoot),
+        window: null,
+      };
+      const win = freeOnThreeSides(ctx, st, t);
+      if (win === false) continue;
+      st.window = win;
+      out.push(st);
     }
   return out;
+}
+
+/**
+ * An arm is free on three sides: over its length nothing lies beside either long side and nothing beyond the
+ * tip, and its two side rails are material. A wall joined to its neighbours along its edges fails; so does a
+ * "strip" spanning the gap between two teeth of a comb (its centre is air out to the tip). A gap on the centre
+ * line closed at both ends is a through window, returned. Probes sit a small step off the arm's faces, never on
+ * a face or an edge.
+ */
+function freeOnThreeSides(ctx: Ctx, st: Strip, t: number): Strip["window"] | false {
+  const { bvh, tol } = ctx;
+  const p3 = (s: number, w: number) => to3(st.frame, st.w2[0] * w + st.axis2[0] * s, st.w2[1] * w + st.axis2[1] * s);
+  const inside = (s: number, w: number) => bvh.inside(p3(s, w));
+  const ax3 = norm(sub(p3(1, 0), p3(0, 0)));
+  const w3 = norm(sub(p3(0, 1), p3(0, 0)));
+  const n3 = st.frame.n;
+  const L = st.sSide - st.sRoot;
+  const d = Math.max(3 * tol, Math.min(0.1 * t, 0.05 * st.bRoot, 0.2));
+  /** Thickness across the mid-plane at (s, w): exits along +n and -n */
+  const across = (s: number, w: number) => {
+    const o = p3(s, w);
+    const up = bvh.raycast(o, n3, tol), dn = bvh.raycast(o, scale(n3, -1), tol);
+    return up && dn ? up.t + dn.t : Infinity;
+  };
+  // Gaps across the width at s: rays from just inside one side to the other. Returns the gaps (w ranges).
+  const gapsAcross = (s: number, half: number): [number, number][] | null => {
+    const out: [number, number][] = [];
+    let w = st.cMid - half + d;
+    const end = st.cMid + half - d;
+    for (let k = 0; k < 4 && w < end; k++) {
+      const h = bvh.raycast(p3(s, w), w3, 0);
+      if (!h) return null;
+      const a = w + h.t;
+      if (a >= end - tol) return out;
+      // From just past the boundary (in air) to the next material.
+      const h2 = bvh.raycast(p3(s, a + tol), w3, 0);
+      if (!h2) return null;
+      out.push([a, a + tol + h2.t]);
+      w = a + tol + h2.t + tol;
+    }
+    return null;
+  };
+  let windowAt: { s: number; gap: [number, number] } | null = null;
+  let solidAfter = false;
+  for (const f of [0.21, 0.37, 0.53, 0.67, 0.83, 0.94]) {
+    const s = st.sRoot + f * L;
+    if (s - st.sRoot < 0.5 * t) continue;
+    const half = widthAt(st, s) / 2;
+    // Nothing beside either side.
+    if (inside(s, st.cMid + half + d) || inside(s, st.cMid - half - d)) return false;
+    // The side rails are material, as thick as the arm: a wall joined to a neighbour along its edge is thicker
+    // there (the neighbour runs on across the arm's thickness direction).
+    if (!inside(s, st.cMid + half - d) || !inside(s, st.cMid - half + d)) return false;
+    const tr1 = across(s, st.cMid + half - d), tr2 = across(s, st.cMid - half + d);
+    if (!(Math.abs(tr1 - tr2) <= 0.2 * Math.min(tr1, tr2) + 2 * tol)) return false;
+    const gaps = gapsAcross(s, half);
+    if (gaps === null || gaps.length > 1) return false;
+    if (!gaps.length) {
+      const tc = across(s, st.cMid);
+      if (!(Math.abs(tc - tr1) <= 0.2 * Math.min(tc, tr1) + 2 * tol)) return false;
+      if (windowAt) solidAfter = true;
+    } else {
+      // A gap: allowed only as one window closed toward the tip and toward the root.
+      if (windowAt && solidAfter) return false;
+      if (!windowAt) windowAt = { s, gap: gaps[0] };
+    }
+  }
+  const halfTip = widthAt(st, st.sSide) / 2;
+  for (const w of [0, halfTip - d, -(halfTip - d)]) if (inside(st.sTip + d, st.cMid + w)) return false;
+  if (!windowAt) return null;
+  // The window must be closed at both ends along the centre line of the gap.
+  const wc = (windowAt.gap[0] + windowAt.gap[1]) / 2;
+  const o = p3(windowAt.s, wc);
+  const fwd = bvh.raycast(o, ax3, 0), back = bvh.raycast(o, scale(ax3, -1), 0);
+  if (!fwd || !back) return false;
+  const s0 = windowAt.s - back.t, s1 = windowAt.s + fwd.t;
+  if (!(s0 > st.sRoot + tol && s1 < st.sSide - tol)) return false;
+  return { s0, s1, width: windowAt.gap[1] - windowAt.gap[0], w0: windowAt.gap[0] - st.cMid, w1: windowAt.gap[1] - st.cMid };
+}
+
+/**
+ * Faces of a hook on one beam face: the faces reached from the beam face across shared edges whose vertices all
+ * lie over the arm (past `hookFrom` of its length, within its width) and on or above that face. Material that
+ * is not joined to the arm this way (the opposite wall, the other arm of a clip pair) is never part of a hook,
+ * and the hook's height is its own protrusion beyond the beam face.
+ */
+function hookFaces(ctx: Ctx, beamFace: number, over: (p: Vec3) => boolean, height: (p: Vec3) => number, tolH: number): { faces: number[]; verts: number[]; H: number } {
+  const { m, topo } = ctx;
+  const ok = new Map<number, boolean>();
+  const fits = (fi: number) => {
+    let r = ok.get(fi);
+    if (r === undefined) {
+      r = m.faces[fi].verts.length > 0 && m.faces[fi].verts.every((v) => {
+        const p = vertex(m, v);
+        return over(p) && height(p) >= -tolH;
+      });
+      ok.set(fi, r);
+    }
+    return r;
+  };
+  const seen = new Set<number>([beamFace]);
+  const queue: number[] = [];
+  for (const nb of topo.faceNeighbours.get(beamFace) ?? []) if (!seen.has(nb) && fits(nb)) {
+    seen.add(nb);
+    queue.push(nb);
+  }
+  for (let i = 0; i < queue.length; i++)
+    for (const nb of topo.faceNeighbours.get(queue[i]) ?? []) if (!seen.has(nb) && fits(nb)) {
+      seen.add(nb);
+      queue.push(nb);
+    }
+  ctx.budget.tick(queue.length + 1);
+  let H = 0;
+  const verts: number[] = [];
+  const vs = new Set<number>();
+  for (const fi of queue)
+    for (const v of m.faces[fi].verts) {
+      if (vs.has(v)) continue;
+      vs.add(v);
+      const h = height(vertex(m, v));
+      if (h > tolH) {
+        verts.push(v);
+        H = Math.max(H, h);
+      }
+    }
+  const faces = H > 0 ? queue.filter((fi) => m.faces[fi].verts.some((v) => height(vertex(m, v)) > tolH)) : [];
+  return { faces: faces.sort((x, y) => x - y), verts: verts.sort((x, y) => x - y), H };
 }
 
 /**
@@ -569,83 +788,78 @@ function nearby(ctx: Ctx, slabs: { n: Vec3; lo: number; hi: number }[]): { verts
 
 function measureCantilever(ctx: Ctx, st: Strip, pair: Pair, fa: PlaneFit, fb: PlaneFit): Omit<CantileverFeature, "id"> | null {
   const { m, bvh, fits, tol } = ctx;
-  const { frame, b } = st;
+  const { frame } = st;
   const n = frame.n;
   const dir3 = (v: [number, number]) => norm(sub(to3(frame, v[0], v[1]), frame.origin));
   const axis = dir3(st.axis2);
   const wdir = dir3(st.w2);
-  // 2D point (s along axis2, w along w2) -> 3D on the mid-plane
-  const at = (s: number, w: number): Vec3 => to3(frame, st.w2[0] * w + st.axis2[0] * s, st.w2[1] * w + st.axis2[1] * s);
-  const root3 = at(st.sRoot, st.cMid);
+  // 2D point (s along axis2, w along w2 from the centre line) -> 3D on the mid-plane
+  const at = (s: number, w: number): Vec3 => to3(frame, st.w2[0] * (st.cMid + w) + st.axis2[0] * s, st.w2[1] * (st.cMid + w) + st.axis2[1] * s);
+  const root3 = at(st.sRoot, 0);
   const Lb = st.sTip - st.sRoot;
+  const b = st.bRoot;
+  /** Width at distance s from the root */
+  const bAt = (s: number) => widthAt(st, st.sRoot + s);
   const t0 = pair.t;
-  // Length / width is held to the hooked limit here; a hook-less arm meets the finger limit below.
-  if (Lb < THRESHOLDS.minLengthOverT * t0 || Lb < THRESHOLDS.minLengthOverWidth * b) return null;
+  if (Lb < THRESHOLDS.minLengthOverT * t0 * (1 - 1e-6) || Lb < THRESHOLDS.minLengthOverWidth * b * (1 - 1e-6)) return null;
 
-  // Slab check part way along: thickness across the mid-plane must be about the pair's.
+  // Where to measure thickness across the arm at s: the centre line, or the middle of a side rail beside a window.
+  const win = st.window ? { s0: st.window.s0 - st.sRoot, s1: st.window.s1 - st.sRoot, width: st.window.width, w0: st.window.w0, w1: st.window.w1 } : null;
+  // Beside a window, the middle of the wider side rail.
+  const probeW = (s: number) => {
+    if (!win || s <= win.s0 - tol || s >= win.s1 + tol) return 0;
+    const half = bAt(s) / 2;
+    return win.w0 + half >= half - win.w1 ? (win.w0 - half) / 2 : (win.w1 + half) / 2;
+  };
   const thick = (s: number) => {
-    const p = at(st.sRoot + s, st.cMid);
+    const p = at(st.sRoot + s, probeW(s));
     const up = bvh.raycast(p, n, tol);
     const dn = bvh.raycast(p, scale(n, -1), tol);
     return up && dn ? up.t + dn.t : Infinity;
   };
   const mid = thick(0.3 * Lb);
   if (!(mid >= 0.4 * t0 && mid <= 1.6 * t0)) return null;
+  // This arm's own two broad faces (a mid-plane slice is shared by every arm in that plane, and the pair that
+  // led to it belongs to one of them): the faces the thickness rays leave through, part way along.
+  const ownFaces = (() => {
+    const p = at(st.sRoot + 0.3 * Lb, probeW(0.3 * Lb));
+    const up = bvh.raycast(p, n, tol), dn = bvh.raycast(p, scale(n, -1), tol);
+    if (!up || !dn) return null;
+    const fu = m.triFace[up.tri], fd = m.triFace[dn.tri];
+    const pu = fits[fu], pd = fits[fd];
+    if (pu.kind !== "plane" || pd.kind !== "plane") return null;
+    return [[fu, pu], [fd, pd]] as [number, PlaneFit][];
+  })();
+  if (!ownFaces) return null;
+  [fa, fb] = [ownFaces[0][1], ownFaces[1][1]];
 
   const local = (p: Vec3) => {
     const d = sub(p, root3);
     return { s: dot(d, axis), w: dot(d, wdir), h: dot(d, n) };
   };
   const tolW = Math.max(tol * 5, 0.02 * b);
+  const tolH = Math.max(tol * 5, 0.02 * t0);
 
-  // Hook: material standing proud of either beam face near the tip.
-  type HookSide = { sign: 1 | -1; H: number; crestS: number; startS: number; verts: number[]; face: PlaneFit };
+  // Hook: on either beam face, the material joined to that face over the arm and standing proud of it.
+  type HookSide = { H: number; crestS: number; startS: number; verts: number[]; faces: number[]; face: PlaneFit };
   const sides: HookSide[] = [];
-  // Only vertices in the arm's s and w range can count (the same tests follow on each).
-  const armVerts = nearby(ctx, [
-    { n: axis, lo: dot(root3, axis) + THRESHOLDS.hookFrom * Lb, hi: dot(root3, axis) + Lb + 2 * t0 },
-    { n: wdir, lo: dot(root3, wdir) - (b / 2 + tolW), hi: dot(root3, wdir) + b / 2 + tolW },
-  ]).verts;
-  for (const sign of [1, -1] as const) {
-    const face = dot(fa.normal, n) * sign > 0 ? fa : fb;
-    const tolH = Math.max(tol * 5, 0.02 * t0);
-    const verts: number[] = [];
-    let H = 0;
-    for (const v of armVerts) {
-      const p = vertex(m, v);
-      const l = local(p);
-      if (l.s < THRESHOLDS.hookFrom * Lb || l.s > Lb + 2 * t0 || Math.abs(l.w) > b / 2 + tolW) continue;
-      const h = dot(face.normal, p) - face.d;
-      if (h <= tolH) continue;
-      verts.push(v);
-      H = Math.max(H, h);
-    }
-    if (!verts.length) continue;
-    const crestTol = Math.max(tolH, 0.01 * H);
-    let crestS = Infinity, startS = Infinity, endS = -Infinity;
-    for (const v of verts) {
+  const over = (p: Vec3) => {
+    const l = local(p);
+    return l.s >= THRESHOLDS.hookFrom * Lb - tolW && l.s <= Lb + 2 * t0 && Math.abs(l.w) <= b / 2 + tolW;
+  };
+  for (const [fi, face] of ownFaces) {
+    const height = (p: Vec3) => dot(face.normal, p) - face.d;
+    const hk = hookFaces(ctx, fi, over, height, tolH);
+    if (!hk.faces.length) continue;
+    const crestTol = Math.max(tolH, 0.01 * hk.H);
+    let crestS = Infinity, startS = Infinity;
+    for (const v of hk.verts) {
       const p = vertex(m, v);
       const l = local(p);
       startS = Math.min(startS, l.s);
-      endS = Math.max(endS, l.s);
-      if (dot(face.normal, p) - face.d >= H - crestTol) crestS = Math.min(crestS, l.s);
+      if (height(p) >= hk.H - crestTol) crestS = Math.min(crestS, l.s);
     }
-    // A hook stands on the beam face: there is material just outside that face somewhere under the proud
-    // vertices. Material across a gap (a parallel rib, a wall beside the arm) is not a hook.
-    const eps = Math.max(2 * tolH, Math.min(0.25 * H, 0.25 * t0));
-    let attached = false;
-    for (let i = 0; i < 5 && !attached; i++)
-      for (const fw of [0, -0.25, 0.25]) {
-        const sq = startS + ((endS - startS) * (i + 0.5)) / 5;
-        const onMid = add(root3, add(scale(axis, sq), scale(wdir, fw * b)));
-        const p = madd(onMid, face.normal, dot(face.normal, sub(onMid, root3)) * -1 + (face.d - dot(face.normal, root3)) + eps);
-        if (bvh.inside(p)) {
-          attached = true;
-          break;
-        }
-      }
-    if (!attached) continue;
-    sides.push({ sign, H, crestS, startS, verts, face });
+    sides.push({ H: hk.H, crestS, startS, verts: hk.verts, faces: hk.faces, face });
   }
   const hookSide = sides.sort((x, y) => y.H - x.H)[0] ?? null;
   // With a hook, the beam is described in the frame of the face the hook stands on: on a tapered arm that face,
@@ -665,29 +879,13 @@ function measureCantilever(ctx: Ctx, st: Strip, pair: Pair, fa: PlaneFit, fb: Pl
   if (hookSide) {
     const hn = bendNormal;
     let lead: { a: number; area: number } | null = null, ret: { a: number; area: number } | null = null;
-    const tolH = Math.max(tol * 5, 0.02 * t0);
     let hookStartS = Infinity;
-    // Faces with every vertex in the arm's range and above the beam face: only faces near it can qualify.
-    const hookFaces = nearby(ctx, [
-      { n: axis, lo: dot(root3, axis) + THRESHOLDS.hookFrom * Lb - tolW, hi: dot(root3, axis) + Lb + 2 * t0 },
-      { n: wdir, lo: dot(root3, wdir) - (b / 2 + tolW), hi: dot(root3, wdir) + b / 2 + tolW },
-      { n: hookSide.face.normal, lo: hookSide.face.d - tolH, hi: Infinity },
-    ]).faces;
-    hookFaces.forEach((fi) => {
+    for (const fi of hookSide.faces) {
       const f = m.faces[fi];
       const fit = fits[fi];
-      if (fit.kind !== "plane") return;
-      let proud = false;
-      for (const v of f.verts) {
-        const p = vertex(m, v);
-        const l = local(p);
-        const h = dot(hookSide.face.normal, p) - hookSide.face.d;
-        if (l.s < THRESHOLDS.hookFrom * Lb - tolW || l.s > Lb + 2 * t0 || Math.abs(l.w) > b / 2 + tolW || h < -tolH) return;
-        if (h > tolH) proud = true;
-      }
-      if (!proud) return;
       // The hook starts where its faces leave the beam face, including vertices at beam level.
       for (const v of f.verts) hookStartS = Math.min(hookStartS, along(vertex(m, v)));
+      if (fit.kind !== "plane") continue;
       const na = dot(fit.normal, beamAxis), nn = dot(fit.normal, hn);
       if (na > 0.05 && nn > 0.05) {
         const a = (Math.atan2(na, nn) * 180) / Math.PI;
@@ -696,57 +894,82 @@ function measureCantilever(ctx: Ctx, st: Strip, pair: Pair, fa: PlaneFit, fb: Pl
         const a = (Math.atan2(-na, nn) * 180) / Math.PI;
         if (!ret || f.area > ret.area) ret = { a, area: f.area };
       }
-    });
+    }
     const leadA = lead as { a: number } | null, retA = ret as { a: number } | null;
     if (hookStartS < hookSide.startS) hookSide.startS = hookStartS;
     hook = { height: r4(hookSide.H), leadAngleDeg: leadA ? round(leadA.a, 2) : null, returnAngleDeg: retA ? round(retA.a, 2) : null };
   }
 
-  // Root fillet: a concave partial cylinder along the width, at the root, beside the beam faces.
+  // Thickness along the beam, past the root and short of the hook, fitted with a line (9 stations).
+  const sA0 = 0.05 * Lb + tol;
+  const sB = (hookSide ? Math.min(hookSide.startS, L) : Lb) - 0.05 * Lb;
+  const measure = (sA: number) => {
+    const out: [number, number][] = [];
+    const K = 9;
+    for (let k = 0; k < K; k++) {
+      const s = sB > sA ? sA + ((sB - sA) * k) / (K - 1) : Math.max(sA, 0.5 * Lb);
+      const tt = thick(s);
+      if (Number.isFinite(tt)) out.push([s, tt]);
+      if (!(sB > sA)) break;
+    }
+    return out;
+  };
+  const fitLine = (pts: [number, number][]) => {
+    const ms = pts.reduce((a, x) => a + x[0], 0) / pts.length;
+    const mt = pts.reduce((a, x) => a + x[1], 0) / pts.length;
+    const sxx = pts.reduce((a, x) => a + (x[0] - ms) ** 2, 0);
+    const slope = sxx > 1e-12 ? pts.reduce((a, x) => a + (x[0] - ms) * (x[1] - mt), 0) / sxx : 0;
+    return (s: number) => mt + slope * (s - ms);
+  };
+  let stations = measure(sA0);
+  if (!stations.length) return null;
+  let tAt = fitLine(stations);
+
+  // Root fillet: a concave partial cylinder along the width at the root, lying within its radius outside one of
+  // the two beam faces (each face on its own, so a thickness taper does not hide it).
   let rootRadius: number | null = null;
   let rMax = -Infinity;
   for (const fi of ctx.fillets) rMax = Math.max(rMax, (fits[fi] as CylinderFit).radius);
+  const tRoot0 = Math.max(t0, tAt(0));
   const rootFaces = !ctx.fillets.length
     ? []
     : nearby(ctx, [
         { n: axis, lo: dot(root3, axis) - tol * 5, hi: dot(root3, axis) + rMax + tol * 5 },
         { n: wdir, lo: dot(root3, wdir) - (b / 2 + tolW), hi: dot(root3, wdir) + b / 2 + tolW },
-        { n, lo: dot(root3, n) - (t0 / 2 + rMax + tolW), hi: dot(root3, n) + t0 / 2 + rMax + tolW },
+        { n, lo: dot(root3, n) - (tRoot0 + rMax + tolW), hi: dot(root3, n) + tRoot0 + rMax + tolW },
       ]).faces;
-  rootFaces.forEach((fi) => {
+  for (const fi of rootFaces) {
     const fit = fits[fi];
-    if (fit.kind !== "cylinder" || !fit.concave || fit.coverage > 0.5) return;
-    if (Math.abs(dot(fit.axis, wdir)) < 0.98) return;
+    if (fit.kind !== "cylinder" || !fit.concave || fit.coverage > 0.5) continue;
+    if (Math.abs(dot(fit.axis, wdir)) < 0.98) continue;
     const r = fit.radius;
-    const ok = m.faces[fi].verts.every((v) => {
-      const l = local(vertex(m, v));
-      return l.s >= -tol * 5 && l.s <= r + tol * 5 && Math.abs(l.w) <= b / 2 + tolW && Math.abs(l.h) >= t0 / 2 - tolW && Math.abs(l.h) <= t0 / 2 + r + tolW;
-    });
-    if (ok && (rootRadius == null || r < rootRadius)) rootRadius = r;
-  });
-
-  // Thickness along the beam, hook excluded, fitted with a line.
-  const sA = Math.max(rootRadius ?? 0, 0.05 * Lb) + tol;
-  const sB = (hookSide ? Math.min(hookSide.startS, L) : Lb) - 0.05 * Lb;
-  const stations: [number, number][] = [];
-  const K = 7;
-  for (let k = 0; k < K; k++) {
-    const s = sB > sA ? sA + ((sB - sA) * k) / (K - 1) : Math.max(sA, 0.5 * Lb);
-    const tt = thick(s);
-    if (Number.isFinite(tt)) stations.push([s, tt]);
-    if (!(sB > sA)) break;
+    // The root line is square to the arm's axis on its mid-plane. A face tilted from the axis by a thickness taper
+    // meets the root that much sooner or later at its own distance from the mid-plane, so the window along the axis
+    // widens by that offset (geometry, nothing tuned; zero for a face parallel to the axis).
+    const outside = (face: PlaneFit) => {
+      const a = Math.min(0.9, Math.abs(dot(axis, face.normal)));
+      const slack = tol * 5 + (tRoot0 / 2 + r) * (a / Math.sqrt(1 - a * a));
+      return m.faces[fi].verts.every((v) => {
+        const p = vertex(m, v);
+        const l = local(p);
+        const d = dot(face.normal, p) - face.d;
+        return l.s >= -slack && l.s <= r + slack && Math.abs(l.w) <= b / 2 + tolW && d >= -tolW && d <= r + tolW;
+      });
+    };
+    if ((outside(fa) || outside(fb)) && (rootRadius == null || r < rootRadius)) rootRadius = r;
   }
-  if (!stations.length) return null;
-  const ms = stations.reduce((a, x) => a + x[0], 0) / stations.length;
-  const mt = stations.reduce((a, x) => a + x[1], 0) / stations.length;
-  const sxx = stations.reduce((a, x) => a + (x[0] - ms) ** 2, 0);
-  const slope = sxx > 1e-12 ? stations.reduce((a, x) => a + (x[0] - ms) * (x[1] - mt), 0) / sxx : 0;
-  const tAt = (s: number) => mt + slope * (s - ms);
+  if (rootRadius != null) {
+    // Measure past the fillet too.
+    const again = measure(Math.max(sA0, rootRadius + tol));
+    if (again.length) {
+      stations = again;
+      tAt = fitLine(stations);
+    }
+  }
 
-  // In-wall: the wall the arm is cut from lies close across the gap on both sides. The material
-  // found there must be that wall, a sheet in the arm's own plane (both of its faces along n within
-  // about a thickness of the arm's mid-plane); a perpendicular wall nearby, such as the side of a
-  // box the arm stands in, is not.
+  // In-wall: the wall the arm is cut from lies close across the gap on both sides: a sheet in the arm's own plane
+  // (both of its faces along n within about a thickness of the arm's mid-plane). A perpendicular wall nearby, such
+  // as the side of a box the arm stands in, is not.
   const sMid = 0.5 * L;
   const sheetAcross = (o: Vec3, d: Vec3) => {
     const h = bvh.raycast(o, d, 0);
@@ -757,12 +980,32 @@ function measureCantilever(ctx: Ctx, st: Strip, pair: Pair, fa: PlaneFit, fb: Pl
     const dn = bvh.raycast(q, scale(n, -1), 0, reach);
     return !!up && !!dn;
   };
-  const across = (sign: 1 | -1) => sheetAcross(madd(add(root3, scale(beamAxis, sMid)), wdir, sign * (b / 2 + tol * 2)), scale(wdir, sign));
-  const inWall = across(1) && across(-1);
-  // A U-slot also closes round the tip: the same wall lies across the gap beyond the free end. Sides alone are
-  // no evidence of a spring (two ribs in line, a rib between bosses have coplanar material beside them too).
-  const slotted = inWall && sheetAcross(madd(root3, axis, Lb + tol * 2), axis);
-  if (!hook && !slotted && L < THRESHOLDS.plainFingerLengthOverWidth * b) return null;
+  const across = (sign: 1 | -1) => sheetAcross(madd(at(st.sRoot + sMid, 0), wdir, sign * (bAt(sMid) / 2 + tol * 2)), scale(wdir, sign));
+  // A U-slot closes round the tip as well: the same wall lies across the gap beyond the free end. Sides alone are
+  // not enough (pins or teeth in a row have coplanar material beside them too).
+  const inWall = across(1) && across(-1) && sheetAcross(at(st.sTip + tol * 2, 0), axis);
+
+  const tRoot = tAt(0);
+  // The definitions are applied to the values as reported (4 decimals), so a part made exactly to a limit reads the
+  // same in every pose.
+  const Lr = r4(L), br = r4(b), tr = r4(tRoot);
+  // Thickness of the wall the arm stands on, along the arm's axis behind the root (for the sink-mark rule). Null for
+  // a tab cut in a wall, and where the material behind the root runs on for more than 20 arm thicknesses (a block).
+  let baseThickness: number | null = null;
+  if (!inWall) {
+    const back = scale(beamAxis, -1);
+    const h = bvh.raycast(madd(root3, back, tol * 2), back, 0, 20 * tRoot);
+    if (h) baseThickness = h.t + tol * 2;
+  }
+  // A hook-less plate no longer than half its width is a rib (DEFINITIONS): not reported here.
+  if (!hook && Lr <= DEFINITIONS.ribMaxLengthOverWidth * br) return null;
+  const form: CantileverFeature["form"] = hook ? "snap-arm" : Lr >= DEFINITIONS.fingerMinLengthOverWidth * br && Lr >= DEFINITIONS.fingerMinLengthOverT * tr ? "spring-finger" : "plate";
+  const doubts: string[] = [];
+  if (hook) {
+    if (Lr < DEFINITIONS.clearMinLengthOverT * tr) doubts.push(`short against its thickness (L/t ${round(Lr / tr, 2)}, under ${DEFINITIONS.clearMinLengthOverT})`);
+    if (Lr < DEFINITIONS.clearMinLengthOverWidth * br) doubts.push(`a wide short plate (L/b ${round(Lr / br, 2)}, under ${DEFINITIONS.clearMinLengthOverWidth})`);
+    if (hook.leadAngleDeg == null || hook.leadAngleDeg > DEFINITIONS.rampMaxDeg) doubts.push("no lead-in ramp: the hook is a square lip, which may be a stop or a shelf rather than a catch");
+  } else doubts.push("no hook: nothing shows that it deflects to assemble");
 
   // Faces of the arm: everything inside its envelope.
   const hookH = hookSide?.H ?? 0;
@@ -781,16 +1024,26 @@ function measureCantilever(ctx: Ctx, st: Strip, pair: Pair, fa: PlaneFit, fb: Pl
       const p = vertex(m, v);
       const l = { s: along(p), w: dot(sub(p, root3), wdir) };
       const hs = dot(sub(p, root3), bendNormal);
-      return l.s >= -tol * 5 && l.s <= Lb + 2 * t0 && Math.abs(l.w) <= b / 2 + tolW + (l.s < rr + tol ? rr : 0) && hs <= tHalf + hookH + rr + tolW && hs >= -(tHalf + rr + tolW);
+      return l.s >= -tol * 5 && l.s <= Lb + 2 * t0 && Math.abs(l.w) <= bAt(Math.max(0, l.s)) / 2 + tolW + (l.s < rr + tol ? rr : 0) && hs <= tHalf + hookH + rr + tolW && hs >= -(tHalf + rr + tolW);
     });
     if (inside) faceIds.push(f.faceId);
   }
+
+  // Profile: 9 stations from the root to the load point; measured thickness where it was measured, else the fit.
+  const sMeasA = stations[0][0], sMeasB = stations[stations.length - 1][0];
+  const profile: NonNullable<CantileverFeature["profile"]> = [];
+  for (let k = 0; k <= 8; k++) {
+    const s = (L * k) / 8;
+    const tm = s >= sMeasA - tol && s <= sMeasB + tol ? thick(s) : NaN;
+    profile.push({ s: r4(s), thickness: r4(Number.isFinite(tm) && Math.abs(tm - tAt(s)) <= 0.1 * tAt(s) ? tm : tAt(s)), width: r4(bAt(s)) });
+  }
+  const narrowing = st.db < -1e-9 && bAt(L) < b * 0.995;
 
   return {
     type: "cantilever",
     length: r4(L),
     width: r4(b),
-    thicknessRoot: r4(tAt(0)),
+    thicknessRoot: r4(tRoot),
     thicknessTip: r4(tAt(L)),
     rootCenter: roundVec(root3),
     tipCenter: roundVec(madd(root3, beamAxis, L)),
@@ -800,6 +1053,12 @@ function measureCantilever(ctx: Ctx, st: Strip, pair: Pair, fa: PlaneFit, fb: Pl
     rootRadius: rootRadius == null ? null : r4(rootRadius),
     hook,
     faceIds,
+    ...(narrowing ? { widthTip: r4(bAt(L)) } : {}),
+    window: win ? { start: r4(win.s0), length: r4(win.s1 - win.s0), width: r4(win.width) } : null,
+    profile,
+    form,
+    baseThickness: baseThickness == null ? null : r4(baseThickness),
+    certainty: doubts.length ? "doubtful" : "clear",
+    doubts,
   };
 }
-

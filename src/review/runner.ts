@@ -131,7 +131,7 @@ export function cappedPart(pf: PartFeatures | null): unknown {
     if (n) omitted[type] = n;
     return kept;
   });
-  const { features: _all, draft, undercuts, overhangs, ...rest } = pf;
+  const { features: _all, draft, undercuts, overhangs, notes, limits, ...rest } = pf;
   const out: Record<string, unknown> = { ...rest, features };
   if (draft) {
     const c = capped(draft.faces, (f) => f.draftDeg);
@@ -149,6 +149,9 @@ export function cappedPart(pf: PartFeatures | null): unknown {
     if (c.omitted) omitted["overhang faces"] = c.omitted;
   }
   if (Object.keys(omitted).length) out.leftOut = omitted;
+  // Last, so a reader ends on them: what the mesh gate changed, and what the recogniser did not look for.
+  if (notes?.length) out.notes = notes;
+  if (limits?.length) out.notLookedFor = limits;
   return out;
 }
 

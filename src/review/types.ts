@@ -11,6 +11,8 @@ export interface ReviewMesh {
   /** start and count are in index entries (3 per triangle), as the kernel produces them */
   faceGroups: { start: number; count: number; faceId: number }[];
   faceKinds?: Record<number, FaceKind>; // absent for STL: infer by fitting
+  /** Repairs made to the mesh before it was segmented (winding made consistent, inside-out turned), in words */
+  notes?: string[];
 }
 
 export interface HoleFeature { type: "hole"; id: string; diameter: number; depth: number; through: boolean; axis: Vec3; center: Vec3; faceIds: number[] }
@@ -31,6 +33,26 @@ export interface CantileverFeature {
   rootRadius: number | null;  // fillet at the root, null if sharp
   hook: { height: number; leadAngleDeg: number | null; returnAngleDeg: number | null } | null;
   faceIds: number[];
+  /** Width at the load point when the arm narrows toward its tip (width is then the root width) */
+  widthTip?: number;
+  /** A through window in the arm: start from the root along the axis, its length and its width */
+  window?: { start: number; length: number; width: number } | null;
+  /**
+   * Thickness and width at stations from the root (s = 0) to the load point (s = length), at least 9. Between
+   * stations both vary linearly. The thickness at a station is measured where the arm can be measured (past the
+   * root fillet, short of the hook) and is the straight-line fit of those measurements elsewhere.
+   */
+  profile?: { s: number; thickness: number; width: number }[];
+  /**
+   * What the arm is (see DEFINITIONS in recognize.ts): a snap arm has a hook; a hook-less arm is a spring finger
+   * when it is long and slender, else a plate standing on a wall that could be a rib or a spring.
+   */
+  form?: "snap-arm" | "spring-finger" | "plate";
+  /** Thickness of the wall the arm stands on, measured along the axis behind the root; null in a wall or on a block */
+  baseThickness?: number | null;
+  /** "clear" or "doubtful", with the reasons for doubt (hooked arms; hook-less arms are always doubtful as snaps) */
+  certainty?: "clear" | "doubtful";
+  doubts?: string[];
 }
 export interface ThinWallFeature { type: "thin-wall"; id: string; thickness: number; area: number; center: Vec3; normal: Vec3; faceIds: number[] }
 /** A pin or post with a coaxial hole in it (a screw boss). The shaft and hole are also reported on their own. */
@@ -125,6 +147,10 @@ export interface PartFeatures {
   undercuts?: UndercutAnalysis;
   /** Present when the recognizer was given (or defaulted) a print build direction */
   overhangs?: OverhangAnalysis;
+  /** Repairs made to the mesh before the analysis (winding made consistent, inside-out turned), in words */
+  notes?: string[];
+  /** What the recognizer does not look for: designs that may be present but are never reported */
+  limits?: string[];
 }
 
 export interface Finding {
