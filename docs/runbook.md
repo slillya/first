@@ -106,6 +106,19 @@ npm run ingest -- --time-limit 60
 
 Reads `manifest.jsonl` and writes `dezeigner.sqlite` in the data folder. Items already in the ledger (same content hash, handler and handler version) are skipped, so rerunning is cheap. A failed item is recorded and the run goes on; it is tried again until it has failed 3 times, then only with `--retry-errors`. `--time-limit S` is the seconds allowed for one model file (default 30); an item that timed out is retried with `--retry-errors` or a larger limit. Other flags: `--source <id>`, `--limit N`, `--force`, `--max-model-mb N`, `--max-triangles N`.
 
+Default limits for one model file (`pipeline/ingest/types.ts`): 50 MB, 200,000 triangles, 30 seconds. A model over the size or triangle limit is recorded with a reason and not analysed. A model that exceeds its time budget is recorded as a time-out whose message names the stage the analysis stopped in and how long it had run; it is not retried unless you pass `--retry-errors` or a larger `--time-limit`. For a model that was analysed, the ledger detail reads "N triangles, analysed in S s", and the `models` table keeps the triangle count.
+
+Time and memory of the whole analysis of one model, measured on the Linux build machine on 2026-12-15 while it was loaded (load average about 11); not measured on a Mac:
+
+| triangles | many separate bodies | unwelded soup | one body, many features |
+|---|---|---|---|
+| 20,000 | 0.9 s / 149 MB | 0.6 s / 143 MB | 51,000: 1.3 s / 158 MB |
+| 100,000 | 2.4 s / 315 MB | 2.5 s / 363 MB | 109,000: 1.9 s / 226 MB |
+| 200,000 | 4.2 s / 548 MB | 5.2 s / 661 MB | not measured |
+| 500,000 | 12.4 s / 1213 MB | 19.5 s / 1296 MB | not measured |
+
+The 200,000 limit is the largest size whose worst family finished within a third of the time limit on that machine. The recognizer also stops itself 5 s before the time limit.
+
 Expect a summary line per handler with ok, skipped, already done and failed counts. Time on a large collection: not measured. If it exits with "data folder does not exist", the drive is not mounted or `DEZEIGNER_DATA` is not set in this terminal.
 
 ## 7. Embed
@@ -136,7 +149,16 @@ npm run bench                  # the deterministic solvers against the published
 npm run scoreboard             # how far each part has been checked
 ```
 
-Both need no network, database or drive. Each exits 1 if a built board is red. They ran on the Linux machine; they are expected to behave the same on a Mac.
+Neither needs network, database or drive. `bench` exits 1 if a benchmark problem fails. `scoreboard` ends with one verdict and an exit code: GREEN (0: every built board passes and every check ran), RED (1: a built board fails) or INCOMPLETE (3: no board fails but a check could not run; for example the closed-form re-derivation needs `python3`, and without it the verdict is INCOMPLETE, not GREEN).
+
+On every run the scoreboard re-runs the whole mutation test and requires `benchmark/reference/mutation.json` to be byte-equal to the fresh result. On the Linux build machine the scoreboard took 17 s in total and the mutation check alone 13 s (one run each, machine loaded); on a Mac: not measured.
+
+```bash
+npx tsx benchmark/mutation.ts --check     # does the committed evidence equal a fresh run?
+npm run mutation                          # regenerate benchmark/reference/mutation.json
+```
+
+If the message is "mutation evidence does not equal a fresh run of the mutants", the committed file is not what the mutants give now: it was edited by hand, or something it depends on changed. Run `npm run mutation`, look at `git diff benchmark/reference/mutation.json`, and commit the file if the change is what you expect. Any change to any file under `src/eng` (and to the benchmark files and problems the run reads) makes the evidence stale on purpose, because grades of V2 rest on it. Both ran on the Linux machine only.
 
 ## 10. The exam
 
@@ -154,20 +176,31 @@ Results go to `benchmark/results/` (git-ignored); the final table shows both mod
 
 When a usage limit is reached the run stops cleanly with exit code 2 and says to rerun with `--resume`. Wait for the limit to reset, then add `--resume` to the same command; finished problems are skipped. Time and number of requests per run: not measured.
 
-Before the first problem it runs `claude --help` and `--version` and stops, naming any flag it needs that is missing. On the Linux machine, doctor found Claude Code 2.1.347 whose `--help` does not list `--max-turns`, so this preflight would stop there; update Claude Code or see the note under "Not yet proven".
+Before the first problem it runs `claude --help` and `--version` and stops, naming the flag, if a flag it needs is missing. The flags it must find are `--print`, `--output-format`, `--json-schema`, `--mcp-config`, `--strict-mcp-config` and `--disallowedTools` (plus `--allowedTools` with tools, `--model` when given). `--max-turns` is optional: Claude Code 2.1.347 (the version here) does not list it, so the run has no turn cap and the per-problem `--timeout` (default 900 s for this client) is the bound. `npm run doctor` fails only on the required flags. Nothing has been sent to a model.
 
-With a local model (Ollama, LM Studio or llama.cpp):
+There are two sets, reported separately and never pooled: `--set frozen` (55 problems, the default) and `--set heldout` (45 problems from courses the calculations were not built from, frozen in `benchmark/exam/frozen-heldout.json`). The held-out set measures problems the tools were not built for; the frozen set includes problems many of the tools were written for. The four runs:
 
 ```bash
-npm run bench:agent -- --client openai --base-url http://localhost:11434/v1 --model <name>
-npm run bench:agent -- --client openai --base-url http://localhost:11434/v1 --model <name> --no-tools
+npm run bench:agent -- --client claude-code --set frozen
+npm run bench:agent -- --client claude-code --set frozen --no-tools
+npm run bench:agent -- --client claude-code --set heldout
+npm run bench:agent -- --client claude-code --set heldout --no-tools
+```
+
+`--limit N` takes a whole number of at least 1 (`--limit 0` is rejected with a message). How a reply is read: the model is told to end with a line `FINAL ANSWER` followed by one JSON object, and the grader takes the first balanced object after the last such line (details in `benchmark/exam/README.md`, "Reading the reply"; with Claude Code the answer comes through a schema instead).
+
+With a local model (Ollama, LM Studio or llama.cpp), once per set and mode as above:
+
+```bash
+npm run bench:agent -- --client openai --base-url http://localhost:11434/v1 --model <name> --set frozen
+npm run bench:agent -- --client openai --base-url http://localhost:11434/v1 --model <name> --set frozen --no-tools
 ```
 
 The model must support tool calls. If the machine's memory is small, doctor says which sizes should fit (a rule of thumb only).
 
 ## 11. Using the tools inside Claude Code
 
-`.mcp.json` declares a server named `dezeigner`, started with `npx tsx server/mcp/server.ts`. Its data folder comes from `DEZEIGNER_DATA`, and the file sets it to `./data`. To use the drive, either start Claude Code from a terminal where `DEZEIGNER_DATA` is exported and change the `env` line in `.mcp.json` to match, or edit that line to the full path (do not commit that edit).
+`.mcp.json` declares a server named `dezeigner`, started with `npx tsx server/mcp/server.ts`. The file passes `${DEZEIGNER_DATA:-./data}`, so start Claude Code from a terminal where `DEZEIGNER_DATA` is exported (step 1) and the server uses that folder. If the client does not expand that text, the server does not use it as a folder name: it falls back to `./data` and writes `[dezeigner] DEZEIGNER_DATA is the unexpanded text "..."; using ./data instead` to its error output; the knowledge tools also report `dataFolder` and a `dataFolderWarning`. In that case edit the `env` line to the full path (do not commit that edit).
 
 ```bash
 cd /path/to/repository
@@ -175,6 +208,8 @@ claude
 ```
 
 Approve the project server when asked, and check with `/mcp` that `dezeigner` is connected. If it is not, run `npx tsx server/mcp/server.ts` by hand: it should wait silently on standard input; any error is printed to the terminal. No Mac session has been run.
+
+Limits of `part_review`: the file must be a .step, .stp or .stl inside the working folder or the data folder, at most 20 MB. An STL is reviewed on its triangle mesh (no solid is built) up to 200,000 triangles; the tool's description states a face limit of 20,000 for a STEP file. Each review has a time limit, 60 s by default. Change them with the environment variables `DEZEIGNER_REVIEW_MAX_TRIANGLES` and `DEZEIGNER_REVIEW_TIMEOUT_SECONDS`, set where the server starts. `calc_describe` lists each argument's allowed range and, where results differ, each result's grade.
 
 ## 12. Back up the private `owner/` folder
 
@@ -195,8 +230,11 @@ Run only on the Linux build machine, or not at all:
 - The inbox step beyond unit tests.
 - Ingest and embed on real collected data, and their running times. The embed command has only been run against a stand-in server.
 - A real bundle: timings in the plan come from a synthetic one.
-- The exam with any client. All three clients are tested against stubs. The Claude Code flags come from documentation. The shape of its JSON result is assumed. The JSON output lists no tool calls, so tool use is not recorded for that client. Doctor on the Linux machine found that Claude Code 2.1.347's `--help` does not list `--max-turns`, so the preflight would refuse to start there (not yet known whether the flag still works).
+- The exam with any client: no model has sat either set (frozen or held-out), with or without tools. All three clients are tested against stubs. The Claude Code flags are checked against its help text only. The shape of its JSON result is assumed. The JSON output lists no tool calls, so tool use is not recorded for that client. Claude Code 2.1.347 does not list `--max-turns`, so a run there has no turn cap (the timeout bounds it); whether the flag still works is not known.
+- The held-out set exists to measure problems the tools were not built for. Until a model has sat it, there is no figure for that; the difference between tools and no tools on the frozen set is an upper bound on a favourable set, not an estimate for unseen problems.
 - The exam with a local model, and any figure for how a model scores.
+- The scoreboard and the mutation check on a Mac (here: 17 s and 13 s on a loaded Linux machine); the closed-form re-derivation needs `python3`.
+- The ingest time and memory table, and the 200,000-triangle limit, are from one loaded Linux machine; the STEP face limit of 20,000 is stated in the tool's description and was not checked here.
 - `.mcp.json` inside Claude Code on a Mac.
 - Backing up `owner/`: the command above is plain `rsync`, not tested here.
 - Doctor itself: tested with faked machines and on Linux only.
