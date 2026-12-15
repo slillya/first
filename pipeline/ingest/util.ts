@@ -23,6 +23,20 @@ export function parseJsonBody(body: Buffer): unknown {
   }
 }
 
+/** Folder (under the data root) where the open-hardware connector puts its clones. Written to match that connector. */
+export const CLONE_DIR = "raw/open-hardware/clones";
+
+/** An address worth storing: http or https only (a javascript: or file: address is dropped). */
+export function httpUrl(u: unknown): string | null {
+  if (typeof u !== "string") return null;
+  try {
+    const p = new URL(u.trim()).protocol;
+    return p === "http:" || p === "https:" ? u.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
 export const pathExt = (p: string): string => path.extname(p).toLowerCase().replace(/^\./, "");
 
 /** Sum counts into the first argument. */
@@ -77,7 +91,8 @@ export async function putDocument(
   chunks: ChunkInput[],
 ): Promise<Counts> {
   const sourceId = await ctx.ensureSource(entry.source);
-  await ctx.kb.addDocument({ id: doc.id, title: doc.title, uri: doc.uri ?? entry.url, sourceId, license: doc.license ?? entry.license, sha256: entry.sha256 }, chunks);
+  await ctx.kb.addDocument({ id: doc.id, title: doc.title, uri: httpUrl(doc.uri ?? entry.url), sourceId, license: doc.license ?? entry.license, sha256: entry.sha256 }, chunks);
+  ctx.track("documents", doc.id);
   return { documents: 1, chunks: chunks.length };
 }
 
@@ -93,7 +108,8 @@ export async function putMarkdown(
   await mkdir(dir, { recursive: true });
   await writeFile(file, markdown);
   const sourceId = await ctx.ensureSource(entry.source);
-  const r = await ingestDocument(ctx.kb, { file, title: doc.title, license: doc.license ?? entry.license, id: doc.id, sourceId, uri: doc.uri ?? entry.url, extractRules: ctx.extractRules });
+  const r = await ingestDocument(ctx.kb, { file, title: doc.title, license: doc.license ?? entry.license, id: doc.id, sourceId, uri: httpUrl(doc.uri ?? entry.url), extractRules: ctx.extractRules });
+  ctx.track("documents", doc.id);
   return { documents: 1, chunks: r.chunks, candidates: r.candidates };
 }
 

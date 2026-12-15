@@ -6,19 +6,24 @@
 // Every failure is caught into models.error and the run goes on. Guards: a size limit and a
 // triangle limit (recorded as a reason, nothing is analysed). The STEP kernel starts once, lazily,
 // and if it will not start the reason is recorded for each STEP model and STL still works.
-import { createRequire } from "node:module";
 import path from "node:path";
-import { recognize } from "../../../src/review/recognize";
-import { parseSTL, segmentMesh } from "../../../src/review/mesh/segment";
-import type { Feature, PartFeatures, ReviewMesh } from "../../../src/review/types";
+import type { Feature, PartFeatures } from "../../../src/review/types";
 import type { ManifestEntry } from "../../collect/types";
+import { type AnalysisEngine, InProcessEngine } from "../engine";
+import { stlTriangleCount } from "../analysis";
 import type { Counts, HandlerResult, IngestContext, IngestHandler } from "../types";
-import { pathExt } from "../util";
+import { httpUrl, pathExt } from "../util";
+
+export { stlTriangleCount };
+export type { StepLoader } from "../analysis";
+
+/** Version of the model analysis. Bump it when the metrics change: models are then analysed again. */
+export const MODEL_VERSION = 2;
+
+/** Only licenses that allow the file to be used at all: no unknown, undeclared or all-rights-reserved model is analysed. */
+export const MODEL_LICENSE_CLASSES = ["public-domain", "open", "open-noncommercial"] as const;
 
 export type Metrics = Record<string, number | boolean | null>;
-
-/** Reads a STEP file into recognizer input. Injected in tests, defaulting to the OpenCascade kernel. */
-export type StepLoader = (data: ArrayBuffer) => Promise<ReviewMesh>;
 
 const STL_EXT = new Set(["stl"]);
 const STEP_EXT = new Set(["step", "stp"]);
@@ -36,7 +41,7 @@ function flatten(o: Record<string, unknown>, prefix = "", out: Metrics = {}): Me
     if (k === "id" || k === "type" || k === "faceIds") continue;
     const key = prefix ? prefix + k[0].toUpperCase() + k.slice(1) : k;
     if (fin(v)) out[key] = round(v);
-    else if (typeof v === "boolean") out[key] = v ? 1 : 0;
+    else if (typeof v === "boolean") out[key] = v;
     else if (v && typeof v === "object" && !Array.isArray(v) && !prefix) flatten(v as Record<string, unknown>, key, out);
   }
   return out;
@@ -113,30 +118,6 @@ export function partMetrics(r: PartFeatures, triangles: number): Metrics {
   return m;
 }
 
-/** Triangles in STL bytes without parsing them: from the header when binary, else by counting facets. */
-export function stlTriangleCount(bytes: Uint8Array): number {
-  if (bytes.byteLength >= 84) {
-    const n = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(80, true);
-    if (84 + n * 50 === bytes.byteLength) return n;
-  }
-  const text = new TextDecoder().decode(bytes);
-  return (text.match(/\bendfacet\b/g) ?? []).length;
-}
-
-/** Default STEP loader: starts the OpenCascade kernel once, then reads the file into a tessellated mesh with exact face kinds. */
-export async function openCascadeStepLoader(): Promise<StepLoader> {
-  const require = createRequire(import.meta.url);
-  const [{ setOC }, oc, importer, brep] = await Promise.all([
-    import("replicad"),
-    import("replicad-opencascadejs"),
-    import("../../../src/kernel/importer"),
-    import("../../../src/review/brep"),
-  ]);
-  const init = (oc as unknown as { default: (o: object) => Promise<unknown> }).default;
-  setOC((await init({ locateFile: () => require.resolve("replicad-opencascadejs/wasm") })) as never);
-  return async (data) => brep.reviewMeshOf(await importer.importAsset("step", data));
-}
-
 export interface ModelInput {
   id: string;
   source: string;
@@ -148,74 +129,107 @@ export interface ModelInput {
   bytes: Uint8Array;
 }
 
-export class ModelAnalyzer {
-  private kernel: Promise<StepLoader> | null = null;
-  constructor(private loadKernel: () => Promise<StepLoader> = openCascadeStepLoader) {}
+const msg = (e: unknown): string => (e instanceof Error ? e.message : String(e)).split("\n")[0].slice(0, 300);
 
-  /** Starts the kernel on first use. A failure is kept, so it is not tried again for every STEP file. */
-  private stepLoader(): Promise<StepLoader> {
-    this.kernel ??= this.loadKernel();
-    return this.kernel;
+export class ModelAnalyzer {
+  /** `timeoutMs` is the time budget of one model, for engines that can stop an analysis. */
+  constructor(
+    readonly engine: AnalysisEngine = new InProcessEngine(),
+    readonly timeoutMs = 30_000,
+  ) {}
+
+  close(): Promise<void> {
+    return this.engine.close();
+  }
+
+  /** True when the model was analysed (or deliberately skipped) by this version of the analysis. */
+  async known(ctx: IngestContext, id: string): Promise<boolean> {
+    const r = await ctx.kb.db.all("SELECT 1 AS x FROM model_analysis WHERE model_id = ? AND handler_version = ?", [id, MODEL_VERSION]);
+    return r.length > 0;
+  }
+
+  /**
+   * Write the model. The observations go in first and the analysis marker last, so a crash in between
+   * leaves a model that is analysed again, never one that looks finished and is empty. A model that is already
+   * stored keeps its first source, address, title and license: later sightings only add provenance rows.
+   */
+  private async store(ctx: IngestContext, m: ModelInput, format: string | null, triangles: number | null, error: string | null, observations: Array<[string, Metrics]>, status: "ok" | "skipped" | null): Promise<void> {
+    const db = ctx.kb.db;
+    await db.run("DELETE FROM observations WHERE model_id = ?", [m.id]);
+    for (const [type, metrics] of observations) await ctx.kb.addObservation(m.id, type, metrics);
+    await db.run(
+      `INSERT INTO models (id, source, uri, title, license, format, triangles, error) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET format = excluded.format, triangles = excluded.triangles, error = excluded.error, analyzed_at = datetime('now')`,
+      [m.id, m.source, httpUrl(m.uri), m.title, m.license, format, triangles, error],
+    );
+    ctx.track("models", m.id);
+    await db.run("DELETE FROM model_analysis WHERE model_id = ?", [m.id]);
+    if (status) await db.run("INSERT INTO model_analysis (model_id, handler_version, status) VALUES (?, ?, ?)", [m.id, MODEL_VERSION, status]);
   }
 
   /** Analyse one model and store it. Never throws for a bad model: the reason goes into models.error. */
   async analyze(ctx: IngestContext, m: ModelInput): Promise<HandlerResult> {
     const format = modelFormat(m.file);
-    const base = { id: m.id, source: m.source, uri: m.uri, title: m.title, license: m.license, format };
-    const fail = async (error: string, triangles: number | null, status: "error" | "skipped"): Promise<HandlerResult> => {
-      await ctx.kb.addModel({ ...base, triangles, error });
-      return { counts: { models: 1, model_errors: 1 }, detail: error, status };
+    const skipped = async (error: string, triangles: number | null): Promise<HandlerResult> => {
+      await this.store(ctx, m, format, triangles, error, [], "skipped");
+      return { counts: { models: 1, model_errors: 1 }, detail: error, status: "skipped" };
+    };
+    const failed = async (error: string, triangles: number | null): Promise<HandlerResult> => {
+      await this.store(ctx, m, format, triangles, error, [], null);
+      return { counts: { models: 1, model_errors: 1 }, detail: error, status: "error" };
     };
     try {
       if (!format) return { counts: {}, status: "skipped", detail: `unsupported model format "${pathExt(m.file) || "none"}" (the recognizer reads STL and STEP)` };
-      if (m.bytes.byteLength > ctx.limits.maxModelBytes) return await fail(`skipped: ${m.bytes.byteLength} bytes exceeds the size limit of ${ctx.limits.maxModelBytes}`, null, "skipped");
-      let mesh: ReviewMesh;
-      let triangles: number;
-      if (format === "stl") {
-        triangles = stlTriangleCount(m.bytes);
-        if (triangles > ctx.limits.maxTriangles) return await fail(`skipped: ${triangles} triangles exceeds the limit of ${ctx.limits.maxTriangles}`, triangles, "skipped");
-        const { positions, indices } = parseSTL(m.bytes);
-        if (!indices.length) throw new Error("the STL file has no triangles");
-        mesh = segmentMesh(positions, indices);
-      } else {
-        let load: StepLoader;
-        try {
-          load = await this.stepLoader();
-        } catch (e) {
-          return await fail(`STEP kernel unavailable: ${msg(e)}`, null, "error");
-        }
-        const copy = new Uint8Array(m.bytes);
-        mesh = await load(copy.buffer);
-        triangles = mesh.indices.length / 3;
-        if (triangles > ctx.limits.maxTriangles) return await fail(`skipped: ${triangles} triangles exceeds the limit of ${ctx.limits.maxTriangles}`, triangles, "skipped");
-      }
-      const result = recognize(mesh, { pullDirection: null, buildDirection: null });
-      await ctx.kb.addModel({ ...base, triangles, error: null });
-      await ctx.kb.addObservation(m.id, "part", partMetrics(result, triangles));
-      for (const f of result.features) await ctx.kb.addObservation(m.id, f.type, featureMetrics(f));
-      const counts: Counts = { models: 1, observations: 1 + result.features.length };
-      return { counts };
+      return await this.run(ctx, m, format, skipped, failed);
     } catch (e) {
-      // A failure after addModel (an observation write) is also recorded on the model row.
-      return await fail(`analysis failed: ${msg(e)}`, null, "error");
+      try {
+        return await failed(`analysis failed: ${msg(e)}`, null);
+      } catch (e2) {
+        return { counts: {}, status: "error", detail: `analysis failed and the failure could not be stored: ${msg(e2)}` };
+      }
     }
+  }
+
+  private async run(
+    ctx: IngestContext,
+    m: ModelInput,
+    format: "stl" | "step",
+    skipped: (e: string, t: number | null) => Promise<HandlerResult>,
+    failed: (e: string, t: number | null) => Promise<HandlerResult>,
+  ): Promise<HandlerResult> {
+    if (m.bytes.byteLength > ctx.limits.maxModelBytes) return skipped(`skipped: ${m.bytes.byteLength} bytes exceeds the size limit of ${ctx.limits.maxModelBytes}`, null);
+    const r = await this.engine.analyze({ format, bytes: m.bytes, maxTriangles: ctx.limits.maxTriangles }, ctx.limits.timeLimitMs ?? this.timeoutMs);
+    if (!r.ok) {
+      if (r.kind === "limit") return skipped(`skipped: ${r.message}`, r.triangles ?? null);
+      if (r.kind === "timeout") return skipped(`skipped: ${r.message}`, null);
+      if (r.kind === "kernel") return failed(`STEP kernel unavailable: ${r.message}`, null);
+      return failed(`analysis failed: ${r.message}`, null);
+    }
+    const obs: Array<[string, Metrics]> = [["part", partMetrics(r.part, r.triangles)], ...r.part.features.map((f): [string, Metrics] => [f.type, featureMetrics(f)])];
+    await this.store(ctx, m, format, r.triangles, null, obs, "ok");
+    const counts: Counts = { models: 1, observations: obs.length };
+    return { counts };
+  }
+
+  /** A file that is not read at all, for example because it is over the size limit. */
+  async skipUnread(ctx: IngestContext, m: Omit<ModelInput, "bytes">, reason: string): Promise<HandlerResult> {
+    await this.store(ctx, { ...m, bytes: new Uint8Array() }, modelFormat(m.file), null, reason, [], "skipped");
+    return { counts: { models: 1, model_errors: 1 }, detail: reason, status: "skipped" };
   }
 }
 
-const msg = (e: unknown): string => (e instanceof Error ? e.message : String(e)).split("\n")[0].slice(0, 300);
-
 export const modelIdOf = (e: { source: string; sha256: string }): string => `${e.source}:${e.sha256.slice(0, 16)}`;
 
-/** Handler factory: tests inject a kernel loader and limits come from the context. */
+/** Handler factory: tests inject an engine, and limits come from the context. */
 export function createModelsHandler(analyzer: ModelAnalyzer = new ModelAnalyzer()): IngestHandler & { analyzer: ModelAnalyzer } {
   return {
     id: "models",
-    version: 1,
+    version: MODEL_VERSION,
     analyzer,
+    licenseClasses: [...MODEL_LICENSE_CLASSES],
     matches: (e: ManifestEntry) => e.path.startsWith("models/") || modelFormat(e.path) !== null,
     async ingest(ctx, e, body) {
-      const r = await analyzer.analyze(ctx, { id: modelIdOf(e), source: e.source, uri: e.url, title: e.title || path.basename(String(e.meta?.path ?? e.url)), license: e.license, file: e.path, bytes: body });
-      return r;
+      return analyzer.analyze(ctx, { id: modelIdOf(e), source: e.source, uri: e.url, title: e.title || path.basename(String(e.meta?.path ?? e.url)), license: e.license, file: e.path, bytes: body });
     },
   };
 }

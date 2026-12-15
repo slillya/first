@@ -7,30 +7,34 @@
 import { chunkBlocks } from "../../chunk";
 import type { ManifestEntry } from "../../collect/types";
 import type { Counts, IngestContext, IngestHandler } from "../types";
-import { isJson, metaKind, metaStr, parseJsonBody, pick, putDocument, textOf } from "../util";
+import { httpUrl, isJson, metaKind, metaStr, parseJsonBody, pick, putDocument, textOf } from "../util";
 
 const INDEX_KINDS = new Set(["repo", "tree", "tree-top", "commits"]);
 
+/** Whole-word alternatives with the usual endings: crack matches crack, cracks, cracked and cracking, but not crackle or wearable. */
+const words = (...stems: string[]): RegExp => new RegExp(`\\b(?:${stems.join("|")})(?:s|es|d|ed|ing)?\\b`, "i");
+
 /**
- * Reason categories for a commit message. Engineering judgement, listed here so it can be
- * reviewed and edited. A message gets the first category in this table whose pattern matches
- * (patterns are tested on the lower-cased message, as word starts), or "unknown".
- * The table order is also the priority: failure fixes outrank cosmetic words.
+ * Reason categories for a commit message. Engineering judgement, listed here so it can be reviewed and edited.
+ * Only the first line of the message is read (the rest is usually a story, not the reason). Words match whole
+ * words, so "failsafe", "wearable" and "breakout" are not failures. Housekeeping comes first: a commit that
+ * renames, fixes a typo or touches the README is not about the part, whatever other words it contains.
+ * After that the first category in table order wins, and a message that matches nothing is "unknown".
  */
 export const REASON_TABLE: ReadonlyArray<{ category: string; pattern: RegExp }> = [
-  { category: "strength-failure", pattern: /\b(crack|broke|broken|break|fractur|fatigue|fail|snapp?ed|snap off|strengthen|reinforc|stiffen|thicken|thicker|gusset|too weak|weak|stress|yield|shear|wear|worn)/ },
-  { category: "fit-clearance", pattern: /\b(clearance|tolerance|loose|too tight|tight|interference|press[- ]?fit|slop|backlash|undersize|oversize|does not fit|doesn't fit|fit better|gap|play\b|shrink)/ },
-  { category: "printability", pattern: /\b(overhang|support|bridging|bridge|warp|layer|print(ab|ing|ed)|orientation|bed adhesion|first layer|nozzle|infill|brim)/ },
-  { category: "manufacturability", pattern: /\b(mold|mould|draft|undercut|machin|cnc|injection|sink mark|ejector|tooling|milling|lathe|weld|laser cut|sheet metal)/ },
-  { category: "assembly", pattern: /\b(assembl|mount|screw|bolt|\bnut\b|boss|hole|align|latch|snap[- ]?fit|clip|hinge|bracket|attach|fasten)/ },
-  { category: "weight-cost", pattern: /\b(lighter|weight|cost|cheaper|save material|less material|reduce material|simplif)/ },
-  { category: "dimension-change", pattern: /\b(resize|rescale|scale|longer|shorter|wider|narrower|taller|larger|smaller|dimension|increase|decrease|adjust)/ },
-  { category: "housekeeping", pattern: /\b(typo|rename|cleanup|clean up|refactor|reorgani[sz]e|readme|license|format|merge|initial commit|update|add|remove|delete|move)/ },
+  { category: "housekeeping", pattern: words("typo", "rename", "cleanup", "clean up", "refactor", "reorgani[sz]e", "readme", "documentation", "docs", "license", "licence", "format", "whitespace", "merge", "initial commit", "bump", "changelog", "gitignore", "comment") },
+  { category: "strength-failure", pattern: words("crack", "break", "broke", "broken", "fractur", "fatigue", "fail", "failure", "snapped", "reinforc", "stiffen", "strengthen", "thicken", "thicker", "gusset", "too weak", "weak", "overstress", "yield", "shear", "worn", "wear") },
+  { category: "fit-clearance", pattern: words("clearance", "tolerance", "loose", "too tight", "tight", "interference", "press[- ]fit", "slop", "backlash", "undersize", "oversize", "does not fit", "doesn't fit", "fit", "gap", "play", "shrinkage", "shrink") },
+  { category: "printability", pattern: words("overhang", "supports? free", "support removal", "bridging", "warp", "layer", "printability", "print orientation", "bed adhesion", "first layer", "nozzle", "infill", "brim") },
+  { category: "manufacturability", pattern: words("mold", "mould", "draft", "undercut", "machining", "cnc", "injection", "sink mark", "ejector", "tooling", "milling", "lathe", "weld", "laser cut", "sheet metal") },
+  { category: "assembly", pattern: words("assembl[a-z]*", "mount", "screw", "bolt", "nut", "boss", "hole", "align", "latch", "snap[- ]fit", "clip", "hinge", "bracket", "attach", "fasten") },
+  { category: "weight-cost", pattern: words("lighter", "weight", "cost", "cheaper", "save material", "less material", "reduce material", "simplif[a-z]*") },
+  { category: "dimension-change", pattern: words("resize", "rescale", "scale", "longer", "shorter", "wider", "narrower", "taller", "larger", "smaller", "dimension", "increase", "decrease", "adjust") },
 ];
 
 export function reasonOf(message: string): string {
-  const m = message.toLowerCase();
-  for (const r of REASON_TABLE) if (r.pattern.test(m)) return r.category;
+  const first = message.split("\n").find((l) => l.trim()) ?? "";
+  for (const r of REASON_TABLE) if (r.pattern.test(first)) return r.category;
   return "unknown";
 }
 
@@ -78,7 +82,7 @@ async function commitsOf(ctx: IngestContext, repo: string): Promise<Array<{ sha:
   if (hit) return hit;
   const out: Array<{ sha: string; message: string }> = [];
   for (const m of ctx.manifest) {
-    if (metaKind(m) !== "commit" || `${metaStr(m, "owner")}/${metaStr(m, "repo")}` !== repo || !m.sha256) continue;
+    if (metaKind(m) !== "commit" || `${metaStr(m, "owner")}/${metaStr(m, "repo")}` !== repo || !m.sha256 || !m.license?.trim()) continue;
     const b = await ctx.store.readBody(m);
     if (!b) continue;
     try {
@@ -102,7 +106,7 @@ async function ingestIssues(ctx: IngestContext, e: ManifestEntry, body: Buffer):
   for (const i of parseIssues(parseJsonBody(body))) {
     if (i.state !== "closed" || !readsAsFailure(i.title, i.body, i.labels)) continue;
     const id = `gh:${full}#${i.number}`;
-    const url = i.url || `https://github.com/${full}/issues/${i.number}`;
+    const url = httpUrl(i.url) ?? `https://github.com/${full}/issues/${i.number}`;
     const fix = commits.find((c) => new RegExp(`\\b(fix(es|ed)?|close[sd]?|resolve[sd]?)\\s+#${i.number}\\b`, "i").test(c.message));
     const remedy = fix ? fix.message.split("\n")[0].trim() : "";
     const text = `${i.title}\n${i.body}`.toLowerCase();
@@ -116,6 +120,7 @@ async function ingestIssues(ctx: IngestContext, e: ManifestEntry, body: Buffer):
        VALUES (?, ?, 'bug report', ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?)`,
       [id, e.source, i.title, full, component, `${i.title}. ${i.body}`.trim().slice(0, 4000), remedy, i.date, url, e.license, id, modelId],
     );
+    ctx.track("external_failures", id);
     counts.failures = (counts.failures ?? 0) + 1;
     counts.documents = (counts.documents ?? 0) + c.documents;
     counts.chunks = (counts.chunks ?? 0) + c.chunks;
@@ -134,7 +139,7 @@ async function ingestCommit(ctx: IngestContext, e: ManifestEntry, body: Buffer):
   const files: string[] = Array.isArray(j.files) ? j.files.map((f: any) => String(f?.filename ?? "")).filter(Boolean) : [];
   const modelId = files.map((f) => ctx.modelIdFor(owner, repo, f)).find((m) => m) ?? null;
   const id = `gh:${full}@${j.sha}`;
-  const url = typeof j.html_url === "string" && j.html_url ? j.html_url : `https://github.com/${full}/commit/${j.sha}`;
+  const url = httpUrl(j.html_url) ?? `https://github.com/${full}/commit/${j.sha}`;
   const reason = reasonOf(message);
   const narrative = [message, `Repository: ${full}, revision ${j.sha}${date ? `, ${date}` : ""}`, files.length ? `Files: ${files.join(", ")}` : ""].filter(Boolean).join("\n\n");
   const c = await putDocument(ctx, e, { id, title: `${full} commit ${j.sha.slice(0, 7)}: ${message.split("\n")[0].slice(0, 100)}`, uri: url }, chunkBlocks([{ text: narrative, locator: "commit message" }]));
@@ -142,6 +147,7 @@ async function ingestCommit(ctx: IngestContext, e: ManifestEntry, body: Buffer):
     `INSERT OR REPLACE INTO external_changes (id, source, repository, revision_id, change_date, message, files, reason, url, license, document_id, model_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [id, e.source, full, j.sha, date, message, JSON.stringify(files), reason, url, e.license, id, modelId],
   );
+  ctx.track("external_changes", id);
   return { changes: 1, documents: c.documents, chunks: c.chunks };
 }
 

@@ -1,4 +1,5 @@
 // Shared types for the ingestion step (package 23).
+import type { LicenseClass } from "../../knowledge/license";
 import type { KnowledgeStore } from "../../knowledge/store";
 import type { ManifestEntry } from "../collect/types";
 import type { Store } from "../collect/store";
@@ -23,14 +24,21 @@ export interface IngestLimits {
   maxModelBytes: number;
   /** Models with more triangles than this are recorded with a reason and not analysed. */
   maxTriangles: number;
+  /** Time budget of one model, in milliseconds, for engines that can stop an analysis. */
+  timeLimitMs?: number;
 }
 
-export const DEFAULT_LIMITS: IngestLimits = { maxModelBytes: 50 * 1024 * 1024, maxTriangles: 50_000 };
+// Segmentation time grows faster than the triangle count (2,000 disjoint triangles took 36 s), so the
+// triangle limit is low and the time limit is what really protects the run.
+export const DEFAULT_LIMITS: IngestLimits = { maxModelBytes: 50 * 1024 * 1024, maxTriangles: 20_000, timeLimitMs: 30_000 };
 
 export interface Logger {
   info(msg: string): void;
   warn(msg: string): void;
 }
+
+/** Tables whose rows an item can write and a version change can remove again. */
+export type TrackedTable = "documents" | "qa_pairs" | "external_failures" | "external_changes" | "models";
 
 export interface IngestContext {
   kb: KnowledgeStore;
@@ -49,6 +57,8 @@ export interface IngestContext {
   modelIdFor(owner: string, repo: string, path: string): string | undefined;
   /** Known downloaded model paths of one repository. */
   modelPathsOf(owner: string, repo: string): string[];
+  /** Note a row this item wrote, so that it can be removed when the handler version changes. */
+  track(table: TrackedTable, id: string): void;
   /** Make sure a `sources` row exists for a manifest source, and return its id. */
   ensureSource(source: string): Promise<string>;
 }
@@ -58,6 +68,11 @@ export interface IngestHandler {
   id: string;
   /** Bump when the handler's output changes: finished items are then processed again. */
   version: number;
+  /**
+   * License classes this handler accepts. Absent: any entry with a non-empty license (text kept for
+   * private reference, whatever its class). An entry of another class is refused under the license gate.
+   */
+  licenseClasses?: LicenseClass[];
   matches(entry: ManifestEntry): boolean;
   /** Throw to record a failed item. `body` is empty for items that are directories (clones). */
   ingest(ctx: IngestContext, entry: ManifestEntry, body: Buffer): Promise<HandlerResult>;

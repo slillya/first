@@ -1,6 +1,6 @@
 // Ingestion CLI: turn what the collectors downloaded into database rows.
 //   npm run ingest -- [--data <dir>] [--source <id>] [--limit N] [--force] [--dry-run] [--extract-rules [--model <m>]]
-//                     [--max-model-mb N] [--max-triangles N]
+//                     [--max-model-mb N] [--max-triangles N] [--time-limit S] [--retry-errors]
 // Reads <data>/manifest.jsonl and writes <data>/dezeigner.sqlite. Items already in the ledger are skipped
 // (same sha256, handler and handler version) unless --force. A failed item is recorded and counted, and the run
 // goes on: only a fatal error (no data folder, database cannot be opened) gives a non-zero exit.
@@ -12,7 +12,7 @@ import { openBundleStore } from "./ingest/db";
 import { type RunSummary, runIngest as run } from "./ingest/run";
 import { DEFAULT_LIMITS, type IngestLimits } from "./ingest/types";
 
-const BOOLEAN = new Set(["force", "dry-run", "extract-rules", "help"]);
+const BOOLEAN = new Set(["force", "dry-run", "extract-rules", "retry-errors", "help"]);
 
 export interface Args {
   _: string[];
@@ -35,14 +35,14 @@ export function parseArgs(argv: string[]): Args {
   return out;
 }
 
-const USAGE = "usage: npm run ingest -- [--data <dir>] [--source <id>] [--limit N] [--force] [--dry-run] [--extract-rules] [--max-model-mb N] [--max-triangles N]";
+const USAGE = "usage: npm run ingest -- [--data <dir>] [--source <id>] [--limit N] [--force] [--dry-run] [--extract-rules] [--max-model-mb N] [--max-triangles N] [--time-limit S] [--retry-errors]";
 
 export function formatSummary(s: RunSummary, dryRun: boolean): string[] {
   const lines: string[] = [];
   for (const [id, h] of Object.entries(s.handlers).sort()) {
     const counts = Object.entries(h.counts).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(", ");
     lines.push(
-      `${id.padEnd(13)} items ${h.items}  ` + (dryRun ? `would process ${h.planned}  ` : `ok ${h.ok}  skipped ${h.skipped}  `) + `already done ${h.alreadyDone}  failed ${h.failed}` + (counts ? `  rows: ${counts}` : ""),
+      `${id.padEnd(13)} items ${h.items}  ` + (dryRun ? `would process ${h.planned}  ` : `ok ${h.ok}  skipped ${h.skipped}  `) + `already done ${h.alreadyDone}` + (h.provenanceAdded ? ` (provenance added ${h.provenanceAdded})` : "") + (h.gaveUp ? `  gave up ${h.gaveUp}` : "") + `  failed ${h.failed}` + (counts ? `  rows: ${counts}` : ""),
     );
   }
   if (!lines.length) lines.push("nothing to ingest");
@@ -71,6 +71,7 @@ export async function main(argv: string[], log: (s: string) => void = console.lo
     const limits: Partial<IngestLimits> = {};
     if (num("max-model-mb")) limits.maxModelBytes = num("max-model-mb")! * 1024 * 1024;
     if (num("max-triangles")) limits.maxTriangles = num("max-triangles")!;
+    if (num("time-limit")) limits.timeLimitMs = num("time-limit")! * 1000;
     const source = typeof args.source === "string" ? args.source : undefined;
     const dryRun = args["dry-run"] === true;
 
@@ -93,13 +94,14 @@ export async function main(argv: string[], log: (s: string) => void = console.lo
       source,
       limit,
       force: args.force === true,
+      retryErrors: args["retry-errors"] === true,
       dryRun,
       extractRules: client,
       limits: { ...DEFAULT_LIMITS, ...limits },
       log: { info: log, warn: (m) => log(`warning: ${m}`) },
     });
     for (const l of formatSummary(summary, dryRun)) log(l);
-    if (summary.failures.length) log(`${summary.failures.length} items failed and are recorded in the ledger (table ingested, status error)`);
+    if (summary.failures.length) log(`${summary.failures.length} items failed and are recorded in the ledger (table ingested, status error). An item is tried again until it has failed 3 times, and after that only with --retry-errors`);
     return 0;
   } catch (e) {
     log(`Error: ${e instanceof Error ? e.message : String(e)}`);

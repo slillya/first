@@ -17,10 +17,47 @@ CREATE TABLE IF NOT EXISTS ingested (
   status TEXT NOT NULL CHECK (status IN ('ok', 'skipped', 'error')),
   detail TEXT,
   rows_written INTEGER NOT NULL DEFAULT 0,
+  attempts INTEGER NOT NULL DEFAULT 1,   -- consecutive failed attempts, for status error
   ingested_at TEXT NOT NULL DEFAULT (datetime('now')),
   PRIMARY KEY (sha256, handler, handler_version)
 );
 CREATE INDEX IF NOT EXISTS ingested_source ON ingested (source, status);
+
+-- Every place an item was seen: the same bytes can come from several sources, urls and licenses.
+-- The item is stored once (see ingested), and each sighting is kept here. The effective license
+-- class of an item is the most restrictive class among its rows. origin is the author, owner or
+-- repository when the manifest has one, so designs can later be counted by origin.
+CREATE TABLE IF NOT EXISTS provenance (
+  sha256 TEXT NOT NULL,
+  source TEXT NOT NULL,
+  url TEXT NOT NULL,
+  license TEXT NOT NULL,
+  origin TEXT NOT NULL DEFAULT '',
+  first_seen TEXT NOT NULL,
+  PRIMARY KEY (sha256, source, url)
+);
+CREATE INDEX IF NOT EXISTS provenance_origin ON provenance (origin);
+
+-- The rows each ingested item wrote, so that rows written by an older handler version can be
+-- removed before the item is ingested again.
+CREATE TABLE IF NOT EXISTS ingested_rows (
+  sha256 TEXT NOT NULL,
+  handler TEXT NOT NULL,
+  handler_version INTEGER NOT NULL,
+  table_name TEXT NOT NULL,
+  row_id TEXT NOT NULL,
+  PRIMARY KEY (sha256, handler, handler_version, table_name, row_id)
+);
+CREATE INDEX IF NOT EXISTS ingested_rows_row ON ingested_rows (table_name, row_id);
+
+-- Written last when a model and its observations are complete. A model with no row here, or a row
+-- of an older version, is analysed again. Status is ok or skipped (too large, too complex, out of time).
+CREATE TABLE IF NOT EXISTS model_analysis (
+  model_id TEXT PRIMARY KEY,
+  handler_version INTEGER NOT NULL,
+  status TEXT NOT NULL,
+  done_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 
 -- Recalls, complaints and closed bug reports: what failed in the field and what fixed it.
 CREATE TABLE IF NOT EXISTS external_failures (

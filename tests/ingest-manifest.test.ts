@@ -4,12 +4,14 @@
 // The collectors run against that server into a temporary data folder, then the ingestion step reads the manifest.
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { existsSync } from "node:fs";
-import { mkdtemp, rm } from "node:fs/promises";
+import { existsSync, symlinkSync } from "node:fs";
+import { appendFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { licenseClass } from "../knowledge/license";
+import { isExportable, licenseClass, mostRestrictive } from "../knowledge/license";
+import { openLocalStore } from "../knowledge/node";
+import { queryTerms } from "../knowledge/text";
 import type { KnowledgeStore } from "../knowledge/store";
 import { Fetcher } from "../pipeline/collect/fetcher";
 import { runConnector } from "../pipeline/collect/runner";
@@ -24,7 +26,14 @@ import { createWikipedia } from "../pipeline/collect/sources/wikipedia";
 import type { ModelClient } from "../pipeline/extract-rules";
 import { main as ingestMain, parseArgs } from "../pipeline/ingest";
 import { openBundleStore } from "../pipeline/ingest/db";
+import { htmlBlocks } from "../pipeline/extract-text";
 import { reasonOf } from "../pipeline/ingest/handlers/github";
+import { InProcessEngine, WorkerEngine } from "../pipeline/ingest/engine";
+import { stlTriangleCount } from "../pipeline/ingest/analysis";
+import { effectiveLicenseClass } from "../pipeline/ingest/provenance";
+import type { IngestHandler } from "../pipeline/ingest/types";
+import { putDocument } from "../pipeline/ingest/util";
+import { MODEL_VERSION } from "../pipeline/ingest/handlers/models";
 import { createModelsHandler, featureMetrics, ModelAnalyzer, type StepLoader } from "../pipeline/ingest/handlers/models";
 import { defaultHandlers, runIngest, type RunSummary } from "../pipeline/ingest/run";
 import { parseSTL } from "../src/review/mesh/segment";
@@ -229,9 +238,12 @@ describe("search finds the ingested text, with where it came from", () => {
     const hit = await find(LONG_WORD);
     expect(hit.title).toMatch(/Milling \(machining\).*revision 77/);
     expect(hit.source).toBe("collected:wikipedia");
-    const [d] = await all<{ uri: string; license: string }>("SELECT uri, license FROM documents WHERE id = ?", ["wikipedia:milling-machining"]);
+    const [d] = await all<{ id: string; uri: string; license: string }>("SELECT id, uri, license FROM documents WHERE id LIKE 'wikipedia:%'");
+    expect(d.id).toMatch(/^wikipedia:milling-machining-[0-9a-f]{8}$/);
     expect(d.uri).toBe(`${base}/wiki/Milling_(machining)?oldid=77`);
     expect(d.license).toBe("CC-BY-SA-4.0");
+    // The hit itself says where it came from.
+    expect(hit).toMatchObject({ documentId: d.id, url: d.uri, license: "CC-BY-SA-4.0" });
   });
 
   it("plain HTML and text documents carry the manifest's license, URL and a hash-derived id", async () => {
@@ -260,9 +272,11 @@ describe("search finds the ingested text, with where it came from", () => {
     expect(row.license).toBe("US-Government-Work");
   });
 
-  it("a hit lets a caller see title and source id, but the store's SearchHit has no URL or license field", async () => {
-    const hit = await find(LONG_WORD);
-    expect(Object.keys(hit).sort()).toEqual(["id", "kind", "locator", "score", "source", "text", "title"]);
+  it("a hit exposes its document, address and license", async () => {
+    const hit = await find("tie rod fracture steering");
+    expect(Object.keys(hit).sort()).toEqual(["documentId", "id", "kind", "license", "locator", "score", "source", "text", "title", "url"]);
+    expect(hit.license).toBe("US-Government-Work");
+    expect(hit.url).toBe("https://www.nhtsa.gov/recalls?nhtsaId=24V123000");
   });
 });
 
@@ -270,7 +284,7 @@ describe("question and answer, failure and change rows", () => {
   it("only questions with an accepted answer become qa_pairs, with a two-chunk document and attribution", async () => {
     const rows = await all<Record<string, any>>("SELECT * FROM qa_pairs");
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ id: "se:3dprinting:11", site: "3dprinting", question_id: 11, score: 7, answer_score: 12, license: "CC-BY-SA-4.0", document_id: "se:3dprinting:11" });
+    expect(rows[0]).toMatchObject({ id: "se:3dprinting:11", site: "3dprinting", question_id: 11, score: 7, answer_score: 12, license: "CC BY-SA 4.0", document_id: "se:3dprinting:11" }); // each post carries its own license
     expect(rows[0].title).toBe("How thick should a snap hook root be & why?");
     expect(JSON.parse(rows[0].tags)).toEqual(["snap-fit", "3d-printing"]);
     expect(rows[0].attribution).toMatch(/Alice/);
@@ -335,17 +349,17 @@ describe("question and answer, failure and change rows", () => {
 
 describe("models become observations", () => {
   const metricRows = async (type: string, modelLike: string) =>
-    (await all<{ metrics: string }>("SELECT o.metrics FROM observations o JOIN models m ON m.id = o.model_id WHERE o.feature_type = ? AND m.uri LIKE ?", [type, modelLike])).map((r) => JSON.parse(r.metrics) as Record<string, number>);
+    (await all<{ metrics: string }>("SELECT o.metrics FROM observations o JOIN models m ON m.id = o.model_id WHERE o.feature_type = ? AND m.uri LIKE ?", [type, modelLike])).map((r) => JSON.parse(r.metrics) as Record<string, any>);
 
   it("a binary STL plate: its two holes with diameters, depths and depth over diameter", async () => {
     const holes = (await metricRows("hole", "%Plate.STL")).sort((a, b) => b.diameter - a.diameter);
     expect(holes).toHaveLength(2);
     expect(holes[0].diameter).toBeCloseTo(6, 1);
-    expect(holes[0].through).toBe(1);
+    expect(holes[0].through).toBe(true);
     expect(holes[0].depthOverDiameter).toBeCloseTo(1, 1);
     expect(holes[1].diameter).toBeCloseTo(5, 1);
     expect(holes[1].depth).toBeCloseTo(3, 1);
-    expect(holes[1].through).toBe(0);
+    expect(holes[1].through).toBe(false);
     expect(holes[1].depthOverDiameter).toBeCloseTo(0.6, 1);
   });
 
@@ -369,7 +383,7 @@ describe("models become observations", () => {
     expect(c.lengthOverRootThickness).toBeGreaterThan(5);
     expect(c.lengthOverRootThickness).toBeLessThan(12);
     expect(c.hookHeight).toBeCloseTo(1.2, 0);
-    expect(c.inWall).toBe(0);
+    expect(c.inWall).toBe(false);
   });
 
   it("a STEP file goes through the kernel: the pin is recognised", async () => {
@@ -382,7 +396,7 @@ describe("models become observations", () => {
 
   it("an unknown feature type is stored from its numeric fields, with no ratio", () => {
     const m = featureMetrics({ type: "gear-tooth", id: "x1", module: 1.5, teeth: 24, helical: true, axis: [0, 0, 1], faceIds: [1], nested: { depth: 2.25 } } as never);
-    expect(m).toEqual({ module: 1.5, teeth: 24, helical: 1, nestedDepth: 2.25 });
+    expect(m).toEqual({ module: 1.5, teeth: 24, helical: true, nestedDepth: 2.25 });
   });
 
   it("a corrupt, a too-large and a too-complex model are recorded in models.error and the run goes on", async () => {
@@ -412,7 +426,7 @@ describe("ledger, license gate and idempotence", () => {
     for (const r of rows) {
       expect(r.sha256).toMatch(/^[0-9a-f]{64}$/);
       expect(r.url).toMatch(/^https?:/);
-      expect(r.handler_version).toBe(1);
+      expect(r.handler_version).toBeGreaterThanOrEqual(1);
       expect(r.ingested_at).toBeTruthy();
     }
     expect(new Set(rows.map((r) => r.handler))).toEqual(new Set(["documents", "wikipedia", "stackexchange", "recalls", "nasa", "github", "models"]));
@@ -478,7 +492,7 @@ describe("STEP kernel that will not start", () => {
       starts++;
       throw new Error("wasm file missing");
     };
-    const s = await runIngest({ root: dir, kb: db, handlers: defaultHandlers(new ModelAnalyzer(loader)) });
+    const s = await runIngest({ root: dir, kb: db, handlers: defaultHandlers(new ModelAnalyzer(new InProcessEngine(loader))) });
     expect(starts).toBe(1); // started once, not once per file
     const rows = await db.db.all<{ format: string; error: string | null }>("SELECT format, error FROM models ORDER BY uri");
     expect(rows).toEqual([
@@ -580,5 +594,469 @@ describe("command line", () => {
     expect(ids[ids.length - 1]).toBe("documents");
     expect(new Set(ids).size).toBe(ids.length);
     expect(createModelsHandler().id).toBe("models");
+  });
+});
+
+
+// =====================================================================================
+// Review fixes. Each block below is one numbered item of the independent review.
+// =====================================================================================
+
+const TMP = () => process.env.TMPDIR || os.tmpdir();
+const sha = (n: number) => n.toString(16).padStart(64, "0");
+
+/** A data folder inside a parent folder, so that "../" has somewhere to go. */
+async function dataFolder(): Promise<{ parent: string; dir: string; store: Store }> {
+  const parent = await mkdtemp(path.join(TMP(), "ingest-rev-"));
+  const dir = path.join(parent, "data");
+  await mkdir(dir, { recursive: true });
+  return { parent, dir, store: new Store(dir) };
+}
+const ledgerOf = async (k: KnowledgeStore, like: string) => k.db.all<{ status: string; detail: string; handler: string; attempts: number }>("SELECT status, detail, handler, attempts FROM ingested WHERE url LIKE ? ORDER BY handler", [like]);
+const entryOf = (over: Record<string, unknown>) => ({ source: "us-gov", fetchedAt: "2024-01-01T00:00:00Z", bytes: 5, contentType: "text/markdown", licenseNote: "", robots: "allowed", status: 200, license: "CC0-1.0", ...over });
+const saveText = (store: Store, source: string, url: string, text: string, license: string, extra: Record<string, unknown> = {}) =>
+  store.save({ source, url, body: Buffer.from(text), contentType: "text/plain", license, robots: "allowed", status: 200, title: "T", ...extra } as never);
+
+describe("I1: paths that leave the data folder are refused", () => {
+  it("a ../ path, an absolute path, a symlink out and the content-type trick are each an error row and store nothing", async () => {
+    const { parent, dir, store } = await dataFolder();
+    await writeFile(path.join(parent, "secret-notes.md"), "# Secret\n\nThe launch code is zebrafishquartz.\n");
+    await mkdir(path.join(dir, "raw", "us-gov"), { recursive: true });
+    symlinkSync(path.join(parent, "secret-notes.md"), path.join(dir, "raw", "us-gov", "link.md"));
+    await store.append(entryOf({ url: "http://x.test/dots", sha256: sha(1), path: "../secret-notes.md" }) as never);
+    await store.append(entryOf({ url: "http://x.test/abs", sha256: sha(2), path: path.join(parent, "secret-notes.md") }) as never);
+    await store.append(entryOf({ url: "http://x.test/link", sha256: sha(3), path: "raw/us-gov/link.md" }) as never);
+    // The content type of a clone, without being a clone entry, must not skip the check.
+    await store.append(entryOf({ url: "http://x.test/trick", sha256: sha(4), path: "../secret-notes.md", contentType: "application/x-git-repository" }) as never);
+    // An entry that says it is a clone, but whose path is not under the clone folder.
+    await store.append(entryOf({ url: "http://x.test/clone-out", sha256: sha(5), path: "..", source: "open-hardware", contentType: "application/x-git-repository", license: "MIT", meta: { kind: "clone" } }) as never);
+    await store.append(entryOf({ url: "http://x.test/clone-other", sha256: sha(6), path: "raw/us-gov", source: "open-hardware", contentType: "application/x-git-repository", license: "MIT", meta: { kind: "clone" } }) as never);
+    const db = await openBundleStore(":memory:");
+    const s = await runIngest({ root: dir, kb: db });
+    expect(await db.search("zebrafishquartz", { kinds: ["chunk"] })).toHaveLength(0);
+    expect((await db.counts()).documents).toBe(0);
+    for (const u of ["dots", "abs", "link", "trick", "clone-out", "clone-other"]) {
+      const [row] = await ledgerOf(db, `%/${u}`);
+      expect(row, u).toMatchObject({ status: "error" });
+      expect(row.detail, u).toMatch(/refused|leaves|missing|not a clone/);
+    }
+    expect(s.failures).toHaveLength(6);
+    await db.db.close();
+    await rm(parent, { recursive: true, force: true });
+  });
+
+  it("a clone is read from its folder, symbolic links and files over the size limit are not followed or read", async () => {
+    const { parent, dir, store } = await dataFolder();
+    const clone = path.join(dir, "raw", "open-hardware", "clones", "acme__printer");
+    await mkdir(path.join(clone, "cad"), { recursive: true });
+    await mkdir(path.join(clone, ".git"), { recursive: true });
+    await writeFile(path.join(clone, "cad", "plate.stl"), plateStl);
+    await writeFile(path.join(clone, "cad", "huge.stl"), Buffer.alloc(500_000, 1));
+    await writeFile(path.join(parent, "outside.stl"), plateStl);
+    symlinkSync(path.join(parent, "outside.stl"), path.join(clone, "cad", "link.stl"));
+    await store.append(entryOf({ url: "https://github.com/acme/printer.git", sha256: sha(7), path: "raw/open-hardware/clones/acme__printer", source: "open-hardware", contentType: "application/x-git-repository", license: "MIT", meta: { kind: "clone", head: "abc" } }) as never);
+    const db = await openBundleStore(":memory:");
+    const s = await runIngest({ root: dir, kb: db, limits: { maxModelBytes: 400_000 } });
+    expect(s.handlers.repos).toMatchObject({ ok: 1, skipped: 0, failed: 0 });
+    const models = await db.db.all<{ uri: string; error: string | null }>("SELECT uri, error FROM models ORDER BY uri");
+    expect(models.map((m) => [m.uri.split("#")[1], m.error ? "error" : "ok"])).toEqual([["cad/huge.stl", "error"], ["cad/plate.stl", "ok"]]);
+    expect(models[0].error).toMatch(/exceeds the size limit/);
+    const prov = await db.db.all<{ origin: string; url: string }>("SELECT origin, url FROM provenance WHERE url LIKE '%plate.stl'");
+    expect(prov).toEqual([{ origin: "acme/printer", url: "https://github.com/acme/printer.git#cad/plate.stl" }]);
+    await db.db.close();
+    await rm(parent, { recursive: true, force: true });
+  }, 60_000);
+});
+
+describe("I2: the triangle count and the time budget", () => {
+  it("counts triangles the way the parser reads them: an ASCII STL with no endfacet is not zero", () => {
+    const lines = ["solid x"];
+    for (let i = 0; i < 30; i++) lines.push(`vertex ${i} 0 0`, `vertex ${i} 1 0`, `vertex ${i} 0 1`); // no facet, loop or endfacet lines
+    expect(stlTriangleCount(Buffer.from(lines.join("\n")))).toBe(30);
+    expect(stlTriangleCount(plateStl)).toBe((plateStl.length - 84) / 50);
+  });
+
+  it("the default triangle limit is 20,000 and an ASCII STL without endfacet is refused by it", async () => {
+    const { DEFAULT_LIMITS } = await import("../pipeline/ingest/types");
+    expect(DEFAULT_LIMITS.maxTriangles).toBe(20_000);
+    const { parent, dir, store } = await dataFolder();
+    const lines = ["solid x"];
+    for (let i = 0; i < 30; i++) lines.push(`vertex ${i} 0 0`, `vertex ${i} 1 0`, `vertex ${i} 0 1`);
+    await store.save({ source: "datasets", url: "http://x.test/noend.stl", body: Buffer.from(lines.join("\n")), contentType: "model/stl", license: "MIT", robots: "allowed", status: 200, kind: "model" });
+    const db = await openBundleStore(":memory:");
+    await runIngest({ root: dir, kb: db, limits: { maxTriangles: 10 }, handlers: defaultHandlers() });
+    const [m] = await db.db.all<{ error: string }>("SELECT error FROM models");
+    expect(m.error).toMatch(/30 triangles exceeds the limit of 10/);
+    await db.db.close();
+    await rm(parent, { recursive: true, force: true });
+  });
+
+  it("a model that runs over the time budget is killed and recorded as skipped, the next model still runs, and the worker restarts once", async () => {
+    // 2,000 disjoint triangles: segmentation takes tens of seconds, far over the 2 s budget.
+    const n = 2000;
+    const heavy = new Float32Array(n * 9);
+    for (let i = 0; i < n; i++) heavy.set([i * 3, 0, 0, i * 3 + 1, 0, 0, i * 3, 1, 0.5 + (i % 7) * 0.1], i * 9);
+    const { parent, dir, store } = await dataFolder();
+    const save = (name: string, b: Buffer) => store.save({ source: "datasets", url: `http://x.test/${name}`, body: b, contentType: "model/stl", license: "MIT", robots: "allowed", status: 200, kind: "model" });
+    await save("a-plate.stl", plateStl);
+    await save("b-heavy.stl", toBinaryStl(heavy));
+    await save("c-plate2.stl", Buffer.concat([plateStl.subarray(0, 84), plateStl.subarray(84)])); // same bytes as the first: a duplicate, not analysed twice
+    await save("d-hook.stl", hookStl);
+    const engine = new WorkerEngine();
+    const db = await openBundleStore(":memory:");
+    const t0 = Date.now();
+    const s = await runIngest({ root: dir, kb: db, limits: { timeLimitMs: 2000 }, handlers: defaultHandlers(new ModelAnalyzer(engine, 2000)) });
+    expect(Date.now() - t0).toBeLessThan(60_000);
+    const rows = await db.db.all<{ uri: string; error: string | null }>("SELECT uri, error FROM models ORDER BY uri");
+    expect(rows.map((r) => [r.uri.split("/").pop(), r.error])).toEqual([["a-plate.stl", null], ["b-heavy.stl", expect.stringMatching(/^skipped: time limit of 2 s exceeded/)], ["d-hook.stl", null]]);
+    expect(s.handlers.models).toMatchObject({ ok: 2, skipped: 1, failed: 0 });
+    expect(engine.starts).toBe(2); // once at the start, once after the kill: not once per model
+    await engine.close();
+    await db.db.close();
+    await rm(parent, { recursive: true, force: true });
+  }, 120_000);
+});
+
+describe("I3: the license gate", () => {
+  it("models and repositories accept only public-domain, open and open-noncommercial licenses; text keeps restricted items", async () => {
+    const { parent, dir, store } = await dataFolder();
+    const model = (name: string, license: string) => store.save({ source: "datasets", url: `http://x.test/${name}`, body: Buffer.concat([plateStl, Buffer.alloc(0)]).subarray(0, plateStl.length), contentType: "model/stl", license, robots: "allowed", status: 200, kind: "model", meta: { n: name } });
+    // Different bytes per file, so each is its own item.
+    const bytes = (i: number) => { const b = Buffer.from(plateStl); b.writeFloatLE(0.001 * i, 84 + 12); return b; };
+    let i = 0;
+    for (const [name, lic] of [["none.stl", "none-declared"], ["noassert.stl", "NOASSERTION"], ["other.stl", "other"], ["per.stl", "per-repository"], ["ok.stl", "CC-BY-4.0"], ["nc.stl", "CC-BY-NC-4.0"], ["pd.stl", "CC0-1.0"]] as const)
+      await store.save({ source: "datasets", url: `http://x.test/${name}`, body: bytes(++i), contentType: "model/stl", license: lic, robots: "allowed", status: 200, kind: "model" });
+    void model;
+    await saveText(store, "maker-guides", "http://x.test/guide.txt", "Guide\n\nA restricted vendor guide about reamedcolumn.", "copyrighted-private-reference");
+    const clone = path.join(dir, "raw", "open-hardware", "clones", "o__r");
+    await mkdir(clone, { recursive: true });
+    await writeFile(path.join(clone, "a.stl"), plateStl);
+    await store.append(entryOf({ url: "https://github.com/o/r.git", sha256: sha(9), path: "raw/open-hardware/clones/o__r", source: "open-hardware", contentType: "application/x-git-repository", license: "none-declared", meta: { kind: "clone" } }) as never);
+    const db = await openBundleStore(":memory:");
+    const s = await runIngest({ root: dir, kb: db });
+    const models = await db.db.all<{ uri: string }>("SELECT uri FROM models ORDER BY uri");
+    expect(models.map((m) => m.uri.split("/").pop())).toEqual(["nc.stl", "ok.stl", "pd.stl"]);
+    expect(s.handlers["license-gate"].skipped).toBe(5); // four models and the clone
+    const gate = await db.db.all<{ detail: string }>("SELECT detail FROM ingested WHERE handler = 'license-gate' ORDER BY url");
+    expect(gate.map((g) => g.detail).join("\n")).toMatch(/license "none-declared" \(class restricted\) is not accepted for models/);
+    expect(gate.map((g) => g.detail).join("\n")).toMatch(/is not accepted for repos/);
+    expect((await db.search("reamedcolumn", { kinds: ["chunk"] }))[0].license).toBe("copyrighted-private-reference");
+    await db.db.close();
+    await rm(parent, { recursive: true, force: true });
+  }, 60_000);
+
+  it("a Stack Exchange questions page and a commit body with no license of their own are not used", async () => {
+    const { parent, dir, store } = await dataFolder();
+    const j = (o: unknown) => Buffer.from(JSON.stringify(o));
+    const save = (source: string, url: string, body: Buffer, license: string, meta: Record<string, unknown>) =>
+      store.save({ source, url, body, contentType: "application/json", license, robots: "allowed", status: 200, meta });
+    await save("stackexchange", "http://x.test/q", j({ items: [{ question_id: 5, title: "Q", body: "<p>Why</p>", accepted_answer_id: 6 }] }), "", { kind: "questions", site: "engineering", page: 1 });
+    await save("stackexchange", "http://x.test/a", j({ items: [{ answer_id: 6, question_id: 5, is_accepted: true, body: "<p>Because</p>" }] }), "CC-BY-SA-4.0", { kind: "answers", site: "engineering", page: 1 });
+    await save("open-hardware", "http://x.test/issues", j([{ number: 1, title: "Hinge cracks", body: "x", labels: ["bug"], state: "closed" }]), "MIT", { kind: "issues", owner: "o", repo: "r" });
+    await save("open-hardware", "http://x.test/commit", j({ sha: "f1", commit: { message: "Thicken hinge, fixes #1", author: { date: "d" } }, files: [] }), "", { kind: "commit", owner: "o", repo: "r", sha: "f1" });
+    const db = await openBundleStore(":memory:");
+    await runIngest({ root: dir, kb: db });
+    expect((await db.db.all("SELECT * FROM qa_pairs"))).toHaveLength(0);
+    const [f] = await db.db.all<{ remedy: string }>("SELECT remedy FROM external_failures");
+    expect(f.remedy).toBe("");
+    expect((await db.db.all("SELECT * FROM external_changes"))).toHaveLength(0);
+    await db.db.close();
+    await rm(parent, { recursive: true, force: true });
+  });
+});
+
+describe("I4: a malformed manifest line does not stop the run", () => {
+  it("wrong field types are error rows, a missing content type is read as empty, and the other items are ingested", async () => {
+    const { parent, dir, store } = await dataFolder();
+    const good = await saveText(store, "us-gov", "http://x.test/good.txt", "Good page\n\nThis has the word pelicanforge in it.", "CC0-1.0");
+    await appendFile(path.join(dir, "manifest.jsonl"), [
+      JSON.stringify({ source: "us-gov", url: "http://x.test/no-ct", sha256: sha(21), path: good.path, status: 200, license: "CC0-1.0", title: "No content type" }),
+      JSON.stringify({ source: "us-gov", url: "http://x.test/num-path", sha256: sha(22), path: 5, status: 200, contentType: "text/plain", license: "CC0-1.0" }),
+      JSON.stringify({ source: "us-gov", url: "http://x.test/arr-meta", sha256: sha(23), path: good.path, status: 200, contentType: "text/plain", license: "CC0-1.0", meta: [1] }),
+      JSON.stringify({ source: "us-gov", url: "http://x.test/str-status", sha256: sha(24), path: good.path, status: "200", contentType: "text/plain", license: "CC0-1.0" }),
+      JSON.stringify({ source: "us-gov", url: "http://x.test/num-license", sha256: sha(25), path: good.path, status: 200, contentType: "text/plain", license: 7 }),
+      "",
+    ].join("\n"));
+    const db = await openBundleStore(":memory:");
+    const s = await runIngest({ root: dir, kb: db });
+    expect(s.handlers.manifest.failed).toBe(4);
+    for (const u of ["num-path", "arr-meta", "str-status", "num-license"]) expect((await ledgerOf(db, `%/${u}`))[0], u).toMatchObject({ status: "error", handler: "manifest" });
+    expect((await db.search("pelicanforge", { kinds: ["chunk"] })).length).toBeGreaterThan(0);
+    expect((await ledgerOf(db, "%/no-ct"))[0].status).not.toBe("error");
+    await db.db.close();
+    await rm(parent, { recursive: true, force: true });
+  });
+});
+
+describe("I5: the same bytes from two sources", () => {
+  it("are stored once, every sighting is a provenance row, and the effective class is the most restrictive", async () => {
+    const { parent, dir, store } = await dataFolder();
+    const text = "Shared page\n\nThe same text with the word quillmarrow.";
+    await saveText(store, "us-gov", "http://a.test/p", text, "CC-BY-4.0", { meta: { author: "Ann" } });
+    await saveText(store, "open-courseware", "http://b.test/p", text, "CC-BY-NC-SA-4.0");
+    const db = await openBundleStore(":memory:");
+    const s1 = await runIngest({ root: dir, kb: db });
+    expect(await db.db.all("SELECT * FROM documents")).toHaveLength(1);
+    expect(s1.handlers.documents).toMatchObject({ ok: 1, alreadyDone: 1, provenanceAdded: 1 });
+    const prov = await db.db.all<{ source: string; url: string; license: string; origin: string }>("SELECT source, url, license, origin FROM provenance ORDER BY source");
+    expect(prov).toEqual([
+      { source: "open-courseware", url: "http://b.test/p", license: "CC-BY-NC-SA-4.0", origin: "" },
+      { source: "us-gov", url: "http://a.test/p", license: "CC-BY-4.0", origin: "Ann" },
+    ]);
+    const [{ sha256 }] = await db.db.all<{ sha256: string }>("SELECT sha256 FROM provenance LIMIT 1");
+    expect(await effectiveLicenseClass(db.db, sha256)).toBe("open-noncommercial");
+    await saveText(store, "maker-guides", "http://c.test/p", text, "copyrighted-private-reference");
+    const s2 = await runIngest({ root: dir, kb: db });
+    expect(s2.handlers.documents).toMatchObject({ ok: 0, alreadyDone: 3, provenanceAdded: 1 });
+    expect(await effectiveLicenseClass(db.db, sha256)).toBe("restricted");
+    expect(await db.db.all("SELECT * FROM documents")).toHaveLength(1);
+    const s3 = await runIngest({ root: dir, kb: db });
+    expect(s3.handlers.documents.provenanceAdded).toBe(0);
+    expect(mostRestrictive(["open", "public-domain"])).toBe("open");
+    await db.db.close();
+    await rm(parent, { recursive: true, force: true });
+  });
+
+  it("a second source whose license a model handler refuses still adds its provenance row, and the first model row is not overwritten", async () => {
+    const { parent, dir, store } = await dataFolder();
+    const save = (source: string, url: string, license: string) => store.save({ source, url, body: plateStl, contentType: "model/stl", license, robots: "allowed", status: 200, kind: "model" });
+    await save("datasets", "http://a.test/p.stl", "MIT");
+    await save("open-hardware", "http://b.test/p.stl", "none-declared");
+    const db = await openBundleStore(":memory:");
+    await runIngest({ root: dir, kb: db });
+    const models = await db.db.all<{ source: string; license: string }>("SELECT source, license FROM models");
+    expect(models).toEqual([{ source: "datasets", license: "MIT" }]);
+    const [{ n }] = await db.db.all<{ n: number }>("SELECT COUNT(*) AS n FROM provenance");
+    expect(n).toBe(2);
+    await db.db.close();
+    await rm(parent, { recursive: true, force: true });
+  });
+});
+
+describe("I6: a model is not finished until its observations are, and a version change analyses it again", () => {
+  it("a failure while the observations are written leaves no finished marker, and the next run completes it", async () => {
+    const { parent, dir, store } = await dataFolder();
+    await store.save({ source: "datasets", url: "http://x.test/p.stl", body: plateStl, contentType: "model/stl", license: "MIT", robots: "allowed", status: 200, kind: "model" });
+    const db = await openBundleStore(":memory:");
+    let calls = 0;
+    const flaky = new Proxy(db, { get: (t, k, r) => (k === "addObservation" ? async (...a: [string, string, Record<string, number>]) => { if (++calls === 2) throw new Error("disk went away"); return t.addObservation(...a); } : Reflect.get(t, k, r)) });
+    const handlers = defaultHandlers();
+    const s1 = await runIngest({ root: dir, kb: flaky as KnowledgeStore, handlers });
+    expect(s1.handlers.models.failed).toBe(1);
+    expect(await db.db.all("SELECT * FROM model_analysis")).toHaveLength(0);
+    const [m1] = await db.db.all<{ error: string }>("SELECT error FROM models");
+    expect(m1.error).toMatch(/disk went away/);
+    const s2 = await runIngest({ root: dir, kb: db, handlers });
+    expect(s2.handlers.models.ok).toBe(1);
+    expect(await db.db.all("SELECT * FROM model_analysis WHERE handler_version = ?", [MODEL_VERSION])).toHaveLength(1);
+    expect((await db.db.all<{ error: string | null }>("SELECT error FROM models"))[0].error).toBeNull();
+    expect((await db.counts()).observations).toBeGreaterThan(2);
+    await db.db.close();
+    await rm(parent, { recursive: true, force: true });
+  });
+
+  it("a model whose analysis marker is of an older version is analysed again from a clone", async () => {
+    const { parent, dir, store } = await dataFolder();
+    const clone = path.join(dir, "raw", "open-hardware", "clones", "o__r");
+    await mkdir(clone, { recursive: true });
+    await writeFile(path.join(clone, "a.stl"), plateStl);
+    await store.append(entryOf({ url: "https://github.com/o/r.git", sha256: sha(31), path: "raw/open-hardware/clones/o__r", source: "open-hardware", contentType: "application/x-git-repository", license: "MIT", meta: { kind: "clone" } }) as never);
+    const db = await openBundleStore(":memory:");
+    await runIngest({ root: dir, kb: db });
+    const before = (await db.counts()).observations;
+    await db.db.run("DELETE FROM observations");
+    await db.db.run("UPDATE model_analysis SET handler_version = 1");
+    await db.db.run("DELETE FROM ingested"); // forget the clone item itself: only the per-model marker decides
+    await runIngest({ root: dir, kb: db });
+    expect((await db.counts()).observations).toBe(before);
+    await db.db.close();
+    await rm(parent, { recursive: true, force: true });
+  }, 60_000);
+});
+
+describe("I7: license classes", () => {
+  it.each([
+    ["CC-BY-ND-4.0", "restricted"],
+    ["CC-BY-NC-ND-4.0", "restricted"],
+    ["Attribution-NoDerivatives 4.0 International", "restricted"],
+    ["ccbyncsa", "open-noncommercial"],
+    ["CCBYNC", "open-noncommercial"],
+    ["CCBY", "open"],
+    ["https://creativecommons.org/licenses/by/4.0/", "open"],
+    ["https://creativecommons.org/licenses/by-nc-sa/3.0/", "open-noncommercial"],
+    ["https://creativecommons.org/licenses/by-nd/4.0/", "restricted"],
+    ["https://creativecommons.org/publicdomain/zero/1.0/", "public-domain"],
+    ["Attribution 4.0 International", "open"],
+  ])("%s is %s", (license, cls) => expect(licenseClass(license)).toBe(cls));
+
+  it("no-derivatives material is not exportable, open and public domain are", () => {
+    expect(isExportable(licenseClass("CC-BY-ND-4.0"))).toBe(false);
+    expect(isExportable(licenseClass("CC-BY-4.0"))).toBe(true);
+    expect(isExportable(licenseClass("https://creativecommons.org/publicdomain/zero/1.0/"))).toBe(true);
+  });
+});
+
+describe("I8: the reason table", () => {
+  it.each([
+    ["Add support for M3 screws", "assembly"],
+    ["Rename breakout board", "housekeeping"],
+    ["Add wearable strap holder", "unknown"],
+    ["Fix failsafe switch mount", "assembly"],
+    ["Update README with printing stress test results", "housekeeping"],
+    ["Fix typo in bracket name", "housekeeping"],
+    ["Fix crack at hinge", "strength-failure"],
+    ["Hinge snapped during assembly test", "strength-failure"],
+  ])("%s is %s", (message, category) => expect(reasonOf(message)).toBe(category));
+
+  it("only the first line counts", () => {
+    expect(reasonOf("Tweak pin\n\nThe old pin cracked and broke at the root.")).toBe("unknown");
+  });
+});
+
+describe("I9: attempts and version changes", () => {
+  it("an item that failed three times is left alone until --retry-errors, and the attempts are counted", async () => {
+    const { parent, dir, store } = await dataFolder();
+    await store.save({ source: "datasets", url: "http://x.test/p.step", body: pinStep, contentType: "application/octet-stream", license: "MIT", robots: "allowed", status: 200, kind: "model" });
+    const db = await openBundleStore(":memory:");
+    const engine = new InProcessEngine(async () => { throw new Error("no kernel"); });
+    const handlers = defaultHandlers(new ModelAnalyzer(engine));
+    for (let i = 1; i <= 3; i++) {
+      const s = await runIngest({ root: dir, kb: db, handlers });
+      expect(s.handlers.models.failed).toBe(1);
+      expect((await ledgerOf(db, "%/p.step"))[0].attempts).toBe(i);
+    }
+    const s4 = await runIngest({ root: dir, kb: db, handlers });
+    expect(s4.handlers.models).toMatchObject({ failed: 0, gaveUp: 1 });
+    expect((await ledgerOf(db, "%/p.step"))[0].attempts).toBe(3);
+    const s5 = await runIngest({ root: dir, kb: db, handlers, retryErrors: true });
+    expect(s5.handlers.models.failed).toBe(1);
+    expect((await ledgerOf(db, "%/p.step"))[0].attempts).toBe(4);
+    await db.db.close();
+    await rm(parent, { recursive: true, force: true });
+  });
+
+  it("a handler version change removes the rows the old version wrote before ingesting again", async () => {
+    const { parent, dir, store } = await dataFolder();
+    await saveText(store, "vtest", "http://x.test/p.txt", "Some text about gargoylesteel.", "CC0-1.0");
+    const db = await openBundleStore(":memory:");
+    const handler = (version: number): IngestHandler => ({
+      id: "vtest",
+      version,
+      matches: (e) => e.source === "vtest",
+      async ingest(ctx, e) {
+        return { counts: await putDocument(ctx, e, { id: `doc-v${version}`, title: `Doc v${version}` }, [{ text: `gargoylesteel written by version ${version}`, locator: null }]) };
+      },
+    });
+    await runIngest({ root: dir, kb: db, handlers: [handler(1)] });
+    expect((await db.db.all<{ id: string }>("SELECT id FROM documents")).map((d) => d.id)).toEqual(["doc-v1"]);
+    await runIngest({ root: dir, kb: db, handlers: [handler(2)] });
+    expect((await db.db.all<{ id: string }>("SELECT id FROM documents")).map((d) => d.id)).toEqual(["doc-v2"]);
+    expect(await db.db.all("SELECT * FROM chunks WHERE document_id = 'doc-v1'")).toHaveLength(0);
+    expect((await db.db.all<{ handler_version: number }>("SELECT handler_version FROM ingested WHERE handler = 'vtest'")).map((r) => r.handler_version)).toEqual([2]);
+    expect((await db.db.all<{ handler_version: number }>("SELECT handler_version FROM ingested_rows")).map((r) => r.handler_version)).toEqual([2]);
+    await db.db.close();
+    await rm(parent, { recursive: true, force: true });
+  });
+});
+
+describe("I10: smaller fixes", () => {
+  it("two long Wikipedia titles that share their first 60 characters are two documents", async () => {
+    const { parent, dir, store } = await dataFolder();
+    const long = "List of machining processes used in the manufacture of aerospace parts ";
+    for (const t of [`${long}in Europe`, `${long}in Asia`])
+      await store.save({ source: "wikipedia", url: `http://x.test/w/api.php?titles=${encodeURIComponent(t)}`, body: Buffer.from(JSON.stringify({ query: { pages: [{ title: t, extract: `Text for ${t}.`, revisions: [{ revid: 1 }] }] } })), contentType: "application/json", license: "CC-BY-SA-4.0", robots: "allowed", status: 200, meta: { kind: "article" } });
+    const db = await openBundleStore(":memory:");
+    await runIngest({ root: dir, kb: db });
+    expect(await db.db.all("SELECT id FROM documents")).toHaveLength(2);
+    await db.db.close();
+    await rm(parent, { recursive: true, force: true });
+  });
+
+  it("an address that is not http or https is not stored, and the post's own license is used when the data has one", async () => {
+    const { parent, dir, store } = await dataFolder();
+    const save = (source: string, url: string, o: unknown, meta: Record<string, unknown>, license = "US-Government-Work") =>
+      store.save({ source, url, body: Buffer.from(JSON.stringify(o)), contentType: "application/json", license, robots: "allowed", status: 200, meta });
+    await save("recalls", "http://x.test/Recall", [{ RecallID: 1, Title: "Bad link", URL: "javascript:alert(1)", Description: "d", Hazards: [{ Name: "h" }] }], {});
+    await save("stackexchange", "http://x.test/q", { items: [{ question_id: 5, title: "Q", body: "<p>Why</p>", link: "file:///etc/passwd", accepted_answer_id: 6 }] }, { kind: "questions", site: "engineering", page: 1 }, "CC-BY-SA-4.0");
+    await save("stackexchange", "http://x.test/a", { items: [{ answer_id: 6, question_id: 5, is_accepted: true, body: "<p>Because</p>", content_license: "CC BY-SA 3.0" }] }, { kind: "answers", site: "engineering", page: 1 }, "CC-BY-SA-4.0");
+    const db = await openBundleStore(":memory:");
+    await runIngest({ root: dir, kb: db });
+    const urls = [...(await db.db.all<{ u: string | null }>("SELECT url AS u FROM external_failures")), ...(await db.db.all<{ u: string | null }>("SELECT url AS u FROM qa_pairs")), ...(await db.db.all<{ u: string | null }>("SELECT uri AS u FROM documents"))];
+    for (const { u } of urls) expect(u === null || /^https?:\/\//.test(u), String(u)).toBe(true);
+    const [qa] = await db.db.all<{ license: string; url: string }>("SELECT license, url FROM qa_pairs");
+    expect(qa.url).toBe("https://engineering.stackexchange.com/questions/5");
+    expect(qa.license).toBe("CC BY-SA 3.0"); // the post's own license, not the manifest's
+    await db.db.close();
+    await rm(parent, { recursive: true, force: true });
+  });
+});
+
+describe("I11: tag stripping is linear", () => {
+  it.each(["<a", "<h1", "<p", "<h1 <h2 "])("%s repeated 80,000 times finishes in under 200 ms", (unit) => {
+    const input = unit.repeat(80_000);
+    const t0 = performance.now();
+    htmlBlocks(input);
+    expect(performance.now() - t0).toBeLessThan(200);
+  });
+
+  it("still reads ordinary pages", () => {
+    const b = htmlBlocks("<h1>Title <b>bold</b></h1><p>One &amp; two</p><table><tr><td>a</td><td>b</td></tr></table><script>x()</script>");
+    expect(b.map((x) => x.text).join("|")).toBe("Title bold\n\nOne & two\n\na b");
+  });
+});
+
+describe("I12: search provenance and the store fixes", () => {
+  it("a rule hit carries its document and the license of its source", async () => {
+    const k = await openLocalStore(":memory:", { seed: true });
+    const hit = (await k.search("snap arm root strain", { kinds: ["rule"] }))[0];
+    expect(hit.kind).toBe("rule");
+    expect(hit).toHaveProperty("documentId");
+    expect(hit.license).toBeTruthy();
+    await k.db.close();
+  });
+
+  it("deleting a document removes its vectors when the vector table exists", async () => {
+    const k = await openLocalStore(":memory:");
+    await k.db.exec("CREATE TABLE chunk_vectors (chunk_id INTEGER PRIMARY KEY, vec BLOB NOT NULL)");
+    await k.addDocument({ id: "d1", title: "D", license: "MIT" }, [{ text: "alpha beta" }, { text: "gamma delta" }]);
+    const ids = (await k.db.all<{ id: number }>("SELECT id FROM chunks")).map((r) => r.id);
+    for (const id of ids) await k.db.run("INSERT INTO chunk_vectors (chunk_id, vec) VALUES (?, ?)", [id, new Uint8Array([1, 2, 3, 4])]);
+    await k.addDocument({ id: "d2", title: "Other", license: "MIT" }, [{ text: "epsilon" }]);
+    const [other] = await k.db.all<{ id: number }>("SELECT id FROM chunks WHERE document_id = 'd2'");
+    await k.db.run("INSERT INTO chunk_vectors (chunk_id, vec) VALUES (?, ?)", [other.id, new Uint8Array([9])]);
+    await k.deleteDocument("d1");
+    expect((await k.db.all<{ chunk_id: number }>("SELECT chunk_id FROM chunk_vectors")).map((r) => r.chunk_id)).toEqual([other.id]);
+    await k.db.close();
+  });
+
+  it("deleting a document works when there is no vector table", async () => {
+    const k = await openLocalStore(":memory:");
+    await k.addDocument({ id: "d1", title: "D", license: "MIT" }, [{ text: "alpha" }]);
+    await k.deleteDocument("d1");
+    expect((await k.counts()).chunks).toBe(0);
+    await k.db.close();
+  });
+
+  it.each(["constructor", "__proto__", "toString", "hasOwnProperty", "valueOf"])("the query %s is an ordinary word", async (word) => {
+    expect(queryTerms(word)).toEqual([word.toLowerCase().replace(/^_+|_+$/g, "")]); // the tokenizer drops underscores
+    const k = await openLocalStore(":memory:", { seed: true });
+    await expect(k.search(word)).resolves.toBeDefined();
+    await k.db.close();
+  });
+
+  it("a very long query is cut to a bounded number of terms", () => {
+    const q = Array.from({ length: 500 }, (_, i) => `word${i}`).join(" ");
+    expect(queryTerms(q).length).toBeLessThanOrEqual(40 + 200);
+    expect(queryTerms(q).filter((t) => /^word/.test(t)).length).toBe(40);
+  });
+});
+
+describe("I13: boolean metrics stay boolean", () => {
+  it("through and inWall are true or false in the stored observations, and the models handler version is bumped", async () => {
+    const rows = await all<{ metrics: string }>("SELECT metrics FROM observations WHERE feature_type = 'hole'");
+    expect(rows.map((r) => JSON.parse(r.metrics).through).sort()).toEqual([false, true]);
+    expect(MODEL_VERSION).toBeGreaterThanOrEqual(2);
+    const [r] = await all<{ handler_version: number }>("SELECT handler_version FROM ingested WHERE handler = 'models' AND status = 'ok' LIMIT 1");
+    expect(r.handler_version).toBe(MODEL_VERSION);
   });
 });

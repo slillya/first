@@ -2,6 +2,7 @@
 // API response. The document URL is the page at its revision (oldid), which is
 // the attribution CC BY-SA asks for. A newer revision of the same article replaces the older one.
 import { parseExtract } from "../../collect/sources/wikipedia";
+import { createHash } from "node:crypto";
 import type { ManifestEntry } from "../../collect/types";
 import type { IngestContext, IngestHandler } from "../types";
 import { isJson, metaKind, parseJsonBody, putMarkdown, slug, wikiToMarkdown } from "../util";
@@ -14,7 +15,7 @@ export function articleUrl(apiUrl: string, title: string, revid?: number): strin
 
 export const wikipediaHandler: IngestHandler = {
   id: "wikipedia",
-  version: 1,
+  version: 2,
   matches: (e) => isJson(e) && ["article", "category"].includes(metaKind(e)),
   async ingest(ctx: IngestContext, e: ManifestEntry, body: Buffer) {
     if (metaKind(e) === "category") return { counts: {}, status: "skipped", detail: "category listing: index data only" };
@@ -25,7 +26,7 @@ export const wikipediaHandler: IngestHandler = {
     const counts = await putMarkdown(
       ctx,
       e,
-      { id: `wikipedia:${slug(a.title)}`, title: `${a.title} (Wikipedia${a.revid ? `, revision ${a.revid}` : ""})`, uri },
+      { id: `wikipedia:${slug(a.title)}-${createHash("sha256").update(a.title).digest("hex").slice(0, 8)}`, title: `${a.title} (Wikipedia${a.revid ? `, revision ${a.revid}` : ""})`, uri },
       `# ${a.title}\n\n${wikiToMarkdown(a.text)}`,
     );
     return { counts };

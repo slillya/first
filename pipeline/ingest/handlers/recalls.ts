@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { chunkBlocks } from "../../chunk";
 import type { ManifestEntry } from "../../collect/types";
 import type { Counts, IngestContext, IngestHandler } from "../types";
-import { isJson, metaKind, parseJsonBody, pick, putDocument, slug, textOf } from "../util";
+import { httpUrl, isJson, metaKind, parseJsonBody, pick, putDocument, slug, textOf } from "../util";
 
 const RECALL_KINDS = new Set(["cpsc-recalls", "nhtsa-recalls", "nhtsa-complaints"]);
 
@@ -122,8 +122,9 @@ export const recallsHandler: IngestHandler = {
       await ctx.kb.db.run(
         `INSERT OR REPLACE INTO external_failures (id, source, kind, title, product, component, hazard, remedy, event_date, units_affected, url, license, document_id, model_id)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)`,
-        [f.id, e.source, f.kind, f.title, f.product, f.component, f.hazard, f.remedy, f.date, f.units, f.url, e.license, f.id],
+        [f.id, e.source, f.kind, f.title, f.product, f.component, f.hazard, f.remedy, f.date, f.units, httpUrl(f.url) ?? httpUrl(e.url), e.license, f.id],
       );
+      ctx.track("external_failures", f.id);
       counts.failures = (counts.failures ?? 0) + 1;
       counts.documents = (counts.documents ?? 0) + c.documents;
       counts.chunks = (counts.chunks ?? 0) + c.chunks;
