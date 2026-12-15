@@ -49,11 +49,11 @@ function neglectedTerm(fz: number, x: number, D: number): number {
 function thinningFactor(x: number): number {
   return x >= 0.5 ? 1 : 2 * Math.sqrt(x * (1 - x));
 }
-function refuseIfBroken(fz: number, x: number, D: number, because = ""): void {
+function refuseIfBroken(fz: number, x: number, D: number): void {
   const t = neglectedTerm(fz, x, D);
   if (t > CHIP_FORMULA_NEGLECTED_LIMIT)
     throw new Error(
-      `${because}the first-order chip-thinning formula has broken down: at feed per tooth fz = ${fz} mm, tool diameter D = ${D} mm and ae/D = ${x} the neglected term is ${t} of the chip thickness, above the limit ${CHIP_FORMULA_NEGLECTED_LIMIT}; the formula overstates the chip there (a force from it would be on the safe side, a check for rubbing would not)`,
+      `the first-order chip-thinning formula has broken down: at feed per tooth fz = ${fz} mm, tool diameter D = ${D} mm and ae/D = ${x} the neglected term is ${t} of the chip thickness, above the limit ${CHIP_FORMULA_NEGLECTED_LIMIT}; the formula overstates the chip there (a force from it would be on the safe side, a check for rubbing would not)`,
     );
 }
 
@@ -344,11 +344,7 @@ export function peakToothForce(a: PeakToothForceInput): {
   let hMax = hNominal;
   if (e > 0) {
     const cap = a.z * a.fz * thinningFactor(xProm);
-    const againstPrevious = hNominal + e;
-    if (a.z === 1 || cap < againstPrevious) {
-      refuseIfBroken(a.z * a.fz, xProm, a.D + 2 * e, `with a runout of ${e} mm the most prominent tooth cuts ${a.ae + e} mm deep on ${a.D + 2 * e} mm, and `);
-      hMax = cap;
-    } else hMax = againstPrevious;
+    hMax = a.z === 1 ? cap : Math.min(hNominal + e, cap);
   }
   const kc = hasKc ? positive(a.kc as number, "specific cutting force kc") : specificCuttingForce(a.kc1 as number, a.mc as number, hMax);
   const tangential = kc * a.ap * hMax;

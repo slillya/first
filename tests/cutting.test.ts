@@ -576,14 +576,12 @@ describe("round 3: axial force of all teeth, runout, spindle with a base speed, 
     const r = cut.peakToothForce(a);
     expect(Math.abs(r.tangential - 700 * h ** -0.25 * 3 * h) / r.tangential).toBeLessThan(1e-12);
   });
-  it("refusals: the formula check at the feed per tooth, and at the capped problem when the cap governs", () => {
+  it("refusals: the formula check is at the feed per tooth; runout alone does not refuse", () => {
     const a = { fz: 0.1, ae: 0.06, D: 4, ap: 2, z: 3, kc: 900, forceRatio: 0.3 };
     expect(() => cut.peakToothForce(a)).not.toThrow();
     expect(() => cut.peakToothForce({ ...a, fz: 0.47 })).toThrow(/broken down/);
-    // runout 0.2: the cap governs; capped problem: feed 0.3, depth 0.26, diameter 4.4: x' = 0.0591, term = (0.3 / 4.4) cos^2 / sin = 0.0682 x 0.7774 / 0.4713 = 0.112 < 0.25: accepted
+    // runout 0.2: the cap governs; the cut is still accepted
     expect(() => cut.peakToothForce({ ...a, runoutMm: 0.2 })).not.toThrow();
-    // a search over z 1 to 4, fz 0.1 to 0.5, ae 0.02 to 0.2, D 4 and runout 0.01 to 1 found no cut that the nominal check accepts and the capped problem
-    // (feed z fz, depth ae + e, diameter D + 2e) refuses: the capped term is the smaller one wherever the cap governs
   });
   it("the catalog entry returns the new results and takes runoutMm", () => {
     const r = runCalc("cutting.peakToothForce", { ...slot, runoutMm: 0.013 }).results;
@@ -853,4 +851,31 @@ describe("the peak chip of the most prominent tooth against exact tooth paths wi
     expect(worstOver).toBeLessThan(0.022);
     expect(worstUnderRatio).toBeLessThan(3);
   }, 120000);
+});
+
+describe("the cap of the most prominent tooth never breaks the chip formula where the nominal cut is accepted", () => {
+  it("wherever the entry accepts a cut and the cap governs, the capped problem (feed z fz, depth ae + e, diameter D + 2e) has a neglected term within the limit", () => {
+    // the nominal term at most 0.25 gives fz at most sqrt(ae D) / 2 for thin cuts; the capped term is then below (e + fz s) / (4 (ae + e)), which is below 0.25 where fz s < ae
+    const D = 8;
+    let governed = 0;
+    let largest = 0;
+    for (const z of [1, 2, 3, 4, 5, 6])
+      for (const x of [0.001, 0.003, 0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.45, 0.5, 0.7, 1])
+        for (const fzD of [0.0005, 0.002, 0.005, 0.0123, 0.03, 0.0517, 0.1, 0.2, 0.4])
+          for (const rf of [0.01, 0.1, 0.3, 1, 3, 10, 30, 100]) {
+            const ae = x * D;
+            const fz = fzD * D;
+            const e = rf * fz;
+            if (cut.chipThinningNeglectedTerm(fz, ae, D) > cut.CHIP_FORMULA_NEGLECTED_LIMIT) continue; // refused at the nominal check
+            const r = cut.peakToothForce({ fz, ae, D, ap: 1.7, z, kc: 900, forceRatio: 0.3, runoutMm: e }); // accepted: never refused because of the runout
+            const capGoverns = z === 1 || r.chipOfProminentTooth < cut.maxChipThickness(fz, ae, D) + e;
+            if (!capGoverns) continue;
+            const t = cut.chipThinningNeglectedTerm(z * fz, ae + e, D + 2 * e);
+            governed++;
+            largest = Math.max(largest, t);
+            expect(t, JSON.stringify({ z, x, fzD, rf })).toBeLessThanOrEqual(cut.CHIP_FORMULA_NEGLECTED_LIMIT);
+          }
+    expect(governed).toBeGreaterThan(300);
+    expect(largest).toBeLessThanOrEqual(cut.CHIP_FORMULA_NEGLECTED_LIMIT);
+  });
 });
