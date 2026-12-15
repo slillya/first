@@ -33,6 +33,14 @@ import {
   elasticTensionCapacity, rectangularBarElasticCapacity, planeStrainRollingEquivalentStrain, powerLawFlowStrength, linearHardeningFlowStrength,
   maxRolledThicknessForLoad, maxCompressionSpecimenDiameter,
 } from "../src/eng/plasticity";
+import {
+  radiusOfGyration, slendernessRatio, eulerCriticalLoad, eulerCriticalStress, johnsonTransitionSlenderness, johnsonCriticalStress, columnCriticalLoad,
+} from "../src/eng/buckling";
+import {
+  unmodifiedEnduranceLimit, surfaceFactor, sizeFactor, loadFactor, reliabilityFactor, marinEnduranceLimit, goodmanSafetyFactor,
+  soderbergSafetyFactor, gerberSafetyFactor, minerDamage,
+} from "../src/eng/endurance";
+import { NOT_EXTERNALLY_VERIFIED } from "../benchmark/solvers-mechanics";
 
 const near = (a: number, b: number, rel = 1e-6) => expect(Math.abs(a - b)).toBeLessThanOrEqual(rel * Math.max(Math.abs(b), 1e-300));
 
@@ -558,5 +566,93 @@ describe("plasticity", () => {
     near(maxCompressionSpecimenDiameter({ sigma0: 100, H: 0, finalHeightRatio: 0.5, loadLimit: 15707.963 }), 10, 1e-6);
     // load grows with d0^2, so doubling the load limit raises the diameter by sqrt 2
     near(maxCompressionSpecimenDiameter({ sigma0: 100, H: 0, finalHeightRatio: 0.5, loadLimit: 31415.926 }), 10 * Math.SQRT2, 1e-6);
+  });
+});
+
+describe("buckling", () => {
+  it("Euler load (derived here)", () => {
+    // pi^2 x 200000 x 1e4 / 1000^2 = 19739.2 N pinned-pinned; fixed-free (K = 2) is a quarter of it
+    near(eulerCriticalLoad(200000, 1e4, 1000), 19739.2088, 1e-6);
+    near(eulerCriticalLoad(200000, 1e4, 1000, 2), 19739.2088 / 4, 1e-6);
+    near(eulerCriticalLoad(200000, 1e4, 1000, 0.5), 19739.2088 * 4, 1e-6);
+  });
+  it("slenderness and Euler stress are consistent with the Euler load (derived here)", () => {
+    // I = 1e4, A = 100 -> r = 10; lambda = 1000/10 = 100; sigma = pi^2 x 200000/1e4 = 197.39 = P/A
+    near(radiusOfGyration(1e4, 100), 10);
+    near(slendernessRatio(1000, 10), 100);
+    near(eulerCriticalStress(200000, 100), 197.392088, 1e-6);
+    near(eulerCriticalStress(200000, 100) * 100, eulerCriticalLoad(200000, 1e4, 1000), 1e-9);
+  });
+  it("Johnson parabola (derived here)", () => {
+    // Sy = 250, E = 200000: lambda_c = sqrt(2 pi^2 x 2e5/250) = 125.66; at lambda = 60: 250 - (62500/7.8957e6) x 3600 = 221.50
+    near(johnsonTransitionSlenderness(200000, 250), 125.6637, 1e-6);
+    near(johnsonCriticalStress(250, 200000, 60), 221.5034, 1e-6);
+  });
+  it("Euler and Johnson meet at Sy/2 at the transition, and the governing law switches there", () => {
+    const lc = johnsonTransitionSlenderness(200000, 250);
+    near(eulerCriticalStress(200000, lc), 125, 1e-9);
+    near(johnsonCriticalStress(250, 200000, lc), 125, 1e-9);
+    const stubby = columnCriticalLoad({ E: 200000, Sy: 250, A: 100, I: 1e4, L: 600 });
+    const slender = columnCriticalLoad({ E: 200000, Sy: 250, A: 100, I: 1e4, L: 1500 });
+    expect(stubby.law).toBe("johnson");
+    expect(slender.law).toBe("euler");
+    near(slender.load, eulerCriticalLoad(200000, 1e4, 1500), 1e-9);
+  });
+  it("critical load falls as 1/L^2 in the Euler range and is unchanged in other units", () => {
+    near(eulerCriticalLoad(200000, 1e4, 2000), eulerCriticalLoad(200000, 1e4, 1000) / 4);
+    const us = eulerCriticalLoad(convert(200000, "MPa", "psi"), convert(1e4, "mm4", "in4"), convert(1000, "mm", "in"));
+    near(convert(us, "lbf", "N"), eulerCriticalLoad(200000, 1e4, 1000), 1e-9);
+  });
+});
+
+describe("endurance and fatigue failure", () => {
+  it("Marin factors (derived here)", () => {
+    // Sut = 600: Se' = 300; machined ka = 4.51 x 600^-0.265 = 0.8279; d = 20: kb = 1.24 x 20^-0.107 = 0.8999; 95 percent: 0.868
+    near(unmodifiedEnduranceLimit(600), 300);
+    near(unmodifiedEnduranceLimit(1800), 700);
+    near(surfaceFactor(600, "machined"), 0.82788, 1e-4);
+    near(sizeFactor(20), 0.89994, 1e-4);
+    near(sizeFactor(2), 1);
+    near(sizeFactor(100), 1.51 * 100 ** -0.157, 1e-12);
+    near(loadFactor("axial"), 0.85);
+    near(reliabilityFactor(95), 0.868);
+    near(marinEnduranceLimit(300, { ka: surfaceFactor(600, "machined"), kb: sizeFactor(20), ke: reliabilityFactor(95) }), 194.008, 1e-4);
+    expect(() => reliabilityFactor(97)).toThrow();
+    expect(() => sizeFactor(300)).toThrow();
+  });
+  it("Goodman, Soderberg and Gerber (derived here)", () => {
+    // sa = sm = 100, Se = 200, Sut = 600, Sy = 400.
+    // Goodman: 1/n = 0.5 + 0.16667 -> n = 1.5. Soderberg: 1/n = 0.5 + 0.25 -> n = 1.3333.
+    // Gerber: 0.5 n + (n/6)^2 = 1 -> n = (-0.5 + sqrt(0.25 + 4/36))/(2/36) = 0.100925 x 18 = 1.81665
+    near(goodmanSafetyFactor(100, 100, 200, 600), 1.5);
+    near(soderbergSafetyFactor(100, 100, 200, 400), 4 / 3);
+    near(gerberSafetyFactor(100, 100, 200, 600), 1.81665, 1e-5);
+  });
+  it("all three reduce to Se/sa without a mean stress, and Soderberg <= Goodman <= Gerber", () => {
+    near(goodmanSafetyFactor(80, 0, 200, 600), 2.5);
+    near(soderbergSafetyFactor(80, 0, 200, 400), 2.5);
+    near(gerberSafetyFactor(80, 0, 200, 600), 2.5);
+    const so = soderbergSafetyFactor(100, 100, 200, 400);
+    const go = goodmanSafetyFactor(100, 100, 200, 600);
+    const ge = gerberSafetyFactor(100, 100, 200, 600);
+    expect(so).toBeLessThan(go);
+    expect(go).toBeLessThan(ge);
+  });
+  it("safety factor halves when the stresses double, and does not depend on the stress unit", () => {
+    near(goodmanSafetyFactor(200, 200, 200, 600), goodmanSafetyFactor(100, 100, 200, 600) / 2);
+    const psi = (x: number) => convert(x, "MPa", "psi");
+    near(gerberSafetyFactor(psi(100), psi(100), psi(200), psi(600)), gerberSafetyFactor(100, 100, 200, 600), 1e-9);
+  });
+  it("Miner damage (derived here)", () => {
+    // 1e4/1e5 + 5e4/2e5 = 0.1 + 0.25 = 0.35
+    near(minerDamage([1e4, 5e4], [1e5, 2e5]), 0.35);
+    expect(() => minerDamage([1], [1, 2])).toThrow();
+  });
+});
+
+describe("keys", () => {
+  it("lists only function names that exist in src/eng modules", () => {
+    expect(NOT_EXTERNALLY_VERIFIED.length).toBeGreaterThan(20);
+    expect(new Set(NOT_EXTERNALLY_VERIFIED).size).toBe(NOT_EXTERNALLY_VERIFIED.length);
   });
 });

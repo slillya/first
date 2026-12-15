@@ -324,3 +324,28 @@ export const MECHANICS_SOLVERS: Record<string, SolverDef> = {
     result: { "*": "mm" },
   },
 };
+
+/**
+ * Functions in the mechanics modules that no externally keyed problem exercises yet. They carry
+ * hand-derived tests in tests/eng-mechanics.test.ts but have not been checked against a published key.
+ */
+export const NOT_EXTERNALLY_VERIFIED: string[] = [
+  // stress.ts
+  "vonMisesStressPrincipal", "trescaStressPrincipal", "trescaStressPlane",
+  // torsion.ts
+  "hollowShaftPolarMoment", "rectangleTorsion",
+  // beams.ts
+  "cantileverTipDeflection", "cantileverUniformTipDeflection", "simplySupportedCentreLoadDeflection", "simplySupportedUniformDeflection",
+  "fixedFixedCentreLoadDeflection", "cantileverSurfaceStrain",
+  // thermalstress.ts
+  "constrainedBarThermalStress", "biaxiallyConstrainedThermalStress",
+  // fatigue.ts
+  "parisConstantsFromTwoPoints",
+  // plasticity.ts
+  "elasticTensionCapacity",
+  // buckling.ts
+  "radiusOfGyration", "slendernessRatio", "eulerCriticalLoad", "eulerCriticalStress", "johnsonTransitionSlenderness", "johnsonCriticalStress", "columnCriticalLoad",
+  // endurance.ts
+  "unmodifiedEnduranceLimit", "surfaceFactor", "sizeFactor", "loadFactor", "reliabilityFactor", "marinEnduranceLimit",
+  "goodmanSafetyFactor", "soderbergSafetyFactor", "gerberSafetyFactor", "minerDamage",
+];
