@@ -176,9 +176,16 @@ export function gearExpectation(short: number): Expect {
     exp.distances!.push({ a: "gear 1", b: "gear 2", value: G.tipClearance - short });
     exp.noInterference = true;
   } else {
-    // the teeth overlap with no reading: the gears' joint is not determined (rulings RA4, RA12), not a rigid group
+    // the teeth overlap with no reading: the gears' joint is not determined (rulings RA4, RA12), not a rigid group.
+    // Ruling A7: an open pair lies between free and rigid. Free: mobility 4 as above. Rigid (the gears held together on
+    // two parallel axes): neither gear turns, the shafts still slide (their spins idle): mobility 2. So the range [2, 4]
+    // and no single number; each gear's joint to the plate is revolute if the pair is free but held (resting) if rigid:
+    // not determined. Plate-shaft and shaft-gear stay cylindrical either way (the shaft slides and spins in the gear).
     exp.interference = [{ a: "gear 1", b: "gear 2", volume: gearOverlapArea(C) * G.t }];
+    exp.joints = exp.joints.map((j) => (j.a === "plate" && j.b.startsWith("gear") ? { a: j.a, b: j.b, kind: "undetermined" } : j));
     exp.joints.push({ a: "gear 1", b: "gear 2", kind: "undetermined" });
+    delete exp.mobility;
+    exp.mobilityRange = [2, 4];
   }
   return exp;
 }

@@ -66,6 +66,26 @@ export const DEFAULT_PAIR_TIME_LIMIT_MS = 60_000;
  */
 export const KINEMATICS_MAX_PARTS = 80;
 
+/**
+ * Repeated parts (ruling A10) count as one part at the identity package's counting resolution (compare.ts, samePart):
+ * the larger of IDENTITY_RESOLUTION_MIN and IDENTITY_RESOLUTION_SHARE of the part's diagonal. The mesh behind each key
+ * is made at IDENTITY_MESH_SHARE of that resolution. The comparison states its resolution as the measured distance
+ * plus the sum of the two accuracies, and two meshes of one surface lie within that sum of each other, so the stated
+ * resolution is at most twice the sum: with each mesh at a quarter, it is at most the counting resolution. (Round 3
+ * first used a half, which left the stated resolution above it whenever the measured distance was not zero: two
+ * gears turned half a tooth apart were then not grouped.)
+ */
+export const IDENTITY_RESOLUTION_MIN = 0.05;
+export const IDENTITY_RESOLUTION_SHARE = 0.002;
+export const IDENTITY_MESH_SHARE = 0.25;
+
+/**
+ * The face merge (used to read surfaces) is dropped when it raised the shape's tolerance more than this many times
+ * (and beyond the contact tolerance): such a merge moved an edge off its faces (seen on a sphere read from STEP, where
+ * the merged rim came out 3.4 mm off), which the volume check alone may not show.
+ */
+export const UNIFY_TOL_GROWTH = 10;
+
 /** Points sampled on each edge of a contact patch for the contact constraints (the patch's outline). */
 export const PATCH_SAMPLES_PER_EDGE = 8;
 
@@ -85,6 +105,14 @@ export const MESH_ANGLE = 0.35;
 export const NEARBY_SHARE = 1e-3;
 export const NEARBY_TRIALS = 3;
 export const NEARBY_SEED = 36;
+
+/**
+ * Upper limit of the first size band of ISO 286 (mm): every size up to it shares one set of tolerances. When the
+ * typical feature of an assembly (the median of its part diagonals, hole diameters and slot widths) lies in that band,
+ * the report asks for the units to be checked: a model in inches read as millimetres is 25.4 times too small and lands
+ * there, where the fits can no longer follow the size (ruling A8).
+ */
+export const ISO_FIRST_BAND_MM = 3;
 
 /** Sizes of the ISO 286 tables (mm): fits are compared, and clearance fits classified, only within (0, 500]. */
 export const ISO_MAX_SIZE = 500;
@@ -193,6 +221,11 @@ export const THRESHOLDS: ThresholdRow[] = [
   { name: "NEARBY_SHARE", value: NEARBY_SHARE, unit: "1", reason: "joint perturbation: far above the rank threshold, 0.1 percent of the size (ruling RA7)" },
   { name: "NEARBY_TRIALS", value: NEARBY_TRIALS, unit: "trials", reason: "ruling RA7: three seeded trials, smallest kept" },
   { name: "NEARBY_SEED", value: NEARBY_SEED, unit: "1", reason: "fixed seed: the same model gives the same report" },
+  { name: "IDENTITY_RESOLUTION_MIN", value: IDENTITY_RESOLUTION_MIN, unit: "mm", reason: "repeated parts are one part at the identity package's counting resolution (its floor)" },
+  { name: "IDENTITY_RESOLUTION_SHARE", value: IDENTITY_RESOLUTION_SHARE, unit: "1", reason: "the same resolution as a share of the part's diagonal" },
+  { name: "IDENTITY_MESH_SHARE", value: IDENTITY_MESH_SHARE, unit: "1", reason: "the key's mesh at a quarter of the resolution: the stated resolution (measured distance plus both accuracies) is at most twice the sum of the accuracies" },
+  { name: "UNIFY_TOL_GROWTH", value: UNIFY_TOL_GROWTH, unit: "1", reason: "a face merge that raises the shape's tolerance tenfold moved an edge off its faces" },
+  { name: "ISO_FIRST_BAND_MM", value: ISO_FIRST_BAND_MM, unit: "mm", reason: "first size band of ISO 286: a typical feature there asks for the units to be checked (an inch model read as mm lands there)" },
   { name: "ISO_MAX_SIZE", value: ISO_MAX_SIZE, unit: "mm", reason: "range of the ISO 286 tables" },
   { name: "ISO_UM_NOISE", value: ISO_UM_NOISE, unit: "um", reason: "floating-point noise on whole-micrometre table sums" },
   { name: "RANK_TOL", value: RANK_TOL, unit: "1", reason: "relative pivot threshold on rows scaled to order one" },

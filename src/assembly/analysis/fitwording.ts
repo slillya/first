@@ -1,14 +1,33 @@
 // Fit wording for a modelled shaft in a hole (or a tab in a slot). Geometry carries no tolerances, so no tolerance
 // class is ever assigned: the modelled sizes and clearance are reported, and the ISO 286 preferred hole-basis fits
 // whose clearance range at that size contains the modelled clearance are listed as a labelled comparison only.
-// Uses the fits module read-only (src/eng/fits: fit, PREFERRED_FITS).
-import { fit, PREFERRED_FITS } from "../../eng/fits";
+// One table of fits (ruling A11): every limit comes from the calculation catalog's fits.fit entry through runCalc; the
+// list of preferred fits is the fits module's (src/eng/fits PREFERRED_FITS: the catalog has no entry that lists them),
+// and so are the band limits below (the catalog has no entry that gives a size's band).
+import { runCalc } from "../../eng/catalog";
+import { PREFERRED_FITS } from "../../eng/fits";
 import { ISO_MAX_SIZE, ISO_UM_NOISE } from "./tolerances";
 import type { FitBand, FitComparison, FitKind } from "./types";
 
 const r4 = (x: number) => Number(x.toFixed(4));
 
-/** Upper limits of the main ISO 286 size bands, mm (a size belongs to the band "over the previous, up to and including this"). */
+const fitCache = new Map<string, { minClearance: number; maxClearance: number; maxInterference: number }>();
+/** Limits of a fit at a nominal size, um, from the calculation catalog (fits.fit). */
+function fit(size: number, holeCls: string, shaftCls: string): { minClearance: number; maxClearance: number; maxInterference: number } {
+  const key = `${size}|${holeCls}|${shaftCls}`;
+  let v = fitCache.get(key);
+  if (!v) {
+    const r = runCalc("fits.fit", { size, holeCls, shaftCls }).results;
+    v = { minClearance: r.minClearance.value as number, maxClearance: r.maxClearance.value as number, maxInterference: r.maxInterference.value as number };
+    fitCache.set(key, v);
+  }
+  return v;
+}
+
+/**
+ * Upper limits of the main ISO 286 size bands, mm (a size belongs to the band "over the previous, up to and including
+ * this"). The catalog has no entry for a size's band; these are the bands of its fits.IT table.
+ */
 const BAND_LIMITS = [3, 6, 10, 18, 30, 50, 80, 120, 180, 250, 315, 400, 500];
 
 export function bandOf(size: number): [number, number] | null {

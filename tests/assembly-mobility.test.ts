@@ -59,7 +59,10 @@ describe("RA7: mobility, redundancy, mobility nearby", () => {
     const s = set(dowels(3));
     expect([s.mobility, s.redundant]).toEqual([0, 7]);
     expect(s.idle).toHaveLength(2);
-    expect(s.text).toMatch(/over-constrained by 7: the joints constrain 7 motions more than once/);
+    // ruling A13: worded as information, with the remedy for two round pins
+    expect(s.text).toMatch(/redundant constraints 7 \(information, not a fault\): the joints constrain 7 motions more than once/);
+    expect(s.text).toMatch(/2 round pins \(dowel 1, dowel 2\) locate plate A on plate B: .*a diamond \(relieved\) pin or a slotted hole for the second removes that/);
+    expect(s.text).not.toMatch(/fault:|error|wrong/);
   }, T);
   it("a part that touches nothing is listed as unconnected, not as a one-part group", () => {
     const r = analyzeAssembly([...clevis(), { shape: box([100, 0, 0], [110, 10, 10]), name: "lone" }], { identify: false });

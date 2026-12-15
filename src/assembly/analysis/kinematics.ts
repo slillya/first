@@ -162,10 +162,22 @@ export function canonical(d: Vec3): Vec3 {
   return d;
 }
 
-/** Point of an axis nearest the origin, for a canonical report. */
-function axisFoot(p: Vec3, d: Vec3): Vec3 {
+/**
+ * The origin of the file's coordinates in the coordinates the analysis runs in (ruling A6: the analysis runs relative
+ * to the assembly; points are reported, and printed, in the file's coordinates). Set by analyzeAssembly for its run.
+ */
+let printOrigin: Vec3 = [0, 0, 0];
+export function setPrintOrigin(o: Vec3): void {
+  printOrigin = o;
+}
+/** A point printed in the file's coordinates. */
+const fp = (p: Vec3) => fv([p[0] + printOrigin[0], p[1] + printOrigin[1], p[2] + printOrigin[2]]);
+
+/** Point of an axis nearest the origin of the file's coordinates, for a canonical report. */
+function axisFoot(p0: Vec3, d: Vec3): Vec3 {
+  const p = add3(p0, printOrigin);
   const s = dot(p, d);
-  return [p[0] - s * d[0], p[1] - s * d[1], p[2] - s * d[2]];
+  return [p[0] - s * d[0] - printOrigin[0], p[1] - s * d[1] - printOrigin[1], p[2] - s * d[2] - printOrigin[2]];
 }
 
 function split(f: Frame, t: Vec): { w: Vec3; v: Vec3 } {
@@ -206,11 +218,11 @@ export function classify(f: Frame, S: Vec[]): Omit<Freedom, "oneSided"> {
     const point = axisFoot([f.c[0] + r[0], f.c[1] + r[1], f.c[2] + r[2]], d);
     const axis: Axis = { point, direction: d };
     if (k === 1) {
-      if (Math.abs(pitch) <= pitchTol) return { kind: "revolute", dof: 1, axis, text: `revolute about the axis through ${fv(point)} along ${fv(d)}` };
-      return { kind: "screw", dof: 1, axis, pitch, text: `screw about the axis through ${fv(point)} along ${fv(d)}, pitch ${fmt(pitch)} mm/rad` };
+      if (Math.abs(pitch) <= pitchTol) return { kind: "revolute", dof: 1, axis, text: `revolute about the axis through ${fp(point)} along ${fv(d)}` };
+      return { kind: "screw", dof: 1, axis, pitch, text: `screw about the axis through ${fp(point)} along ${fv(d)}, pitch ${fmt(pitch)} mm/rad` };
     }
     if (k === 2 && T.length === 1 && Math.abs(Math.abs(dot(T[0], d)) - 1) < DIRECTION_TOL)
-      return { kind: "cylindrical", dof: 2, axis, text: `cylindrical: turns about and slides along the axis through ${fv(point)} along ${fv(d)}` };
+      return { kind: "cylindrical", dof: 2, axis, text: `cylindrical: turns about and slides along the axis through ${fp(point)} along ${fv(d)}` };
     if (k === 3 && T.length === 2 && T.every((t) => Math.abs(dot(t, d)) < DIRECTION_TOL))
       return { kind: "planar", dof: 3, normal: d, text: `planar: slides in the plane normal to ${fv(d)} and turns about that normal` };
   }
@@ -228,7 +240,7 @@ export function classify(f: Frame, S: Vec[]): Omit<Freedom, "oneSided"> {
       for (let i = 0; i < A.length; i++) res = Math.max(res, Math.abs(dot(A[i], r) - b[i]));
       if (res < DIRECTION_TOL) {
         const point: Vec3 = [f.c[0] + r[0], f.c[1] + r[1], f.c[2] + r[2]];
-        return { kind: "spherical", dof: 3, axis: { point, direction: [0, 0, 1] }, text: `spherical: turns every way about ${fv(point)}` };
+        return { kind: "spherical", dof: 3, axis: { point, direction: [0, 0, 1] }, text: `spherical: turns every way about ${fp(point)}` };
       }
     }
   }
@@ -257,8 +269,8 @@ export function oneSidedOf(f: Frame, t: Vec): OneSided {
   const pitch = dot(w, v) / w2;
   const d = unit3(w);
   const point = axisFoot([f.c[0] + r[0], f.c[1] + r[1], f.c[2] + r[2]], d);
-  if (Math.abs(pitch) <= (f.pitchTol ?? 0)) return { kind: "rotation", direction: d, point, text: `can turn about the axis through ${fv(point)} along ${fv(d)}` };
-  return { kind: "general", direction: d, point, text: `can move by a combined turn and slide about ${fv(point)} along ${fv(d)}` };
+  if (Math.abs(pitch) <= (f.pitchTol ?? 0)) return { kind: "rotation", direction: d, point, text: `can turn about the axis through ${fp(point)} along ${fv(d)}` };
+  return { kind: "general", direction: d, point, text: `can move by a combined turn and slide about ${fp(point)} along ${fv(d)}` };
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -436,13 +448,43 @@ function relativeFreedom(f: Frame, sys: System, L: Vec[], a: number, b: number, 
   // A contact that can lift off along a direction can also be tipped off about the edges of its patch; those tipping
   // motions add nothing for the reader once the lift-off is stated, so they are kept out of the list and mentioned.
   // Likewise, when a lift along a direction of the basis is possible, lifts found at a slant to it (a cone seat lets
-  // the cone leave along any direction near its axis) are summarised rather than listed.
+  // the cone leave along any direction near its axis) are summarised rather than listed. A turn about an axis along a
+  // lift direction is not a tip but a turn in the plane of the contact (a plate between pegs set as a pinwheel): it is
+  // listed with its axis and its sense (ruling A5), with any lift taken out of it when the turn alone is possible.
   const all = found.map((x) => x.os);
   const lifts = found.filter((x) => x.os.kind === "translation");
   const pureLifts = lifts.filter((x) => x.pure);
   const shownLifts = pureLifts.length ? pureLifts : lifts;
-  const shown = shownLifts.length ? shownLifts.map((x) => x.os) : all;
-  const tips = all.length - lifts.length;
+  const liftDirs = shownLifts.map((x) => x.os.direction);
+  const turns: OneSided[] = [];
+  let tips = 0;
+  for (const x of found) {
+    if (x.os.kind === "translation") continue;
+    const n = liftDirs.find((d) => Math.abs(dot(x.os.direction, d)) > 1 - DIRECTION_TOL);
+    if (!n) {
+      tips++;
+      continue;
+    }
+    let os = x.os;
+    const l: Vec = [0, 0, 0, n[0], n[1], n[2]];
+    const s = dot(x.d, l);
+    const d2 = x.d.map((v, i) => v - s * l[i]);
+    const l2 = norm(d2);
+    if (l2 > 0) {
+      const d2n = d2.map((v) => v / l2);
+      if (rayFeasible(sys, NE, a, b, d2n)) {
+        const o2 = oneSidedOf(f, d2n);
+        if (o2.kind === "rotation") os = o2;
+      }
+    }
+    const sense = dot(os.direction, n) > 0 ? "anticlockwise" : "clockwise";
+    const turn: OneSided = { ...os, text: `turns one way only in the plane of the contact: ${sense} seen from ${fv(n)}, about the axis through ${fp(os.point ?? [0, 0, 0])} along ${fv(n)}${os.kind === "general" ? " (with a lift)" : ""}` };
+    // turns of one sense about parallel axes through other points are the same freedom: the first is listed
+    const same = turns.find((t) => dot(t.direction, turn.direction) > 1 - DIRECTION_TOL);
+    if (!same) turns.push(turn);
+    else if (!same.text.endsWith("(and about other axes parallel to it)")) same.text += " (and about other axes parallel to it)";
+  }
+  const shown = shownLifts.length ? [...shownLifts.map((x) => x.os), ...turns] : all;
   const slants = lifts.length - shownLifts.length;
   const ways = shown.map((o) => o.text).join("; ");
   const extra = [slants ? "along other directions at a slant to it" : "", tips && shownLifts.length ? "it can tip off about the edges of the contact" : ""].filter(Boolean);
@@ -485,7 +527,11 @@ export function pairFreedom(f: Frame, mates: KinMate[], reading: Reading = "join
   const a = mates[0].a, b = mates[0].b;
   const sys = buildSystem([a, b], orient(known, a), useFor(f, reading, new Set(), undefined, dedupe));
   const fr = relativeFreedom(f, sys, lineality(sys), a, b, dedupe);
-  if (unknown.length) fr.text += ` (from the recognised mates only: ${unknown.map((m) => m.basis ?? m.label).join("; ")})`;
+  const why = unknown.map((m) => m.basis ?? m.label).join("; ");
+  // an open relation lies between free and rigid: with it rigid the pair is fixed, so unless the recognised mates fix
+  // the pair already, the freedom is not determined (rulings A1, A7)
+  if (unknown.length && fr.kind !== "fixed") return { kind: "undetermined", dof: null, oneSided: [], text: `not determined: fixed if the open relation holds rigidly; ${fr.text} if it is free (open: ${why})` };
+  if (unknown.length) fr.text += ` (from the recognised mates alone; open: ${why})`;
   return fr;
 }
 
@@ -593,12 +639,146 @@ function idleMotions(f: Frame, sys: System, L: Vec[], round: RoundPart[], names:
   return out;
 }
 
+/** Rotation matrix (row-major) of the rotation vector r (radians), by Rodrigues' formula. */
+function rotation(r: Vec3): number[] {
+  const th = Math.hypot(r[0], r[1], r[2]);
+  if (th === 0) return [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  const [x, y, z] = [r[0] / th, r[1] / th, r[2] / th];
+  const c = Math.cos(th), s = Math.sin(th), C = 1 - c;
+  return [c + x * x * C, x * y * C - z * s, x * z * C + y * s, y * x * C + z * s, c + y * y * C, y * z * C - x * s, z * x * C - y * s, z * y * C + x * s, c + z * z * C];
+}
+const apply3 = (R: number[], v: Vec3): Vec3 => [R[0] * v[0] + R[1] * v[1] + R[2] * v[2], R[3] * v[0] + R[4] * v[1] + R[5] * v[2], R[6] * v[0] + R[7] * v[1] + R[8] * v[2]];
+
+/** A mate's geometry carried by a rigid motion (points by P, directions by D); rows given directly stay. */
+function moveGeom(g: MateGeom, P: (x: Vec3) => Vec3, D: (d: Vec3) => Vec3): MateGeom {
+  if (g.type === "planar" || g.type === "width") return { ...g, normal: D(g.normal), points: g.points.map(P) };
+  if (g.type === "coaxial" || g.type === "axial") return { ...g, axis: { point: P(g.axis.point), direction: D(g.axis.direction) } };
+  if (g.type === "surface") return { ...g, samples: g.samples.map((x) => ({ point: P(x.point), normal: D(x.normal) })) };
+  return g;
+}
+
+/**
+ * The mates at a pose nearby: every part moved by the small motion s T of the system (a rigid motion, the rotation
+ * exact), each mate's geometry carried by its first part. The joints hold there to second order in s.
+ */
+function movedMates(f: Frame, sys: System, mates: KinMate[], T: Vec, s: number): KinMate[] {
+  return mates.map((m) => {
+    const t = twistOf(sys, T, m.a);
+    if (t.every((x) => x === 0)) return m;
+    const R = rotation([(s * t[0]) / f.L, (s * t[1]) / f.L, (s * t[2]) / f.L]);
+    const v: Vec3 = [s * t[3], s * t[4], s * t[5]];
+    const P = (x: Vec3) => add3(add3(f.c, apply3(R, sub3(x, f.c))), v);
+    return { ...m, geoms: m.geoms.map((g) => moveGeom(g, P, (d) => apply3(R, d))) };
+  });
+}
+
+/**
+ * A generic small motion the system allows: a seeded random combination of its both-way motions and of one motion
+ * opening each unilateral contact that can open (a sum of allowed motions is allowed: the cone is convex).
+ */
+function genericMotion(sys: System, L: Vec[], NE: Vec[], rnd: () => number, bothWaysOnly: boolean): Vec | null {
+  const T = new Array<number>(sys.nv).fill(0);
+  for (const q of L) {
+    const c = 2 * rnd() - 1;
+    for (let i = 0; i < sys.nv; i++) T[i] += c * q[i];
+  }
+  if (!bothWaysOnly) for (const u of sys.U) {
+    const q = new Array<number>(sys.nv).fill(0);
+    for (const r of u.rows) for (let i = 0; i < sys.nv; i++) q[i] += r[i];
+    const t = feasibleAlong(sys, NE, q);
+    if (!t) continue;
+    const n = norm(t), c = rnd();
+    if (n > 0) for (let i = 0; i < sys.nv; i++) T[i] += (c * t[i]) / n;
+  }
+  return norm(T) > 0 ? T : null;
+}
+
+interface Solved {
+  sys: System;
+  L: Vec[];
+  NE: Vec[];
+}
+const solve = (sys: System): Solved => ({ sys, L: lineality(sys), NE: sys.nv ? nullspace(sys.E, sys.nv) : [] });
+
+/** Rigid groups of a system: equal twists in every both-way motion, and no relative motion in the cone either way. */
+function groupsOf(s: Solved, parts: number[]): number[][] {
+  const same = (p: number, q: number) => s.L.every((T) => {
+    const a = twistOf(s.sys, T, p), b = twistOf(s.sys, T, q);
+    return a.every((x, i) => Math.abs(x - b[i]) < TWIST_SAME_TOL);
+  }) && !relativeMotionExists(s.sys, s.NE, p, q);
+  const groups: number[][] = [];
+  for (const p of parts) {
+    const g = groups.find((gr) => same(gr[0], p));
+    if (g) g.push(p);
+    else groups.push([p]);
+  }
+  return groups;
+}
+
+/** Dimension of the relative motions of b with respect to a among the both-way motions L. */
+function relRank(sys: System, L: Vec[], a: number, b: number): number {
+  const rows = L.map((T) => {
+    const ta = twistOf(sys, T, a), tb = twistOf(sys, T, b);
+    return tb.map((x, i) => x - ta[i]);
+  });
+  // entries below TWIST_SAME_TOL are zero (the same test that joins two parts into a group); the basis is orthonormal
+  const big = rows.filter((r) => r.some((x) => Math.abs(x) >= TWIST_SAME_TOL));
+  return big.length ? rank(big, 6) : 0;
+}
+
+const partitionKey = (gs: number[][]) => gs.map((g) => [...g].sort((x, y) => x - y).join("+")).sort().join(" ");
+const sameFreedom = (a: Freedom, b: Freedom) => a.kind === b.kind && a.dof === b.dof && a.oneSided.length === b.oneSided.length && a.oneSided.every((o, i) => o.text === b.oneSided[i].text);
+
+/**
+ * Round pins that locate one part on another through a second: for each two parts X and Y, the pins with a coaxial
+ * mate to Y and a mate to X, on distinct parallel axes. Two or more such pins over-constrain X on Y (ruling A13).
+ */
+function pinPatterns(mates: KinMate[], inSet: Set<number>, nm: (i: number) => string, round: RoundPart[]): string[] {
+  const coax = mates.filter((m) => m.kind === "coaxial" && inSet.has(m.a) && inSet.has(m.b));
+  const located = new Map<string, { x: number; y: number; axes: Axis[]; pins: number[] }>();
+  for (const m of coax)
+    for (const [pin, y] of [[m.a, m.b], [m.b, m.a]]) {
+      const g = m.geoms.find((x) => x.type === "coaxial");
+      if (!g || g.type !== "coaxial") continue;
+      // a pin: a part that is a body of revolution about the fit's axis
+      if (!round.some((r) => r.part === pin && Math.abs(Math.abs(dot(r.axis.direction, g.axis.direction)) - 1) < DIRECTION_TOL)) continue;
+      for (const o of mates) {
+        if (o === m || o.kind === "undetermined" || (o.a !== pin && o.b !== pin)) continue;
+        if (o.kind !== "coaxial" && o.kind !== "fixed") continue;
+        const x = o.a === pin ? o.b : o.a;
+        if (x === y || !inSet.has(x)) continue;
+        const key = x < y ? `${x},${y}` : `${y},${x}`;
+        const e = located.get(key) ?? { x: Math.min(x, y), y: Math.max(x, y), axes: [], pins: [] };
+        const ax = g.axis;
+        if (!e.pins.includes(pin) && e.axes.every((b) => Math.abs(Math.abs(dot(b.direction, ax.direction)) - 1) < DIRECTION_TOL && Math.hypot(...cross3(sub3(b.point, ax.point), b.direction)) > 0)) {
+          e.axes.push(ax);
+          e.pins.push(pin);
+        }
+        located.set(key, e);
+      }
+    }
+  const out: string[] = [];
+  for (const e of located.values())
+    if (e.pins.length >= 2)
+      out.push(`${e.pins.length} round pins (${e.pins.map(nm).join(", ")}) locate ${nm(e.x)} on ${nm(e.y)}: one round pin and a planar face locate it; each further round pin constrains the same motions again, so the hole spacing must match the pin spacing; a diamond (relieved) pin or a slotted hole for the second removes that`);
+  return out;
+}
+
 /**
  * Rigid groups, joints and mobility of every connected set, in one reading:
  * - joint (default): a size-on-size fit is a cylindrical joint at zero play; contacts are frictionless;
  * - fastened: a size-on-size fit holds rigidly, and a planar contact that can open without the fastened fits but not
  *   with them is clamped and taken to hold by friction under preload (assumptions of that reading).
  * Decided fits (press fit as modelled, thread drawn plain, a caller's hint) hold the same in both readings.
+ *
+ * Open pairs (rulings A1, A7): a relation not determined (time limit, an overlap with no reading, a contact not
+ * classified) is bounded by its two extremes, free (no constraint) and rigid (fixed): the true constraint lies between,
+ * so the set's motions lie between those of the two extremes. Where the extremes differ, mobility is a range and a joint
+ * is not determined; nothing is stated from one extreme alone.
+ *
+ * Singular poses (ruling A2): two parts are one rigid group only when they also stay together at a pose nearby that the
+ * joints allow (the parts moved by a generic small motion of the set). A part with no velocity at the pose drawn
+ * although the mechanism moves (a crank and coupler in line: a dead centre) is reported as such, not as rigid.
  */
 export function analyzeSystem(f: Frame, nParts: number, mates: KinMate[], opts: SystemOptions = {}): SystemResult {
   const reading = opts.reading ?? "joint";
@@ -619,6 +799,7 @@ export function analyzeSystem(f: Frame, nParts: number, mates: KinMate[], opts: 
     trials: NEARBY_TRIALS,
     why: `every joint position moved by ${fmt(delta)} mm (0.1 percent of the model's half diagonal) in a seeded random direction, directions kept: far above the rank threshold, small against the geometry`,
   };
+  const empty = (parts: number[], reason: string): ConnectedSet => ({ parts, mobility: null, mobilityRange: null, idle: [], redundant: null, mobilityNearby: null, nearby: nearbyInfo, notDetermined: [reason], singular: [], rigidIfOpenHold: null, text: reason });
   for (const parts of comps) {
     if (parts.length === 1) {
       unconnected.push(parts[0]);
@@ -627,7 +808,7 @@ export function analyzeSystem(f: Frame, nParts: number, mates: KinMate[], opts: 
     if (parts.length > KINEMATICS_MAX_PARTS) {
       const reason = `${parts.length} connected parts exceed the motion-analysis limit of ${KINEMATICS_MAX_PARTS}`;
       skipped.push({ parts, reason });
-      sets.push({ parts, mobility: null, idle: [], redundant: null, mobilityNearby: null, nearby: nearbyInfo, notDetermined: [reason], text: `not analysed: ${reason}` });
+      sets.push({ ...empty(parts, reason), text: `not analysed: ${reason}` });
       continue;
     }
     const g0 = rigidGroups.length, j0 = joints.length;
@@ -643,20 +824,44 @@ export function analyzeSystem(f: Frame, nParts: number, mates: KinMate[], opts: 
         for (const i of local) clamped.add(i);
       }
       const use = useFor(f, reading, local, undefined, dedupe);
-      const held = buildSystem(parts, mates, use);
-      const L = lineality(held);
-      const NE = held.nv ? nullspace(held.E, held.nv) : [];
-      // rigid groups: equal twists in every both-way motion, and no relative motion in the cone either way
-      const same = (p: number, q: number) => L.every((T) => {
-        const a = twistOf(held, T, p), b = twistOf(held, T, q);
-        return a.every((x, i) => Math.abs(x - b[i]) < TWIST_SAME_TOL);
-      }) && !relativeMotionExists(held, NE, p, q);
-      const groups: number[][] = [];
-      for (const p of parts) {
-        const g = groups.find((gr) => same(gr[0], p));
-        if (g) g.push(p);
-        else groups.push([p]);
+      const held = solve(buildSystem(parts, mates, use));
+      const L = held.L;
+      // open pairs: their rigid extreme
+      const open = mates.filter((m) => m.kind === "undetermined" && inSet.has(m.a) && inSet.has(m.b));
+      const notDetermined = open.map((m) => `${nm(m.a)} / ${nm(m.b)}: ${m.basis ?? m.label}`);
+      const fix = open.length ? solve(buildSystem(parts, mates, (m, i) => (m.kind === "undetermined" ? { bilateral: fixedRows(), unilateral: [] } : use(m, i)))) : null;
+      let groups = groupsOf(held, parts);
+      // singular pose: regroup at a pose nearby
+      const singular: string[] = [];
+      const split = new Set<number>();
+      let moved: Solved | null = null;
+      if (groups.length > 1) {
+        const T = genericMotion(held.sys, L, held.NE, lcg(NEARBY_SEED + 1 + parts[0]), L.length > 0);
+        if (T) {
+          let big = 0;
+          for (const p of parts) {
+            const t = twistOf(held.sys, T, p);
+            big = Math.max(big, Math.hypot(t[0], t[1], t[2]) + Math.hypot(t[3], t[4], t[5]));
+          }
+          moved = solve(buildSystem(parts, movedMates(f, held.sys, mates, T, delta / big), use));
+          const regrouped: number[][] = [];
+          for (const g of groups) {
+            if (g.length === 1) {
+              regrouped.push(g);
+              continue;
+            }
+            const sub = groupsOf(moved, g);
+            for (const x of sub.slice(1)) {
+              for (const p of x) split.add(p);
+              singular.push(`${x.map(nm).join(" + ")} ${x.length > 1 ? "do" : "does"} not move at this instant although the mechanism does: the pose drawn is singular (a dead centre or a toggle position), and ${x.length > 1 ? "they move" : "it moves"} relative to ${sub[0].map(nm).join(" + ")} at poses nearby`);
+            }
+            regrouped.push(...sub);
+          }
+          groups = regrouped;
+        }
       }
+      const fixGroups = fix ? groupsOf(fix, parts) : null;
+      const rigidIfOpenHold = fixGroups && partitionKey(fixGroups) !== partitionKey(groups) ? fixGroups : null;
       const base = rigidGroups.length;
       for (const g of groups) {
         const idx = rigidGroups.length;
@@ -668,7 +873,7 @@ export function analyzeSystem(f: Frame, nParts: number, mates: KinMate[], opts: 
           else if (m.undecided && reading === "fastened") basis.push(`${m.label}: size-on-size fit taken as fastened (an assumption of the fastened reading)`);
           else if (local.has(i)) basis.push(`${m.label}: clamped, taken to hold by friction under preload (an assumption of the fastened reading)`);
         });
-        if (g.length > 1 && !basis.length) basis.push("no relative motion is possible either way: the contacts and fits between them hold them");
+        if (g.length > 1 && !basis.length) basis.push(`no relative motion is possible either way, at the pose drawn and at a pose nearby: the contacts and fits between them hold them${open.length ? " (from the recognised mates; the open pairs can only join parts further)" : ""}`);
         for (const p of g) groupOf[p] = idx;
         rigidGroups.push({ index: idx, parts: g, basis });
       }
@@ -687,17 +892,38 @@ export function analyzeSystem(f: Frame, nParts: number, mates: KinMate[], opts: 
       }
       for (const [key, e] of links) {
         const [ga, gb] = key.split(",").map(Number);
+        const ra = rigidGroups[ga].parts[0], rb = rigidGroups[gb].parts[0];
         let freedom: Freedom;
         if (!e.known) freedom = { kind: "undetermined", dof: null, oneSided: [], text: `not determined: ${e.unknown.join("; ")}` };
         else {
-          freedom = relativeFreedom(f, held, L, rigidGroups[ga].parts[0], rigidGroups[gb].parts[0], dedupe);
-          if (e.unknown.length) freedom.text += ` (from the recognised mates only: ${e.unknown.join("; ")})`;
+          freedom = relativeFreedom(f, held.sys, L, ra, rb, dedupe);
+          const ff = fix ? relativeFreedom(f, fix.sys, fix.L, ra, rb, dedupe) : null;
+          if (ff && !sameFreedom(freedom, ff))
+            freedom = { kind: "undetermined", dof: null, oneSided: [], text: `not determined: it depends on ${open.length} open pair${open.length > 1 ? "s" : ""} of the set (see notDetermined): ${ff.text} if they hold rigidly; ${freedom.text} if they are free` };
+          else {
+            if (e.unknown.length) freedom.text += ` (from the recognised mates only: ${e.unknown.join("; ")})`;
+            // singular: fewer relative motions both ways at the pose drawn than at the pose nearby
+            if (moved && ([...rigidGroups[ga].parts, ...rigidGroups[gb].parts].some((p) => split.has(p)) || relRank(held.sys, L, ra, rb) < relRank(moved.sys, moved.L, ra, rb))) {
+              const fm = relativeFreedom(f, moved.sys, moved.L, ra, rb, dedupe);
+              freedom = { ...fm, text: `${fm.text}, at a pose nearby; at the pose drawn the relative motion vanishes for a small motion of the others although the mechanism moves: a singular pose (a dead centre or a toggle position)` };
+              const who = `${rigidGroups[gb].parts.map(nm).join(" + ")} relative to ${rigidGroups[ga].parts.map(nm).join(" + ")}`;
+              if (!singular.some((x) => x.includes(who))) singular.push(`${who}: no motion at this instant although the mechanism moves; the pose drawn is singular (a dead centre or a toggle position) and ${fm.kind} at poses nearby`);
+            }
+          }
         }
         joints.push({ groupA: ga, groupB: gb, freedom });
       }
-      // mobility, idle turns, redundancy, mobility nearby (ruling RA7)
-      const idle = idleMotions(f, held, L, opts.round ?? [], names, groups, opts.axisTol ?? 10 * dedupe);
-      const mobility = L.length - idle.length;
+      // mobility, idle turns, redundancy, mobility nearby (rulings RA7, A7)
+      const idle = idleMotions(f, held.sys, L, opts.round ?? [], names, groups, opts.axisTol ?? 10 * dedupe);
+      const mobFree = L.length - idle.length;
+      let mobility: number | null = mobFree;
+      let mobilityRange: [number, number] | null = null;
+      if (fix) {
+        const idleFix = idleMotions(f, fix.sys, fix.L, opts.round ?? [], names, fixGroups!, opts.axisTol ?? 10 * dedupe);
+        const mobFix = fix.L.length - idleFix.length;
+        mobility = null;
+        mobilityRange = [Math.min(mobFix, mobFree), Math.max(mobFix, mobFree)];
+      }
       // a joint that turns a round group about its own axis says so, so that the joint and the set's mobility agree (RA6)
       for (const j of joints.slice(firstJoint)) {
         if (j.freedom.dof === null || j.freedom.dof === 0) continue;
@@ -708,12 +934,15 @@ export function analyzeSystem(f: Frame, nParts: number, mates: KinMate[], opts: 
           j.freedom.text += `; ${name} ${rigidGroups[g].parts.length > 1 ? "are" : "is"} round about ${k > 1 ? `${k} axes of ${rigidGroups[g].parts.length > 1 ? "their" : "its"} own` : `${rigidGroups[g].parts.length > 1 ? "their common" : "its own"} axis`}: ${k > 1 ? "those turns move" : "that turn moves"} nothing else and ${k > 1 ? "are" : "is"} counted as idle, not as mobility`;
         }
       }
-      let pairSum = 0;
-      for (const rows of held.pairRows.values()) pairSum += rank(rows, 6);
-      const allRows = [...held.E, ...held.U.flatMap((u) => u.rows)];
-      const redundant = pairSum - rank(allRows, held.nv);
+      let redundant: number | null = null;
+      if (!open.length) {
+        let pairSum = 0;
+        for (const rows of held.sys.pairRows.values()) pairSum += rank(rows, 6);
+        const allRows = [...held.sys.E, ...held.sys.U.flatMap((u) => u.rows)];
+        redundant = pairSum - rank(allRows, held.sys.nv);
+      }
       let mobilityNearby: number | null = null;
-      if (opts.nearby !== false) {
+      if (opts.nearby !== false && !open.length) {
         const rnd = lcg(NEARBY_SEED + parts[0]);
         for (let t = 0; t < NEARBY_TRIALS; t++) {
           const shifts: Vec3[] = mates.map(() => {
@@ -725,14 +954,23 @@ export function analyzeSystem(f: Frame, nParts: number, mates: KinMate[], opts: 
           mobilityNearby = mobilityNearby === null ? m : Math.min(mobilityNearby, m);
         }
       }
-      const notDetermined: string[] = [];
-      mates.forEach((m) => { if (m.kind === "undetermined" && inSet.has(m.a)) notDetermined.push(`${nm(m.a)} / ${nm(m.b)}: ${m.basis ?? m.label}`); });
-      const words: string[] = [`mobility ${mobility}${notDetermined.length ? " from the recognised mates (not determined in full: see notDetermined)" : ""}`];
+      const words: string[] = [];
+      if (mobilityRange) {
+        const n = open.length, they = n > 1 ? "they" : "it";
+        words.push(mobilityRange[0] === mobilityRange[1]
+          ? `mobility ${mobilityRange[0]} whether the ${n} open pair${n > 1 ? "s" : ""} (not determined: see notDetermined) hold rigidly or are free`
+          : `mobility not determined: between ${mobilityRange[0]} (if the ${n} open pair${n > 1 ? "s" : ""} hold rigidly) and ${mobilityRange[1]} (if ${they} ${n > 1 ? "are" : "is"} free); see notDetermined`);
+      } else words.push(`mobility ${mobility}`);
       if (idle.length) words.push(`besides ${idle.length} idle turn${idle.length > 1 ? "s" : ""} (${[...new Set(idle.map((x) => x.text))].join("; ")})`);
-      if (redundant > 0) words.push(`over-constrained by ${redundant}: the joints constrain ${redundant} motion${redundant > 1 ? "s" : ""} more than once, so they need aligned axes or exact sizes, and real joints need play to assemble`);
-      if (mobilityNearby !== null && mobilityNearby < mobility)
+      words.push(...singular);
+      if (rigidIfOpenHold) words.push(`rigid groups not determined in full: if the open pairs hold rigidly, the groups are ${rigidIfOpenHold.filter((g) => g.length > 1).map((g) => g.map(nm).join(" + ")).join("; ")}`);
+      if (redundant !== null && redundant > 0) {
+        words.push(`redundant constraints ${redundant} (information, not a fault): the joints constrain ${redundant} motion${redundant > 1 ? "s" : ""} more than once, so the parts go together only with matching positions and sizes, or with play; designs keep this on purpose for stiffness or remove it`);
+        words.push(...pinPatterns(mates, inSet, nm, opts.round ?? []));
+      }
+      if (mobilityNearby !== null && mobility !== null && mobilityNearby < mobility)
         words.push(`mobility ${mobilityNearby} once the joints are moved slightly: moves only with these exact dimensions, or only infinitesimally (a dead-centre position or a parallel linkage): not told apart here`);
-      sets.push({ parts, mobility, idle: idle.map(({ part, text }) => ({ part, text })), redundant, mobilityNearby, nearby: nearbyInfo, notDetermined, text: words.join("; ") });
+      sets.push({ parts, mobility, mobilityRange, idle: idle.map(({ part, text }) => ({ part, text })), redundant, mobilityNearby, nearby: nearbyInfo, notDetermined, singular, rigidIfOpenHold, text: words.join("; ") });
     } catch (e) {
       if (!(e instanceof LpUndetermined)) throw e;
       // the motion solver did not settle: the set is reported as not determined, each part on its own
@@ -743,7 +981,7 @@ export function analyzeSystem(f: Frame, nParts: number, mates: KinMate[], opts: 
         groupOf[p] = rigidGroups.length;
         rigidGroups.push({ index: rigidGroups.length, parts: [p], basis: [`not determined: ${reason}`] });
       }
-      sets.push({ parts, mobility: null, idle: [], redundant: null, mobilityNearby: null, nearby: nearbyInfo, notDetermined: [reason], text: `not determined: ${reason}` });
+      sets.push({ ...empty(parts, reason), text: `not determined: ${reason}` });
     }
   }
   const restingContacts = joints.filter((j) => j.freedom.kind === "resting").length;

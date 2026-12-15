@@ -304,7 +304,7 @@ describe("RA9: per-pair time limit", () => {
     const p = r.pairs[0];
     expect(p.status).toBe("not-determined");
     expect(p.incomplete).toContain("common");
-    expect(p.reason).toMatch(/steps not run within the time limit of 0 ms/);
+    expect(p.reason).toMatch(/steps? not run in full within the time limit of 0 ms/);
     expect(p.freedom.kind).toBe("undetermined");
   }, T);
 });

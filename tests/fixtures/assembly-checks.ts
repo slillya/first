@@ -47,6 +47,8 @@ export interface Expect {
   joints?: ExpJoint[];
   /** mobility of the one connected set (ruling RA7) */
   mobility?: number;
+  /** with open pairs: the set states no single mobility, only this range (open pairs rigid, open pairs free; ruling A7) */
+  mobilityRange?: [number, number];
   /** rigid groups of the other reading, when undecided fits exist (ruling RA2); null: no other reading */
   otherGroups?: string[][] | null;
 }
@@ -142,6 +144,10 @@ export function check(r: AssemblyReport, exp: Expect, M: Map3 = IDENTITY_MAP): E
     expect(got).toEqual(exp.groups.map((g) => [...g].sort().join(" + ")).sort());
   }
   if (exp.mobility !== undefined) expect(r.kinematics.sets.map((x) => x.mobility), "mobility").toEqual([exp.mobility]);
+  if (exp.mobilityRange !== undefined) {
+    expect(r.kinematics.sets.map((x) => x.mobility), "no single mobility over open pairs").toEqual([null]);
+    expect(r.kinematics.sets.map((x) => x.mobilityRange), "mobility range").toEqual([exp.mobilityRange]);
+  }
   if (exp.otherGroups !== undefined) {
     const o = r.kinematics.otherReading;
     if (exp.otherGroups === null) expect(o).toBeNull();

@@ -73,11 +73,11 @@ interface Link {
  * the part on the lower layer carries a boss up into the bore of the part on the upper layer; a ground pivot under a
  * link above layer 1 stands on a pedestal (r 7) up to that link's bottom.
  */
-export function linkage(ground: P2[], links: Link[]): AssemblyPart[] {
+export function linkage(ground: P2[], links: Link[], extra: Shape3D[] = []): AssemblyPart[] {
   const L = LINK;
   const z = (layer: number): [number, number] => [layer * L.layer, (layer + 1) * L.layer];
   const parts: { name: string; layer: number; pts: P2[]; shape: Shape3D }[] = [];
-  const g: Shape3D[] = [];
+  const g: Shape3D[] = [...extra];
   for (let i = 0; i + 1 < ground.length; i++) g.push(bar(ground[i], ground[i + 1], 0, L.layer));
   parts.push({ name: "ground", layer: 0, pts: ground, shape: fuseAll(g) });
   for (const k of links) parts.push({ name: k.name, layer: k.layer, pts: k.pts, shape: bar(k.pts[0], k.pts[k.pts.length - 1], ...z(k.layer)) });
@@ -125,6 +125,93 @@ export const fiveBar = () => linkage([[0, 0], [60, 0]], [
   { name: "link 4", pts: [[60, 0], [52, 18]], layer: 1 },
   { name: "link 3", pts: [[52, 18], [32, 30]], layer: 3 },
 ]);
+
+// ---------------------------------------------------------------------------------------------------------
+// Singular poses (ruling A2)
+
+const rot2 = (deg: number, r: number): P2 => [r * Math.cos((deg * Math.PI) / 180), r * Math.sin((deg * Math.PI) / 180)];
+/** Of the two points at distance b from A and c from C, the one nearer to `near`. */
+function circles(A: P2, b: number, C: P2, c: number, near: P2): P2 {
+  const dx = C[0] - A[0], dy = C[1] - A[1], d = Math.hypot(dx, dy);
+  const x = (b * b - c * c + d * d) / (2 * d), h = Math.sqrt(Math.max(0, b * b - x * x));
+  const ex = dx / d, ey = dy / d;
+  const p: P2[] = [[A[0] + x * ex - h * ey, A[1] + x * ey + h * ex], [A[0] + x * ex + h * ey, A[1] + x * ey - h * ex]];
+  return Math.hypot(p[0][0] - near[0], p[0][1] - near[1]) <= Math.hypot(p[1][0] - near[0], p[1][1] - near[1]) ? p[0] : p[1];
+}
+
+/**
+ * Four-bar at a dead centre and off it: ground pivots O (0, 0) and C (47.3, 0); crank 17.5, coupler 35.5. At the dead
+ * centre crank and coupler lie in line along the 3-4-5 direction (0.6, 0.8): B = 53 (0.6, 0.8) = (31.8, 42.4),
+ * A = 17.5 (0.6, 0.8) = (10.5, 14), rocker C B = hypot(15.5, 42.4). `off` turns the crank back from there (degrees).
+ */
+export const DEAD = { O: [0, 0] as P2, C: [47.3, 0] as P2, crank: 17.5, coupler: 35.5, dir: (Math.atan2(0.8, 0.6) * 180) / Math.PI };
+export function fourBarAt(off: number): AssemblyPart[] {
+  const D = DEAD;
+  const B0: P2 = [53 * 0.6, 53 * 0.8];
+  const rocker = Math.hypot(B0[0] - D.C[0], B0[1]);
+  const A = rot2(D.dir - off, D.crank);
+  const B = off === 0 ? B0 : circles(A, D.coupler, D.C, rocker, B0);
+  return linkage([D.O, D.C], [
+    { name: "crank", pts: [D.O, A], layer: 1 },
+    { name: "rocker", pts: [D.C, B], layer: 1 },
+    { name: "coupler", pts: [A, B], layer: 2 },
+  ]);
+}
+
+/**
+ * In-line slider-crank: crank 17.5 about O (0, 0) at layer 1, rod 52.3 at layer 2, a slider 16 x 10.6 at layer 1 on the
+ * base plate between two rails 0.05 off its sides (a width fit read as a guide), its boss at B up into the rod. At the
+ * dead centre the crank points along +x: A = (17.5, 0), B = (69.8, 0). `off` turns the crank (degrees).
+ */
+export function sliderCrankAt(off: number): AssemblyPart[] {
+  const a = 17.5, b = 52.3, w = 10.6, g = 0.05, L = LINK;
+  const A = rot2(off, a);
+  const B: P2 = [A[0] + Math.sqrt(b * b - A[1] * A[1]), 0];
+  const z1: [number, number] = [L.layer, 2 * L.layer], z2: [number, number] = [2 * L.layer, 3 * L.layer];
+  let ground = box([-12, -14, 0], [100, 14, L.layer]);
+  for (const sgn of [1, -1]) ground = ground.fuse(box([45, sgn > 0 ? w / 2 + g : -w / 2 - g - 5, z1[0]], [95, sgn > 0 ? w / 2 + g + 5 : -w / 2 - g, z1[1]]));
+  ground = ground.fuse(cyl(L.boss, z1[0], L.layer));
+  const crank = bar([0, 0], A, ...z1).cut(cyl(L.bore, z1[0] - 1, L.layer + 2)).fuse(cyl(L.boss, z2[0], L.layer, [A[0], A[1], 0]));
+  const rod = bar(A, B, ...z2).cut(cyl(L.bore, z2[0] - 1, L.layer + 2, [A[0], A[1], 0])).cut(cyl(L.bore, z2[0] - 1, L.layer + 2, [B[0], B[1], 0]));
+  const slider = box([B[0] - 8, -w / 2, z1[0]], [B[0] + 8, w / 2, z1[1]]).fuse(cyl(L.boss, z2[0], L.layer, [B[0], B[1], 0]));
+  return [part(ground, "ground"), part(crank, "crank"), part(rod, "rod"), part(slider, "slider")];
+}
+
+/**
+ * Toggle clamp held over centre: the four-bar of fourBarAt turned 2.3 degrees past its dead centre, the crank (the
+ * handle) against a stop block on a base plate (the stop's face touches the crank's side face from the side it would
+ * turn on to go further).
+ */
+export function toggleClamp(): AssemblyPart[] {
+  const D = DEAD, past = 2.3, L = LINK;
+  const B0: P2 = [53 * 0.6, 53 * 0.8];
+  const rocker = Math.hypot(B0[0] - D.C[0], B0[1]);
+  const ang = D.dir + past;
+  const A = rot2(ang, D.crank);
+  const B = circles(A, D.coupler, D.C, rocker, B0);
+  // the stop: a block 6 wide beside the crank's side face (half width 5) on the side of increasing angle, along 4..11 of it
+  const n = rot2(ang + 90, 1), u = rot2(ang, 1);
+  const off = 5 + 3;
+  const p: P2 = [u[0] * 4 + n[0] * off, u[1] * 4 + n[1] * off], q: P2 = [u[0] * 11 + n[0] * off, u[1] * 11 + n[1] * off];
+  const stop = bar(p, q, 0, 2 * L.layer, 6, 0);
+  const base = box([-14, -14, -L.layer], [62, 52, 0]);
+  return linkage([D.O, D.C], [
+    { name: "handle", pts: [D.O, A], layer: 1 },
+    { name: "arm", pts: [D.C, B], layer: 1 },
+    { name: "link", pts: [A, B], layer: 2 },
+  ], [stop, base]);
+}
+
+/**
+ * A square plate 40 x 40 x 6 on a base plate, between four square pegs 4 x 4 set as a pinwheel: each touches one edge
+ * of the plate, 11.3 from that edge's middle, on the side where an anticlockwise turn (seen from +z) moves the edge away.
+ */
+export function pinwheel(): AssemblyPart[] {
+  const h = 20, a = 11.3;
+  const pegs = [box([h, a - 2, 0], [h + 4, a + 2, 10]), box([-a - 2, h, 0], [-a + 2, h + 4, 10]), box([-h - 4, -a - 2, 0], [-h, -a + 2, 10]), box([a - 2, -h - 4, 0], [a + 2, -h, 10])];
+  const base = fuseAll([box([-30, -30, -4], [30, 30, 4]), ...pegs]);
+  return [part(base, "base"), part(box([-h, -h, 4], [h, h, 10]), "plate")];
+}
 
 // ---------------------------------------------------------------------------------------------------------
 // Two dowels and a face: plate A z 0..10 with blind holes from the top (floor at z 4), plate B z 10..20 with blind

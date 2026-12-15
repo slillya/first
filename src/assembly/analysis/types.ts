@@ -48,11 +48,13 @@ export interface InstanceGroup {
   unconfirmed: { part: number; verdict: string; reason: string }[];
   /** Parts that are mirror images of this group's reference */
   mirrored: number[];
+  /** How each member after the first was confirmed: a translate on the exact faces, or the identity comparison */
+  confirmedBy: { part: number; by: "translation of the exact faces" | "identity comparison" }[];
 }
 
 /** An explanation of an overlap that the evidence supports, with the evidence. */
 export interface OverlapReading {
-  reading: "thread drawn plain" | "press fit as modelled" | "ring of round section" | "no reading";
+  reading: "thread drawn plain" | "press fit as modelled" | "ring of round section" | "ring wholly inside" | "no reading";
   text: string;
   evidence: string;
 }
@@ -64,7 +66,14 @@ export interface Interference {
    * common solid (a slab of thickness t gives t). The overlap is an interference when this exceeds the contact tolerance.
    */
   depth: number;
-  /** How the depth was found */
+  /**
+   * Which depth (ruling A9): "radial (fit)": half the negative diametral clearance of a shaft in a hole, the thickness
+   * across the wall (the interference on the diameter is twice it); "radial (ball in socket)": ball radius less socket
+   * radius; "2V/A": twice the volume over the area of the overlap, the thickness of a flat overlap less its rim, half the
+   * penetration of a shallow spherical cap.
+   */
+  depthKind: "radial (fit)" | "radial (ball in socket)" | "2V/A";
+  /** How the depth was found, in words */
   depthBasis: string;
   /** Null when the common solid could not be built (the volume then comes from the fused volume) */
   bbox: Box3 | null;
@@ -302,8 +311,10 @@ export interface PairReport {
   borderline: Borderline[];
   /** Other findings on the pair (cylinder pairings set aside, and why) */
   notes: string[];
-  /** Steps not run because the pair's time limit was reached */
+  /** Steps not run, or stopped, because the pair's time limit was reached: the pair is then not determined (ruling A1) */
   incomplete: string[];
+  /** Steps that ran past the limit: a kernel operation that cannot be interrupted, with how long it took and how far past */
+  overran: string[];
   timeMs: number;
 }
 
@@ -324,8 +335,13 @@ export interface GroupJoint {
 /** One connected set of parts (parts linked by mates or touching) and its mobility. */
 export interface ConnectedSet {
   parts: number[];
-  /** Independent motions possible both ways, beyond the rigid motion of the whole set; null when not analysed */
+  /**
+   * Independent motions possible both ways, beyond the rigid motion of the whole set. Null when not analysed, and null
+   * whenever a pair of the set is not determined: then mobilityRange holds the range (ruling A7).
+   */
   mobility: number | null;
+  /** With open (not determined) pairs: mobility with them all rigid, and with them all free; null otherwise */
+  mobilityRange: [number, number] | null;
   /** Of those, motions that only turn a round part about its own axis (moves nothing else) */
   idle: { part: number; text: string }[];
   /** Constraint rows minus rank: the sum of each pair's constraints, less what they constrain together */
@@ -333,8 +349,12 @@ export interface ConnectedSet {
   /** Smallest mobility after moving every joint position slightly (seeded, directions kept) */
   mobilityNearby: number | null;
   nearby: { size: number; trials: number; why: string };
-  /** Relations in this set that are touching or overlapping but not classified: the mobility counts only the rest */
+  /** Relations in this set that are not determined (open pairs): touching or overlapping but not classified, or cut short */
   notDetermined: string[];
+  /** Parts that do not move at the pose drawn although the mechanism moves (a singular pose: ruling A2) */
+  singular: string[];
+  /** The rigid groups if the open pairs held rigidly, when they differ from rigidGroups; null otherwise */
+  rigidIfOpenHold: number[][] | null;
   text: string;
 }
 
@@ -361,15 +381,31 @@ export interface KinematicsReport {
   /** Size-on-size fits that geometry cannot decide (running fit, press fit or thread) */
   undecided: UndecidedFit[];
   /** The other reading in short, when undecided fits exist */
-  otherReading: { reading: "joint" | "fastened"; rigidGroups: number[][]; mobility: (number | null)[]; text: string } | null;
+  otherReading: { reading: "joint" | "fastened"; rigidGroups: number[][]; mobility: (number | null)[]; mobilityRange: ([number, number] | null)[]; text: string } | null;
   /** Connected sets skipped because they exceed the size limit */
   skipped: { parts: number[]; reason: string }[];
 }
 
+/** What became of one of the caller's hints (ruling A3). */
+export interface HintReport {
+  part: number;
+  role: string;
+  /** applied to at least one fit; overruled by the geometry on every fit it concerns; unused: no such part or no fit; not-determined: a pair of the part was cut short */
+  status: "applied" | "overruled" | "unused" | "not-determined";
+  /** Per fit, what the hint did and why */
+  text: string[];
+}
+
 export interface AssemblyReport {
+  /** Units and the contact tolerance assumed (ruling A8) */
+  units: { length: "mm"; contactTol: number; text: string };
+  /** Each of the caller's hints, answered */
+  hints: HintReport[];
   parts: PartInfo[];
   instances: InstanceGroup[];
   pairSearch: { method: string; margin: number; candidates: number; allPairs: number; timeMs: number };
+  /** Work done to group repeated parts: parts meshed for a key, identity comparisons, members confirmed as translates */
+  identityWork: { meshed: number; compared: number; byTranslation: number } | null;
   pairs: PairReport[];
   mates: Mate[];
   kinematics: KinematicsReport;

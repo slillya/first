@@ -251,7 +251,9 @@ function faceData(face: Face): FaceData {
     }
     if (t === "CONE" || t === "TORUS") {
       // the binding has no gp_Cone or gp_Torus: read the surface from its u-circles (circles about the axis)
-      const vs = [uv.vMin, vm, uv.vMax];
+      // three distinct circles: a cone's ends, or for a torus points inside its v range (a whole torus has its two
+      // ends on one circle)
+      const vs = t === "CONE" ? [uv.vMin, vm, uv.vMax] : [0, 1, 2].map((k) => uv.vMin + ((uv.vMax - uv.vMin) * (2 * k + 1)) / 6);
       const cs = vs.map((v) => uCircle(ad, uv.uMin, uv.uMax, v));
       if (cs.some((c) => !c)) return { face, kind: "other", bbox, size };
       const [c0, c1, c2] = cs as { centre: Vec3; normal: Vec3; radius: number }[];
@@ -500,6 +502,9 @@ export function borderline(out: Borderline[], what: string, value: number, thres
     out.push({ what, value, threshold, side: value <= threshold ? below : above });
 }
 
+/** Thrown by a step's check when the pair's time limit has passed: the step stops and is reported as not run in full. */
+export class PairTimeout extends Error {}
+
 export interface TouchResult {
   contacts: Contact[];
   /** Face pairs that touch over a patch too narrow to be a contact */
@@ -507,13 +512,14 @@ export interface TouchResult {
 }
 
 /** Opposed planes within the contact tolerance (either side of zero), coaxial cylinders, spheres and cones that coincide. */
-export function touchingFaces(a: PartGeom, b: PartGeom, ia: number, ib: number, tol: Tolerances, bl: Borderline[]): TouchResult {
+export function touchingFaces(a: PartGeom, b: PartGeom, ia: number, ib: number, tol: Tolerances, bl: Borderline[], check: () => void = () => {}): TouchResult {
   const planar: PlanarContact[] = [];
   const cyl: CylindricalContact[] = [];
   const surf: SurfaceContact[] = [];
   const narrow: string[] = [];
   const reach = BORDERLINE_FACTOR * tol.contact;
   for (const fa of a.faces) {
+    check();
     if (fa.kind === "other" || fa.kind === "torus") continue;
     for (const fb of b.faces) {
       if (fb.kind !== fa.kind || !boxesOverlap(fa.bbox, fb.bbox, reach)) continue;
@@ -615,6 +621,14 @@ export interface Hint {
   role: "threaded-fastener" | "pin" | "press-fit";
 }
 
+/** What one hint did to one fit (ruling A3). */
+export interface HintEvent {
+  /** Index of the hint in the caller's list */
+  hint: number;
+  outcome: "applied" | "overruled" | "not-applicable";
+  text: string;
+}
+
 /** Every cylinder of one part whose axis lies inside a hole of the other over their common length, both ways. */
 /** Area common to two discs of radii r and R whose centres are e apart. */
 export function lens(r: number, R: number, e: number): number {
@@ -630,11 +644,13 @@ export function lens(r: number, R: number, e: number): number {
  * pairing that, read as a fit, would overlap by more than that even at its smallest offset is not a fit (a wide
  * cylinder of one part against a small bore of the other) and is named in setAside instead.
  */
-export function shaftsInHoles(a: PartGeom, b: PartGeom, ia: number, ib: number, cs: Contact[], overlapVolume: number | null, tol: Tolerances, hints: Hint[], bl: Borderline[], setAside: string[] = []): ShaftInHole[] {
+export function shaftsInHoles(a: PartGeom, b: PartGeom, ia: number, ib: number, cs: Contact[], overlapVolume: number | null, tol: Tolerances, hints: Hint[], bl: Borderline[], setAside: string[] = [], check: () => void = () => {}, hintLog: HintEvent[] = [], names: string[] = []): ShaftInHole[] {
   const out: ShaftInHole[] = [];
   const pairs: [PartGeom, number, PartGeom, number][] = [[a, ia, b, ib], [b, ib, a, ia]];
+  const nm = (i: number) => names[i] ?? `part ${i}`;
   for (const [S, is, H, ih] of pairs)
     for (const s of S.cylinders) {
+      check();
       if (!s.convex) continue;
       for (const h of H.cylinders) {
         if (h.convex || h.arc <= Math.PI || !boxesOverlap(s.bbox, h.bbox, tol.contact)) continue;
@@ -707,10 +723,32 @@ export function shaftsInHoles(a: PartGeom, b: PartGeom, ia: number, ib: number, 
             const md = majorDiameterNote(D);
             if (md) notes.push(md);
           }
-          if (!decided) {
-            const hint = hints.find((x) => x.part === is) ?? hints.find((x) => x.part === ih);
-            if (hint && (kind === "size-on-size" || hint.role !== "pin"))
-              decided = { by: "caller's hint", holds: hint.role === "pin" ? "joint" : "fixed", text: `${hint.role} by the caller's hint (part ${hint.part})` };
+        }
+        // the caller's hint on the shaft's part, else on the hole's part (ruling A3: every hint is answered)
+        const hi_ = hints.findIndex((x) => x.part === is) >= 0 ? hints.findIndex((x) => x.part === is) : hints.findIndex((x) => x.part === ih);
+        if (hi_ >= 0) {
+          const hint = hints[hi_];
+          const fitText = `${nm(is)} (d ${r6(d)} mm) in ${nm(ih)} (D ${r6(D)} mm)`;
+          const log = (outcome: HintEvent["outcome"], text: string) => hintLog.push({ hint: hi_, outcome, text: `${fitText}: ${text}` });
+          const by = `${hint.role} by the caller's hint (on ${nm(hint.part)})`;
+          if (hint.role === "pin") {
+            if (kind === "interference") log("overruled", `the pin is ${r6(-c)} mm larger than its hole: it cannot turn in it${decided ? `; ${decided.text}` : ""}`);
+            else if (kind === "size-on-size") {
+              decided = { by: "caller's hint", holds: "joint", text: by };
+              log("applied", "size on size, read as a pin that turns and slides");
+            } else log("applied", `a clearance of ${r6(c)} mm: it turns and slides, as a pin does`);
+          } else if (hint.role === "press-fit") {
+            if (kind === "clearance") log("overruled", `a press fit needs interference: the shaft is ${r6(c)} mm smaller than its hole`);
+            else if (decided) log("applied", `agrees with the geometry: ${decided.text}`);
+            else {
+              decided = { by: "caller's hint", holds: "fixed", text: by };
+              log("applied", kind === "size-on-size" ? "size on size, read as pressed: holds" : `an interference of ${r6(-c)} mm, read as pressed: holds`);
+            }
+          } else if (kind === "clearance") log("not-applicable", `a clearance of ${r6(c)} mm: a thread does not engage this hole (a bolt passing through it engages a nut or a tapped hole elsewhere)`);
+          else if (decided) log("applied", `agrees with the geometry: ${decided.text}`);
+          else {
+            decided = { by: "caller's hint", holds: "fixed", text: by };
+            log("applied", kind === "size-on-size" ? "size on size, read as threaded: holds" : `an interference of ${r6(-c)} mm, read as a thread drawn plain: holds`);
           }
         }
         if (kind !== "interference" && smallestGap < -tol.contact) notes.push(`drawn off axis: the shaft overlaps the wall by ${r6(-smallestGap)} mm on one side (axis offset ${r6(ecc)} mm, tilt ${r6((tilt * 180) / Math.PI)} deg)`);
@@ -753,7 +791,7 @@ export function shaftsInHoles(a: PartGeom, b: PartGeom, ia: number, ib: number, 
 }
 
 /** Two opposite faces of one part between two facing faces of the other, both ways (ruling RA8). */
-export function tabsInSlots(a: PartGeom, b: PartGeom, ia: number, ib: number, tol: Tolerances, bl: Borderline[]): WidthFit[] {
+export function tabsInSlots(a: PartGeom, b: PartGeom, ia: number, ib: number, tol: Tolerances, bl: Borderline[], check: () => void = () => {}): WidthFit[] {
   const out: WidthFit[] = [];
   const planes = (g: PartGeom) => g.faces.filter((f) => f.plane);
   for (const [T, it, S, is] of [[a, ia, b, ib], [b, ib, a, ia]] as [PartGeom, number, PartGeom, number][]) {
@@ -761,7 +799,8 @@ export function tabsInSlots(a: PartGeom, b: PartGeom, ia: number, ib: number, to
     const sp = planes(S);
     const tp = planes(T).filter((f) => boxesOverlap(f.bbox, S.bbox, tol.contact));
     // slot: s1 faces -n at p1, s2 faces +n at p2 < p1 (outward normals point into the slot)
-    for (const s1 of sp)
+    for (const s1 of sp) {
+      check();
       for (const s2 of sp) {
         const n = mul(s1.plane!.normal, -1);
         if (dot(s2.plane!.normal, n) < 1 - DIRECTION_TOL || len(cross(s2.plane!.normal, n)) * Math.max(s1.size, s2.size) > tol.contact) continue;
@@ -797,6 +836,7 @@ export function tabsInSlots(a: PartGeom, b: PartGeom, ia: number, ib: number, to
           }
         }
       }
+    }
   }
   return out;
 }
@@ -809,6 +849,28 @@ function projectedPatch(s: FaceData, t: FaceData): Patch | null {
   } finally {
     moved.delete();
   }
+}
+
+/**
+ * A ball in a socket drawn larger than the socket (ruling A9): a convex sphere of one part and a concave sphere of the
+ * other on one centre (within the contact tolerance), the convex one larger. Its radial depth is the difference of the
+ * radii, when the overlap is no larger than the whole shell between the two spheres.
+ */
+export function socketDepth(a: PartGeom, b: PartGeom, overlapVolume: number, tol: Tolerances): { depth: number; text: string } | null {
+  for (const [P, Q] of [[a, b], [b, a]] as [PartGeom, PartGeom][])
+    for (const fp of P.faces) {
+      if (fp.kind !== "sphere" || !fp.rev!.convex) continue;
+      for (const fq of Q.faces) {
+        if (fq.kind !== "sphere" || fq.rev!.convex) continue;
+        if (len(sub(fp.rev!.centre!, fq.rev!.centre!)) > tol.contact) continue;
+        const R = fp.rev!.radius!, r = fq.rev!.radius!;
+        if (!(R - r > tol.contact)) continue;
+        const shell = ((4 * Math.PI) / 3) * (R ** 3 - r ** 3);
+        if (overlapVolume > shell * (1 + VOLUME_MATCH_SHARE)) continue;
+        return { depth: R - r, text: `ball radius ${r6(R)} mm less socket radius ${r6(r)} mm on one centre (the overlap's thickness across the wall)` };
+      }
+    }
+  return null;
 }
 
 /** A ring of round section (a single torus) against the other part: its squeeze by a coaxial cylinder, when exact. */
