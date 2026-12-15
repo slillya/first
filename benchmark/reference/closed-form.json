@@ -5531,9 +5531,8 @@
         {
           "name": "flexural_rigidity",
           "value": 52.36973029588897,
-          "unit": "1",
-          "description": "D",
-          "unitNote": "N.m"
+          "unit": "N.m",
+          "description": "D"
         }
       ],
       "tolerance": {
@@ -5606,8 +5605,7 @@
         {
           "name": "torsional_stiffness",
           "value": 261.79938779914943,
-          "unit": "1",
-          "unitNote": "N.m/rad"
+          "unit": "N.m/rad"
         },
         {
           "name": "disc_inertia",
