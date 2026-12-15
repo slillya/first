@@ -9,7 +9,7 @@ import { NUMBER_DRILLS, LETTER_DRILLS, FRACTIONAL_DRILLS, METRIC_DRILLS, drillBy
 import { GAUGE_TABLES, GAUGE_SYSTEMS, THICKNESS_TABLES, gaugeThickness } from "./stock";
 import { END_MILL_TABLE, ROUTER_BIT_TABLE } from "./cutters";
 import { inchSpelling } from "./types";
-import { disputeForKey } from "./disputes";
+import { disputeForKey, disputeList } from "./disputes";
 
 export interface KeyParts { feature: string; series: string; size: string; cls?: string }
 
@@ -151,7 +151,7 @@ export function keyStatusWords(key: string): string {
     if (row) return row.status === "secondhand" || /secondhand/.test(row.basis) ? `this row agrees with one secondhand quote and is otherwise from memory, unconfirmed; table grade ${CLEARANCE_TABLE.grade}` : `this row is from memory, unconfirmed; table grade ${CLEARANCE_TABLE.grade}`;
   }
   const dp = disputeForKey(key);
-  if (dp) return `this value is disputed: the table has ${dp.table} ${dp.unit} and a second list ${dp.other} ${dp.unit}; unconfirmed`;
+  if (dp) return `this ${dp.what ?? "value"} is disputed: the table has ${dp.table} ${dp.unit}, ${disputeList(dp)} has ${dp.other} ${dp.unit}${(dp.also ?? []).map((a) => `, ${a.list} has ${a.value} ${dp.unit}`).join("")}; unconfirmed`;
   if (p.feature === "plain-hole") return "no table: a modelling choice, V0";
   if (p.feature === "thread-internal") return "V0: the series list is from memory, unconfirmed";
   return "V0: the table is from memory or a formula, unconfirmed";

@@ -150,7 +150,7 @@ describe("B3: prior shares by size and series", () => {
 });
 
 describe("B4: disputed cells stay in identification, one alternative per value, marked", () => {
-  const disputed = HYPOTHESES.filter((h) => h.disputed);
+  const disputed = HYPOTHESES.filter((h) => h.disputed && h.cls === "clearance");
   it("every disputed clearance cell is a hypothesis with one alternative per value sharing the weight equally", () => {
     const cells = CLEARANCE_TABLE.rows.reduce((n, r) => n + Object.keys(r.disputes ?? {}).length, 0);
     expect(disputed.length).toBe(cells);

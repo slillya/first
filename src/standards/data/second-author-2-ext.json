@@ -1,0 +1,6194 @@
+{
+ "metricHexNutStyle1": {
+  "standard": "ISO 4032 (DIN 934 shown where it differs)",
+  "note": "m max, s nominal (= max).",
+  "rows": {
+   "M1.6": {
+    "thicknessMax": {
+     "value": 1.3,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 3.2,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M2": {
+    "thicknessMax": {
+     "value": 1.6,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 4,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M2.5": {
+    "thicknessMax": {
+     "value": 2,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 5,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M3": {
+    "thicknessMax": {
+     "value": 2.4,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 5.5,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M3.5": {
+    "thicknessMax": {
+     "value": 2.8,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "acrossFlats": {
+     "value": 6,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   },
+   "M4": {
+    "thicknessMax": {
+     "value": 3.2,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 7,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M5": {
+    "thicknessMax": {
+     "value": 4.7,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 8,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M6": {
+    "thicknessMax": {
+     "value": 5.2,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 10,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M8": {
+    "thicknessMax": {
+     "value": 6.8,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 13,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M10": {
+    "thicknessMax": {
+     "value": 8.4,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 16,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "din934": {
+     "thickness": {
+      "value": 8,
+      "unit": "mm",
+      "confidence": "likely",
+      "note": "DIN 934 m = 0.8d"
+     },
+     "acrossFlats": {
+      "value": 17,
+      "unit": "mm",
+      "confidence": "sure"
+     }
+    }
+   },
+   "M12": {
+    "thicknessMax": {
+     "value": 10.8,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 18,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "din934": {
+     "thickness": {
+      "value": 10,
+      "unit": "mm",
+      "confidence": "likely",
+      "note": "DIN 934 m = 0.8d"
+     },
+     "acrossFlats": {
+      "value": 19,
+      "unit": "mm",
+      "confidence": "sure"
+     }
+    }
+   },
+   "M14": {
+    "thicknessMax": {
+     "value": 12.8,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "acrossFlats": {
+     "value": 21,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "din934": {
+     "thickness": {
+      "value": 11,
+      "unit": "mm",
+      "confidence": "likely",
+      "note": "DIN 934 m = 0.8d"
+     },
+     "acrossFlats": {
+      "value": 22,
+      "unit": "mm",
+      "confidence": "sure"
+     }
+    }
+   },
+   "M16": {
+    "thicknessMax": {
+     "value": 14.8,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 24,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M18": {
+    "thicknessMax": {
+     "value": 15.8,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "acrossFlats": {
+     "value": 27,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   },
+   "M20": {
+    "thicknessMax": {
+     "value": 18,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 30,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M22": {
+    "thicknessMax": {
+     "value": 19.4,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "acrossFlats": {
+     "value": 34,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "din934": {
+     "thickness": {
+      "value": 18,
+      "unit": "mm",
+      "confidence": "likely",
+      "note": "DIN 934 m = 0.8d"
+     },
+     "acrossFlats": {
+      "value": 32,
+      "unit": "mm",
+      "confidence": "sure"
+     }
+    }
+   },
+   "M24": {
+    "thicknessMax": {
+     "value": 21.5,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 36,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M27": {
+    "thicknessMax": {
+     "value": 23.8,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "acrossFlats": {
+     "value": 41,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   },
+   "M30": {
+    "thicknessMax": {
+     "value": 25.6,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 46,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M33": {
+    "thicknessMax": {
+     "value": 28.7,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "acrossFlats": {
+     "value": 50,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   },
+   "M36": {
+    "thicknessMax": {
+     "value": 31,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 55,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   }
+  }
+ },
+ "metricHexBoltHead": {
+  "standard": "ISO 4014 / ISO 4017 (DIN 931/933 across flats differ at M10 17, M12 19, M14 22, M22 32)",
+  "note": "k nominal, s nominal.",
+  "rows": {
+   "M1.6": {
+    "headHeight": {
+     "value": 1.1,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "acrossFlats": {
+     "value": 3.2,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M2": {
+    "headHeight": {
+     "value": 1.4,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 4,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M2.5": {
+    "headHeight": {
+     "value": 1.7,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "acrossFlats": {
+     "value": 5,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M3": {
+    "headHeight": {
+     "value": 2,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 5.5,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M3.5": {
+    "headHeight": {
+     "value": 2.4,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "acrossFlats": {
+     "value": 6,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   },
+   "M4": {
+    "headHeight": {
+     "value": 2.8,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 7,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M5": {
+    "headHeight": {
+     "value": 3.5,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 8,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M6": {
+    "headHeight": {
+     "value": 4,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 10,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M8": {
+    "headHeight": {
+     "value": 5.3,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 13,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M10": {
+    "headHeight": {
+     "value": 6.4,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 16,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M12": {
+    "headHeight": {
+     "value": 7.5,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 18,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M14": {
+    "headHeight": {
+     "value": 8.8,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 21,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M16": {
+    "headHeight": {
+     "value": 10,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 24,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M18": {
+    "headHeight": {
+     "value": 11.5,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "acrossFlats": {
+     "value": 27,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   },
+   "M20": {
+    "headHeight": {
+     "value": 12.5,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 30,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M22": {
+    "headHeight": {
+     "value": 14,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "acrossFlats": {
+     "value": 34,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   },
+   "M24": {
+    "headHeight": {
+     "value": 15,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 36,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M27": {
+    "headHeight": {
+     "value": 17,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "acrossFlats": {
+     "value": 41,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   },
+   "M30": {
+    "headHeight": {
+     "value": 18.7,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 46,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   },
+   "M33": {
+    "headHeight": {
+     "value": 21,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "acrossFlats": {
+     "value": 50,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   },
+   "M36": {
+    "headHeight": {
+     "value": 22.5,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "acrossFlats": {
+     "value": 55,
+     "unit": "mm",
+     "confidence": "sure"
+    }
+   }
+  }
+ },
+ "inchMachineScrewHexNut": {
+  "standard": "ASME B18.6.3 (machine screw nuts)",
+  "note": "Width across flats basic; thickness max.",
+  "rows": {
+   "#2": {
+    "acrossFlats": {
+     "value": 0.1875,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "3/16"
+    },
+    "thicknessMax": {
+     "value": 0.066,
+     "unit": "in",
+     "confidence": "likely"
+    }
+   },
+   "#3": {
+    "acrossFlats": {
+     "value": 0.1875,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "3/16"
+    },
+    "thicknessMax": {
+     "value": 0.066,
+     "unit": "in",
+     "confidence": "unsure"
+    }
+   },
+   "#4": {
+    "acrossFlats": {
+     "value": 0.25,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1/4"
+    },
+    "thicknessMax": {
+     "value": 0.098,
+     "unit": "in",
+     "confidence": "likely"
+    }
+   },
+   "#5": {
+    "acrossFlats": {
+     "value": 0.3125,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "5/16"
+    },
+    "thicknessMax": {
+     "value": 0.114,
+     "unit": "in",
+     "confidence": "unsure"
+    }
+   },
+   "#6": {
+    "acrossFlats": {
+     "value": 0.3125,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "5/16"
+    },
+    "thicknessMax": {
+     "value": 0.114,
+     "unit": "in",
+     "confidence": "likely"
+    }
+   },
+   "#8": {
+    "acrossFlats": {
+     "value": 0.3438,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "11/32"
+    },
+    "thicknessMax": {
+     "value": 0.13,
+     "unit": "in",
+     "confidence": "likely"
+    }
+   },
+   "#10": {
+    "acrossFlats": {
+     "value": 0.375,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "3/8"
+    },
+    "thicknessMax": {
+     "value": 0.13,
+     "unit": "in",
+     "confidence": "likely"
+    }
+   },
+   "#12": {
+    "acrossFlats": {
+     "value": 0.4375,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "7/16"
+    },
+    "thicknessMax": {
+     "value": 0.161,
+     "unit": "in",
+     "confidence": "likely"
+    }
+   }
+  }
+ },
+ "inchHexNut": {
+  "standard": "ASME B18.2.2 (hex nut)",
+  "note": "Basic width across flats and basic thickness.",
+  "rows": {
+   "1/4": {
+    "acrossFlats": {
+     "value": 0.4375,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "7/16"
+    },
+    "thickness": {
+     "value": 0.2188,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "7/32"
+    }
+   },
+   "5/16": {
+    "acrossFlats": {
+     "value": 0.5,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "1/2"
+    },
+    "thickness": {
+     "value": 0.2656,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "17/64"
+    }
+   },
+   "3/8": {
+    "acrossFlats": {
+     "value": 0.5625,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "9/16"
+    },
+    "thickness": {
+     "value": 0.3281,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "21/64"
+    }
+   },
+   "7/16": {
+    "acrossFlats": {
+     "value": 0.6875,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "11/16"
+    },
+    "thickness": {
+     "value": 0.375,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "3/8"
+    }
+   },
+   "1/2": {
+    "acrossFlats": {
+     "value": 0.75,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "3/4"
+    },
+    "thickness": {
+     "value": 0.4375,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "7/16"
+    }
+   },
+   "9/16": {
+    "acrossFlats": {
+     "value": 0.875,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "7/8"
+    },
+    "thickness": {
+     "value": 0.4844,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "31/64"
+    }
+   },
+   "5/8": {
+    "acrossFlats": {
+     "value": 0.9375,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "15/16"
+    },
+    "thickness": {
+     "value": 0.5469,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "35/64"
+    }
+   },
+   "3/4": {
+    "acrossFlats": {
+     "value": 1.125,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "1-1/8"
+    },
+    "thickness": {
+     "value": 0.6406,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "41/64"
+    }
+   },
+   "7/8": {
+    "acrossFlats": {
+     "value": 1.3125,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "1-5/16"
+    },
+    "thickness": {
+     "value": 0.75,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "3/4"
+    }
+   },
+   "1": {
+    "acrossFlats": {
+     "value": 1.5,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "1-1/2"
+    },
+    "thickness": {
+     "value": 0.8594,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "55/64"
+    }
+   }
+  }
+ },
+ "metricSocketHeadCapScrew": {
+  "standard": "ISO 4762 / DIN 912; counterbores per common catalogue table (DIN 974-1 style)",
+  "note": "dk max, k max, s nominal; counterbore diameter and depth as listed in typical supplier tables (they vary between sources).",
+  "rows": {
+   "M1.6": {
+    "headDiameter": {
+     "value": 3,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 1.6,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 1.5,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "counterboreNote": "counterbore left out: not recalled"
+   },
+   "M2": {
+    "headDiameter": {
+     "value": 3.8,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 2,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 1.5,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "counterboreDiameter": {
+     "value": 4.4,
+     "unit": "mm",
+     "confidence": "unsure"
+    },
+    "counterboreNote": "depth left out: not recalled"
+   },
+   "M2.5": {
+    "headDiameter": {
+     "value": 4.5,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 2.5,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 2,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "counterboreDiameter": {
+     "value": 5.5,
+     "unit": "mm",
+     "confidence": "unsure"
+    },
+    "counterboreNote": "depth left out: not recalled"
+   },
+   "M3": {
+    "headDiameter": {
+     "value": 5.5,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 3,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 2.5,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "counterboreDiameter": {
+     "value": 6.5,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "counterboreDepth": {
+     "value": 3.3,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   },
+   "M4": {
+    "headDiameter": {
+     "value": 7,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 4,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 3,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "counterboreDiameter": {
+     "value": 8,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "counterboreDepth": {
+     "value": 4.4,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   },
+   "M5": {
+    "headDiameter": {
+     "value": 8.5,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 5,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 4,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "counterboreDiameter": {
+     "value": 9.5,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "counterboreDepth": {
+     "value": 5.4,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   },
+   "M6": {
+    "headDiameter": {
+     "value": 10,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 6,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 5,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "counterboreDiameter": {
+     "value": 11,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "counterboreDepth": {
+     "value": 6.5,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   },
+   "M8": {
+    "headDiameter": {
+     "value": 13,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 8,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 6,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "counterboreDiameter": {
+     "value": 14,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "counterboreDepth": {
+     "value": 8.6,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   },
+   "M10": {
+    "headDiameter": {
+     "value": 16,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 10,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 8,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "counterboreDiameter": {
+     "value": 17.5,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "counterboreDepth": {
+     "value": 10.8,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   },
+   "M12": {
+    "headDiameter": {
+     "value": 18,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 12,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 10,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "counterboreDiameter": {
+     "value": 20,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "counterboreDepth": {
+     "value": 13,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   },
+   "M14": {
+    "headDiameter": {
+     "value": 21,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 14,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 12,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "counterboreDiameter": {
+     "value": 23,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "counterboreDepth": {
+     "value": 15.2,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   },
+   "M16": {
+    "headDiameter": {
+     "value": 24,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 16,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 14,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "counterboreDiameter": {
+     "value": 26,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "counterboreDepth": {
+     "value": 17.5,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   },
+   "M18": {
+    "headDiameter": {
+     "value": 27,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "headHeight": {
+     "value": 18,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "hexKey": {
+     "value": 14,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "note": "size from DIN 912 (not a preferred ISO 4762 size)",
+    "counterboreNote": "counterbore left out: not recalled"
+   },
+   "M20": {
+    "headDiameter": {
+     "value": 30,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 20,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 17,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "counterboreDiameter": {
+     "value": 32,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "counterboreDepth": {
+     "value": 21.5,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   },
+   "M22": {
+    "headDiameter": {
+     "value": 33,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "headHeight": {
+     "value": 22,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "hexKey": {
+     "value": 17,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "note": "size from DIN 912 (not a preferred ISO 4762 size)",
+    "counterboreNote": "counterbore left out: not recalled"
+   },
+   "M24": {
+    "headDiameter": {
+     "value": 36,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 24,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 19,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "counterboreDiameter": {
+     "value": 39,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "counterboreDepth": {
+     "value": 25.5,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   },
+   "M27": {
+    "headDiameter": {
+     "value": 40,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "headHeight": {
+     "value": 27,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "hexKey": {
+     "value": 19,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "note": "size from DIN 912 (not a preferred ISO 4762 size)",
+    "counterboreNote": "counterbore left out: not recalled"
+   },
+   "M30": {
+    "headDiameter": {
+     "value": 45,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 30,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 22,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "counterboreDiameter": {
+     "value": 48,
+     "unit": "mm",
+     "confidence": "unsure"
+    },
+    "counterboreDepth": {
+     "value": 32,
+     "unit": "mm",
+     "confidence": "unsure"
+    }
+   },
+   "M33": {
+    "headDiameter": {
+     "value": 50,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "headHeight": {
+     "value": 33,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "hexKey": {
+     "value": 24,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    "note": "size from DIN 912 (not a preferred ISO 4762 size)",
+    "counterboreNote": "counterbore left out: not recalled"
+   },
+   "M36": {
+    "headDiameter": {
+     "value": 54,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 36,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 27,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    "counterboreDiameter": {
+     "value": 57,
+     "unit": "mm",
+     "confidence": "unsure"
+    },
+    "counterboreDepth": {
+     "value": 38,
+     "unit": "mm",
+     "confidence": "unsure"
+    }
+   }
+  }
+ },
+ "inchSocketHeadCapScrew": {
+  "standard": "ASME B18.3; counterbores per common manufacturer drill-and-counterbore table",
+  "note": "Head dia max, head height max, key nominal.",
+  "rows": {
+   "#0": {
+    "headDiameter": {
+     "value": 0.096,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 0.06,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 0.05,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "counterboreDiameter": {
+     "value": 0.125,
+     "unit": "in",
+     "confidence": "unsure",
+     "fraction": "1/8"
+    },
+    "counterboreDepth": {
+     "value": 0.06,
+     "unit": "in",
+     "confidence": "unsure",
+     "note": "depth = head height; some tables add clearance"
+    }
+   },
+   "#1": {
+    "headDiameter": {
+     "value": 0.118,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 0.073,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 0.0625,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "1/16"
+    },
+    "counterboreDiameter": {
+     "value": 0.1562,
+     "unit": "in",
+     "confidence": "unsure",
+     "fraction": "5/32"
+    },
+    "counterboreDepth": {
+     "value": 0.073,
+     "unit": "in",
+     "confidence": "unsure",
+     "note": "depth = head height; some tables add clearance"
+    }
+   },
+   "#2": {
+    "headDiameter": {
+     "value": 0.14,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 0.086,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 0.0781,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "5/64"
+    },
+    "counterboreDiameter": {
+     "value": 0.1875,
+     "unit": "in",
+     "confidence": "unsure",
+     "fraction": "3/16"
+    },
+    "counterboreDepth": {
+     "value": 0.086,
+     "unit": "in",
+     "confidence": "unsure",
+     "note": "depth = head height; some tables add clearance"
+    }
+   },
+   "#3": {
+    "headDiameter": {
+     "value": 0.161,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 0.099,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 0.0781,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "5/64"
+    },
+    "counterboreDiameter": {
+     "value": 0.2188,
+     "unit": "in",
+     "confidence": "unsure",
+     "fraction": "7/32"
+    },
+    "counterboreDepth": {
+     "value": 0.099,
+     "unit": "in",
+     "confidence": "unsure",
+     "note": "depth = head height; some tables add clearance"
+    }
+   },
+   "#4": {
+    "headDiameter": {
+     "value": 0.183,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 0.112,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 0.0938,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "3/32"
+    },
+    "counterboreDiameter": {
+     "value": 0.2188,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "7/32"
+    },
+    "counterboreDepth": {
+     "value": 0.112,
+     "unit": "in",
+     "confidence": "likely",
+     "note": "depth = head height; some tables add clearance"
+    }
+   },
+   "#5": {
+    "headDiameter": {
+     "value": 0.205,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 0.125,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 0.0938,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "3/32"
+    },
+    "counterboreDiameter": {
+     "value": 0.25,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1/4"
+    },
+    "counterboreDepth": {
+     "value": 0.125,
+     "unit": "in",
+     "confidence": "likely",
+     "note": "depth = head height; some tables add clearance"
+    }
+   },
+   "#6": {
+    "headDiameter": {
+     "value": 0.226,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 0.138,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 0.1094,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "7/64"
+    },
+    "counterboreDiameter": {
+     "value": 0.2812,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "9/32"
+    },
+    "counterboreDepth": {
+     "value": 0.138,
+     "unit": "in",
+     "confidence": "likely",
+     "note": "depth = head height; some tables add clearance"
+    }
+   },
+   "#8": {
+    "headDiameter": {
+     "value": 0.27,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 0.164,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 0.1406,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "9/64"
+    },
+    "counterboreDiameter": {
+     "value": 0.3125,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "5/16"
+    },
+    "counterboreDepth": {
+     "value": 0.164,
+     "unit": "in",
+     "confidence": "likely",
+     "note": "depth = head height; some tables add clearance"
+    }
+   },
+   "#10": {
+    "headDiameter": {
+     "value": 0.312,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 0.19,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 0.1562,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "5/32"
+    },
+    "counterboreDiameter": {
+     "value": 0.375,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "3/8"
+    },
+    "counterboreDepth": {
+     "value": 0.19,
+     "unit": "in",
+     "confidence": "likely",
+     "note": "depth = head height; some tables add clearance"
+    }
+   },
+   "1/4": {
+    "headDiameter": {
+     "value": 0.375,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 0.25,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 0.1875,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "3/16"
+    },
+    "counterboreDiameter": {
+     "value": 0.4375,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "7/16"
+    },
+    "counterboreDepth": {
+     "value": 0.25,
+     "unit": "in",
+     "confidence": "likely",
+     "note": "depth = head height; some tables add clearance"
+    }
+   },
+   "5/16": {
+    "headDiameter": {
+     "value": 0.469,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 0.312,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 0.25,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "1/4"
+    },
+    "counterboreDiameter": {
+     "value": 0.5312,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "17/32"
+    },
+    "counterboreDepth": {
+     "value": 0.312,
+     "unit": "in",
+     "confidence": "likely",
+     "note": "depth = head height; some tables add clearance"
+    }
+   },
+   "3/8": {
+    "headDiameter": {
+     "value": 0.562,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 0.375,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 0.3125,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "5/16"
+    },
+    "counterboreDiameter": {
+     "value": 0.625,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "5/8"
+    },
+    "counterboreDepth": {
+     "value": 0.375,
+     "unit": "in",
+     "confidence": "likely",
+     "note": "depth = head height; some tables add clearance"
+    }
+   },
+   "7/16": {
+    "headDiameter": {
+     "value": 0.656,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 0.438,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 0.375,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "3/8"
+    },
+    "counterboreDiameter": {
+     "value": 0.7188,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "23/32"
+    },
+    "counterboreDepth": {
+     "value": 0.438,
+     "unit": "in",
+     "confidence": "likely",
+     "note": "depth = head height; some tables add clearance"
+    }
+   },
+   "1/2": {
+    "headDiameter": {
+     "value": 0.75,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 0.5,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 0.375,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "3/8"
+    },
+    "counterboreDiameter": {
+     "value": 0.8125,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "13/16"
+    },
+    "counterboreDepth": {
+     "value": 0.5,
+     "unit": "in",
+     "confidence": "likely",
+     "note": "depth = head height; some tables add clearance"
+    }
+   },
+   "5/8": {
+    "headDiameter": {
+     "value": 0.938,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 0.625,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 0.5,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "1/2"
+    },
+    "counterboreDiameter": {
+     "value": 1.0,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1"
+    },
+    "counterboreDepth": {
+     "value": 0.625,
+     "unit": "in",
+     "confidence": "likely",
+     "note": "depth = head height; some tables add clearance"
+    }
+   },
+   "3/4": {
+    "headDiameter": {
+     "value": 1.125,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "headHeight": {
+     "value": 0.75,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "hexKey": {
+     "value": 0.625,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "5/8"
+    },
+    "counterboreDiameter": {
+     "value": 1.1875,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1-3/16"
+    },
+    "counterboreDepth": {
+     "value": 0.75,
+     "unit": "in",
+     "confidence": "likely",
+     "note": "depth = head height; some tables add clearance"
+    }
+   },
+   "7/8": {
+    "headDiameter": {
+     "value": 1.312,
+     "unit": "in",
+     "confidence": "likely"
+    },
+    "headHeight": {
+     "value": 0.875,
+     "unit": "in",
+     "confidence": "likely"
+    },
+    "hexKey": {
+     "value": 0.75,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "3/4"
+    },
+    "counterboreDiameter": {
+     "value": 1.375,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1-3/8"
+    },
+    "counterboreDepth": {
+     "value": 0.875,
+     "unit": "in",
+     "confidence": "likely",
+     "note": "depth = head height; some tables add clearance"
+    }
+   },
+   "1": {
+    "headDiameter": {
+     "value": 1.5,
+     "unit": "in",
+     "confidence": "likely"
+    },
+    "headHeight": {
+     "value": 1.0,
+     "unit": "in",
+     "confidence": "likely"
+    },
+    "hexKey": {
+     "value": 0.75,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "3/4"
+    },
+    "counterboreDiameter": {
+     "value": 1.625,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1-5/8"
+    },
+    "counterboreDepth": {
+     "value": 1.0,
+     "unit": "in",
+     "confidence": "likely",
+     "note": "depth = head height; some tables add clearance"
+    }
+   }
+  }
+ },
+ "metricThreadsISO261": {
+  "standard": "ISO 261 (pitches), ISO 2306 / DIN 336 tap drills (= D - P, rounded as charts do)",
+  "note": "Fine pitches listed from ISO 261 general-purpose table as recalled; 3rd-choice sizes are less certain.",
+  "rows": {
+   "M1": {
+    "coarse": {
+     "pitch": {
+      "value": 0.25,
+      "unit": "mm",
+      "confidence": "sure"
+     },
+     "tapDrill": {
+      "value": 0.75,
+      "unit": "mm",
+      "confidence": "sure"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 0.2,
+       "unit": "mm",
+       "confidence": "sure"
+      },
+      "tapDrill": {
+       "value": 0.8,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "1st choice"
+   },
+   "M1.1": {
+    "coarse": {
+     "pitch": {
+      "value": 0.25,
+      "unit": "mm",
+      "confidence": "likely"
+     },
+     "tapDrill": {
+      "value": 0.85,
+      "unit": "mm",
+      "confidence": "likely"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 0.2,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 0.9,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "3rd choice"
+   },
+   "M1.2": {
+    "coarse": {
+     "pitch": {
+      "value": 0.25,
+      "unit": "mm",
+      "confidence": "sure"
+     },
+     "tapDrill": {
+      "value": 0.95,
+      "unit": "mm",
+      "confidence": "sure"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 0.2,
+       "unit": "mm",
+       "confidence": "sure"
+      },
+      "tapDrill": {
+       "value": 1.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "1st choice"
+   },
+   "M1.4": {
+    "coarse": {
+     "pitch": {
+      "value": 0.3,
+      "unit": "mm",
+      "confidence": "likely"
+     },
+     "tapDrill": {
+      "value": 1.1,
+      "unit": "mm",
+      "confidence": "likely"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 0.2,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 1.2,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "2nd choice"
+   },
+   "M1.6": {
+    "coarse": {
+     "pitch": {
+      "value": 0.35,
+      "unit": "mm",
+      "confidence": "sure"
+     },
+     "tapDrill": {
+      "value": 1.25,
+      "unit": "mm",
+      "confidence": "sure"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 0.2,
+       "unit": "mm",
+       "confidence": "sure"
+      },
+      "tapDrill": {
+       "value": 1.4,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "1st choice"
+   },
+   "M1.8": {
+    "coarse": {
+     "pitch": {
+      "value": 0.35,
+      "unit": "mm",
+      "confidence": "likely"
+     },
+     "tapDrill": {
+      "value": 1.45,
+      "unit": "mm",
+      "confidence": "likely"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 0.2,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 1.6,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "2nd choice"
+   },
+   "M2": {
+    "coarse": {
+     "pitch": {
+      "value": 0.4,
+      "unit": "mm",
+      "confidence": "sure"
+     },
+     "tapDrill": {
+      "value": 1.6,
+      "unit": "mm",
+      "confidence": "sure"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 0.25,
+       "unit": "mm",
+       "confidence": "sure"
+      },
+      "tapDrill": {
+       "value": 1.75,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "1st choice"
+   },
+   "M2.2": {
+    "coarse": {
+     "pitch": {
+      "value": 0.45,
+      "unit": "mm",
+      "confidence": "likely"
+     },
+     "tapDrill": {
+      "value": 1.75,
+      "unit": "mm",
+      "confidence": "likely"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 0.25,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 1.95,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "2nd choice"
+   },
+   "M2.5": {
+    "coarse": {
+     "pitch": {
+      "value": 0.45,
+      "unit": "mm",
+      "confidence": "sure"
+     },
+     "tapDrill": {
+      "value": 2.05,
+      "unit": "mm",
+      "confidence": "sure"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 0.35,
+       "unit": "mm",
+       "confidence": "sure"
+      },
+      "tapDrill": {
+       "value": 2.15,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "1st choice"
+   },
+   "M3": {
+    "coarse": {
+     "pitch": {
+      "value": 0.5,
+      "unit": "mm",
+      "confidence": "sure"
+     },
+     "tapDrill": {
+      "value": 2.5,
+      "unit": "mm",
+      "confidence": "sure"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 0.35,
+       "unit": "mm",
+       "confidence": "sure"
+      },
+      "tapDrill": {
+       "value": 2.65,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "1st choice"
+   },
+   "M3.5": {
+    "coarse": {
+     "pitch": {
+      "value": 0.6,
+      "unit": "mm",
+      "confidence": "likely"
+     },
+     "tapDrill": {
+      "value": 2.9,
+      "unit": "mm",
+      "confidence": "likely"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 0.35,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 3.15,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "2nd choice"
+   },
+   "M4": {
+    "coarse": {
+     "pitch": {
+      "value": 0.7,
+      "unit": "mm",
+      "confidence": "sure"
+     },
+     "tapDrill": {
+      "value": 3.3,
+      "unit": "mm",
+      "confidence": "sure"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 0.5,
+       "unit": "mm",
+       "confidence": "sure"
+      },
+      "tapDrill": {
+       "value": 3.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "1st choice"
+   },
+   "M4.5": {
+    "coarse": {
+     "pitch": {
+      "value": 0.75,
+      "unit": "mm",
+      "confidence": "likely"
+     },
+     "tapDrill": {
+      "value": 3.7,
+      "unit": "mm",
+      "confidence": "likely",
+      "note": "D-P = 3.75; chart value 3.7"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 0.5,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 4.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "2nd choice"
+   },
+   "M5": {
+    "coarse": {
+     "pitch": {
+      "value": 0.8,
+      "unit": "mm",
+      "confidence": "sure"
+     },
+     "tapDrill": {
+      "value": 4.2,
+      "unit": "mm",
+      "confidence": "sure"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 0.5,
+       "unit": "mm",
+       "confidence": "sure"
+      },
+      "tapDrill": {
+       "value": 4.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "1st choice"
+   },
+   "M5.5": {
+    "coarse": null,
+    "note": "fine-pitch-only size in ISO 261",
+    "fine": [
+     {
+      "pitch": {
+       "value": 0.5,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 5.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "3rd choice"
+   },
+   "M6": {
+    "coarse": {
+     "pitch": {
+      "value": 1,
+      "unit": "mm",
+      "confidence": "sure"
+     },
+     "tapDrill": {
+      "value": 5.0,
+      "unit": "mm",
+      "confidence": "sure"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 0.75,
+       "unit": "mm",
+       "confidence": "sure"
+      },
+      "tapDrill": {
+       "value": 5.2,
+       "unit": "mm",
+       "confidence": "likely",
+       "note": "D-P = 5.25; chart rounding"
+      }
+     }
+    ],
+    "seriesChoice": "1st choice"
+   },
+   "M7": {
+    "coarse": {
+     "pitch": {
+      "value": 1,
+      "unit": "mm",
+      "confidence": "likely"
+     },
+     "tapDrill": {
+      "value": 6.0,
+      "unit": "mm",
+      "confidence": "likely"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 0.75,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 6.2,
+       "unit": "mm",
+       "confidence": "likely",
+       "note": "D-P = 6.25; chart rounding"
+      }
+     }
+    ],
+    "seriesChoice": "3rd choice"
+   },
+   "M8": {
+    "coarse": {
+     "pitch": {
+      "value": 1.25,
+      "unit": "mm",
+      "confidence": "sure"
+     },
+     "tapDrill": {
+      "value": 6.8,
+      "unit": "mm",
+      "confidence": "sure",
+      "note": "D-P = 6.75; chart value 6.8"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 1,
+       "unit": "mm",
+       "confidence": "sure"
+      },
+      "tapDrill": {
+       "value": 7.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 0.75,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 7.2,
+       "unit": "mm",
+       "confidence": "likely",
+       "note": "D-P = 7.25; chart rounding"
+      }
+     }
+    ],
+    "seriesChoice": "1st choice"
+   },
+   "M9": {
+    "coarse": {
+     "pitch": {
+      "value": 1.25,
+      "unit": "mm",
+      "confidence": "likely"
+     },
+     "tapDrill": {
+      "value": 7.8,
+      "unit": "mm",
+      "confidence": "likely",
+      "note": "D-P = 7.75; chart value 7.8"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 1,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 8.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 0.75,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 8.2,
+       "unit": "mm",
+       "confidence": "likely",
+       "note": "D-P = 8.25; chart rounding"
+      }
+     }
+    ],
+    "seriesChoice": "3rd choice"
+   },
+   "M10": {
+    "coarse": {
+     "pitch": {
+      "value": 1.5,
+      "unit": "mm",
+      "confidence": "sure"
+     },
+     "tapDrill": {
+      "value": 8.5,
+      "unit": "mm",
+      "confidence": "sure"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 1.25,
+       "unit": "mm",
+       "confidence": "sure"
+      },
+      "tapDrill": {
+       "value": 8.8,
+       "unit": "mm",
+       "confidence": "likely",
+       "note": "D-P = 8.75; chart rounding"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 9.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 0.75,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 9.2,
+       "unit": "mm",
+       "confidence": "likely",
+       "note": "D-P = 9.25; chart rounding"
+      }
+     }
+    ],
+    "seriesChoice": "1st choice"
+   },
+   "M11": {
+    "coarse": {
+     "pitch": {
+      "value": 1.5,
+      "unit": "mm",
+      "confidence": "likely"
+     },
+     "tapDrill": {
+      "value": 9.5,
+      "unit": "mm",
+      "confidence": "likely"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 1,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 10.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 0.75,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 10.2,
+       "unit": "mm",
+       "confidence": "likely",
+       "note": "D-P = 10.25; chart rounding"
+      }
+     }
+    ],
+    "seriesChoice": "3rd choice"
+   },
+   "M12": {
+    "coarse": {
+     "pitch": {
+      "value": 1.75,
+      "unit": "mm",
+      "confidence": "sure"
+     },
+     "tapDrill": {
+      "value": 10.2,
+      "unit": "mm",
+      "confidence": "sure",
+      "note": "D-P = 10.25; chart value 10.2"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "sure"
+      },
+      "tapDrill": {
+       "value": 10.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1.25,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 10.8,
+       "unit": "mm",
+       "confidence": "likely",
+       "note": "D-P = 10.75; chart rounding"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 11.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "1st choice"
+   },
+   "M14": {
+    "coarse": {
+     "pitch": {
+      "value": 2,
+      "unit": "mm",
+      "confidence": "likely"
+     },
+     "tapDrill": {
+      "value": 12.0,
+      "unit": "mm",
+      "confidence": "likely"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 12.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1.25,
+       "unit": "mm",
+       "confidence": "likely",
+       "note": "M14x1.25 is for spark plugs only in ISO 261"
+      },
+      "tapDrill": {
+       "value": 12.8,
+       "unit": "mm",
+       "confidence": "likely",
+       "note": "D-P = 12.75; chart rounding"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 13.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "2nd choice"
+   },
+   "M15": {
+    "coarse": null,
+    "note": "fine-pitch-only size in ISO 261",
+    "fine": [
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 13.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 14.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "3rd choice"
+   },
+   "M16": {
+    "coarse": {
+     "pitch": {
+      "value": 2,
+      "unit": "mm",
+      "confidence": "sure"
+     },
+     "tapDrill": {
+      "value": 14.0,
+      "unit": "mm",
+      "confidence": "sure"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "sure"
+      },
+      "tapDrill": {
+       "value": 14.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 15.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "1st choice"
+   },
+   "M17": {
+    "coarse": null,
+    "note": "fine-pitch-only size in ISO 261",
+    "fine": [
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 15.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 16.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "3rd choice"
+   },
+   "M18": {
+    "coarse": {
+     "pitch": {
+      "value": 2.5,
+      "unit": "mm",
+      "confidence": "likely"
+     },
+     "tapDrill": {
+      "value": 15.5,
+      "unit": "mm",
+      "confidence": "likely"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 2,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 16.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 16.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 17.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "2nd choice"
+   },
+   "M20": {
+    "coarse": {
+     "pitch": {
+      "value": 2.5,
+      "unit": "mm",
+      "confidence": "sure"
+     },
+     "tapDrill": {
+      "value": 17.5,
+      "unit": "mm",
+      "confidence": "sure"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 2,
+       "unit": "mm",
+       "confidence": "sure"
+      },
+      "tapDrill": {
+       "value": 18.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 18.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 19.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "1st choice"
+   },
+   "M22": {
+    "coarse": {
+     "pitch": {
+      "value": 2.5,
+      "unit": "mm",
+      "confidence": "likely"
+     },
+     "tapDrill": {
+      "value": 19.5,
+      "unit": "mm",
+      "confidence": "likely"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 2,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 20.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 20.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 21.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "2nd choice"
+   },
+   "M24": {
+    "coarse": {
+     "pitch": {
+      "value": 3,
+      "unit": "mm",
+      "confidence": "sure"
+     },
+     "tapDrill": {
+      "value": 21.0,
+      "unit": "mm",
+      "confidence": "sure"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 2,
+       "unit": "mm",
+       "confidence": "sure"
+      },
+      "tapDrill": {
+       "value": 22.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 22.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 23.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "1st choice"
+   },
+   "M25": {
+    "coarse": null,
+    "note": "fine-pitch-only size in ISO 261",
+    "fine": [
+     {
+      "pitch": {
+       "value": 2,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 23.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 23.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 24.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "3rd choice"
+   },
+   "M26": {
+    "coarse": null,
+    "note": "fine-pitch-only size in ISO 261",
+    "fine": [
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 24.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "3rd choice"
+   },
+   "M27": {
+    "coarse": {
+     "pitch": {
+      "value": 3,
+      "unit": "mm",
+      "confidence": "likely"
+     },
+     "tapDrill": {
+      "value": 24,
+      "unit": "mm",
+      "confidence": "likely"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 2,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 25.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 25.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 26.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "2nd choice"
+   },
+   "M28": {
+    "coarse": null,
+    "note": "fine-pitch-only size in ISO 261",
+    "fine": [
+     {
+      "pitch": {
+       "value": 2,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 26.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 26.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 27.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "3rd choice"
+   },
+   "M30": {
+    "coarse": {
+     "pitch": {
+      "value": 3.5,
+      "unit": "mm",
+      "confidence": "sure"
+     },
+     "tapDrill": {
+      "value": 26.5,
+      "unit": "mm",
+      "confidence": "sure"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 3,
+       "unit": "mm",
+       "confidence": "sure"
+      },
+      "tapDrill": {
+       "value": 27.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 2,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 28.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 28.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 29.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "1st choice"
+   },
+   "M32": {
+    "coarse": null,
+    "note": "fine-pitch-only size in ISO 261",
+    "fine": [
+     {
+      "pitch": {
+       "value": 2,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 30.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 30.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "3rd choice"
+   },
+   "M33": {
+    "coarse": {
+     "pitch": {
+      "value": 3.5,
+      "unit": "mm",
+      "confidence": "likely"
+     },
+     "tapDrill": {
+      "value": 29.5,
+      "unit": "mm",
+      "confidence": "likely"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 3,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 30.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 2,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 31.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 31.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "2nd choice"
+   },
+   "M35": {
+    "coarse": null,
+    "note": "fine-pitch-only size in ISO 261",
+    "fine": [
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 33.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "3rd choice"
+   },
+   "M36": {
+    "coarse": {
+     "pitch": {
+      "value": 4,
+      "unit": "mm",
+      "confidence": "sure"
+     },
+     "tapDrill": {
+      "value": 32,
+      "unit": "mm",
+      "confidence": "sure"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 3,
+       "unit": "mm",
+       "confidence": "sure"
+      },
+      "tapDrill": {
+       "value": 33.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 2,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 34.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 34.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "1st choice"
+   },
+   "M38": {
+    "coarse": null,
+    "note": "fine-pitch-only size in ISO 261",
+    "fine": [
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 36.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "3rd choice"
+   },
+   "M39": {
+    "coarse": {
+     "pitch": {
+      "value": 4,
+      "unit": "mm",
+      "confidence": "likely"
+     },
+     "tapDrill": {
+      "value": 35,
+      "unit": "mm",
+      "confidence": "likely"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 3,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 36.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 2,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 37.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 37.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "2nd choice"
+   },
+   "M40": {
+    "coarse": null,
+    "note": "fine-pitch-only size in ISO 261",
+    "fine": [
+     {
+      "pitch": {
+       "value": 3,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 37.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 2,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 38.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 38.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "3rd choice"
+   },
+   "M42": {
+    "coarse": {
+     "pitch": {
+      "value": 4.5,
+      "unit": "mm",
+      "confidence": "sure"
+     },
+     "tapDrill": {
+      "value": 37.5,
+      "unit": "mm",
+      "confidence": "sure"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 4,
+       "unit": "mm",
+       "confidence": "sure"
+      },
+      "tapDrill": {
+       "value": 38.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 3,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 39.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 2,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 40.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 40.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "1st choice"
+   },
+   "M45": {
+    "coarse": {
+     "pitch": {
+      "value": 4.5,
+      "unit": "mm",
+      "confidence": "likely"
+     },
+     "tapDrill": {
+      "value": 40.5,
+      "unit": "mm",
+      "confidence": "likely"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 4,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 41.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 3,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 42.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 2,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 43.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 43.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "2nd choice"
+   },
+   "M48": {
+    "coarse": {
+     "pitch": {
+      "value": 5,
+      "unit": "mm",
+      "confidence": "sure"
+     },
+     "tapDrill": {
+      "value": 43,
+      "unit": "mm",
+      "confidence": "sure"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 4,
+       "unit": "mm",
+       "confidence": "sure"
+      },
+      "tapDrill": {
+       "value": 44.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 3,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 45.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 2,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 46.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 46.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "1st choice"
+   },
+   "M50": {
+    "coarse": null,
+    "note": "fine-pitch-only size in ISO 261",
+    "fine": [
+     {
+      "pitch": {
+       "value": 3,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 47.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 2,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 48.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 48.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "3rd choice"
+   },
+   "M52": {
+    "coarse": {
+     "pitch": {
+      "value": 5,
+      "unit": "mm",
+      "confidence": "likely"
+     },
+     "tapDrill": {
+      "value": 47,
+      "unit": "mm",
+      "confidence": "likely"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 4,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 48.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 3,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 49.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 2,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 50.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 50.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "2nd choice"
+   },
+   "M55": {
+    "coarse": null,
+    "note": "fine-pitch-only size in ISO 261",
+    "fine": [
+     {
+      "pitch": {
+       "value": 4,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 51.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 3,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 52.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 2,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 53.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 53.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "3rd choice"
+   },
+   "M56": {
+    "coarse": {
+     "pitch": {
+      "value": 5.5,
+      "unit": "mm",
+      "confidence": "sure"
+     },
+     "tapDrill": {
+      "value": 50.5,
+      "unit": "mm",
+      "confidence": "sure"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 4,
+       "unit": "mm",
+       "confidence": "sure"
+      },
+      "tapDrill": {
+       "value": 52.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 3,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 53.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 2,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 54.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 54.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "1st choice"
+   },
+   "M58": {
+    "coarse": null,
+    "note": "fine-pitch-only size in ISO 261",
+    "fine": [
+     {
+      "pitch": {
+       "value": 4,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 54.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 3,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 55.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 2,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 56.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 56.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "3rd choice"
+   },
+   "M60": {
+    "coarse": {
+     "pitch": {
+      "value": 5.5,
+      "unit": "mm",
+      "confidence": "likely"
+     },
+     "tapDrill": {
+      "value": 54.5,
+      "unit": "mm",
+      "confidence": "likely"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 4,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 56.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 3,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 57.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 2,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 58.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 58.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "2nd choice"
+   },
+   "M62": {
+    "coarse": null,
+    "note": "fine-pitch-only size in ISO 261",
+    "fine": [
+     {
+      "pitch": {
+       "value": 4,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 58.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 3,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 59.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 2,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 60.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "unsure"
+      },
+      "tapDrill": {
+       "value": 60.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "3rd choice"
+   },
+   "M64": {
+    "coarse": {
+     "pitch": {
+      "value": 6,
+      "unit": "mm",
+      "confidence": "sure"
+     },
+     "tapDrill": {
+      "value": 58,
+      "unit": "mm",
+      "confidence": "sure"
+     }
+    },
+    "fine": [
+     {
+      "pitch": {
+       "value": 4,
+       "unit": "mm",
+       "confidence": "sure"
+      },
+      "tapDrill": {
+       "value": 60.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 3,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 61.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 2,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 62.0,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     },
+     {
+      "pitch": {
+       "value": 1.5,
+       "unit": "mm",
+       "confidence": "likely"
+      },
+      "tapDrill": {
+       "value": 62.5,
+       "unit": "mm",
+       "confidence": "likely"
+      }
+     }
+    ],
+    "seriesChoice": "1st choice"
+   }
+  }
+ },
+ "unefThreads": {
+  "standard": "ASME B1.1 UNEF series; tap drills per common 75% thread chart",
+  "note": "UNEF continues past 1-1/2 (to 1-11/16), not listed. Above 1 in the drill is my 75% estimate, chart may differ by 1/64.",
+  "rows": {
+   "#12-32": {
+    "tpi": {
+     "value": 32,
+     "unit": "tpi",
+     "confidence": "sure"
+    },
+    "tapDrill": {
+     "value": 0.185,
+     "unit": "in",
+     "confidence": "likely",
+     "drill": "#13"
+    }
+   },
+   "1/4-32": {
+    "tpi": {
+     "value": 32,
+     "unit": "tpi",
+     "confidence": "sure"
+    },
+    "tapDrill": {
+     "value": 0.2188,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "7/32",
+     "drill": "7/32"
+    }
+   },
+   "5/16-32": {
+    "tpi": {
+     "value": 32,
+     "unit": "tpi",
+     "confidence": "sure"
+    },
+    "tapDrill": {
+     "value": 0.2812,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "9/32",
+     "drill": "9/32"
+    }
+   },
+   "3/8-32": {
+    "tpi": {
+     "value": 32,
+     "unit": "tpi",
+     "confidence": "sure"
+    },
+    "tapDrill": {
+     "value": 0.3438,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "11/32",
+     "drill": "11/32"
+    }
+   },
+   "7/16-28": {
+    "tpi": {
+     "value": 28,
+     "unit": "tpi",
+     "confidence": "sure"
+    },
+    "tapDrill": {
+     "value": 0.4062,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "13/32",
+     "drill": "13/32"
+    }
+   },
+   "1/2-28": {
+    "tpi": {
+     "value": 28,
+     "unit": "tpi",
+     "confidence": "sure"
+    },
+    "tapDrill": {
+     "value": 0.4688,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "15/32",
+     "drill": "15/32"
+    }
+   },
+   "9/16-24": {
+    "tpi": {
+     "value": 24,
+     "unit": "tpi",
+     "confidence": "sure"
+    },
+    "tapDrill": {
+     "value": 0.5156,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "33/64",
+     "drill": "33/64"
+    }
+   },
+   "5/8-24": {
+    "tpi": {
+     "value": 24,
+     "unit": "tpi",
+     "confidence": "sure"
+    },
+    "tapDrill": {
+     "value": 0.5781,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "37/64",
+     "drill": "37/64"
+    }
+   },
+   "11/16-24": {
+    "tpi": {
+     "value": 24,
+     "unit": "tpi",
+     "confidence": "sure"
+    },
+    "tapDrill": {
+     "value": 0.6406,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "41/64",
+     "drill": "41/64"
+    }
+   },
+   "3/4-20": {
+    "tpi": {
+     "value": 20,
+     "unit": "tpi",
+     "confidence": "sure"
+    },
+    "tapDrill": {
+     "value": 0.7031,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "45/64",
+     "drill": "45/64"
+    }
+   },
+   "13/16-20": {
+    "tpi": {
+     "value": 20,
+     "unit": "tpi",
+     "confidence": "sure"
+    },
+    "tapDrill": {
+     "value": 0.7656,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "49/64",
+     "drill": "49/64"
+    }
+   },
+   "7/8-20": {
+    "tpi": {
+     "value": 20,
+     "unit": "tpi",
+     "confidence": "sure"
+    },
+    "tapDrill": {
+     "value": 0.8281,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "53/64",
+     "drill": "53/64"
+    }
+   },
+   "15/16-20": {
+    "tpi": {
+     "value": 20,
+     "unit": "tpi",
+     "confidence": "sure"
+    },
+    "tapDrill": {
+     "value": 0.8906,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "57/64",
+     "drill": "57/64"
+    }
+   },
+   "1-20": {
+    "tpi": {
+     "value": 20,
+     "unit": "tpi",
+     "confidence": "sure"
+    },
+    "tapDrill": {
+     "value": 0.9531,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "61/64",
+     "drill": "61/64"
+    }
+   },
+   "1-1/16-18": {
+    "tpi": {
+     "value": 18,
+     "unit": "tpi",
+     "confidence": "likely"
+    },
+    "tapDrill": {
+     "value": 1.0,
+     "unit": "in",
+     "confidence": "unsure",
+     "fraction": "1",
+     "drill": "1"
+    }
+   },
+   "1-1/8-18": {
+    "tpi": {
+     "value": 18,
+     "unit": "tpi",
+     "confidence": "likely"
+    },
+    "tapDrill": {
+     "value": 1.0781,
+     "unit": "in",
+     "confidence": "unsure",
+     "fraction": "1-5/64",
+     "drill": "1-5/64"
+    }
+   },
+   "1-3/16-18": {
+    "tpi": {
+     "value": 18,
+     "unit": "tpi",
+     "confidence": "likely"
+    },
+    "tapDrill": {
+     "value": 1.1406,
+     "unit": "in",
+     "confidence": "unsure",
+     "fraction": "1-9/64",
+     "drill": "1-9/64"
+    }
+   },
+   "1-1/4-18": {
+    "tpi": {
+     "value": 18,
+     "unit": "tpi",
+     "confidence": "likely"
+    },
+    "tapDrill": {
+     "value": 1.1875,
+     "unit": "in",
+     "confidence": "unsure",
+     "fraction": "1-3/16",
+     "drill": "1-3/16"
+    }
+   },
+   "1-5/16-18": {
+    "tpi": {
+     "value": 18,
+     "unit": "tpi",
+     "confidence": "likely"
+    },
+    "tapDrill": {
+     "value": 1.25,
+     "unit": "in",
+     "confidence": "unsure",
+     "fraction": "1-1/4",
+     "drill": "1-1/4"
+    }
+   },
+   "1-3/8-18": {
+    "tpi": {
+     "value": 18,
+     "unit": "tpi",
+     "confidence": "likely"
+    },
+    "tapDrill": {
+     "value": 1.3125,
+     "unit": "in",
+     "confidence": "unsure",
+     "fraction": "1-5/16",
+     "drill": "1-5/16"
+    }
+   },
+   "1-7/16-18": {
+    "tpi": {
+     "value": 18,
+     "unit": "tpi",
+     "confidence": "likely"
+    },
+    "tapDrill": {
+     "value": 1.375,
+     "unit": "in",
+     "confidence": "unsure",
+     "fraction": "1-3/8",
+     "drill": "1-3/8"
+    }
+   },
+   "1-1/2-18": {
+    "tpi": {
+     "value": 18,
+     "unit": "tpi",
+     "confidence": "likely"
+    },
+    "tapDrill": {
+     "value": 1.4375,
+     "unit": "in",
+     "confidence": "unsure",
+     "fraction": "1-7/16",
+     "drill": "1-7/16"
+    }
+   }
+  }
+ },
+ "no12Threads": {
+  "standard": "ASME B1.1; tap drills per common 75% chart",
+  "note": "#12 major dia 0.2160 in.",
+  "rows": {
+   "#12-24": {
+    "series": "UNC",
+    "tapDrill": {
+     "value": 0.177,
+     "unit": "in",
+     "confidence": "sure",
+     "drill": "#16"
+    }
+   },
+   "#12-28": {
+    "series": "UNF",
+    "tapDrill": {
+     "value": 0.182,
+     "unit": "in",
+     "confidence": "sure",
+     "drill": "#14"
+    }
+   },
+   "#12-32": {
+    "series": "UNEF",
+    "tapDrill": {
+     "value": 0.185,
+     "unit": "in",
+     "confidence": "likely",
+     "drill": "#13"
+    }
+   }
+  }
+ },
+ "largeUncUnf": {
+  "standard": "ASME B1.1; tap drills per common 75% chart",
+  "note": "Only the UNC/UNF sizes 1-1/8, 1-1/4, 1-3/8, 1-1/2 exist in that range; 1-3/16 etc. are UN constant-pitch only.",
+  "rows": {
+   "1-1/8-7": {
+    "series": "UNC",
+    "tpi": {
+     "value": 7,
+     "unit": "tpi",
+     "confidence": "sure"
+    },
+    "tapDrill": {
+     "value": 0.9844,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "63/64",
+     "drill": "63/64"
+    }
+   },
+   "1-1/4-7": {
+    "series": "UNC",
+    "tpi": {
+     "value": 7,
+     "unit": "tpi",
+     "confidence": "sure"
+    },
+    "tapDrill": {
+     "value": 1.1094,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "1-7/64",
+     "drill": "1-7/64"
+    }
+   },
+   "1-3/8-6": {
+    "series": "UNC",
+    "tpi": {
+     "value": 6,
+     "unit": "tpi",
+     "confidence": "sure"
+    },
+    "tapDrill": {
+     "value": 1.2188,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "1-7/32",
+     "drill": "1-7/32"
+    }
+   },
+   "1-1/2-6": {
+    "series": "UNC",
+    "tpi": {
+     "value": 6,
+     "unit": "tpi",
+     "confidence": "sure"
+    },
+    "tapDrill": {
+     "value": 1.3438,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "1-11/32",
+     "drill": "1-11/32"
+    }
+   },
+   "1-1/8-12": {
+    "series": "UNF",
+    "tpi": {
+     "value": 12,
+     "unit": "tpi",
+     "confidence": "sure"
+    },
+    "tapDrill": {
+     "value": 1.0469,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "1-3/64",
+     "drill": "1-3/64"
+    }
+   },
+   "1-1/4-12": {
+    "series": "UNF",
+    "tpi": {
+     "value": 12,
+     "unit": "tpi",
+     "confidence": "sure"
+    },
+    "tapDrill": {
+     "value": 1.1719,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "1-11/64",
+     "drill": "1-11/64"
+    }
+   },
+   "1-3/8-12": {
+    "series": "UNF",
+    "tpi": {
+     "value": 12,
+     "unit": "tpi",
+     "confidence": "sure"
+    },
+    "tapDrill": {
+     "value": 1.2969,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "1-19/64",
+     "drill": "1-19/64"
+    }
+   },
+   "1-1/2-12": {
+    "series": "UNF",
+    "tpi": {
+     "value": 12,
+     "unit": "tpi",
+     "confidence": "sure"
+    },
+    "tapDrill": {
+     "value": 1.4219,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "1-27/64",
+     "drill": "1-27/64"
+    }
+   }
+  }
+ },
+ "endMillDiameters": {
+  "standard": "none (catalogue practice; DIN 6527 / ISO 1641 ranges)",
+  "note": "Common stock diameters up to 25 mm / 1 in.",
+  "rows": {
+   "metric": [
+    {
+     "value": 1,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 1.5,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 2,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 2.5,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 3,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 4,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 5,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 6,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 8,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 10,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 12,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 14,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 16,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 18,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 20,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 25,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   ],
+   "inch": [
+    {
+     "value": 0.0312,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1/32"
+    },
+    {
+     "value": 0.0625,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1/16"
+    },
+    {
+     "value": 0.0938,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "3/32"
+    },
+    {
+     "value": 0.125,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1/8"
+    },
+    {
+     "value": 0.1562,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "5/32"
+    },
+    {
+     "value": 0.1875,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "3/16"
+    },
+    {
+     "value": 0.2188,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "7/32"
+    },
+    {
+     "value": 0.25,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1/4"
+    },
+    {
+     "value": 0.3125,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "5/16"
+    },
+    {
+     "value": 0.375,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "3/8"
+    },
+    {
+     "value": 0.4375,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "7/16"
+    },
+    {
+     "value": 0.5,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1/2"
+    },
+    {
+     "value": 0.5625,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "9/16"
+    },
+    {
+     "value": 0.625,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "5/8"
+    },
+    {
+     "value": 0.75,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "3/4"
+    },
+    {
+     "value": 0.875,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "7/8"
+    },
+    {
+     "value": 1.0,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1"
+    }
+   ]
+  }
+ },
+ "routerBits": {
+  "standard": "none (woodworking catalogue practice)",
+  "note": "Shank and common cutting diameters.",
+  "rows": {
+   "shankMetric": [
+    {
+     "value": 6,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    {
+     "value": 8,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    {
+     "value": 12,
+     "unit": "mm",
+     "confidence": "sure"
+    },
+    {
+     "value": 3.175,
+     "unit": "mm",
+     "confidence": "likely",
+     "note": "1/8 in CNC shank, also 3 and 4 mm"
+    }
+   ],
+   "shankInch": [
+    {
+     "value": 0.25,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "1/4"
+    },
+    {
+     "value": 0.5,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "1/2"
+    },
+    {
+     "value": 0.125,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1/8",
+     "note": "CNC/rotary tool"
+    }
+   ],
+   "cuttingMetric": [
+    {
+     "value": 3,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 4,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 5,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 6,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 8,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 10,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 12,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 14,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 16,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 18,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 20,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 25,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   ],
+   "cuttingInch": [
+    {
+     "value": 0.125,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1/8"
+    },
+    {
+     "value": 0.1875,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "3/16"
+    },
+    {
+     "value": 0.25,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1/4"
+    },
+    {
+     "value": 0.3125,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "5/16"
+    },
+    {
+     "value": 0.375,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "3/8"
+    },
+    {
+     "value": 0.5,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1/2"
+    },
+    {
+     "value": 0.625,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "5/8"
+    },
+    {
+     "value": 0.75,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "3/4"
+    },
+    {
+     "value": 1.0,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1"
+    }
+   ]
+  }
+ },
+ "toolAngles": {
+  "standard": "shop practice; ASME B18 inch heads 82 deg, ISO metric heads 90 deg",
+  "note": "Included angles, degrees.",
+  "rows": {
+   "drillPointGeneralSteel": {
+    "value": 118,
+    "unit": "deg",
+    "confidence": "sure"
+   },
+   "drillPointSplitPointHardMaterial": {
+    "value": 135,
+    "unit": "deg",
+    "confidence": "sure"
+   },
+   "drillPointPlastics": {
+    "value": 90,
+    "unit": "deg",
+    "confidence": "unsure",
+    "note": "drills for plastics/acrylic are sold at 60 to 90 deg; 90 most often quoted"
+   },
+   "drillPointCarbide": {
+    "value": 140,
+    "unit": "deg",
+    "confidence": "likely"
+   },
+   "centreDrill": {
+    "value": 60,
+    "unit": "deg",
+    "confidence": "sure"
+   },
+   "countersinkMetric": {
+    "value": 90,
+    "unit": "deg",
+    "confidence": "sure"
+   },
+   "countersinkInch": {
+    "value": 82,
+    "unit": "deg",
+    "confidence": "sure"
+   },
+   "countersinkAerospace": {
+    "value": 100,
+    "unit": "deg",
+    "confidence": "sure"
+   }
+  }
+ },
+ "metricSheetPlate": {
+  "standard": "none (EN 10051 / EN 10029 supply practice)",
+  "note": "Common stocked thicknesses.",
+  "rows": {
+   "thicknesses": [
+    {
+     "value": 0.5,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 0.6,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 0.7,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 0.8,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 1,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 1.2,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 1.5,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 2,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 2.5,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 3,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 4,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 5,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 6,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 8,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 10,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 12,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 15,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 20,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 25,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 30,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 35,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 40,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 50,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   ]
+  }
+ },
+ "inchPlate": {
+  "standard": "none (US service-centre practice)",
+  "note": "Common plate thicknesses.",
+  "rows": {
+   "thicknesses": [
+    {
+     "value": 0.1875,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "3/16"
+    },
+    {
+     "value": 0.25,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1/4"
+    },
+    {
+     "value": 0.3125,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "5/16"
+    },
+    {
+     "value": 0.375,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "3/8"
+    },
+    {
+     "value": 0.5,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1/2"
+    },
+    {
+     "value": 0.625,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "5/8"
+    },
+    {
+     "value": 0.75,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "3/4"
+    },
+    {
+     "value": 0.875,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "7/8"
+    },
+    {
+     "value": 1.0,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1"
+    },
+    {
+     "value": 1.25,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1-1/4"
+    },
+    {
+     "value": 1.5,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1-1/2"
+    },
+    {
+     "value": 2.0,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "2"
+    }
+   ]
+  }
+ },
+ "plywood": {
+  "standard": "EN 636 supply practice (metric); US PS 1 (inch)",
+  "note": "Metric nominal; inch nominal with sanded actuals.",
+  "rows": {
+   "metric": [
+    {
+     "value": 3,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 4,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 6,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 9,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 12,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 15,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 18,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 21,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 24,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   ],
+   "metricBalticBirch": [
+    {
+     "value": 4,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 6.5,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 9,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 12,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 15,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 18,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 21,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 24,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   ],
+   "inchNominal": [
+    {
+     "value": 0.125,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "1/8"
+    },
+    {
+     "value": 0.25,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "1/4"
+    },
+    {
+     "value": 0.375,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "3/8"
+    },
+    {
+     "value": 0.5,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "1/2"
+    },
+    {
+     "value": 0.625,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "5/8"
+    },
+    {
+     "value": 0.75,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "3/4"
+    }
+   ],
+   "inchSandedActual": {
+    "1/4": {
+     "value": 0.2188,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "7/32"
+    },
+    "3/8": {
+     "value": 0.3438,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "11/32"
+    },
+    "1/2": {
+     "value": 0.4688,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "15/32"
+    },
+    "5/8": {
+     "value": 0.5938,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "19/32"
+    },
+    "3/4": {
+     "value": 0.7188,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "23/32"
+    }
+   }
+  }
+ },
+ "acrylicSheet": {
+  "standard": "none (supplier practice)",
+  "note": "Inch nominals are often actually metric-made (1/8 nominal ~0.118 in, 1/4 nominal ~0.220-0.236 in).",
+  "rows": {
+   "metric": [
+    {
+     "value": 2,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 3,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 4,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 5,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 6,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 8,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 10,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 12,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 15,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 20,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 25,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   ],
+   "inchNominal": [
+    {
+     "value": 0.0625,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1/16"
+    },
+    {
+     "value": 0.0938,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "3/32"
+    },
+    {
+     "value": 0.125,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1/8"
+    },
+    {
+     "value": 0.1875,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "3/16"
+    },
+    {
+     "value": 0.25,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1/4"
+    },
+    {
+     "value": 0.375,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "3/8"
+    },
+    {
+     "value": 0.5,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1/2"
+    },
+    {
+     "value": 0.75,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "3/4"
+    },
+    {
+     "value": 1.0,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1"
+    }
+   ],
+   "inchActualCommon": {
+    "1/8": {
+     "value": 0.118,
+     "unit": "in",
+     "confidence": "likely"
+    },
+    "3/16": {
+     "value": 0.177,
+     "unit": "in",
+     "confidence": "likely"
+    },
+    "1/4": {
+     "value": 0.22,
+     "unit": "in",
+     "confidence": "unsure",
+     "note": "0.220 or 0.236 depending on maker"
+    }
+   }
+  }
+ },
+ "mdf": {
+  "standard": "none (supplier practice)",
+  "note": "Common stocked thicknesses.",
+  "rows": {
+   "metric": [
+    {
+     "value": 3,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 6,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 9,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 12,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 15,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 18,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 22,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 25,
+     "unit": "mm",
+     "confidence": "likely"
+    },
+    {
+     "value": 30,
+     "unit": "mm",
+     "confidence": "likely"
+    }
+   ],
+   "inch": [
+    {
+     "value": 0.125,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1/8"
+    },
+    {
+     "value": 0.25,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1/4"
+    },
+    {
+     "value": 0.375,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "3/8"
+    },
+    {
+     "value": 0.5,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1/2"
+    },
+    {
+     "value": 0.625,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "5/8"
+    },
+    {
+     "value": 0.75,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "3/4"
+    },
+    {
+     "value": 1.0,
+     "unit": "in",
+     "confidence": "likely",
+     "fraction": "1"
+    }
+   ]
+  }
+ },
+ "sheetGauges": {
+  "standard": "Manufacturers' Standard Gauge (steel); galvanized gauge; U.S. Standard Gauge 1893 (stainless); Brown & Sharpe / AWG (aluminium)",
+  "note": "Decimal inches. Some stainless suppliers instead quote the steel MSG values. B&S computed from 0.005*92^((36-n)/39) and rounded to 4 places.",
+  "rows": {
+   "steelMSG": {
+    "3": {
+     "value": 0.2391,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "4": {
+     "value": 0.2242,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "5": {
+     "value": 0.2092,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "6": {
+     "value": 0.1943,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "7": {
+     "value": 0.1793,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "8": {
+     "value": 0.1644,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "9": {
+     "value": 0.1495,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "10": {
+     "value": 0.1345,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "11": {
+     "value": 0.1196,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "12": {
+     "value": 0.1046,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "13": {
+     "value": 0.0897,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "14": {
+     "value": 0.0747,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "15": {
+     "value": 0.0673,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "16": {
+     "value": 0.0598,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "17": {
+     "value": 0.0538,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "18": {
+     "value": 0.0478,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "19": {
+     "value": 0.0418,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "20": {
+     "value": 0.0359,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "21": {
+     "value": 0.0329,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "22": {
+     "value": 0.0299,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "23": {
+     "value": 0.0269,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "24": {
+     "value": 0.0239,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "25": {
+     "value": 0.0209,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "26": {
+     "value": 0.0179,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "27": {
+     "value": 0.0164,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "28": {
+     "value": 0.0149,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "29": {
+     "value": 0.0135,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "30": {
+     "value": 0.012,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "31": {
+     "value": 0.0105,
+     "unit": "in",
+     "confidence": "likely"
+    },
+    "32": {
+     "value": 0.0097,
+     "unit": "in",
+     "confidence": "likely"
+    },
+    "33": {
+     "value": 0.009,
+     "unit": "in",
+     "confidence": "likely"
+    },
+    "34": {
+     "value": 0.0082,
+     "unit": "in",
+     "confidence": "likely"
+    },
+    "35": {
+     "value": 0.0075,
+     "unit": "in",
+     "confidence": "likely"
+    },
+    "36": {
+     "value": 0.0067,
+     "unit": "in",
+     "confidence": "likely"
+    },
+    "37": {
+     "value": 0.0064,
+     "unit": "in",
+     "confidence": "likely"
+    },
+    "38": {
+     "value": 0.006,
+     "unit": "in",
+     "confidence": "likely"
+    }
+   },
+   "galvanized": {
+    "8": {
+     "value": 0.1681,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "9": {
+     "value": 0.1532,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "10": {
+     "value": 0.1382,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "11": {
+     "value": 0.1233,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "12": {
+     "value": 0.1084,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "13": {
+     "value": 0.0934,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "14": {
+     "value": 0.0785,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "15": {
+     "value": 0.071,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "16": {
+     "value": 0.0635,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "17": {
+     "value": 0.0575,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "18": {
+     "value": 0.0516,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "19": {
+     "value": 0.0456,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "20": {
+     "value": 0.0396,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "21": {
+     "value": 0.0366,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "22": {
+     "value": 0.0336,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "23": {
+     "value": 0.0306,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "24": {
+     "value": 0.0276,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "25": {
+     "value": 0.0247,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "26": {
+     "value": 0.0217,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "27": {
+     "value": 0.0202,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "28": {
+     "value": 0.0187,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "29": {
+     "value": 0.0172,
+     "unit": "in",
+     "confidence": "likely"
+    },
+    "30": {
+     "value": 0.0157,
+     "unit": "in",
+     "confidence": "likely"
+    },
+    "31": {
+     "value": 0.0142,
+     "unit": "in",
+     "confidence": "likely"
+    },
+    "32": {
+     "value": 0.0134,
+     "unit": "in",
+     "confidence": "likely"
+    }
+   },
+   "stainlessUSStandard": {
+    "7": {
+     "value": 0.1875,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "3/16"
+    },
+    "8": {
+     "value": 0.1719,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "11/64"
+    },
+    "9": {
+     "value": 0.1562,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "5/32"
+    },
+    "10": {
+     "value": 0.1406,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "9/64"
+    },
+    "11": {
+     "value": 0.125,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "1/8"
+    },
+    "12": {
+     "value": 0.1094,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "7/64"
+    },
+    "13": {
+     "value": 0.0938,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "3/32"
+    },
+    "14": {
+     "value": 0.0781,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "5/64"
+    },
+    "15": {
+     "value": 0.0703,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "9/128"
+    },
+    "16": {
+     "value": 0.0625,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "1/16"
+    },
+    "17": {
+     "value": 0.0563,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "9/160"
+    },
+    "18": {
+     "value": 0.05,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "1/20"
+    },
+    "19": {
+     "value": 0.0437,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "7/160"
+    },
+    "20": {
+     "value": 0.0375,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "3/80"
+    },
+    "21": {
+     "value": 0.0344,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "11/320"
+    },
+    "22": {
+     "value": 0.0312,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "1/32"
+    },
+    "23": {
+     "value": 0.0281,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "9/320"
+    },
+    "24": {
+     "value": 0.025,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "1/40"
+    },
+    "25": {
+     "value": 0.0219,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "7/320"
+    },
+    "26": {
+     "value": 0.0187,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "3/160"
+    },
+    "27": {
+     "value": 0.0172,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "11/640"
+    },
+    "28": {
+     "value": 0.0156,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "1/64"
+    },
+    "29": {
+     "value": 0.0141,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "9/640"
+    },
+    "30": {
+     "value": 0.0125,
+     "unit": "in",
+     "confidence": "sure",
+     "fraction": "1/80"
+    }
+   },
+   "aluminiumBrownSharpe": {
+    "6": {
+     "value": 0.162,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "7": {
+     "value": 0.1443,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "8": {
+     "value": 0.1285,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "9": {
+     "value": 0.1144,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "10": {
+     "value": 0.1019,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "11": {
+     "value": 0.0907,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "12": {
+     "value": 0.0808,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "13": {
+     "value": 0.072,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "14": {
+     "value": 0.0641,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "15": {
+     "value": 0.0571,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "16": {
+     "value": 0.0508,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "17": {
+     "value": 0.0453,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "18": {
+     "value": 0.0403,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "19": {
+     "value": 0.0359,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "20": {
+     "value": 0.032,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "21": {
+     "value": 0.0285,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "22": {
+     "value": 0.0253,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "23": {
+     "value": 0.0226,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "24": {
+     "value": 0.0201,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "25": {
+     "value": 0.0179,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "26": {
+     "value": 0.0159,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "27": {
+     "value": 0.0142,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "28": {
+     "value": 0.0126,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "29": {
+     "value": 0.0113,
+     "unit": "in",
+     "confidence": "sure"
+    },
+    "30": {
+     "value": 0.01,
+     "unit": "in",
+     "confidence": "sure"
+    }
+   }
+  }
+ }
+}

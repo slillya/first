@@ -12,15 +12,43 @@ export interface Dispute {
   /** the table's value, and the other list's value, in the unit above */
   table: number;
   other: number;
+  /** the list that gives `other` (default second-author-2) and the confidence word that list put on it */
+  list?: string;
+  confidence?: string;
+  /** what the value is, when the id does not say: "tap drill" */
+  what?: string;
+  /** further lists that also differ from the table on this cell, with their values */
+  also?: { list: string; value: number; confidence: string }[];
   status: "disputed";
 }
+const EXT = "second-author-2-ext";
 export const DISPUTES: Dispute[] = [
   // ER collets: this table starts the ER11 and ER16 ranges at 1 mm, the other list at 0.5 mm (its own note: some catalogues start at 1 mm)
   { id: "second-author-2/erCollets/ER11/minBore", unit: "mm", table: 1, other: 0.5, status: "disputed" },
   { id: "second-author-2/erCollets/ER16/minBore", unit: "mm", table: 1, other: 0.5, status: "disputed" },
   // galvanised gauge 28
-  { id: "second-author-2/sheetGauges/28/galvanizedSteel", key: "stock/sheet-galvanised/28", unit: "in", table: 0.0172, other: 0.0187, status: "disputed" },
+  { id: "second-author-2/sheetGauges/28/galvanizedSteel", key: "stock/sheet-galvanised/28", unit: "in", table: 0.0172, other: 0.0187, also: [{ list: EXT, value: 0.0187, confidence: "sure" }], status: "disputed" },
+  // the extension list (list 3): cells where a value it marks sure or likely differs from the table. Values it marks unsure never
+  // make a cell disputed (they are reported in their own block by the test).
+  // galvanised gauges 27, 29 and 30: the table is one gauge number off the extension list (28 already differs the same way)
+  { id: `${EXT}/sheetGauges/galvanised/27/thickness`, key: "stock/sheet-galvanised/27", unit: "in", table: 0.0187, other: 0.0202, list: EXT, confidence: "sure", status: "disputed" },
+  { id: `${EXT}/sheetGauges/galvanised/29/thickness`, key: "stock/sheet-galvanised/29", unit: "in", table: 0.0157, other: 0.0172, list: EXT, confidence: "likely", status: "disputed" },
+  { id: `${EXT}/sheetGauges/galvanised/30/thickness`, key: "stock/sheet-galvanised/30", unit: "in", table: 0.0142, other: 0.0157, list: EXT, confidence: "likely", status: "disputed" },
+  // acrylic inch: the table takes the nominal as the actual thickness; the list gives the metric-made actual
+  { id: `${EXT}/acrylicSheet/1/8/actual`, key: "stock/acrylic-inch/0.125", unit: "in", table: 0.125, other: 0.118, list: EXT, confidence: "likely", what: "actual thickness", status: "disputed" },
+  { id: `${EXT}/acrylicSheet/3/16/actual`, key: "stock/acrylic-inch/0.188", unit: "in", table: 0.1875, other: 0.177, list: EXT, confidence: "likely", what: "actual thickness", status: "disputed" },
+  // tap drills: the table's D - P stepping floors, the list rounds .25 and .75 endings to the nearest tenth (even), and 7/16-28 differs by a drill size
+  { id: `${EXT}/metricThreadsISO261/M14x1.25/tapDrill`, key: "thread-internal/M/M14x1.25", unit: "mm", table: 12.7, other: 12.8, list: EXT, confidence: "likely", what: "tap drill", status: "disputed" },
+  { id: `${EXT}/unefThreads/7/16-28/tapDrill`, key: "thread-internal/UNEF/0.438-28", unit: "in", table: 0.404, other: 0.40625, list: EXT, confidence: "likely", what: "tap drill", status: "disputed" },
+  // socket head counterbores (no key: no hole of this kind is identified from them)
+  ...([
+    ["metricSocketHeadCapScrew/M3/counterboreDepth", 3.4, 3.3], ["metricSocketHeadCapScrew/M5/counterboreDiameter", 10, 9.5], ["metricSocketHeadCapScrew/M8/counterboreDiameter", 15, 14],
+    ["metricSocketHeadCapScrew/M10/counterboreDiameter", 18, 17.5], ["metricSocketHeadCapScrew/M14/counterboreDiameter", 24, 23], ["metricSocketHeadCapScrew/M14/counterboreDepth", 15, 15.2],
+    ["metricSocketHeadCapScrew/M20/counterboreDiameter", 33, 32], ["metricSocketHeadCapScrew/M24/counterboreDiameter", 40, 39],
+  ] as [string, number, number][]).map(([id, table, other]): Dispute => ({ id: `${EXT}/${id}`, unit: "mm", table, other, list: EXT, confidence: "likely", status: "disputed" })),
 ];
+/** the list that gave the other value */
+export const disputeList = (d: Dispute) => d.list ?? "second-author-2";
 export const disputeFor = (id: string) => DISPUTES.find((d) => d.id === id);
 export const disputeForKey = (key: string) => DISPUTES.find((d) => d.key === key);
 

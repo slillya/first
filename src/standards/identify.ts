@@ -182,12 +182,16 @@ function buildHypotheses(): HypothesisInfo[] {
   const raw: Raw[] = [];
   const w = MODEL.tappedDiameters;
   for (const t of THREADS) {
+    // a tap drill another list gives differently is kept: one alternative per value, sharing the tap-drill weight equally (alternatives 3 and up)
+    const dis = t.tapDrillDisputes.filter((x) => Math.abs(x.diameter - t.tapDrill.diameter) > 1e-9);
+    const tag = dis.length ? " (value disputed between two lists)" : "", share = w.tapDrill / (1 + dis.length);
     raw.push({
-      key: t.key, cls: "tapped", system: t.system === "unified" ? "inch" : "metric", nominal: t.nominal, itemWeight: MODEL.pitchSeries[t.series], group: "", denom: threadDenominator(t),
+      key: t.key, cls: "tapped", system: t.system === "unified" ? "inch" : "metric", nominal: t.nominal, itemWeight: MODEL.pitchSeries[t.series], group: "", denom: threadDenominator(t), disputed: dis.length > 0,
       alts: [
-        { d: t.tapDrill.diameter, w: w.tapDrill, label: `tap drill ${t.tapDrill.name}`, phrase: `a ${t.designation} tap drill` },
+        { d: t.tapDrill.diameter, w: share, disputed: dis.length > 0, label: `tap drill ${t.tapDrill.name}${tag}`, phrase: `a ${t.designation} tap drill${tag}` },
         { d: t.D, w: w.major, label: "major diameter", phrase: `a ${t.designation} hole cut at the major diameter` },
         { d: t.minorDiameter, w: w.minor, label: "basic minor diameter", phrase: `a ${t.designation} hole cut at the basic minor diameter` },
+        ...dis.map((x) => ({ d: x.diameter, w: share, disputed: true, label: `tap drill ${x.diameter.toFixed(4)} mm (${x.list})${tag}`, phrase: `a ${t.designation} tap drill${tag}` })),
       ],
     });
   }
@@ -637,6 +641,7 @@ function planReading(r: ThreadNoteResult, noteText: string, sc0: Scored): NoteVe
     { cat: "tap", d: h.alts[0].d, label: `tap drill ${h.alts[0].d.toFixed(4)} mm` },
     { cat: "major", d: h.alts[1].d, label: `major diameter ${h.alts[1].d.toFixed(4)} mm` },
     { cat: "minor", d: h.alts[2].d, label: `basic minor diameter ${h.alts[2].d.toFixed(4)} mm` },
+    ...h.alts.slice(3).map((a): { cat: "tap"; d: number; label: string } => ({ cat: "tap", d: a.d, label: `tap drill ${a.d.toFixed(4)} mm (value disputed between two lists)` })),
   ];
   for (const row of CLEARANCE_ROWS) {
     if (row.nominal !== t.nominal) continue;

@@ -5,6 +5,7 @@
 // Number sizes: D = 0.060 + 0.013 N inches. Grade V1: formula plus hand-worked test values.
 // The series lists are typed from recall of the standards; a wrong entry would show in the tests only
 // where a hand value or spot check covers it.
+import { DISPUTES } from "./disputes";
 import { IN, Table, table, parseFraction, inchSpelling } from "./types";
 import { drillByName, Drill } from "./drills";
 import { percentThread, ruleDrill, TAP_DRILL_CHART, TAP_DRILL_OVERRIDES } from "./tapdrills";
@@ -28,6 +29,8 @@ export interface Thread {
   tapDrill: TapDrill; // after chart overrides
   ruleTapDrill: TapDrill; // the 75% rule alone
   isoTapDrill: number | null; // D - P, metric only
+  /** other values an independent list gives for the tap drill (mm), when it differs from the one above and the list is sure or likely */
+  tapDrillDisputes: { list: string; diameter: number; confidence: string }[];
 }
 
 const UNC = "#1-64 #2-56 #3-48 #4-40 #5-40 #6-32 #8-32 #10-24 #12-24 1/4-20 5/16-18 3/8-16 7/16-14 1/2-13 9/16-12 5/8-11 3/4-10 7/8-9 1-8 1-1/8-7 1-1/4-7 1-3/8-6 1-1/2-6";
@@ -87,6 +90,7 @@ function makeThread(system: "unified" | "metric", series: ThreadSeries, designat
     stressArea: system === "metric" ? metricStress(D, P) : unifiedStress(D, P),
     tapDrill, ruleTapDrill: rule,
     isoTapDrill: system === "metric" ? D - P : null,
+    tapDrillDisputes: DISPUTES.filter((d) => d.key === `thread-internal/${keySeries}/${sizeKey}` && d.what === "tap drill").map((d) => ({ list: d.list ?? "second-author-2", diameter: d.other * (d.unit === "in" ? 25.4 : 1), confidence: d.confidence ?? "" })),
   };
 }
 

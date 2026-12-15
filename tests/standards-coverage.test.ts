@@ -92,8 +92,45 @@ const ang = A2.countersinkAndDrillPointAngles.rows.angles.value;
 add({ table: "countersink angles", column: "angle", cells: COUNTERSINK_ANGLES.rows.map((r) => r.name), l2: ["inch flat head screw", "metric flat head screw / deburr", "aircraft flush rivet"].filter((_, i) => [ang.countersinkInch, ang.countersinkMetric, ang.countersinkAerospace][i] != null) });
 add({ table: "drill point angles", column: "angle", cells: DRILL_POINT_ANGLES.rows.map((r) => r.name), l2: ["general purpose", "split point / hard materials", "spot"] });
 
-// list 3 (the extension list) is added by its own commit; until then it covers nothing
-const EXT_COVERAGE = (_table: string, _column: string): Set<string> => new Set();
+// list 3: the extension list, read independently of the comparison test: for each package column, the cells the list holds a value for
+import ext from "../src/standards/data/second-author-2-ext.json";
+const X = ext as unknown as Record<string, { rows: Record<string, any> }>;
+const extMap = new Map<string, Set<string>>();
+const put = (table: string, column: string, ids: string[]) => extMap.set(`${table}|${column}`, new Set([...(extMap.get(`${table}|${column}`) ?? []), ...ids]));
+const vals = (list: { value: number; unit: string }[], unit?: string) => list.map((v) => (v.unit === "in" ? v.value * 25.4 : v.value));
+const close = (a: number, b: number) => Math.abs(a - b) <= 1e-6 * Math.abs(b) + 1e-9;
+const hasVal = (mm: number[], x: number) => mm.some((m) => close(m, x));
+{
+  const has = (o: any, k: string) => o && o[k] !== undefined && o[k] !== null;
+  for (const [m, r] of Object.entries(X.metricHexNutStyle1.rows)) { if (has(r, "acrossFlats")) put("metric hex nuts and bolt heads", "nutAcrossFlats", [m]); if (has(r, "thicknessMax")) put("metric hex nuts and bolt heads", "nutThickness", [m]); }
+  for (const [m, r] of Object.entries(X.metricHexBoltHead.rows)) { if (has(r, "acrossFlats")) put("metric hex nuts and bolt heads", "boltAcrossFlats", [m]); if (has(r, "headHeight")) put("metric hex nuts and bolt heads", "boltHeadHeight", [m]); }
+  for (const g of ["inchMachineScrewHexNut", "inchHexNut"]) for (const [l, r] of Object.entries(X[g].rows)) { if (has(r, "acrossFlats")) put("inch hex nuts and bolt heads", "nutAcrossFlats", [spell(l)]); if (has(r, "thicknessMax") || has(r, "thickness")) put("inch hex nuts and bolt heads", "nutThickness", [spell(l)]); }
+  const shMap: Record<string, string> = { headDiameter: "headDiameter", headHeight: "headHeight", hexKey: "hexKey", counterboreDiameter: "cbDiameter", counterboreDepth: "cbDepth" };
+  for (const [m, r] of Object.entries(X.metricSocketHeadCapScrew.rows)) for (const [q, c] of Object.entries(shMap)) if (has(r, q)) put("metric socket head cap screws", c, [m]);
+  for (const [l, r] of Object.entries(X.inchSocketHeadCapScrew.rows)) for (const [q, c] of Object.entries(shMap)) if (has(r, q)) put("inch socket head cap screws", c, [spell(l)]);
+  for (const [m, r] of Object.entries(X.metricThreadsISO261.rows)) {
+    if (r.coarse) { put("metric coarse threads", "pitch", [m]); put("metric coarse threads", "tap drill", [m]); }
+    for (const f of r.fine as { pitch: { value: number } }[]) { const d = `${m}x${f.pitch.value}`; put("metric fine threads", "pitch", [d]); put("metric fine threads", "tap drill", [d]); }
+  }
+  for (const [d, r] of Object.entries(X.unefThreads.rows)) { put("UNEF threads", "threads per inch", [d]); if (r.tapDrill) put("UNEF threads", "tap drill", [d]); }
+  for (const [d, r] of Object.entries(X.no12Threads.rows)) put(`${r.series} threads`, "tap drill", [d]);
+  for (const [d, r] of Object.entries(X.largeUncUnf.rows)) { put(`${r.series} threads`, "threads per inch", [d]); put(`${r.series} threads`, "tap drill", [d]); }
+  const em = X.endMillDiameters.rows, rb = X.routerBits.rows;
+  put("end mills", "diameter", END_MILL_TABLE.rows.filter((r) => hasVal([...vals(em.metric), ...vals(em.inch)], r.diameter)).map((r) => `${r.system}/${r.size}`));
+  put("router bits", "diameter", ROUTER_BIT_TABLE.rows.filter((r) => hasVal([...vals(rb.cuttingMetric), ...vals(rb.cuttingInch)], r.diameter)).map((r) => `${r.system}/${r.size}`));
+  const ta = X.toolAngles.rows;
+  put("drill point angles", "angle", [["general purpose", "drillPointGeneralSteel"], ["split point / hard materials", "drillPointSplitPointHardMaterial"], ["soft materials / plastics", "drillPointPlastics"], ["carbide", "drillPointCarbide"]].filter(([, k]) => ta[k]).map(([n]) => n));
+  put("countersink angles", "angle", [["centre drill", "centreDrill"], ["metric flat head screw / deburr", "countersinkMetric"], ["inch flat head screw", "countersinkInch"], ["aircraft flush rivet", "countersinkAerospace"]].filter(([, k]) => ta[k]).map(([n]) => n));
+  const tab = (name: string, list: { value: number; unit: string }[]) => put(name, "thickness", THICKNESS_TABLES.find((t) => t.name === name)!.rows.filter((r) => hasVal(vals(list), r.thickness) || hasVal(vals(list), r.nominal)).map((r) => r.size));
+  tab("metric sheet thicknesses", X.metricSheetPlate.rows.thicknesses); tab("metric plate thicknesses", X.metricSheetPlate.rows.thicknesses); tab("inch plate fractions", X.inchPlate.rows.thicknesses);
+  tab("plywood thicknesses (metric, birch)", [...X.plywood.rows.metric, ...X.plywood.rows.metricBalticBirch]);
+  tab("acrylic sheet (metric)", X.acrylicSheet.rows.metric); tab("acrylic sheet (inch)", X.acrylicSheet.rows.inchNominal);
+  tab("MDF sheet (metric)", X.mdf.rows.metric); tab("MDF sheet (inch)", X.mdf.rows.inch);
+  put("plywood inch", "actual thickness", Object.keys(X.plywood.rows.inchSandedActual).map(spell));
+  const gs: Record<string, string> = { steelMSG: "steel-msg", galvanized: "galvanised", stainlessUSStandard: "stainless", aluminiumBrownSharpe: "aluminium-bs" };
+  for (const [q, sys] of Object.entries(gs)) put(`sheet gauge ${sys}`, "thickness", Object.keys(X.sheetGauges.rows[q]));
+}
+const EXT_COVERAGE = (table: string, column: string): Set<string> => extMap.get(`${table}|${column}`) ?? new Set();
 const n = (c: Col, k: "l1" | "l2") => new Set(c[k] ?? []);
 const covered = (c: Col, k: "l1" | "l2") => c.cells.filter((x) => n(c, k).has(x)).length;
 const extCovered = (c: Col) => c.cells.filter((x) => EXT_COVERAGE(c.table, c.column).has(x)).length;
