@@ -9,6 +9,7 @@ import { NUMBER_DRILLS, LETTER_DRILLS, FRACTIONAL_DRILLS, METRIC_DRILLS, drillBy
 import { GAUGE_TABLES, GAUGE_SYSTEMS, THICKNESS_TABLES, gaugeThickness } from "./stock";
 import { END_MILL_TABLE, ROUTER_BIT_TABLE } from "./cutters";
 import { inchSpelling } from "./types";
+import { disputeForKey } from "./disputes";
 
 export interface KeyParts { feature: string; series: string; size: string; cls?: string }
 
@@ -60,7 +61,7 @@ export function allKeys(): string[] {
 
 const fmt = (mm: number) => `${Math.round(mm * 1000) / 1000} mm`;
 /** Plain words for a key, for example "hole to be tapped 1/4-20 UNC". Unknown parts throw "unknown feature key". */
-export function describeKey(key: string): string {
+function describeKeyBody(key: string): string {
   const p = parseFeatureKey(key);
   switch (p.feature) {
     case "thread-internal": {
@@ -75,7 +76,7 @@ export function describeKey(key: string): string {
       const row = clearanceRow(series, p.size);
       if (d === undefined || !row) break;
       const chart = series === "metric" ? "ISO 273" : series === "inch-asme" ? "ASME B18.2.8" : "shop chart";
-      return `clearance hole for a ${row.label} screw, ${p.cls} fit, ${chart} (${fmt(d)})${row.status === "disputed" ? " [disputed row]" : ""}`;
+      return `clearance hole for a ${row.label} screw, ${p.cls} fit, ${chart} (${fmt(d)})`;
     }
     case "counterbore": {
       const r = p.series === "socket-head" ? socketHead(p.size) : undefined;
@@ -132,4 +133,26 @@ export function describeKey(key: string): string {
     }
   }
   throw new Error(`unknown feature key: ${key}`);
+}
+
+/** The status of the values behind a key, in words: nothing here is confirmed against a published source. */
+export function keyStatusWords(key: string): string {
+  const p = parseFeatureKey(key);
+  if (p.feature === "clearance-hole" && Object.hasOwn(CLEARANCE_KEY_SERIES, p.series)) {
+    const row = clearanceRow(p.series as ClearanceSeries, p.size);
+    if (row && p.cls !== undefined && row.disputes && Object.hasOwn(row.disputes, p.cls)) {
+      const o = row.disputes[p.cls];
+      return `this value is disputed: the table has ${fmt(o.table)} mm and ${o.others.map((x) => `${x.list} has ${fmt(x.value)} mm`).join(", ")}; unconfirmed`;
+    }
+    if (row) return row.status === "secondhand" || /secondhand/.test(row.basis) ? "this row agrees with one secondhand quote and is otherwise from memory, unconfirmed" : "this row is from memory, unconfirmed";
+  }
+  const dp = disputeForKey(key);
+  if (dp) return `this value is disputed: the table has ${dp.table} ${dp.unit} and a second list ${dp.other} ${dp.unit}; unconfirmed`;
+  if (p.feature === "thread-internal") return "V0: the series list is from memory, unconfirmed";
+  return "V0: the table is from memory or a formula, unconfirmed";
+}
+
+/** A plain description of what a key names, ending with the status of the values behind it (never "confirmed"). */
+export function describeKey(key: string): string {
+  return `${describeKeyBody(key)} [${keyStatusWords(key)}]`;
 }

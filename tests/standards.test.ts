@@ -231,7 +231,7 @@ describe("feature keys", () => {
       "counterbore/socket-head/M6", "countersink/flat-head-socket/0.250", "countersink/flat-head-iso/M6", "dowel-hole/metric/6", "drilled-hole/number/7", "stock/sheet-steel-msg/16", "stock/plywood-inch/0.250", "cutter/end-mill-inch/0.250"]) {
       expect(ks.has(k), k).toBe(true); expect(describeKey(k).length).toBeGreaterThan(5);
     }
-    expect(describeKey("thread-internal/UNC/0.250-20")).toBe("hole to be tapped 1/4-20 UNC");
+    expect(describeKey("thread-internal/UNC/0.250-20")).toBe("hole to be tapped 1/4-20 UNC [V0: the series list is from memory, unconfirmed]");
   });
   it("every key is unique, round trips exactly, describes, and has a lower-case feature", () => {
     const ks = allKeys();
@@ -277,6 +277,9 @@ function resolve(s: Spot): number | undefined {
     case "washer-inner-diameter": return mm(washer(p[2])?.innerDiameter);
     case "gauge-thickness": return mm(gaugeThickness(p[1].slice(6) as keyof typeof GAUGE_TABLES, Number(p[2])));
     case "drill-diameter": return mm(p[1] === "number" ? drillByName(`#${p[2]}`)?.diameter : drillByName(p[2])?.diameter);
+    case "washer-thickness": return mm(washer(p[2])?.thickness);
+    case "bolt-across-flats": return mm(hexRow(p[2])?.boltAcrossFlats ?? undefined);
+    case "collet-min-bore": return COLLET_TABLE.rows.find((r) => r.name === p[2])?.minBore;
     case "collet-max-bore": return COLLET_TABLE.rows.find((r) => r.name === p[2])?.maxBore;
     case "dowel-diameter": return PINS_TABLE.rows.find((r) => r.system === p[1] && r.size === p[2])?.diameter;
   }
@@ -304,7 +307,8 @@ describe("spot checks against recalled published values", () => {
 import second from "../src/standards/data/second-author.json";
 import { parseFraction, inchSpelling as inchSp } from "../src/standards";
 
-const S = second as unknown as Record<string, any>;
+const usedGroups = new Set<string>();
+const S = new Proxy(second as unknown as Record<string, any>, { get: (o, k) => { usedGroups.add(String(k)); return o[k as string]; } }); // a read is a use: a group never read fails the last test below
 const designationOf = (size: string, tpi: number) => `${size}-${tpi}`;
 const fracInch = (name: string): number => {
   const v = String(name);
@@ -358,18 +362,23 @@ describe("second author: drills, threads, tap drills", () => {
 
 describe("second author: fasteners, clearance holes, gauges", () => {
   const disagreements: string[] = [];
-  const cmp = (what: string, mine: number, theirs: number, tol: number, flaggedDisputed: boolean, groupDisputed: boolean) => {
+  // A difference from the first list must be recorded on the row (ClearanceRow.disputes) with that list's value; otherwise it fails.
+  // unitScale: 1 for mm, IN for rows compared in inches; tol is in the compared unit.
+  const cmp = (what: string, mine: number, theirs: number, tol: number, cell: { table: number; others: { list: string; value: number }[] } | undefined, unitScale = 1) => {
     if (Math.abs(mine - theirs) <= tol) return;
-    disagreements.push(`${what}: table ${mine} vs second author ${theirs}${groupDisputed ? " (group disputed)" : ""}${flaggedDisputed ? " (row flagged disputed)" : ""}`);
-    expect(flaggedDisputed, `${what}: table ${mine} vs second author ${theirs}`).toBe(true);
+    disagreements.push(`${what}: table ${mine} vs second author ${theirs}${cell ? " (recorded as disputed)" : ""}`);
+    expect(cell, `UNRECORDED disagreement ${what}: table ${mine} vs second author ${theirs}`).toBeDefined();
+    const o = cell!.others.find((x) => x.list === "second-author");
+    expect(o, `${what}: the dispute does not record the first list`).toBeDefined();
+    expect(Math.abs(o!.value / unitScale - theirs), what).toBeLessThanOrEqual(tol);
   };
   it("ISO 273 clearance holes agree (M1.8 is disputed)", () => {
     for (const [m, v] of Object.entries(S.iso273ClearanceMm as Record<string, number[]>)) {
       const r = clearanceRow("metric", m)!; expect(r, m).toBeDefined();
-      ["fine", "medium", "coarse"].forEach((c, i) => cmp(`ISO 273 ${m} ${c}`, r.fits[c], v[i], 1e-9, false, false));
+      ["fine", "medium", "coarse"].forEach((c, i) => cmp(`ISO 273 ${m} ${c}`, r.fits[c], v[i], 1e-9, r.disputes?.[c]));
     }
     const r = clearanceRow("metric", "M1.8")!;
-    ["fine", "medium", "coarse"].forEach((c, i) => cmp(`ISO 273 M1.8 ${c}`, r.fits[c], S.iso273_M1_8_disputed.lead[i], 1e-9, r.status === "disputed", true));
+    ["fine", "medium", "coarse"].forEach((c, i) => cmp(`ISO 273 M1.8 ${c}`, r.fits[c], S.iso273_M1_8_disputed.lead[i], 1e-9, r.disputes?.[c]));
   });
   it("socket head cap screws: metric head diameters and keys, inch head diameters and keys agree", () => {
     for (const [m, v] of Object.entries(S.shcsHeadDiaMm as Record<string, number>)) near(socketHead(m)!.headDiameter, v, 1e-9);
@@ -391,9 +400,10 @@ describe("second author: fasteners, clearance holes, gauges", () => {
   for (const [group, series, cols] of [["inchClearanceAsmeB18_2_8_addedAfterReview", "inch-asme", ["close", "normal", "loose"]], ["inchClearanceShopChart_addedAfterReview", "inch-shop", ["close", "free"]]] as const) {
     it(`${series} clearance holes agree, both ways${group.includes("Asme") ? " (rows 1/2 to 1 are disputed in the second list)" : ""}`, () => {
       const g = S[group], dis: string[] = g.disputed ?? [];
+      // the second list gives inch decimals to 4 places and the table stores the drill itself (exact fractions): compare to 6e-5 in
       for (const [l, v] of Object.entries(g.values as Record<string, number[]>)) {
         const r = CLEARANCE_TABLE.rows.find((x) => x.series === series && x.label === l)!; expect(r, `${series} ${l}`).toBeDefined();
-        cols.forEach((c, i) => cmp(`${series} ${l} ${c}`, r.fits[c] / IN, v[i], 1e-9, r.status === "disputed", dis.includes(l)));
+        cols.forEach((c, i) => cmp(`${series} ${l} ${c}`, r.fits[c] / IN, v[i], 6e-5, r.disputes?.[c], IN));
         if (dis.includes(l)) console.log(`DISPUTED group row compared: ${series} ${l}: table ${cols.map((c) => (r.fits[c] / IN).toFixed(4)).join(" / ")} in, second author ${v.join(" / ")}; table row status ${r.status}`);
       }
       expect(CLEARANCE_TABLE.rows.filter((x) => x.series === series).map((x) => x.label).sort()).toEqual(Object.keys(g.values).sort());
@@ -406,5 +416,42 @@ describe("second author: fasteners, clearance holes, gauges", () => {
     for (const [l, v] of Object.entries(S.flatHeadInch_addedAfterReview.machineScrewB18_6_3 as Record<string, number>)) near(flatHead("asme-b18.6.3", inchSp(nominalOf(l)))!.theoreticalMax / IN, v, 1e-9);
     expect(FLAT_HEAD_TABLE.rows.filter((r) => r.series === "asme-b18.3").length).toBe(Object.keys(S.flatHeadInch_addedAfterReview.socketB18_3).length);
   });
-  it("prints the disagreements with the second author (none outside rows flagged disputed)", () => { console.log(`SECOND-AUTHOR DISAGREEMENTS: ${disagreements.length}\n${disagreements.join("\n")}`); });
+  it("prints the disagreements with the second author (every one is recorded on its row)", () => { console.log(`SECOND-AUTHOR DISAGREEMENTS: ${disagreements.length}\n${disagreements.join("\n")}`); });
+});
+
+describe("second author: every group of the file is used", () => {
+  it("no group of second-author.json is silently ignored (notes aside)", () => {
+    const notes = new Set(["note", "hexNutAcrossFlatsNote"]);
+    const all = Object.keys(second as object).filter((k) => !notes.has(k));
+    const missing = all.filter((k) => !usedGroups.has(k));
+    expect(missing, `groups never compared: ${missing.join(", ")}`).toEqual([]);
+  });
+});
+
+describe("disputed cells and exact fractions (clearance)", () => {
+  it("a disputed cell holds its recorded table value or one of the other lists' values: a third value fails", () => {
+    let cells = 0;
+    const perTable: Record<string, number> = {};
+    for (const r of CLEARANCE_TABLE.rows) {
+      expect(r.status === "disputed", `${r.series} ${r.label}`).toBe(r.disputes !== undefined);
+      for (const [c, cell] of Object.entries(r.disputes ?? {})) {
+        cells++; perTable[r.series] = (perTable[r.series] ?? 0) + 1;
+        const v = r.fits[c];
+        const ok = Math.abs(v - cell.table) < 1e-9 || cell.others.some((o) => Math.abs(v - o.value) < 1e-9);
+        expect(ok, `${r.series} ${r.label} ${c} = ${v} is neither ${cell.table} nor ${cell.others.map((o) => o.value).join(" / ")}`).toBe(true);
+        expect(cell.others.length).toBeGreaterThan(0);
+      }
+    }
+    console.log(`disputed clearance cells: ${cells} ${JSON.stringify(perTable)}`);
+    expect(cells).toBe(18);
+  });
+  it("every inch clearance value that is a numbered, lettered or fractional drill equals that drill exactly (1e-9 mm)", () => {
+    let checked = 0;
+    for (const r of CLEARANCE_TABLE.rows.filter((x) => x.system === "inch")) for (const [c, v] of Object.entries(r.fits)) {
+      const d = nearestDrills(v, 1, "inch")[0];
+      expect(Math.abs(d.delta), `${r.series} ${r.label} ${c} ${v}`).toBeLessThan(1e-9);
+      expect(v).toBe(d.drill.diameter); checked++;
+    }
+    expect(checked).toBe(CLEARANCE_TABLE.rows.filter((x) => x.system === "inch").reduce((n, r) => n + Object.keys(r.fits).length, 0));
+  });
 });

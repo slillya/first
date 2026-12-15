@@ -1,0 +1,2726 @@
+{
+ "iso273Clearance": {
+  "standard": "ISO 273:1979",
+  "note": "Fine / medium / coarse series, nominal hole diameters (H12/H13/H14 tolerance). Same values in DIN EN 20273.",
+  "rows": {
+   "M1.6": {
+    "value": {
+     "fine": 1.7,
+     "medium": 1.8,
+     "coarse": 2.0
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M1.8": {
+    "value": {
+     "fine": 2.0,
+     "medium": 2.1,
+     "coarse": 2.2
+    },
+    "unit": "mm",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "M2": {
+    "value": {
+     "fine": 2.2,
+     "medium": 2.4,
+     "coarse": 2.6
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M2.5": {
+    "value": {
+     "fine": 2.7,
+     "medium": 2.9,
+     "coarse": 3.1
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M3": {
+    "value": {
+     "fine": 3.2,
+     "medium": 3.4,
+     "coarse": 3.6
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M3.5": {
+    "value": {
+     "fine": 3.7,
+     "medium": 3.9,
+     "coarse": 4.2
+    },
+    "unit": "mm",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "M4": {
+    "value": {
+     "fine": 4.3,
+     "medium": 4.5,
+     "coarse": 4.8
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M5": {
+    "value": {
+     "fine": 5.3,
+     "medium": 5.5,
+     "coarse": 5.8
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M6": {
+    "value": {
+     "fine": 6.4,
+     "medium": 6.6,
+     "coarse": 7
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M7": {
+    "value": {
+     "fine": 7.4,
+     "medium": 7.6,
+     "coarse": 8
+    },
+    "unit": "mm",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "M8": {
+    "value": {
+     "fine": 8.4,
+     "medium": 9,
+     "coarse": 10
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M10": {
+    "value": {
+     "fine": 10.5,
+     "medium": 11,
+     "coarse": 12
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M12": {
+    "value": {
+     "fine": 13,
+     "medium": 13.5,
+     "coarse": 14.5
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M14": {
+    "value": {
+     "fine": 15,
+     "medium": 15.5,
+     "coarse": 16.5
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M16": {
+    "value": {
+     "fine": 17,
+     "medium": 17.5,
+     "coarse": 18.5
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M18": {
+    "value": {
+     "fine": 19,
+     "medium": 20,
+     "coarse": 21
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M20": {
+    "value": {
+     "fine": 21,
+     "medium": 22,
+     "coarse": 24
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M22": {
+    "value": {
+     "fine": 23,
+     "medium": 24,
+     "coarse": 26
+    },
+    "unit": "mm",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "M24": {
+    "value": {
+     "fine": 25,
+     "medium": 26,
+     "coarse": 28
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M27": {
+    "value": {
+     "fine": 28,
+     "medium": 30,
+     "coarse": 32
+    },
+    "unit": "mm",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "M30": {
+    "value": {
+     "fine": 31,
+     "medium": 33,
+     "coarse": 35
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M36": {
+    "value": {
+     "fine": 37,
+     "medium": 39,
+     "coarse": 42
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   }
+  }
+ },
+ "asmeB18_2_8Clearance": {
+  "standard": "ASME B18.2.8-1999 (R2017)",
+  "note": "Close / normal / loose fit; value is the minimum hole = drill size. Recalled from secondary tables; small numbered sizes weak.",
+  "rows": {
+   "#0": {
+    "value": {
+     "close": {
+      "drill": "#51",
+      "decimal": 0.067
+     },
+     "normal": {
+      "drill": "#48",
+      "decimal": 0.076
+     },
+     "loose": {
+      "drill": "3/32",
+      "decimal": 0.0938
+     }
+    },
+    "unit": "in",
+    "confidence": "unsure",
+    "basis": "memory",
+    "note": "small-size drill choices recalled with low certainty; no search result confirmed them"
+   },
+   "#1": {
+    "value": {
+     "close": {
+      "drill": "#46",
+      "decimal": 0.081
+     },
+     "normal": {
+      "drill": "#43",
+      "decimal": 0.089
+     },
+     "loose": {
+      "drill": "#37",
+      "decimal": 0.104
+     }
+    },
+    "unit": "in",
+    "confidence": "unsure",
+    "basis": "memory",
+    "note": "small-size drill choices recalled with low certainty; no search result confirmed them"
+   },
+   "#2": {
+    "value": {
+     "close": {
+      "drill": "3/32",
+      "decimal": 0.0938
+     },
+     "normal": {
+      "drill": "#38",
+      "decimal": 0.1015
+     },
+     "loose": {
+      "drill": "#32",
+      "decimal": 0.116
+     }
+    },
+    "unit": "in",
+    "confidence": "unsure",
+    "basis": "memory",
+    "note": "small-size drill choices recalled with low certainty; no search result confirmed them"
+   },
+   "#3": {
+    "value": {
+     "close": {
+      "drill": "#36",
+      "decimal": 0.1065
+     },
+     "normal": {
+      "drill": "#32",
+      "decimal": 0.116
+     },
+     "loose": {
+      "drill": "#30",
+      "decimal": 0.1285
+     }
+    },
+    "unit": "in",
+    "confidence": "unsure",
+    "basis": "memory",
+    "note": "small-size drill choices recalled with low certainty; no search result confirmed them"
+   },
+   "#4": {
+    "value": {
+     "close": {
+      "drill": "1/8",
+      "decimal": 0.125
+     },
+     "normal": {
+      "drill": "#30",
+      "decimal": 0.1285
+     },
+     "loose": {
+      "drill": "#27",
+      "decimal": 0.144
+     }
+    },
+    "unit": "in",
+    "confidence": "unsure",
+    "basis": "memory",
+    "note": "a forum post (eng-tips) gives close #31 (0.1200), normal #30, loose #27; recalled close was 1/8"
+   },
+   "#5": {
+    "value": {
+     "close": {
+      "drill": "9/64",
+      "decimal": 0.1406
+     },
+     "normal": {
+      "drill": "5/32",
+      "decimal": 0.1562
+     },
+     "loose": {
+      "drill": "11/64",
+      "decimal": 0.1719
+     }
+    },
+    "unit": "in",
+    "confidence": "unsure",
+    "basis": "memory",
+    "note": "small-size drill choices recalled with low certainty; no search result confirmed them"
+   },
+   "#6": {
+    "value": {
+     "close": {
+      "drill": "#23",
+      "decimal": 0.154
+     },
+     "normal": {
+      "drill": "#18",
+      "decimal": 0.1695
+     },
+     "loose": {
+      "drill": "#13",
+      "decimal": 0.185
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "#8": {
+    "value": {
+     "close": {
+      "drill": "#15",
+      "decimal": 0.18
+     },
+     "normal": {
+      "drill": "#10",
+      "decimal": 0.1935
+     },
+     "loose": {
+      "drill": "#3",
+      "decimal": 0.213
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "#10": {
+    "value": {
+     "close": {
+      "drill": "#5",
+      "decimal": 0.2055
+     },
+     "normal": {
+      "drill": "#2",
+      "decimal": 0.221
+     },
+     "loose": {
+      "drill": "B",
+      "decimal": 0.238
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "1/4": {
+    "value": {
+     "close": {
+      "drill": "17/64",
+      "decimal": 0.2656
+     },
+     "normal": {
+      "drill": "9/32",
+      "decimal": 0.2812
+     },
+     "loose": {
+      "drill": "5/16",
+      "decimal": 0.3125
+     }
+    },
+    "unit": "in",
+    "confidence": "unsure",
+    "basis": "memory",
+    "note": "search snippet (eng-tips forum) gives close .266-.272, normal .281-.290, loose .297-.311 in (i.e. loose 19/64 = 0.2969 min); recalled loose 5/16"
+   },
+   "5/16": {
+    "value": {
+     "close": {
+      "drill": "21/64",
+      "decimal": 0.3281
+     },
+     "normal": {
+      "drill": "11/32",
+      "decimal": 0.3438
+     },
+     "loose": {
+      "drill": "3/8",
+      "decimal": 0.375
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "3/8": {
+    "value": {
+     "close": {
+      "drill": "25/64",
+      "decimal": 0.3906
+     },
+     "normal": {
+      "drill": "13/32",
+      "decimal": 0.4062
+     },
+     "loose": {
+      "drill": "7/16",
+      "decimal": 0.4375
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "7/16": {
+    "value": {
+     "close": {
+      "drill": "29/64",
+      "decimal": 0.4531
+     },
+     "normal": {
+      "drill": "15/32",
+      "decimal": 0.4688
+     },
+     "loose": {
+      "drill": "1/2",
+      "decimal": 0.5
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "1/2": {
+    "value": {
+     "close": {
+      "drill": "17/32",
+      "decimal": 0.5312
+     },
+     "normal": {
+      "drill": "9/16",
+      "decimal": 0.5625
+     },
+     "loose": {
+      "drill": "5/8",
+      "decimal": 0.625
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "5/8": {
+    "value": {
+     "close": {
+      "drill": "41/64",
+      "decimal": 0.6406
+     },
+     "normal": {
+      "drill": "11/16",
+      "decimal": 0.6875
+     },
+     "loose": {
+      "drill": "3/4",
+      "decimal": 0.75
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "3/4": {
+    "value": {
+     "close": {
+      "drill": "49/64",
+      "decimal": 0.7656
+     },
+     "normal": {
+      "drill": "13/16",
+      "decimal": 0.8125
+     },
+     "loose": {
+      "drill": "15/16",
+      "decimal": 0.9375
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "7/8": {
+    "value": {
+     "close": {
+      "drill": "57/64",
+      "decimal": 0.8906
+     },
+     "normal": {
+      "drill": "15/16",
+      "decimal": 0.9375
+     },
+     "loose": {
+      "drill": "1-1/16",
+      "decimal": 1.0625
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "1": {
+    "value": {
+     "close": {
+      "drill": "1-1/64",
+      "decimal": 1.0156
+     },
+     "normal": {
+      "drill": "1-3/32",
+      "decimal": 1.0938
+     },
+     "loose": {
+      "drill": "1-1/4",
+      "decimal": 1.25
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   }
+  }
+ },
+ "shopChartClearance": {
+  "standard": "none (common machine-shop tap/clearance chart, e.g. the widely circulated hobby-supplier chart)",
+  "note": "Close fit / free fit clearance drills.",
+  "rows": {
+   "#2": {
+    "value": {
+     "close": {
+      "drill": "#43",
+      "decimal": 0.089
+     },
+     "free": {
+      "drill": "#41",
+      "decimal": 0.096
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "#4": {
+    "value": {
+     "close": {
+      "drill": "#32",
+      "decimal": 0.116
+     },
+     "free": {
+      "drill": "#30",
+      "decimal": 0.1285
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "#6": {
+    "value": {
+     "close": {
+      "drill": "#27",
+      "decimal": 0.144
+     },
+     "free": {
+      "drill": "#25",
+      "decimal": 0.1495
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "#8": {
+    "value": {
+     "close": {
+      "drill": "#18",
+      "decimal": 0.1695
+     },
+     "free": {
+      "drill": "#16",
+      "decimal": 0.177
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "#10": {
+    "value": {
+     "close": {
+      "drill": "#9",
+      "decimal": 0.196
+     },
+     "free": {
+      "drill": "#7",
+      "decimal": 0.201
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "1/4": {
+    "value": {
+     "close": {
+      "drill": "F",
+      "decimal": 0.257
+     },
+     "free": {
+      "drill": "H",
+      "decimal": 0.266
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "5/16": {
+    "value": {
+     "close": {
+      "drill": "P",
+      "decimal": 0.323
+     },
+     "free": {
+      "drill": "Q",
+      "decimal": 0.332
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "3/8": {
+    "value": {
+     "close": {
+      "drill": "W",
+      "decimal": 0.386
+     },
+     "free": {
+      "drill": "X",
+      "decimal": 0.397
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "7/16": {
+    "value": {
+     "close": {
+      "drill": "29/64",
+      "decimal": 0.4531
+     },
+     "free": {
+      "drill": "15/32",
+      "decimal": 0.4688
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "1/2": {
+    "value": {
+     "close": {
+      "drill": "33/64",
+      "decimal": 0.5156
+     },
+     "free": {
+      "drill": "17/32",
+      "decimal": 0.5312
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   }
+  }
+ },
+ "metricSocketHeadCapScrew": {
+  "standard": "ISO 4762:2004",
+  "note": "dk max (plain head), k max, s nominal. DIN 912 same for these sizes.",
+  "rows": {
+   "M1.6": {
+    "value": {
+     "headDiameter": 3,
+     "headHeight": 1.6,
+     "hexKey": 1.5
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M2": {
+    "value": {
+     "headDiameter": 3.8,
+     "headHeight": 2,
+     "hexKey": 1.5
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M2.5": {
+    "value": {
+     "headDiameter": 4.5,
+     "headHeight": 2.5,
+     "hexKey": 2
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M3": {
+    "value": {
+     "headDiameter": 5.5,
+     "headHeight": 3,
+     "hexKey": 2.5
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M4": {
+    "value": {
+     "headDiameter": 7,
+     "headHeight": 4,
+     "hexKey": 3
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M5": {
+    "value": {
+     "headDiameter": 8.5,
+     "headHeight": 5,
+     "hexKey": 4
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M6": {
+    "value": {
+     "headDiameter": 10,
+     "headHeight": 6,
+     "hexKey": 5
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M8": {
+    "value": {
+     "headDiameter": 13,
+     "headHeight": 8,
+     "hexKey": 6
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M10": {
+    "value": {
+     "headDiameter": 16,
+     "headHeight": 10,
+     "hexKey": 8
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M12": {
+    "value": {
+     "headDiameter": 18,
+     "headHeight": 12,
+     "hexKey": 10
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M16": {
+    "value": {
+     "headDiameter": 24,
+     "headHeight": 16,
+     "hexKey": 14
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M20": {
+    "value": {
+     "headDiameter": 30,
+     "headHeight": 20,
+     "hexKey": 17
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M24": {
+    "value": {
+     "headDiameter": 36,
+     "headHeight": 24,
+     "hexKey": 19
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   }
+  }
+ },
+ "inchSocketHeadCapScrew": {
+  "standard": "ASME B18.3-2012",
+  "note": "Head diameter max, head height max (= nominal diameter), hex key nominal.",
+  "rows": {
+   "#0": {
+    "value": {
+     "headDiameter": 0.096,
+     "headHeight": 0.06,
+     "hexKey": {
+      "fraction": "0.050",
+      "decimal": 0.05
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "#1": {
+    "value": {
+     "headDiameter": 0.118,
+     "headHeight": 0.073,
+     "hexKey": {
+      "fraction": "1/16",
+      "decimal": 0.0625
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "#2": {
+    "value": {
+     "headDiameter": 0.14,
+     "headHeight": 0.086,
+     "hexKey": {
+      "fraction": "5/64",
+      "decimal": 0.0781
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "#3": {
+    "value": {
+     "headDiameter": 0.161,
+     "headHeight": 0.099,
+     "hexKey": {
+      "fraction": "5/64",
+      "decimal": 0.0781
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "#4": {
+    "value": {
+     "headDiameter": 0.183,
+     "headHeight": 0.112,
+     "hexKey": {
+      "fraction": "3/32",
+      "decimal": 0.0938
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "#5": {
+    "value": {
+     "headDiameter": 0.205,
+     "headHeight": 0.125,
+     "hexKey": {
+      "fraction": "3/32",
+      "decimal": 0.0938
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "#6": {
+    "value": {
+     "headDiameter": 0.226,
+     "headHeight": 0.138,
+     "hexKey": {
+      "fraction": "7/64",
+      "decimal": 0.1094
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "#8": {
+    "value": {
+     "headDiameter": 0.27,
+     "headHeight": 0.164,
+     "hexKey": {
+      "fraction": "9/64",
+      "decimal": 0.1406
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "#10": {
+    "value": {
+     "headDiameter": 0.312,
+     "headHeight": 0.19,
+     "hexKey": {
+      "fraction": "5/32",
+      "decimal": 0.1562
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "1/4": {
+    "value": {
+     "headDiameter": 0.375,
+     "headHeight": 0.25,
+     "hexKey": {
+      "fraction": "3/16",
+      "decimal": 0.1875
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "5/16": {
+    "value": {
+     "headDiameter": 0.469,
+     "headHeight": 0.312,
+     "hexKey": {
+      "fraction": "1/4",
+      "decimal": 0.25
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "3/8": {
+    "value": {
+     "headDiameter": 0.562,
+     "headHeight": 0.375,
+     "hexKey": {
+      "fraction": "5/16",
+      "decimal": 0.3125
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "7/16": {
+    "value": {
+     "headDiameter": 0.656,
+     "headHeight": 0.438,
+     "hexKey": {
+      "fraction": "3/8",
+      "decimal": 0.375
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "1/2": {
+    "value": {
+     "headDiameter": 0.75,
+     "headHeight": 0.5,
+     "hexKey": {
+      "fraction": "3/8",
+      "decimal": 0.375
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "5/8": {
+    "value": {
+     "headDiameter": 0.938,
+     "headHeight": 0.625,
+     "hexKey": {
+      "fraction": "1/2",
+      "decimal": 0.5
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "3/4": {
+    "value": {
+     "headDiameter": 1.125,
+     "headHeight": 0.75,
+     "hexKey": {
+      "fraction": "5/8",
+      "decimal": 0.625
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   }
+  }
+ },
+ "metricFlatHeadSocket": {
+  "standard": "ISO 10642:2004",
+  "note": "dk theoretical max (sharp, 90 deg), dk actual min, s nominal. Note the older DIN 7991 has different heads/keys (e.g. M3 dk 6, key 2; M6 dk 12, key 4; M8 key 5; M10 dk 20, key 6).",
+  "rows": {
+   "M3": {
+    "value": {
+     "headDiameterTheoreticalMax": 6.72,
+     "headDiameterActualMin": 5.54,
+     "hexKey": 2
+    },
+    "unit": "mm",
+    "confidence": "fairly",
+    "basis": "memory",
+    "note": "theoretical max and key sure; actual-min value less certain"
+   },
+   "M4": {
+    "value": {
+     "headDiameterTheoreticalMax": 8.96,
+     "headDiameterActualMin": 7.53,
+     "hexKey": 2.5
+    },
+    "unit": "mm",
+    "confidence": "fairly",
+    "basis": "memory",
+    "note": "theoretical max and key sure; actual-min value less certain"
+   },
+   "M5": {
+    "value": {
+     "headDiameterTheoreticalMax": 11.2,
+     "headDiameterActualMin": 9.43,
+     "hexKey": 3
+    },
+    "unit": "mm",
+    "confidence": "fairly",
+    "basis": "memory",
+    "note": "theoretical max and key sure; actual-min value less certain"
+   },
+   "M6": {
+    "value": {
+     "headDiameterTheoreticalMax": 13.44,
+     "headDiameterActualMin": 11.34,
+     "hexKey": 4
+    },
+    "unit": "mm",
+    "confidence": "fairly",
+    "basis": "memory",
+    "note": "theoretical max and key sure; actual-min value less certain"
+   },
+   "M8": {
+    "value": {
+     "headDiameterTheoreticalMax": 17.92,
+     "headDiameterActualMin": 15.24,
+     "hexKey": 5
+    },
+    "unit": "mm",
+    "confidence": "fairly",
+    "basis": "memory",
+    "note": "theoretical max and key sure; actual-min value less certain"
+   },
+   "M10": {
+    "value": {
+     "headDiameterTheoreticalMax": 22.4,
+     "headDiameterActualMin": 19.22,
+     "hexKey": 6
+    },
+    "unit": "mm",
+    "confidence": "fairly",
+    "basis": "memory",
+    "note": "theoretical max and key sure; actual-min value less certain"
+   },
+   "M12": {
+    "value": {
+     "headDiameterTheoreticalMax": 26.88,
+     "headDiameterActualMin": 23.12,
+     "hexKey": 8
+    },
+    "unit": "mm",
+    "confidence": "fairly",
+    "basis": "memory",
+    "note": "theoretical max and key sure; actual-min value less certain"
+   },
+   "M16": {
+    "value": {
+     "headDiameterTheoreticalMax": 33.6,
+     "headDiameterActualMin": 29.01,
+     "hexKey": 10
+    },
+    "unit": "mm",
+    "confidence": "fairly",
+    "basis": "memory",
+    "note": "theoretical max and key sure; actual-min value less certain"
+   },
+   "M20": {
+    "value": {
+     "headDiameterTheoreticalMax": 40.32,
+     "headDiameterActualMin": 36.05,
+     "hexKey": 12
+    },
+    "unit": "mm",
+    "confidence": "fairly",
+    "basis": "memory",
+    "note": "theoretical max and key sure; actual-min value less certain"
+   }
+  }
+ },
+ "inchFlatHeadSocket82": {
+  "standard": "ASME B18.3-2012",
+  "note": "Head diameter max = theoretical sharp; hex key nominal.",
+  "rows": {
+   "#4": {
+    "value": {
+     "headDiameterMax": 0.255,
+     "hexKey": {
+      "fraction": "1/16",
+      "decimal": 0.0625
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "#6": {
+    "value": {
+     "headDiameterMax": 0.307,
+     "hexKey": {
+      "fraction": "5/64",
+      "decimal": 0.0781
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "#8": {
+    "value": {
+     "headDiameterMax": 0.359,
+     "hexKey": {
+      "fraction": "3/32",
+      "decimal": 0.0938
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "#10": {
+    "value": {
+     "headDiameterMax": 0.411,
+     "hexKey": {
+      "fraction": "1/8",
+      "decimal": 0.125
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "1/4": {
+    "value": {
+     "headDiameterMax": 0.531,
+     "hexKey": {
+      "fraction": "5/32",
+      "decimal": 0.1562
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "5/16": {
+    "value": {
+     "headDiameterMax": 0.656,
+     "hexKey": {
+      "fraction": "3/16",
+      "decimal": 0.1875
+     }
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "3/8": {
+    "value": {
+     "headDiameterMax": 0.781,
+     "hexKey": {
+      "fraction": "7/32",
+      "decimal": 0.2188
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "search: torqbolt.com (reproduction of ASME B18.3 table), agrees with memory"
+   },
+   "1/2": {
+    "value": {
+     "headDiameterMax": 0.938,
+     "hexKey": {
+      "fraction": "5/16",
+      "decimal": 0.3125
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "search: torqbolt.com (reproduction of ASME B18.3 table), agrees with memory"
+   }
+  }
+ },
+ "inchFlatHeadMachineScrew82": {
+  "standard": "ASME B18.6.3",
+  "note": "Head diameter max, theoretical sharp (undercut and regular share it).",
+  "rows": {
+   "#2": {
+    "value": {
+     "headDiameterMax": 0.172
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "#4": {
+    "value": {
+     "headDiameterMax": 0.225
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "#6": {
+    "value": {
+     "headDiameterMax": 0.279
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "#8": {
+    "value": {
+     "headDiameterMax": 0.332
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "#10": {
+    "value": {
+     "headDiameterMax": 0.385
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "1/4": {
+    "value": {
+     "headDiameterMax": 0.507
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "5/16": {
+    "value": {
+     "headDiameterMax": 0.635
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "3/8": {
+    "value": {
+     "headDiameterMax": 0.762
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "1/2": {
+    "value": {
+     "headDiameterMax": 0.875
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   }
+  }
+ },
+ "metricHexAcrossFlats": {
+  "standard": "ISO 4014 / ISO 4017 (bolts, screws), ISO 4032 (nuts)",
+  "note": "s nominal. DIN 931/933/934 values given where they differ (M10, M12, M14; also M22 32 vs 34, not requested).",
+  "rows": {
+   "M1.6": {
+    "value": 3.2,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M2": {
+    "value": 4,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M2.5": {
+    "value": 5,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M3": {
+    "value": 5.5,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M4": {
+    "value": 7,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M5": {
+    "value": 8,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M6": {
+    "value": 10,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M8": {
+    "value": 13,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M10": {
+    "value": {
+     "iso": 16,
+     "din": 17
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M12": {
+    "value": {
+     "iso": 18,
+     "din": 19
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M14": {
+    "value": {
+     "iso": 21,
+     "din": 22
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M16": {
+    "value": 24,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M20": {
+    "value": 30,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M24": {
+    "value": 36,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M30": {
+    "value": 46,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M36": {
+    "value": 55,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   }
+  }
+ },
+ "inchHexAcrossFlats": {
+  "standard": "ASME B18.2.1 (hex cap screw), ASME B18.2.2 (hex nut)",
+  "note": "Basic width across flats. Heavy hex series larger (not given).",
+  "rows": {
+   "1/4": {
+    "value": {
+     "bolt": {
+      "fraction": "7/16",
+      "decimal": 0.4375
+     },
+     "nut": {
+      "fraction": "7/16",
+      "decimal": 0.4375
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "5/16": {
+    "value": {
+     "bolt": {
+      "fraction": "1/2",
+      "decimal": 0.5
+     },
+     "nut": {
+      "fraction": "1/2",
+      "decimal": 0.5
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "3/8": {
+    "value": {
+     "bolt": {
+      "fraction": "9/16",
+      "decimal": 0.5625
+     },
+     "nut": {
+      "fraction": "9/16",
+      "decimal": 0.5625
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "7/16": {
+    "value": {
+     "bolt": {
+      "fraction": "5/8",
+      "decimal": 0.625
+     },
+     "nut": {
+      "fraction": "11/16",
+      "decimal": 0.6875
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "1/2": {
+    "value": {
+     "bolt": {
+      "fraction": "3/4",
+      "decimal": 0.75
+     },
+     "nut": {
+      "fraction": "3/4",
+      "decimal": 0.75
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "9/16": {
+    "value": {
+     "bolt": {
+      "fraction": "13/16",
+      "decimal": 0.8125
+     },
+     "nut": {
+      "fraction": "7/8",
+      "decimal": 0.875
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "5/8": {
+    "value": {
+     "bolt": {
+      "fraction": "15/16",
+      "decimal": 0.9375
+     },
+     "nut": {
+      "fraction": "15/16",
+      "decimal": 0.9375
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "3/4": {
+    "value": {
+     "bolt": {
+      "fraction": "1-1/8",
+      "decimal": 1.125
+     },
+     "nut": {
+      "fraction": "1-1/8",
+      "decimal": 1.125
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "7/8": {
+    "value": {
+     "bolt": {
+      "fraction": "1-5/16",
+      "decimal": 1.3125
+     },
+     "nut": {
+      "fraction": "1-5/16",
+      "decimal": 1.3125
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "1": {
+    "value": {
+     "bolt": {
+      "fraction": "1-1/2",
+      "decimal": 1.5
+     },
+     "nut": {
+      "fraction": "1-1/2",
+      "decimal": 1.5
+     }
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   }
+  }
+ },
+ "metricPlainWasher": {
+  "standard": "ISO 7089:2000",
+  "note": "d1 nominal (min), d2 nominal (max), h nominal.",
+  "rows": {
+   "M2": {
+    "value": {
+     "innerDiameter": 2.2,
+     "outerDiameter": 5,
+     "thickness": 0.3
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M2.5": {
+    "value": {
+     "innerDiameter": 2.7,
+     "outerDiameter": 6,
+     "thickness": 0.5
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M3": {
+    "value": {
+     "innerDiameter": 3.2,
+     "outerDiameter": 7,
+     "thickness": 0.5
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M4": {
+    "value": {
+     "innerDiameter": 4.3,
+     "outerDiameter": 9,
+     "thickness": 0.8
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M5": {
+    "value": {
+     "innerDiameter": 5.3,
+     "outerDiameter": 10,
+     "thickness": 1
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M6": {
+    "value": {
+     "innerDiameter": 6.4,
+     "outerDiameter": 12,
+     "thickness": 1.6
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M8": {
+    "value": {
+     "innerDiameter": 8.4,
+     "outerDiameter": 16,
+     "thickness": 1.6
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M10": {
+    "value": {
+     "innerDiameter": 10.5,
+     "outerDiameter": 20,
+     "thickness": 2
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M12": {
+    "value": {
+     "innerDiameter": 13,
+     "outerDiameter": 24,
+     "thickness": 2.5
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M16": {
+    "value": {
+     "innerDiameter": 17,
+     "outerDiameter": 30,
+     "thickness": 3
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M20": {
+    "value": {
+     "innerDiameter": 21,
+     "outerDiameter": 37,
+     "thickness": 3
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M24": {
+    "value": {
+     "innerDiameter": 25,
+     "outerDiameter": 44,
+     "thickness": 4
+    },
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   }
+  }
+ },
+ "metricDowelPins": {
+  "standard": "ISO 2338 / ISO 8734",
+  "note": "Nominal d from 1 to 20 mm. ISO 2338 also lists 0.6, 0.8 and 25 to 50.",
+  "rows": {
+   "diameters": {
+    "value": [
+     1,
+     1.2,
+     1.5,
+     2,
+     2.5,
+     3,
+     4,
+     5,
+     6,
+     8,
+     10,
+     12,
+     16,
+     20
+    ],
+    "unit": "mm",
+    "confidence": "fairly",
+    "basis": "memory",
+    "note": "1.2 appears in ISO 2338 only as far as recalled; ISO 8734 starts at 1"
+   }
+  }
+ },
+ "inchDowelPins": {
+  "standard": "ASME B18.8.2 (hardened ground machine dowel pins)",
+  "note": "Nominal diameters 1/16 to 1 in.",
+  "rows": {
+   "diameters": {
+    "value": [
+     "1/16",
+     "5/64",
+     "3/32",
+     "1/8",
+     "5/32",
+     "3/16",
+     "7/32",
+     "1/4",
+     "5/16",
+     "3/8",
+     "7/16",
+     "1/2",
+     "5/8",
+     "3/4",
+     "7/8",
+     "1"
+    ],
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory",
+    "note": "7/32 and 5/64 are the least certain entries; 7/32 may be catalog-only"
+   }
+  }
+ },
+ "erCollets": {
+  "standard": "DIN 6499 / ISO 15488",
+  "note": "Nominal clamping range (smallest to largest collet nominal).",
+  "rows": {
+   "ER8": {
+    "value": {
+     "minBore": 0.5,
+     "maxBore": 5
+    },
+    "unit": "mm",
+    "confidence": "fairly",
+    "basis": "memory",
+    "note": "some catalogs start at 1 mm"
+   },
+   "ER11": {
+    "value": {
+     "minBore": 0.5,
+     "maxBore": 7
+    },
+    "unit": "mm",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "ER16": {
+    "value": {
+     "minBore": 0.5,
+     "maxBore": 10
+    },
+    "unit": "mm",
+    "confidence": "fairly",
+    "basis": "memory",
+    "note": "some catalogs start at 1 mm"
+   },
+   "ER20": {
+    "value": {
+     "minBore": 1,
+     "maxBore": 13
+    },
+    "unit": "mm",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "ER25": {
+    "value": {
+     "minBore": 1,
+     "maxBore": 16
+    },
+    "unit": "mm",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "ER32": {
+    "value": {
+     "minBore": 2,
+     "maxBore": 20
+    },
+    "unit": "mm",
+    "confidence": "fairly",
+    "basis": "memory",
+    "note": "some catalogs start at 1 mm"
+   },
+   "ER40": {
+    "value": {
+     "minBore": 3,
+     "maxBore": 26
+    },
+    "unit": "mm",
+    "confidence": "fairly",
+    "basis": "memory"
+   }
+  }
+ },
+ "sheetGauges": {
+  "standard": "Manufacturers' Standard Gauge (steel), galvanized gauge, U.S. Standard Gauge 1893 (stainless), Brown & Sharpe / AWG (aluminium)",
+  "note": "Decimal inches, 4 places.",
+  "rows": {
+   "7": {
+    "value": {
+     "steelManufacturersStandard": 0.1793,
+     "galvanizedSteel": null,
+     "stainlessUSStandard": 0.1875,
+     "aluminiumBrownSharpe": 0.1443
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory",
+    "note": "galvanized gauge 7 not listed in the galvanized gauge table as recalled; null"
+   },
+   "8": {
+    "value": {
+     "steelManufacturersStandard": 0.1644,
+     "galvanizedSteel": 0.1681,
+     "stainlessUSStandard": 0.1719,
+     "aluminiumBrownSharpe": 0.1285
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "10": {
+    "value": {
+     "steelManufacturersStandard": 0.1345,
+     "galvanizedSteel": 0.1382,
+     "stainlessUSStandard": 0.1406,
+     "aluminiumBrownSharpe": 0.1019
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "11": {
+    "value": {
+     "steelManufacturersStandard": 0.1196,
+     "galvanizedSteel": 0.1233,
+     "stainlessUSStandard": 0.125,
+     "aluminiumBrownSharpe": 0.0907
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "12": {
+    "value": {
+     "steelManufacturersStandard": 0.1046,
+     "galvanizedSteel": 0.1084,
+     "stainlessUSStandard": 0.1094,
+     "aluminiumBrownSharpe": 0.0808
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "14": {
+    "value": {
+     "steelManufacturersStandard": 0.0747,
+     "galvanizedSteel": 0.0785,
+     "stainlessUSStandard": 0.0781,
+     "aluminiumBrownSharpe": 0.0641
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "16": {
+    "value": {
+     "steelManufacturersStandard": 0.0598,
+     "galvanizedSteel": 0.0635,
+     "stainlessUSStandard": 0.0625,
+     "aluminiumBrownSharpe": 0.0508
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "18": {
+    "value": {
+     "steelManufacturersStandard": 0.0478,
+     "galvanizedSteel": 0.0516,
+     "stainlessUSStandard": 0.05,
+     "aluminiumBrownSharpe": 0.0403
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "20": {
+    "value": {
+     "steelManufacturersStandard": 0.0359,
+     "galvanizedSteel": 0.0396,
+     "stainlessUSStandard": 0.0375,
+     "aluminiumBrownSharpe": 0.032
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "22": {
+    "value": {
+     "steelManufacturersStandard": 0.0299,
+     "galvanizedSteel": 0.0336,
+     "stainlessUSStandard": 0.0313,
+     "aluminiumBrownSharpe": 0.0253
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "24": {
+    "value": {
+     "steelManufacturersStandard": 0.0239,
+     "galvanizedSteel": 0.0276,
+     "stainlessUSStandard": 0.025,
+     "aluminiumBrownSharpe": 0.0201
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "26": {
+    "value": {
+     "steelManufacturersStandard": 0.0179,
+     "galvanizedSteel": 0.0217,
+     "stainlessUSStandard": 0.0188,
+     "aluminiumBrownSharpe": 0.0159
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "28": {
+    "value": {
+     "steelManufacturersStandard": 0.0149,
+     "galvanizedSteel": 0.0187,
+     "stainlessUSStandard": 0.0156,
+     "aluminiumBrownSharpe": 0.0126
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   }
+  }
+ },
+ "plywoodNominalActualInch": {
+  "standard": "US PS 1 (common retail sanded panels)",
+  "note": "Actual = nominal minus 1/32 typical of sanded softwood ply; hardwood ply and some sanded 1/4 panels vary.",
+  "rows": {
+   "1/4": {
+    "value": {
+     "fraction": "7/32",
+     "decimal": 0.2188
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory",
+    "note": "1/4 nominal sometimes sold as 1/4 actual or 5.2 mm"
+   },
+   "3/8": {
+    "value": {
+     "fraction": "11/32",
+     "decimal": 0.3438
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "1/2": {
+    "value": {
+     "fraction": "15/32",
+     "decimal": 0.4688
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "5/8": {
+    "value": {
+     "fraction": "19/32",
+     "decimal": 0.5938
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   },
+   "3/4": {
+    "value": {
+     "fraction": "23/32",
+     "decimal": 0.7188
+    },
+    "unit": "in",
+    "confidence": "fairly",
+    "basis": "memory"
+   }
+  }
+ },
+ "countersinkAndDrillPointAngles": {
+  "standard": "none (shop practice; ASME B18 inch heads 82, ISO metric heads 90, aerospace 100)",
+  "note": "Included angles in degrees.",
+  "rows": {
+   "angles": {
+    "value": {
+     "countersinkInch": 82,
+     "countersinkMetric": 90,
+     "countersinkAerospace": 100,
+     "drillPointGeneral": 118,
+     "drillPointHardMaterials": 135,
+     "spotDrill": 90
+    },
+    "unit": "deg",
+    "confidence": "sure",
+    "basis": "memory",
+    "note": "spot drills also commonly 120 or 142 deg; 90 chosen to match a 90 deg countersink"
+   }
+  }
+ },
+ "metricTapDrills": {
+  "standard": "ISO 2306 / DIN 336 practice (tap drill = D - P, rounded to the drill series)",
+  "note": "Coarse and fine pitch tap drills.",
+  "rows": {
+   "M1.6": {
+    "value": 1.25,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M2": {
+    "value": 1.6,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M2.5": {
+    "value": 2.05,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M3": {
+    "value": 2.5,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M4": {
+    "value": 3.3,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M5": {
+    "value": 4.2,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M6": {
+    "value": 5.0,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M8": {
+    "value": 6.8,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory",
+    "note": "D-P = 6.75; chart rounds to 6.8"
+   },
+   "M10": {
+    "value": 8.5,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M12": {
+    "value": 10.2,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory",
+    "note": "D-P = 10.25; chart rounds to 10.2"
+   },
+   "M16": {
+    "value": 14,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M20": {
+    "value": 17.5,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M8x1": {
+    "value": 7,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M10x1.25": {
+    "value": 8.8,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory",
+    "note": "D-P = 8.75; chart rounds to 8.8"
+   },
+   "M10x1": {
+    "value": 9,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M12x1.25": {
+    "value": 10.8,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory",
+    "note": "D-P = 10.75; chart rounds to 10.8"
+   },
+   "M12x1.5": {
+    "value": 10.5,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "M16x1.5": {
+    "value": 14.5,
+    "unit": "mm",
+    "confidence": "sure",
+    "basis": "memory"
+   }
+  }
+ },
+ "inchTapDrills": {
+  "standard": "none (common 75% thread tap drill chart)",
+  "note": "Drill name and decimal inches.",
+  "rows": {
+   "#2-56": {
+    "value": {
+     "drill": "#50",
+     "decimal": 0.07
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "#4-40": {
+    "value": {
+     "drill": "#43",
+     "decimal": 0.089
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "#6-32": {
+    "value": {
+     "drill": "#36",
+     "decimal": 0.1065
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "#8-32": {
+    "value": {
+     "drill": "#29",
+     "decimal": 0.136
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "#10-24": {
+    "value": {
+     "drill": "#25",
+     "decimal": 0.1495
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "#10-32": {
+    "value": {
+     "drill": "#21",
+     "decimal": 0.159
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "1/4-20": {
+    "value": {
+     "drill": "#7",
+     "decimal": 0.201
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "1/4-28": {
+    "value": {
+     "drill": "#3",
+     "decimal": 0.213
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "5/16-18": {
+    "value": {
+     "drill": "F",
+     "decimal": 0.257
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "5/16-24": {
+    "value": {
+     "drill": "I",
+     "decimal": 0.272
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "3/8-16": {
+    "value": {
+     "drill": "5/16",
+     "decimal": 0.3125
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "3/8-24": {
+    "value": {
+     "drill": "Q",
+     "decimal": 0.332
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "7/16-14": {
+    "value": {
+     "drill": "U",
+     "decimal": 0.368
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "1/2-13": {
+    "value": {
+     "drill": "27/64",
+     "decimal": 0.4219
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "1/2-20": {
+    "value": {
+     "drill": "29/64",
+     "decimal": 0.4531
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "5/8-11": {
+    "value": {
+     "drill": "17/32",
+     "decimal": 0.5312
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   },
+   "3/4-10": {
+    "value": {
+     "drill": "21/32",
+     "decimal": 0.6562
+    },
+    "unit": "in",
+    "confidence": "sure",
+    "basis": "memory"
+   }
+  }
+ },
+ "unifiedThreadsPerInch": {
+  "standard": "ASME B1.1",
+  "note": "TPI; #0 has no UNC; UNEF starts at #12 in the series table.",
+  "rows": {
+   "UNC": {
+    "#1": {
+     "value": 64,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "#2": {
+     "value": 56,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "#3": {
+     "value": 48,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "#4": {
+     "value": 40,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "#5": {
+     "value": 40,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "#6": {
+     "value": 32,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "#8": {
+     "value": 32,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "#10": {
+     "value": 24,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "#12": {
+     "value": 24,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "1/4": {
+     "value": 20,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "5/16": {
+     "value": 18,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "3/8": {
+     "value": 16,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "7/16": {
+     "value": 14,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "1/2": {
+     "value": 13,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "9/16": {
+     "value": 12,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "5/8": {
+     "value": 11,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "3/4": {
+     "value": 10,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "7/8": {
+     "value": 9,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "1": {
+     "value": 8,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    }
+   },
+   "UNF": {
+    "#0": {
+     "value": 80,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "#1": {
+     "value": 72,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "#2": {
+     "value": 64,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "#3": {
+     "value": 56,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "#4": {
+     "value": 48,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "#5": {
+     "value": 44,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "#6": {
+     "value": 40,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "#8": {
+     "value": 36,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "#10": {
+     "value": 32,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "#12": {
+     "value": 28,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "1/4": {
+     "value": 28,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "5/16": {
+     "value": 24,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "3/8": {
+     "value": 24,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "7/16": {
+     "value": 20,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "1/2": {
+     "value": 20,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "9/16": {
+     "value": 18,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "5/8": {
+     "value": 18,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "3/4": {
+     "value": 16,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "7/8": {
+     "value": 14,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "1": {
+     "value": 12,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    }
+   },
+   "UNEF": {
+    "#12": {
+     "value": 32,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "1/4": {
+     "value": 32,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "5/16": {
+     "value": 32,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "3/8": {
+     "value": 32,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "7/16": {
+     "value": 28,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "1/2": {
+     "value": 28,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "9/16": {
+     "value": 24,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "5/8": {
+     "value": 24,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "11/16": {
+     "value": 24,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "3/4": {
+     "value": 20,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "13/16": {
+     "value": 20,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "7/8": {
+     "value": 20,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "15/16": {
+     "value": 20,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    },
+    "1": {
+     "value": 20,
+     "unit": "tpi",
+     "confidence": "sure",
+     "basis": "memory"
+    }
+   }
+  }
+ }
+}

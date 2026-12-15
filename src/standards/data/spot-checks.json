@@ -864,6 +864,87 @@
    "tolerance": 0.0001,
    "sourceNote": "nominal size",
    "confirmed": false
+  },
+  {
+   "key": "pins/metric/16",
+   "quantity": "dowel-diameter",
+   "value": 16,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "nominal size, own recall",
+   "confirmed": false
+  },
+  {
+   "key": "pins/metric/25",
+   "quantity": "dowel-diameter",
+   "value": 25,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "nominal size, own recall",
+   "confirmed": false
+  },
+  {
+   "key": "heads/washer/M8",
+   "quantity": "washer-outer-diameter",
+   "value": 16,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "ISO 7089 normal series, own recall",
+   "confirmed": false
+  },
+  {
+   "key": "heads/washer/M8",
+   "quantity": "washer-inner-diameter",
+   "value": 8.4,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "ISO 7089 normal series, own recall",
+   "confirmed": false
+  },
+  {
+   "key": "heads/washer/M8",
+   "quantity": "washer-thickness",
+   "value": 1.6,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "ISO 7089 normal series, own recall",
+   "confirmed": false
+  },
+  {
+   "key": "heads/hex/0.438",
+   "quantity": "nut-across-flats",
+   "value": 0.6875,
+   "unit": "in",
+   "tolerance": 6e-05,
+   "sourceNote": "hex nut 7/16, 11/16 across flats, own recall",
+   "confirmed": false
+  },
+  {
+   "key": "heads/hex/0.438",
+   "quantity": "bolt-across-flats",
+   "value": 0.625,
+   "unit": "in",
+   "tolerance": 6e-05,
+   "sourceNote": "hex cap screw 7/16, 5/8 across flats, own recall",
+   "confirmed": false
+  },
+  {
+   "key": "cutters/collet/ER20",
+   "quantity": "collet-max-bore",
+   "value": 13,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "ER20 nominal range, own recall",
+   "confirmed": false
+  },
+  {
+   "key": "cutters/collet/ER20",
+   "quantity": "collet-min-bore",
+   "value": 1,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "ER20 nominal range, own recall (one other list gives the same; ER11 and ER16 minimums are disputed)",
+   "confirmed": false
   }
  ]
 }
