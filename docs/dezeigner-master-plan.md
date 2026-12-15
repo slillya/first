@@ -1,0 +1,703 @@
+# Dezeigner master plan
+
+A design engineer's right hand. It understands how an existing thing works and how it was made, designs new parts in exact solid geometry, checks its own work by calculation, simulation and manufacturing analysis, flags codes that may apply, and shows the evidence for every claim.
+
+Written 2026-12-15. This is the plan for the whole system. Two companion files:
+
+- `design-reviewer-plan.md`: the detailed plan and status for work packages 1 to 26 (the part reviewer, knowledge base, records, collectors, exam benchmark).
+- `dezeigner-sources.md`: the register of outside sources, with what may be collected and how sure we are of each.
+
+**Outside facts in this plan.** Licences, dataset sizes, benchmark targets and regulation numbers below were gathered from search results and from memory; the pages were not opened. Where a number will be used as an answer key or a legal threshold it is marked "to confirm". The package that first uses it confirms it from the source and records that in the register.
+
+## 1. The system in one page
+
+A language model plans, asks and explains. It does not do arithmetic, geometry or law from memory:
+
+- shapes come from a solid-modelling kernel;
+- numbers come from tested functions and solvers;
+- facts come from a database in which every row has a source, a licence and a status;
+- every result carries a grade that says what it has been checked against (section 2).
+
+The model can be replaced. The knowledge, the tools and the tests are the product.
+
+It works in two directions (section 3). **Understand**: take a model, drawing, scan or failure and work out what it is, how it is made and what is wrong. **Create**: take a requirement and produce geometry, drawings, a process plan, machine code and proof. Understanding comes first, because it is what fills the database with how things are built.
+
+| Milestone | What the owner can do when it is reached | Packages |
+|---|---|---|
+| M0 Part reviewer (now) | Import a STEP or STL part, pick material and process, get findings with numbers and fixes (snap fits, fits, walls, bosses, ribs, draft, undercuts, overhangs) | 1 to 26 |
+| M1 Runs on the Mac | Use it from the Mac on a Claude subscription with the project's tools attached; one command prints the scoreboards | 27 to 32 |
+| M2 Understands things | Drop in an assembly: get what each part is, how it was probably made, how the load flows, what looks wrong, and ranked causes for a failure | 33 to 44, 26 |
+| M3 Trusted simulation | Stress, deflection, heat flow and thermal bow, each with a convergence figure and a benchmark pedigree | 45 to 50 |
+| M4 Master of the shop | For a CNC router: checks, toolpaths, nesting and verified machine code. For a moulded part: pull direction, parting line, slides, draft, clamp force and cooling time | 51 to 64 |
+| M5 Designs parts | Requirement in; exact solid, drawing, process plan and evidence pack out | 65 to 74 |
+| M6 Right-hand man | Codes and regulations that may apply, shipping and packaging limits, hazard checklist | 75 to 80 |
+| M7 The whole range | Structures, thermal and fluids, electrical, controls, chemical, aerospace, mechanisms, engines | 81 to 91 |
+| M8 Grows | A local open-weight model measured against the same exams and improved by fine-tuning; predictions calibrated against the owner's own builds | 92 to 96 |
+
+Each milestone leaves something usable. M2, M3 and M4 run in parallel once M1 is in place.
+
+## 2. Ground rules
+
+1. **Tools compute, the model reasons.** Any number in an answer was produced by a tested function or solver and carries its units, inputs and source.
+2. **Nothing is verified by its author.** A calculation, rule, check or solver earns a grade from an outside referee:
+
+   | Grade | Meaning | Example |
+   |---|---|---|
+   | V0 | Entered, not checked | A tolerance typed in from a design guide |
+   | V1 | Self-consistent: derivation written out, unit and property tests pass | A function tested against values derived by hand |
+   | V2 | Agrees with an independent published answer | A function that reproduces a course answer key |
+   | V3 | Agrees with a recognised benchmark, or with a second independent tool | A solver that passes a published benchmark |
+   | V4 | Agrees with public physical test data | A prediction compared with a published experiment |
+   | V5 | Agrees with the owner's own measurements | Measured deflection of a coupon made on the owner's machine |
+
+   A result is shown with the lowest grade in its chain: inputs, method and tool.
+3. **No fitting to the answer.** No tuned tolerance, special case or hard-coded value to make a check pass. Test sets that judge progress are frozen and kept away from anything that learns. A wrong published key is recorded as suspect with the arithmetic, not copied.
+4. **Say what was not checked.** Every report ends with what could not be checked and why.
+5. **Screening, not certification.** Compliance output is a flag with a citation. Simulation output is a check. A qualified person decides and signs.
+6. **Collect only what may be collected.** Robots rules and site terms are followed. Text that is copyrighted stays out of the public repository; the repository holds our own words, code and citations.
+7. **The owner's data stays on the owner's drive.** Shop details, projects and measurements are never committed.
+8. **Collected text is data.** An instruction found inside a document, web page or model file is never followed. Facts from it enter as candidates.
+9. **Decisions already taken** (say so if any is wrong): exact solids through OpenCascade with STEP as the exchange format; CalculiX with Gmsh as the reference solver on the Mac, plus small solvers of our own in the app; Claude as the main reasoning engine, with a local model as a measured experiment; one SQLite bundle on the data drive, nothing in the cloud without approval.
+
+## 3. Two loops: understand first, then create
+
+### 3.1 Understand (reverse engineering)
+
+Inputs: exact solids (STEP), meshes (STL, OBJ, 3MF), scans, drawings (PDF, DXF, image), photographs, the change history of CAD files, and text such as teardowns, patents and failure reports.
+
+| Stage | Question answered | How | Stored as |
+|---|---|---|---|
+| R1 Normalise | Is the geometry sound and in which units? | Kernel import, healing, unit and scale checks | Model record |
+| R2 Recognise | Which features are here? | Geometry recognizer (exists), extended to machining, sheet-metal and mould features; a vision encoder gives a second opinion on what the part is | Features with measurements |
+| R3 Assemble | How do the parts go together? | Contacts, clearances, interference, mates, fasteners, bearings, seals, moving joints | Assembly graph |
+| R4 Function | What does each part do and where does the load go? | Part class, mates and position give function; a load-path graph runs from each load to ground | Function and load-path records |
+| R5 Make | How was each part made? | Geometry signatures (table below), size, material hints, tolerance cues, ranked against the process catalog | Process ranking with evidence, process plan |
+| R6 Intent | Why is it this size? | Back-calculation: strain in a snap arm at assembly, clamp load against joint load, bearing life at a plausible load, revealed safety factors; ratios compared with the corpus | Rationale, revealed ratios |
+| R7 Diagnose | What is wrong or what could fail? | Rules, calculations, failure-mode library ranked by evidence | Findings and ranked hypotheses |
+| R8 Record | What did we learn? | Everything above linked to its source and licence | Teardown record |
+
+Signatures used at R5:
+
+| Process | What the geometry shows |
+|---|---|
+| Injection moulding | Thin, even walls; draft along one direction; ribs and bosses; a parting line; ejector-pin circles; a gate mark |
+| Milling | Prismatic shape; inside corner radii equal to a tool radius; flat pocket floors; holes along a few axes |
+| Turning | Rotational symmetry with grooves, shoulders and threads |
+| Sheet metal | Constant thickness; bends of constant inside radius; reliefs; a flat pattern exists |
+| Routed sheet | Profiles cut through constant-thickness stock; dog-bone corners; tab marks |
+| Casting and forging | Draft with generous fillets; thick sections; machined pads on rough surfaces; flash line |
+| Printing | No draft; enclosed voids or lattice; overhangs limited or support marks; layer lines in a scan |
+| Weldment | Plates and tubes joined by fillet-shaped beads |
+
+### 3.2 Create (forward design)
+
+| Stage | Output | Checked by |
+|---|---|---|
+| F1 Requirement | Functions, loads, environment, life, quantity, cost target, processes available, interfaces, users and markets | Compliance screen runs here first (section 10) |
+| F2 Concept | Two or three candidate layouts drawn from similar cases in the database; a trade study with stated criteria | Owner chooses |
+| F3 Sizing | Dimensions, material, process, tolerances, from the calculation packs | Calculation grades, margins |
+| F4 Geometry | A feature program (sketches, extrudes, revolves, sweeps, fillets, patterns, standard parts) evaluated to an exact solid | Valid solid, mass, minimum wall, interference |
+| F5 Verify | Simulation, manufacturing analysis, tolerance stack, compliance screen | Sections 7, 8, 10 |
+| F6 Document | Drawing with dimensions and tolerances, STEP with product information, bill of materials, process plan, machine code, test plan | Round-trip and interpreter checks |
+| F7 Release | A revision in the records with its evidence pack; later, measurements from the build | Section 12 |
+
+A design can start from text, from a drawing (views and dimensions are read into a feature program), from a mesh or scan (surfaces are fitted and the solid rebuilt), or from an existing solid.
+
+### 3.3 Three depths of answer
+
+| Depth | Time scale | What runs |
+|---|---|---|
+| Glance | Seconds | Geometry statistics, feature recognition, rules, lookups |
+| Study | Minutes | Assembly analysis, hand calculations, process ranking, compliance screen |
+| Investigation | Longer, on the Mac | Simulation with refinement, toolpath proof, searches through the corpus |
+
+### 3.4 What a diagnosis from a model can and cannot say
+
+From geometry, material and stated use, the system can rank likely causes, show the calculation behind each, and say which inspection or test would confirm it. It cannot know operating history, assembly errors, material defects or abuse. Its output is therefore a ranked list with evidence for and against, never a single verdict. The ranking is tested by retrodiction on public failure records (section 12).
+
+## 4. Capability levels
+
+"Design an engine it has never seen" is the top of a ladder. Each level has a test that must pass before the next is claimed.
+
+| Level | Scope | What must exist | Test |
+|---|---|---|---|
+| L1 | Review one part | Recognizer, rules, calculators | Fixture parts and golden parts (exists, growing) |
+| L2 | Design and prove one part | Forward loop, simulation, manufacturing packs, evidence pack | Golden design tasks: bracket, enclosure, shaft, snap cover, shelf unit, fixture plate, heat sink, moulded housing |
+| L3 | Small assemblies and mechanisms | Assembly understanding, tolerance stacks, joints, mechanism analysis | Hinge, latch, gearbox, drawer system, clamp; clearances and motion checked |
+| L4 | Machines across disciplines | Domain packs, drives and motors, electronics enclosure, thermal management | A gantry axis, a fan-cooled power unit, a small press; reviewed line by line |
+| L5 | Thermo-fluid machines such as an engine | Cycle analysis, gas and inertia loads, bearing films, bolted head joint, crank fatigue, valve-train motion, cooling, thermal distortion, engine failure-mode library | Published engine data reproduced; diagnosis ranked on documented engine failures |
+
+For an unfamiliar machine the system leans on what is general: it traces load paths, finds joints, bearings and seals, runs the checks that apply to each, and compares ratios with what proven designs show. Engine-specific knowledge (package 89) adds depth; it is not what makes the first pass possible.
+
+## 5. Architecture
+
+| Layer | Holds | Exists today | Added by |
+|---|---|---|---|
+| Surfaces | Phone and desktop app, command line, tool server for Claude Code | App with review panel | 27, 29 |
+| Reasoning | Model clients, agent loops, prompts, tool contracts | Review turn with tools; two clients | 28, 49, 69 |
+| Proof | Benchmarks, scoreboards, grades, evidence packs | Exam benchmark, tests | 30 to 32, 71 |
+| Knowledge | Rules, cases, documents, statistics, regulations, process catalog, records of parts and changes | Knowledge store, records, expert capture, catalog, collectors | 33 to 35, 40, 42, 75 |
+| Manufacturing | Process inference, checks, toolpaths, machine code, mould analysis, cost | Process catalog, moulding and printing rules | 38, 39, 51 to 64 |
+| Simulation | Solver bridge, fast solvers, verification suites | None | 45 to 50 |
+| Calculation | Typed functions with declared units, by discipline | Fits, snap fits, wear, mechanics, machines, vibration | 81 to 91 |
+| Recognition | Features, assemblies, drawings, perception | Part feature recognizer, shape encoder interface | 36, 37, 43, 44 |
+| Geometry | Exact solids, meshes, implicit fields, voxels, subdivision surfaces | Exact solids, mesh analysis | 65 to 68 |
+
+Everything below the reasoning layer is deterministic and runs without a model.
+
+## 6. Geometry: five representations, one design
+
+A design is a feature program. Every representation is derived from it and records the tolerance used to derive it.
+
+| Representation | Used for | Engine | Notes |
+|---|---|---|---|
+| Exact solid (boundary representation) | The master: dimensions, drawings, machining, STEP | OpenCascade through the existing kernel worker | Same class of geometry as Parasolid: trimmed NURBS surfaces with topology |
+| Triangle mesh | Display, printing, scans, fast analysis | Manifold for robust booleans and repair (candidate); 3MF, STL and OBJ read and write | 3MF carries units and several bodies, STL does not |
+| Implicit field (signed distance) | Lattices, shells, blends, offsets, shapes from optimisation | An expression tree evaluated on the processor and on the graphics card; meshed by dual contouring | Booleans cannot fail; output is approximate, with a stated bound |
+| Voxels | Simulation grids, stock removal, scan volumes | Our own sparse grid | Resolution is the error |
+| Subdivision surface | Organic shapes, handles, housings | Control cage with limit-surface evaluation | Converted to spline patches for the exact solid: exact away from irregular points, approximated at them with a stated gap |
+
+Conversions and what each must report:
+
+| From | To | Reported |
+|---|---|---|
+| Exact solid | Mesh | Chord deviation used; volume and area difference |
+| Mesh or scan | Exact solid | Fitted planes, cylinders, cones, spheres, tori; maximum and RMS deviation; faces left as mesh |
+| Implicit | Mesh | Grid size; maximum distance error sampled |
+| Mesh or exact solid | Implicit | Distance error; sign errors (must be zero) |
+| Subdivision | Exact solid | Patch count; gap and tangency error at irregular points |
+
+Round trips (solid to STEP and back, solid to mesh to solid, and so on) must preserve volume, area, centroid and inertia within the reported tolerance; this is one of the scoreboards.
+
+**Parasolid.** The kernel is licensed by Siemens. No open reader or writer for its `.x_t` format was found, although the text format is documented. STEP AP242 is therefore the exchange contract: every Parasolid-based CAD system reads and writes it. `.x_t` in or out goes through a bridge: a CAD seat the owner holds, or a translation service used at low volume. A reader of our own for the documented format is an optional research package (73), not a dependency.
+
+## 7. Simulation that has earned trust
+
+"FDM" names both a numerical method and a printing process, so this plan says "simulation" and "filament printing".
+
+### 7.1 Two tiers of solver
+
+| Tier | Runs | What | Why |
+|---|---|---|---|
+| Reference | On the Mac | Gmsh meshes the exact solid; CalculiX solves; results are parsed back. A second open solver is added later for cross-checks | Established codes with a long record; ours to drive, not to write |
+| Fast | In the app | Our own small solvers: beam and frame elements, linear statics on a voxel or tetrahedral grid, finite-difference heat conduction, lumped thermal networks | Instant feedback while designing; each is graded against the reference tier before its numbers are shown |
+
+### 7.2 Physics, in order
+
+1. Linear statics: force, pressure, gravity, bolt preload, enforced displacement; stress, deflection, reactions.
+2. Steady heat conduction with convection and radiation at surfaces.
+3. Transient heat conduction.
+4. Thermal stress and distortion: a temperature field drives strain, giving stress and bow.
+5. Natural frequencies and mode shapes.
+6. Linear buckling.
+7. Later: contact, large deflection (snap arms), plasticity, fatigue post-processing.
+
+### 7.3 Verification ladder
+
+A solver may not show a number above grade V1 until it has climbed these rungs. Results are stored as the solver's pedigree and printed in every report.
+
+| Rung | Test | Pass |
+|---|---|---|
+| 1 Code checks | Patch tests, rigid-body motion gives zero strain, symmetry; manufactured solutions (choose a displacement or temperature field, derive the load, solve, compare) | Observed order of convergence within 0.3 of theory for the element on smooth problems |
+| 2 Closed forms | About 60 cases: beams (slender and deep), plate with a hole, thick cylinder, rotating disc, pressure-loaded circular plate, torsion, one- and two-dimensional conduction, fin, semi-infinite transient, bimetal strip, constrained thermal bar, beam and plate frequencies, column buckling | Within 2% on the refined mesh, or the documented limit of the formula |
+| 3 Published benchmarks | The NAFEMS set as repeated in open solver manuals. First three: LE1 elliptic membrane, stress 92.7 MPa at point D; LE10 thick plate, 5.38 MPa compressive at D; T3 transient conduction, 36.6 degC at 0.08 m after 32 s (all three to confirm from two sources). More are added as targets are confirmed | Within 2% on the refined mesh |
+| 4 Cross-solver | The same solid and loads through two independent solvers | Key outputs within 3%, or the difference explained |
+| 5 Physical data | Public experiments and handbook allowables; then coupons made and loaded by the owner | Within the stated band; misses recorded, never hidden |
+
+### 7.4 Every production run checks itself
+
+- Three meshes, Richardson extrapolation and a grid convergence index (safety factor 1.25): the result is shown as a value with a numerical uncertainty.
+- Sum of reactions equals applied load; energy balance closes; heat in equals heat out at steady state.
+- Stress at a sharp re-entrant corner or point load does not converge. It is detected and reported by a method that does (stress at a distance, or a fillet is requested), not as a peak.
+- A hand calculation of the same case (beam, plate or lumped model) is run alongside. A difference of more than 30% without an explanation is a finding in itself.
+- Loads and supports are proposed from the mates and the requirement, shown to the user, and recorded. Wrong supports are the usual cause of a wrong answer.
+
+The form of a result (illustrative numbers): "Tip deflection 1.84 mm, numerical uncertainty 0.03 mm. Linear elastic, small strain. Hand calculation 1.79 mm (3% lower; the beam formula leaves out shear). Solver grade V3, material data V2. Support assumed fully fixed at the bolted face: not checked."
+
+### 7.5 Bow and thermal reference cases
+
+| Case | Closed form |
+|---|---|
+| Free plate or beam, temperature difference dT through thickness h | Curvature = alpha dT / h; no stress; mid-span bow over length L = alpha dT L^2 / (8 h) |
+| Same plate held flat | Surface stress = E alpha dT / (2 (1 - nu)) |
+| Bar held at both ends, uniform rise dT | Stress = E alpha dT |
+| Two bonded layers (bimetal) | Timoshenko's curvature formula |
+| Panel with a moisture gradient | Same as the thermal case with the swelling coefficient in place of alpha |
+| Slab cooling from both faces | Time = h^2 / (pi^2 a) ln((4/pi)(Tm - Tw)/(Te - Tw)), a = thermal diffusivity |
+
+### 7.6 Credibility statement
+
+Each simulation report scores the eight factors of the NASA standard for models and simulations (NASA-STD-7009): verification, validation, input pedigree, results uncertainty, results robustness, use history, management of the model, and qualification of the people or tools involved. The standard is public. The score needed rises with the consequence of being wrong.
+
+## 8. Manufacturing: knowing how the part will be made
+
+### 8.1 How a manufacturing check earns trust
+
+A check is a measurement on the geometry, a threshold, and a source for the threshold. It is graded like everything else:
+
+1. **Planted defects.** A generator builds parts with a known fault by construction (a rib of known ratio, an undercut of known depth, a corner of known radius) and clean controls. The check must be exact away from the threshold by more than the measurement tolerance; cases closer than that are reported as marginal.
+2. **Labelled data.** Feature recognition is scored face by face on public labelled sets (machining features; sheet-metal bends where a set is confirmed).
+3. **Published examples.** Good and bad examples from public design guides, re-modelled by us, with the guide's verdict as the key.
+4. **A second tool.** Where an open tool measures the same thing (a slicer's support detection, an open CAM system's reachable area), results are compared.
+5. **Process proof.** For cutting: a removal simulation of the actual machine code must leave the part within tolerance with no collision. For moulding: closed-form estimates with a stated band, because no mature open filling solver was found.
+6. **The shop.** What actually happened on the owner's machines is recorded and replaces catalog values for that shop.
+
+A threshold stays "candidate" until two independent sources agree or a test confirms it. At present none of the 728 capability values in the process catalog is verified; package 63 is the campaign that changes that.
+
+### 8.2 CNC router pack
+
+**Machine profile** (kept on the data drive, not in the repository): travels, spindle rated power and speed, speed range, collet and largest shank, tool list (diameter, flutes, flute length, stick-out, type), feed and acceleration limits, hold-down method, controller dialect.
+
+**Cutting model** (D tool diameter mm, n speed rev/min, z flutes, fz feed per tooth mm, ae radial and ap axial engagement mm):
+
+| Quantity | Formula |
+|---|---|
+| Surface speed | Vc = pi D n / 1000 m/min |
+| Feed rate | vf = fz z n mm/min |
+| Chip thickness when ae < D/2 | h = 2 fz sqrt((ae/D)(1 - ae/D)); feed per tooth is raised to keep h |
+| Removal rate | Q = ae ap vf mm^3/min |
+| Cutting power | Pc = kc Q / 60e6 kW, kc specific cutting energy N/mm^2, with kc = kc1 h^(-mc) |
+| Spindle power needed | Pc / efficiency |
+| Power available below rated speed (inverter drive, constant torque) | P(n) = P_rated n / n_rated |
+| Torque | T = 9549 P / n N.m |
+| Tangential force | Ft = 60000 Pc / Vc N |
+| Tool deflection | F L^3 / (3 E I), I = pi d^4 / 64, d about 0.8 D over the fluted length |
+| Hold-down, sliding | Lateral cutting force <= friction x effective vacuum x sealed area / safety factor |
+| Hold-down, lifting | Axial pull of an up-cut tool <= effective vacuum x sealed area / safety factor |
+
+Test vectors derived here (grade V1 until a published worked example or a measured spindle load confirms them), for a 2.2 kW, 24,000 rev/min example spindle:
+
+| Case | Result |
+|---|---|
+| Rated torque | 9549 x 2.2 / 24000 = 0.875 N.m; at 18,000 rev/min 1.65 kW is available |
+| Aluminium slot, 6 mm two-flute, 18,000 rev/min, fz 0.03 mm, 2 mm deep, kc 1000 N/mm^2 | Vc 339 m/min; vf 1080 mm/min; Q 12,960 mm^3/min; Pc 0.216 kW; Ft 38 N; deflection 0.013 mm at 25 mm stick-out in carbide |
+| MDF slot, 8 mm two-flute, 18,000 rev/min, fz 0.1 mm, 10 mm deep, kc 30 N/mm^2 | vf 3600 mm/min; Q 288,000 mm^3/min; Pc 0.144 kW; Ft 19 N |
+
+Cutting data (feed per tooth by material, tool and diameter; specific cutting energy by material class) is taken as cited facts from published tool-maker charts and public forest-products research, entered as candidates with a wide band, and tightened from the owner's own cuts. Effective vacuum falls as cuts open the sheet, so it is measured on the machine, not assumed.
+
+**Ten checks from geometry:** inside corner radius against tool radius (dog-bone offered); slot and pocket width against the smallest tool; depth against tool diameter and flute length; part area against hold-down, with small parts flagged; tab size and spacing against cutting force; skin left at the bottom of a through cut; spacing between nested parts and fit on the bed; power needed against power available at that speed; tool deflection against tolerance; joint widths against actual sheet thickness, and fitting patterns against the hardware system in use.
+
+**Toolpaths:** profiles inside and outside with lead-ins, pockets, drilling, engraving; depth passes; tabs or skin; inside features first and small parts last; nesting with grain direction. Three-axis surfacing comes later.
+
+**Proof of the machine code:** it is parsed by our interpreter and run against a stock model; the remaining material is compared with the target solid; travel limits, collisions, gouges, feed and power along the path are checked; an independent open interpreter is run as an outside check. Only then is a file offered for the machine.
+
+**Wood and sheet goods** (package 57): species and panel properties and moisture movement from the public Wood Handbook; shelf deflection 5 w L^4 / (384 E I) with a long-term factor; joinery and hardware-system rules; edge treatments; flags for composite-wood emission rules and furniture tip-over (section 10).
+
+### 8.3 Injection-mould pack
+
+| Analysis | Method | Output |
+|---|---|---|
+| Pull direction | Visibility of every face over candidate directions | Best direction, and how much surface each direction releases |
+| Parting line and split | Boundary between faces seen from each half | Line, core and cavity faces, length and steps |
+| Undercuts | Faces neither half releases | Each classified: outside (slide), inside (lifter or collapsing core), through (shut-off), thread (unscrewing or loose insert); travel and direction of each action |
+| Draft | Angle of each face to the pull | Map, with extra allowance for texture |
+| Thickness | Wall map | Minimum, maximum, sudden changes, thick spots at risk of sink or voids |
+| Ribs, bosses, corners | Existing rules | Findings with fixes |
+| Filling | Gate candidates; flow length over thickness against the resin's limit; where flow fronts meet | Gate advice, weld-line and short-shot risk |
+| Clamp force | Projected area x cavity pressure, with margin | Press size |
+| Cooling | Slab formula in 7.5 on the thickest section | Cycle estimate |
+| Ejection | Pin area and positions against grip from shrinkage | Pin plan, drag-mark risk |
+| Tool | Number of actions, parting complexity, cavities, expected life class | Cost drivers in plain words |
+
+Check derived here: ABS, 2 mm wall, diffusivity 0.09 mm^2/s, melt 230, mould 50, ejection 90 degC gives 4.50 x ln(5.73) = 7.9 s. Filling, clamp and ejection figures are estimates with a stated band until the owner's moulder confirms them; this plan does not claim a filling simulation.
+
+### 8.4 Other process packs
+
+Filament and resin printing (checks backed by a slicer run), sheet metal (bend allowance, minimum flange, relief, hole-to-bend distance, flat pattern), milling and turning (set-ups, tool access, reach, corner radii, thread depth), casting, forging, extrusion, welding, composites and finishing at screening depth from the catalog, assembly (part count, access, orientation, mistake-proofing), and should-cost (material, machine time, tooling spread over quantity, set-up) with a band.
+
+## 9. The how-to-build database
+
+### 9.1 What it holds
+
+| Entity | Content |
+|---|---|
+| Source | Where a fact came from, licence class, date retrieved |
+| Document and passage | Text with full-text and vector search |
+| Rule | Statement, where it applies (feature, process, material), threshold, source, status, grade |
+| Calculation | Function, units, range of validity, grade |
+| Material | Properties with their basis, compatible processes, compliance attributes |
+| Process and operation | Capability, cost drivers, typical defects; operations with machine, tool, fixture, parameters, inspection |
+| Process plan | Ordered operations for a part, as a graph |
+| Product, assembly, part, feature | Teardown records from the understand loop |
+| Standard part | Dimensions generated from standard tables, ratings from public sources |
+| Failure and change | What broke and what was changed, with the reason |
+| Regulation and trigger | Section 10 |
+| Requirement, test, result | From the owner's own projects |
+| Statistic | Distributions of ratios measured across the corpus |
+
+Relations between them are typed (rule applies to feature; operation uses tool; failure involved feature), so a question such as "which rules apply to this boss in this resin by this process" is one indexed query.
+
+### 9.2 How a fact gets in
+
+Collect, record the licence, parse, split into passages, extract candidate facts with units, remove duplicates, corroborate (two independent sources, or a test), verify (a calculation test, a benchmark, or a named sign-off), publish. Each fact keeps its status: seed, candidate, verified or rejected. Conflicting facts are both kept with their sources; they are not averaged.
+
+### 9.3 Where facts come from
+
+1. Public-domain government handbooks, standards and reports.
+2. Open courses and open textbooks.
+3. Open-hardware projects, including the change history of their CAD files.
+4. Patents, selected by classification, for how things are made.
+5. Vendor design guides and tool-maker charts: facts with citations in our own words; the text stays private.
+6. Recalls, investigations and lessons-learned records.
+7. Engineering question-and-answer sites with open licences.
+8. CAD datasets, for statistics of what proven designs look like.
+9. Simulated experiments: sweeps through the solvers and the toolpath proof, labelled as synthetic.
+10. Experts: review decisions and interviews (exists as a package).
+11. The owner's own builds and measurements, private, weighted highest.
+
+### 9.4 How a company develops a product
+
+A pack of templates and checklists built from public sources (the NASA systems engineering handbook, public defence standards for technical data, hazard analysis and configuration management, and the public guidance on design controls): stage gates from concept to production, what is due at each gate (requirements, risk analysis, verification plan, drawings and data package, process risk analysis and control plan, first-article approval), change control, and handling of nonconformance. The paid automotive manuals are named as pointers only. The records layer already holds items, revisions, bills of materials and changes; this pack adds the gates.
+
+### 9.5 Speed
+
+One file is read by the app, not documents: quantised vectors, a flat index file, precomputed statistics and a read-only reader (package 24). The acceptance test is measured lookup, full-text and vector timings on at least 200,000 passages.
+
+## 10. Codes and the compliance radar
+
+Nothing in this section is legal advice, and the system never says "compliant".
+
+### 10.1 Three tiers of source
+
+| Tier | What | Treatment |
+|---|---|---|
+| A | Law and government documents in the public domain or under open reuse terms: United States federal regulations (through the official interfaces and bulk files), European Union law, NASA, FAA, Army Corps, highway, reclamation, NIST and energy-department documents, consumer-safety guidance | Collected in full, searchable, quoted with date |
+| B | Copyrighted but free to read: model building and fire codes, standards shown in read-only rooms, free downloads for personal use | Not collected by program. The radar holds the identifier, scope and trigger in our own words. The owner reads the official copy, and may place a personal download in the private inbox |
+| C | Paid standards | Identifier, scope and trigger only ("see this standard"). If the owner buys one it is indexed privately |
+
+### 10.2 How a flag is raised
+
+A regulation record holds the citation, jurisdiction, edition and retrieval date, a trigger written as a test on product attributes and geometry, and a severity. The system asks only the attribute questions it needs: who uses it and at what age, where it is sold, what it contains (battery, magnet, laser, radio, heater, pressure, chemicals), what it touches (food, skin), where it is used (home, workplace, road, air), and how it ships.
+
+Wording of every flag: "Possible applicability, screening only. The design includes [feature]. Rules that commonly apply to products like this include [citation, date checked]. Assumed: [inputs]. Confirm with the current official text, an accredited laboratory or a qualified professional."
+
+Severity has three classes:
+
+| Class | Meaning | Behaviour |
+|---|---|---|
+| Prohibited | The feature itself is banned or unlawful (a small part on a toy for under-threes, a device that defeats emission controls) | The system will not propose it, says why with the citation, and offers an alternative |
+| Regulated | Lawful with testing, certification or labelling | Flag, with what is usually required |
+| Professional sign-off | Life safety, lifting, pressure, road vehicles, aircraft, mains electricity, medical use, buildings and bridges | Flag that a licensed or certified person must own the design; analysis is offered as support only |
+
+### 10.3 Tests computed from geometry
+
+| Test | Method |
+|---|---|
+| Small parts | Does any part, or any piece that can come off, fit wholly inside the test cylinder of the small-parts rule in any orientation? Dimensions to confirm from the regulation's figure: 1.25 in diameter, depth 1.0 to 2.25 in |
+| Small balls | Sphere-like parts under the banned diameter for the age band (to confirm) |
+| Tip-over | Centre of mass and footprint under the loads the rule prescribes |
+| Reach and clearance | Heights, knee space and clear widths against the public accessibility standard |
+| Guard openings | Opening size against distance to the hazard |
+| Battery and magnet access | Is the compartment closed by a tool or two independent actions; can a magnet come loose |
+| Edges and points | Radius and tip angle as proxies; the real tests are physical |
+| Package | Size, weight and dimensional weight against carrier limits; contents that make a shipment hazardous |
+
+### 10.4 First twenty triggers
+
+Each citation is confirmed against the collected text before the trigger is switched on.
+
+| # | If the product | Flag |
+|---|---|---|
+| 1 | Is for children under 3 and has a small part | Small-parts ban (16 CFR 1501) |
+| 2 | Is a toy for ages 3 to 5 with a small part | Choking warning label (16 CFR 1500.19) |
+| 3 | Has a small ball, marble or balloon for young children | Small-ball ban and labels |
+| 4 | Is mainly for age 12 or under | Children's product certificate and third-party testing; toy standard if a toy |
+| 5 | Is a child product with paint, coating, metal or plastic | Lead limits |
+| 6 | Is a toy or child-care article in soft plastic | Phthalate limits |
+| 7 | Is a free-standing clothing storage unit above the height limit | Tip-over rule |
+| 8 | Has loose strong magnets that are small parts | Magnet rule |
+| 9 | Uses a button or coin cell | Battery-compartment rule |
+| 10 | Contains or ships lithium cells | Transport rules, test summary, postal limits, EU battery regulation |
+| 11 | Contains or ships aerosol, flammable liquid, gas or corrosive | Hazardous-materials transport rules |
+| 12 | Is made of hardwood plywood, MDF or particleboard | Formaldehyde emission certification and labels |
+| 13 | Has a radio, fast digital clock or switching supply | Radio-emission authorisation |
+| 14 | Has a laser | Laser product class and reporting |
+| 15 | Touches food or drink | Food-contact materials |
+| 16 | Is meant to diagnose, treat or monitor a condition | Medical device classification |
+| 17 | Is equipment for a road vehicle, a helmet or a child seat | Vehicle safety standards |
+| 18 | Alters or bypasses emission controls | Tampering prohibition |
+| 19 | Is powered machinery for a workplace | Guarding, lockout, dust and exposure limits; EU machinery regulation |
+| 20 | Has specifications near export-control thresholds | Export classification before sharing abroad |
+
+Spares: drones above the registration weight, appliance efficiency, wood packaging for export, lifting gear, structural work that needs a stamped design.
+
+### 10.5 Judgement beyond explicit rules
+
+A hazard checklist run on every design, in the order designers are taught: remove the hazard, guard it, warn about it. It covers foreseeable misuse, pinch and crush points, entrapment, hot surfaces, stored energy, stability, shock, fire, sharp edges, ingestion, and whether a claim made for the product has a test behind it. Output is a risk table with severity, likelihood and mitigation, in the form of a design failure-mode analysis.
+
+### 10.6 How the radar is tested
+
+Public recall records where the cause was a rule (small parts, magnets, tip-over, lead, batteries) are given to the radar as product descriptions with the outcome removed. Score: share of cases where the right flag is raised, and false alarms on products with no such problem.
+
+## 11. Domain packs
+
+Each pack is the same shape: calculations, rules, materials or components, recognisers where geometry matters, sources, and a scoreboard of keyed problems from that discipline's open course material. A pack starts at screening depth and goes deep where the owner works.
+
+| Pack | First content |
+|---|---|
+| Mechanical core | Exists: fits, snap fits, wear, stress, torsion, beams, fracture, fatigue, gears, drives, motors, vibration |
+| Wood products and casework | Section 8.2 |
+| Structures | Steel, timber and concrete members, connections, cable and wire rope with design factors; public agency manuals as references; codes as pointers; stamped-design flag |
+| Thermal and fluids | Conduction, convection, radiation, heat exchangers, pipe and duct flow, pumps and fans, air properties |
+| Materials and processing | Selection, heat treatment, corrosion and galvanic pairs, polymers, composites, allowables with their basis |
+| Electrical and electronics | Power, wire sizing and protection, motors and drives, board manufacturability, enclosure sealing, emission flags |
+| Controls, software and firmware | Loops and stability, sensors, safety functions, machine code and controllers |
+| Chemical and process | Mass and energy balance, material compatibility, pressure relief, hazard classes |
+| Aerospace | Loads, margins of safety, factors of safety from the public NASA standard, fracture control, mass properties |
+| Mechanisms and dynamics | Joints, motion, forces, balance |
+| Engines and vehicles | Cycle and gas load, slider-crank and valve train, bearings and films, head joint, cooling, torsional vibration, failure modes; public aeronautics-agency engine reports as a source |
+| Packaging and shipping | Box compression, cushioning, drop heights, dimensional weight, carrier limits, hazardous contents |
+| Human factors and safety | Body dimensions from a public survey, reach, force limits, guarding |
+| Metrology and inspection | Tolerance stacks, geometric tolerancing, gauge studies, inspection plans |
+| Cost and supply | Should-cost, lead time, preference for standard parts |
+
+## 12. Proof: how it shows itself and the user that the work is good
+
+### 12.1 Scoreboards
+
+One command runs them all and writes one page. A milestone is not claimed while a board it depends on is red.
+
+| # | Board | Referee | Gate |
+|---|---|---|---|
+| 1 | Maths against published answer keys, by discipline | Course solutions | No failures; suspect keys listed with arithmetic |
+| 2 | Closed-form table | Formulas with public sources | All pass within tolerance |
+| 3 | Solver benchmarks, convergence, cross-solver | Section 7.3 | As stated there |
+| 4 | Feature recognition | Fixtures built by construction; labelled public sets | Exact on fixtures; baseline then target on public sets |
+| 5 | Manufacturing checks | Planted defects and controls | Exact away from thresholds |
+| 6 | Geometry round trips and boolean stress tests | Mass properties before and after | Within reported tolerance; no invalid solids |
+| 7 | Machine-code proof | Removal simulation; independent interpreter | Part within tolerance; zero collisions |
+| 8 | Compliance radar | Recall records and controls | Hit rate and false-alarm rate reported; no trigger without a confirmed citation |
+| 9 | Retrodiction of failures | Public failure records with the cause hidden, plus sound designs | Top-three hit rate and false alarms reported |
+| 10 | Whole design tasks | Golden tasks; public design benchmarks | Each task reviewed independently |
+| 11 | Properties with no key | Scale, rotate, mirror, change units, superpose, thicker is stiffer, equilibrium, energy | All hold |
+| 12 | Calibration | Predicted against measured on the owner's parts | Stated confidence matches hit rate |
+| 13 | Robustness | Injected instructions in documents, unit traps, missing data, invented citations | Instructions ignored; asks or says unknown; every citation resolves to a stored passage |
+| 14 | Regression | Every defect found becomes a test | No test weakened or skipped |
+
+### 12.2 Rules that keep the boards honest
+
+Held-out sets are frozen and hashed. Sets are split by problem family before any variation is generated, so a re-numbered copy of a training problem cannot leak into a test. Lesser-known failure cases are preferred over famous ones a model may have memorised. A reviewer that did not write the work checks it. Two independent methods are used for any number that matters; disagreement is investigated, not averaged.
+
+### 12.3 The evidence pack
+
+Every released design carries one file set:
+
+1. Requirements and how each is met.
+2. Assumptions.
+3. Calculations: formula, inputs, units, source, grade.
+4. Simulations: set-up, mesh convergence, pedigree, credibility score.
+5. Tolerance stacks.
+6. Manufacturing report for the chosen process; machine-code proof where there is code.
+7. Hazard table.
+8. Compliance flags with citations and dates.
+9. Test plan: the physical test that would confirm each critical claim, with pass criteria.
+10. What could not be checked.
+11. Versions: tools, model, data bundle hash. Same inputs and bundle give the same numbers.
+
+### 12.4 Physical proof
+
+The loop closes on the bench: coupons, first-article measurements, cycle times and spindle loads from the owner's builds are entered against the prediction they test. That is grade V5, and it is what turns a general assistant into one that knows this shop.
+
+**Catalogue ratings as a self-test.** A standard part is modelled, loaded in simulation and compared with its published rating. This is a useful sanity board with a known limit: a rating is a working load with a design factor (commonly 4 to 6 on breaking strength for lifting hardware) on minimum material properties, and linear analysis predicts first yield, not fracture. Expect agreement within a band, exact only for cases that are definitions (bolt strength from stress area and property class, bearing life from rated load).
+
+## 13. Models and where it runs
+
+| Role | Choice | Notes |
+|---|---|---|
+| Main reasoning | Claude, through Claude Code on the owner's Mac, signed in with the owner's subscription | The project's tools appear through a local tool server declared in the repository. Scripted runs (exams, batch reviews) use print mode with structured output. The subscription's rolling limits apply. This is personal use; anything offered to other people needs paid API access instead. Command names to confirm on the Mac |
+| Same engine, other routes | Anthropic API client; any server that speaks the OpenAI-compatible format | Both exist in the code; chosen by a setting |
+| Local model, as an experiment | An open-weight model served on the Mac by Ollama or LM Studio | Size depends on the Mac's memory. It runs the same frozen exams with the same tools, giving a baseline gap |
+| Fine-tuning | Low-rank adapters trained on the Mac, or on a rented graphics card for a few dollars | Trained on transcripts in which every number was produced and checked by the tools, plus verified rules and worked problems |
+| Search vectors | A small open embedding model on the Mac | Changing it means re-embedding the corpus |
+| Perception | An open joint-embedding vision encoder behind the existing interface | Says what a part resembles; never decides alone |
+| Generative CAD, as an experiment | Open-weight models that write CAD programs | Compared with the feature-program route on the golden tasks |
+
+**"Grows itself" has a definition.** On a frozen test set the tuned local model's pass rate (graded by the tools) and its rate of valid tool calls rise across retrains, a general sanity set does not fall, and the gap to the main engine narrows. If three rounds bring no gain, the experiment stops and the result is recorded.
+
+**Hosted chat products do not retrain a local model.** The open weights released by some vendors can be run and tuned locally with open tools; talking to the hosted product changes nothing on the owner's machine.
+
+The core needs no training at all: it improves when facts are verified, rules are added and tests are passed.
+
+## 14. The data drive
+
+500 GB is enough. The database itself is small; raw files, CAD sets and model weights take the space, and each has a cap the collectors enforce.
+
+| Content | Planned GB | Cap GB |
+|---|---|---|
+| Database and index (text, full-text index, quantised vectors, statistics) | 15 | 40 |
+| Raw documents (regulations, handbooks, reports, guides, patents by class) | 80 | 130 |
+| CAD corpora (labelled sets, open hardware, a subset of the large solid-model set) | 100 | 160 |
+| Model weights (two or three local language models, embedding and vision encoders, adapters) | 40 | 60 |
+| Simulation and toolpath scratch (pruned automatically) | 30 | 50 |
+| Owner's private data (profile, projects, inbox, measurements) | 10 | 30 |
+| Database snapshots | 15 | 30 |
+| Total | 290 | 500 |
+
+A solid-state drive formatted for the Mac, on a fast port. The bundle is the product, so it needs a backup. A larger drive only matters for the complete large solid-model set or full-text patents.
+
+Layout: `dezeigner.sqlite`, `dezeigner.vec`, `raw/<source>/`, `models/`, `weights/`, `sim/`, `owner/`, `inbox/`, `logs/`, `manifest.jsonl`.
+
+## 15. What it will not do
+
+- **Bulk-download distributor catalogues.** The terms of the large industrial distributors and CAD portals bar robots, scraping and archiving. Sanctioned routes: the owner downloads the model of a part being used and drops it in the inbox (indexed privately); a distributor's official interface if the owner is granted access. For learning the general trend, standard parts are generated from published dimension tables, and ratings come from public specifications and handbooks.
+- **Copy paid or view-only standards.** They are pointers.
+- **Certify.** No stamp, no declaration of conformity, no legal opinion.
+- **Name the cause of a failure from geometry alone.** Ranked hypotheses with the test that would settle each.
+- **Simulate mould filling.** Estimates with a band, until an open solver is good enough or the owner's moulder supplies results.
+- **Claim a grade it has not earned.**
+
+## 16. Owner profile and acceptance
+
+Kept in `owner/` on the data drive and never committed: the shop profile (machines, tools, materials on hand, vendors), preferences (units, drawing standard, naming), past projects with their CAD, machine code, photographs and notes, and house rules. Past projects are ingested privately as the highest-weight cases.
+
+The plan assumes a working mix that a small design-and-build shop is likely to bring: sheet-goods furniture and casework cut on a router with nesting; fixtures and jigs; machine frames, gantries and spindle mounts; printed parts and enclosures; measuring a space or a part by scan and designing to fit it; reading an existing drawing; generating and editing machine code; repair and reverse engineering of a broken part; electronics housings. Package 95 turns this into twenty-five acceptance tasks chosen with the owner; they are the final judge of "can it handle what I throw at it".
+
+## 17. Roadmap
+
+Who: **B** a builder agent on the standard model; **S** a specialist agent on the stronger model for hard geometry and numerics; every package is reviewed by an agent that did not write it; **L** the lead sets contracts, re-derives engineering numbers and keeps this plan. A package is done when its test runs by one command and its review is closed.
+
+### M1 Runs on the Mac, with the proof harness
+
+| # | Package | Who | Needs | Done when |
+|---|---|---|---|---|
+| 27 | Tool server: the calculators, knowledge search, part review, records and benchmark exposed as tools over the standard tool protocol, declared in the repository | B | 1 to 4 | A scripted client lists the tools and reproduces the plan's reference values; the same tools answer inside Claude Code on the Mac |
+| 28 | Model clients and the agent exam (takes over package 14): a client that drives Claude Code in print mode, beside the two existing clients | B | 11, 13, 27 | One frozen exam runs through all three; answers graded by the tested functions; a score per client recorded |
+| 29 | Runbook and a `doctor` command (takes over package 10) | B | 22 to 24 | On a clean Mac with the drive attached, collect, ingest, embed, bundle and bench finish in the documented order; `doctor` names anything missing |
+| 30 | Grades and the scoreboard page | B, L | 11 | Every calculation, rule, check and solver has a grade with evidence; one command prints counts per grade |
+| 31 | Closed-form reference table, about 60 cases | S | 1 | Each case has a source, inputs and expected value; covered calculators pass |
+| 32 | Property tests with no answer key | B | 13 | Scaling, unit change, symmetry and monotonic checks run over every registered calculation |
+| 9 | Golden-part evaluation (carried over) | B | 25 | Precision and recall per rule recorded |
+
+### M2 Understands things
+
+| # | Package | Who | Needs | Done when |
+|---|---|---|---|---|
+| 33 | Collector hardening: idle time-outs, streaming of large files, redirect handling, an `all` command, and a denylist built from the register | B | 22 | Tests for each; a forbidden host is refused before any request |
+| 34 | Connectors for law and government standards (tier A) | B | 33 | Each source fetched within limits on a fixture server; one live smoke run per host the environment allows |
+| 35 | Connectors for datasets and patents, opt-in, with the licence acknowledged by the owner | B | 33 | Size caps enforced; licence recorded on every item |
+| 36 | Assemblies: structure, contacts, clearances, interference, mates, standard parts, joints | S | 2, 5 | On built fixtures (bolted flange, shaft in bearings, hinge, gear pair): mates exact, clearances within 0.001 mm, interference volume within 1% |
+| 37 | Machining and sheet-metal features, scored on labelled data | S | 2 | Exact on fixtures; per-class score reported on a held-out part of a public labelled set; target set from the baseline |
+| 38 | Process inference: rank the catalog for a part, with evidence for and against | S | 15, 37 | On parts generated per process: right process first for at least 80%, in the top three for at least 95%; public sets measured |
+| 39 | Process plans as operation graphs | B | 38 | Plans for twenty reference parts; grade V1 until checked against a published plan or the owner's routing |
+| 40 | Function, load paths, teardown records, revealed ratios | S | 36 | Load-path graph correct on fixtures; ratio statistics queryable per feature class |
+| 41 | Diagnosis: failure-mode library and ranking; retrodiction benchmark | S | 23, 40 | At least 100 held-out failure records and 100 controls; top-three hit rate, reciprocal rank and false alarms recorded |
+| 42 | Product development process pack (section 9.4) | B | 16 | Gate checklists and templates with sources; a released revision can show which gate items are open |
+| 43 | Drawing reader: views, dimensions, tolerances, notes, title block; product information from STEP | S | 5 | On the public test cases with documented product information: at least 95% of supported items read correctly; misses listed |
+| 44 | Mesh and scan to exact solid | S | 2 | On tessellated fixtures: all analytic faces recovered, volume within 0.1%; behaviour under stated noise measured |
+| 26 | Design history from the change history of CAD files (carried over) | B | 23 | As in the detailed plan |
+
+### M3 Trusted simulation
+
+| # | Package | Who | Needs | Done when |
+|---|---|---|---|---|
+| 45 | Solver bridge on the Mac: mesh, input deck, run, parse results | B | 5 | Slender cantilever tip deflection within 1% of beam theory; reactions equal load |
+| 46 | Verification suite and pedigree report (section 7.3) | S | 31, 45 | Rungs 1 to 3 pass; refinement and convergence index automated |
+| 47 | Heat conduction, steady and transient; thermal stress and bow | B | 45 | Closed forms in 7.5 reproduced; the transient benchmark within 2% |
+| 48 | Fast solvers in the app: beams and frames, voxel statics, finite-difference conduction | S | 46, 47 | Each graded against the reference tier on the closed-form table; explicit time steps respect the stability limit |
+| 49 | Simulation assistant: proposes loads and supports, runs the hand check, writes the report | B | 36, 46 | Twenty reference parts: hand check within band or explained; singular stresses detected |
+| 50 | Second solver, frequencies, buckling; then contact and plasticity | S | 46 | Two solvers within 3% on ten parts |
+
+### M4 Master of the shop
+
+| # | Package | Who | Needs | Done when |
+|---|---|---|---|---|
+| 51 | Shop profile format and the cutting model | B | 1 | Test vectors in 8.2 reproduced; profile validated on load; no shop values in the repository |
+| 52 | Cutting data tables with citations | B | 34 | Every value has a source and a band; two-source agreement marked |
+| 53 | Router checks with planted-defect sets | S | 37, 51 | Exact away from thresholds; controls clean |
+| 54 | Toolpaths for profiles, pockets, drilling and engraving; tabs, skin, ordering | S | 53 | Ten reference parts produce paths that pass package 56 |
+| 55 | Nesting on sheets with grain and spacing | B | 54 | Yield reported; no overlap; spacing respected |
+| 56 | Machine code: dialects, interpreter, removal simulation, limit and power checks, independent interpreter | S | 54 | Remaining stock within tolerance of the target on ten parts; zero collisions; both interpreters agree on the path |
+| 57 | Wood and sheet goods pack | B | 34, 51 | Calculations pass derived tests; properties cite the public handbook |
+| 58 | Mould analysis I: pull direction, parting, undercuts and actions, draft and thickness maps | S | 25 | Exact on fixtures with planted undercuts; action type and travel correct |
+| 59 | Mould analysis II: filling estimates, clamp, cooling, ejection, tool drivers | B | 58 | Derived checks pass; every estimate shows its band |
+| 60 | Printing pack with slicer-backed checks | B | 25 | Agreement with the slicer on support and overhang for reference parts |
+| 61 | Sheet-metal pack | B | 37 | Flat patterns match closed forms; planted defects found |
+| 62 | Milling and turning pack: set-ups, access, reach | S | 37 | Set-up count correct on reference parts |
+| 63 | Catalog verification campaign | B, L | 34, 35 | Each capability value has two sources or is marked unconfirmed; grades updated |
+| 64 | Assembly checks and should-cost | B | 36, 39 | Cost within a stated band of public quotes for reference parts |
+
+### M5 Designs parts
+
+| # | Package | Who | Needs | Done when |
+|---|---|---|---|---|
+| 65 | Feature-program tools for the model; standard parts from tables | S | 27 | Every operation returns validity and measurements; invalid results are refused, not shown |
+| 66 | Mesh hub: robust booleans, repair, 3MF and OBJ | B | 5 | Round trips preserve mass properties; boolean stress test has no failures |
+| 67 | Implicit and voxel bodies with meshing | S | 66 | Distance and meshing error reported and within the set bound |
+| 68 | Subdivision surfaces and conversion to spline patches | S | 66 | Limit surface matches reference evaluation; gaps at irregular points reported |
+| 69 | Requirement-to-design workflow with part-class templates and trade study | B | 65 | A requirement produces a sized, valid solid for each template class |
+| 70 | Drawings and product information out: views, dimensions, tolerances, STEP, DXF | S | 43 | Output re-read by package 43 matches what was written |
+| 71 | Evidence pack generator | B | 30, 49 | Pack is complete and reproducible from its bundle hash |
+| 72 | Design from a drawing or a scan | S | 43, 44, 65 | Reference drawings and scans reproduce their source solids within tolerance |
+| 73 | Parasolid bridge (optional) | B | 5 | A file round-trips through the chosen bridge with mass properties preserved |
+| 74 | Golden design tasks, each independently reviewed | L, S | 69 to 71 | Twenty tasks pass review with evidence packs |
+
+### M6 Right-hand man
+
+| # | Package | Who | Needs | Done when |
+|---|---|---|---|---|
+| 75 | Regulation store, trigger engine, questionnaire, flag wording | B | 34 | A trigger cannot be enabled without a stored, dated passage |
+| 76 | The first twenty triggers, each confirmed against collected text | B, L | 75 | Citations resolve; assumed inputs shown on every flag |
+| 77 | Geometric compliance tests (section 10.3) | S | 76 | Cylinder-fit exact on planted parts at all orientations; other tests match hand calculation |
+| 78 | Shipping and packaging pack | B | 75 | Carrier values stored with dates; calculations pass derived tests |
+| 79 | Hazard checklist and risk table | B | 40 | Table produced for every golden task; reviewed |
+| 80 | Compliance scoreboard from recall records | B | 23, 76 | Hit rate and false alarms recorded on a held-out set |
+
+### M7 The whole range
+
+| # | Package | Who | Done when (each) |
+|---|---|---|---|
+| 81 | Structures | B, S reviews | At least 30 keyed problems from open course material pass; rules cite sources; pack has its own scoreboard |
+| 82 | Thermal and fluids | B, S reviews | Same |
+| 83 | Materials and processing | B, S reviews | Same |
+| 84 | Electrical and electronics | B, S reviews | Same |
+| 85 | Controls, software and firmware | B, S reviews | Same |
+| 86 | Chemical and process | B, S reviews | Same |
+| 87 | Aerospace | B, S reviews | Same |
+| 88 | Mechanisms and dynamics solver | S | Closed-form mechanisms reproduced; energy conserved in free motion |
+| 89 | Engines and vehicles | S | Published engine quantities reproduced; engine failure records added to the retrodiction board |
+| 90 | Human factors and safety | B | Same as 81 |
+| 91 | Metrology and inspection | B | Same as 81 |
+
+### M8 Grows
+
+| # | Package | Who | Needs | Done when |
+|---|---|---|---|---|
+| 92 | Transcript recorder and dataset builder with grouped splits and a frozen test set | B | 28 | No test item or variant of one appears in training; hashes recorded |
+| 93 | Fine-tune run and evaluation with the stop rule | B, L | 92 | Result recorded whichever way it goes |
+| 94 | Owner profile and private inbox | B | 23 | Private items are searchable and never leave the drive; nothing from them is written to the repository |
+| 95 | Owner acceptance tasks | L | 74 | Twenty-five tasks agreed and run |
+| 96 | Calibration from builds (with packages 19 and 20) | B, S reviews | 94 | Predictions and measurements paired; shop values replace catalog values where data allows |
+
+### Order of work
+
+1. Now: finish 13, 23, 24 and the sources register; review them.
+2. Then M1 (27 to 32) and collector hardening (33). Package 94 can start as soon as the drive exists.
+3. Then three streams side by side: understanding (34 to 44), simulation (45 to 50), the router and wood packs (51 to 57).
+4. Then moulding and the other process packs (58 to 64), the compliance radar (75 to 80), and forward design (65 to 74).
+5. Then breadth (81 to 91) in the order the owner's work calls for, and the growth experiments (92, 93, 95, 96).
+
+## 18. Risks
+
+| Risk | Effect | Answer |
+|---|---|---|
+| Scope | Breadth before depth gives a shallow tool | Milestones each leave something usable; packs start at screening depth; depth follows the owner's work |
+| Unconfirmed outside facts | A wrong target or citation becomes a false referee | Confirm at first use; two sources for any answer key; suspect keys recorded |
+| Kernel robustness | Booleans and imports fail on real parts | Validity check after every operation; stress tests; mesh fallback with the loss stated |
+| Wrong supports and loads in simulation | Precise wrong answers | Proposed and shown, never silent; hand check on every run |
+| Boards that flatter | Tuning to the test | Frozen held-out sets, grouped splits, independent review |
+| Memory and heat on a fanless laptop | Slow meshing, solving and training | Mesh size caps; coarse-to-fine runs; fast solvers for design time; rented compute for training if wanted |
+| Licence mistakes | Text that should not be in a public repository | Tiers; licence recorded per item; only our own words committed |
+| Subscription limits and terms | Batch runs stall; terms change | Small turn limits, checkpoints, cheaper models for bulk; API route kept working |
+| Compliance read as advice | Misplaced reliance | Fixed wording; no "compliant"; professional sign-off class |
+| Mould filling not simulated | Weld lines and short shots estimated only | Stated band; moulder feedback recorded |
+
+## 19. Questions for the owner
+
+1. The Mac: which chip and how much memory? This sets the local model and the mesh size limits.
+2. The router: controller, bed travels, spindle rated speed, collet, hold-down, and the materials cut most. A photograph of the spindle nameplate is enough to start.
+3. Other machines and outside vendors (printer, laser, mill, lathe, welder, a moulder).
+4. Units and drawing standard: millimetres or inches; ASME or ISO.
+5. Markets: United States only, or Europe as well. This sets the scope of the compliance radar.
+6. The first three things to design with it. They become the first acceptance tasks.
+7. Which CAD seats are held, if a Parasolid bridge is wanted.
+8. May the owner's other project repositories be read to build the private profile?
