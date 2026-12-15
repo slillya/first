@@ -419,3 +419,56 @@ describe("snap arm on a thin base", () => {
     }
   });
 });
+
+// Only a closed, consistently wound shell can enclose a void; an open shell's signed volume means nothing.
+describe("voids come only from closed shells", () => {
+  type V = [number, number, number];
+  /** Faces of the box [lo, hi] as triangles, outward wound (or inward), leaving out the faces named in `open`. */
+  function boxTris(lo: V, hi: V, inward = false, open: string[] = []): V[][] {
+    const c = (i: number): V => [i & 1 ? hi[0] : lo[0], i & 2 ? hi[1] : lo[1], i & 4 ? hi[2] : lo[2]];
+    // Quads outward wound (counter-clockwise seen from outside).
+    const quads: [string, number[]][] = [
+      ["-z", [0, 2, 3, 1]], ["+z", [4, 5, 7, 6]], ["-y", [0, 1, 5, 4]], ["+y", [2, 6, 7, 3]], ["-x", [0, 4, 6, 2]], ["+x", [1, 3, 7, 5]],
+    ];
+    const out: V[][] = [];
+    for (const [name, q] of quads) {
+      if (open.includes(name)) continue;
+      const [a, b, d, e] = q.map(c);
+      for (const t of [[a, b, d], [a, d, e]] as V[][]) out.push(inward ? [t[0], t[2], t[1]] : t);
+    }
+    return out;
+  }
+  function soup(tris: V[][]): PartFeatures {
+    const pos = new Float32Array(tris.flat(2));
+    const idx = new Uint32Array(pos.length / 3).map((_, i) => i);
+    return recognize(segmentMesh(pos, idx));
+  }
+  const body = () => boxTris([-15, -15, 0], [15, 15, 20]);
+  const cavity = () => boxTris([-5, -5, 6], [5, 5, 14], true);
+  // A cup open at the top, wound inward, beside the body: a stray open shell with negative volume.
+  const cap = () => boxTris([30, -5, 0], [40, 5, 10], true, ["+z"]);
+
+  it("an open cap wound inward next to a closed body is not a void", () => {
+    const r = soup([...body(), ...cap()]);
+    expect(of(r, "void")).toHaveLength(0);
+  });
+
+  it("a closed inner shell is still a void", () => {
+    const v = of(soup([...body(), ...cavity()]), "void");
+    expect(v).toHaveLength(1);
+    rel(v[0].volume, 800, 0.001);
+    expect(v[0].center).toEqual([0, 0, 10]);
+  });
+
+  it("with both, only the closed inner shell is a void", () => {
+    const v = of(soup([...body(), ...cavity(), ...cap()]), "void");
+    expect(v).toHaveLength(1);
+    rel(v[0].volume, 800, 0.001);
+    expect(v[0].bbox).toEqual({ min: [-5, -5, 6], max: [5, 5, 14] });
+  });
+
+  it("lone facets are not voids", () => {
+    const tris = boxTris([0, 0, 0], [10, 10, 10], true);
+    expect(of(soup(tris.map((t, i) => (i % 2 ? t : t.map((p) => [p[0] + 50 * i, p[1], p[2]] as V)))), "void")).toHaveLength(0);
+  });
+});

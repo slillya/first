@@ -25,6 +25,11 @@ export interface Topology {
   /** Signed volume of each shell: positive for an outer skin, negative for an inner (void) skin */
   shellVolume: number[];
   shellCentroid: Vec3[];
+  /**
+   * The shell is closed and consistently wound: every edge of it is used by exactly two of its triangles, in
+   * opposite directions. Only then does the sign of its volume say outer skin or void.
+   */
+  shellClosed: boolean[];
   triShell: Int32Array;
 }
 
@@ -106,5 +111,20 @@ export function topology(m: MeshModel, budget?: Budget): Topology {
     shellVolume.push(v);
     shellCentroid.push(v !== 0 ? [c[0] / v, c[1] / v, c[2] / v] : [0, 0, 0]);
   });
-  return { faceEdges, faceNeighbours, shells, shellVolume, shellCentroid, triShell };
+  const shellClosed = shells.map(() => true);
+  for (const [key, tris] of edgeTris) {
+    let ok = tris.length === 2;
+    if (ok) {
+      // Opposite directions: a -> b in one triangle, b -> a in the other.
+      const b = key % nV, a = (key - b) / nV;
+      const forward = (t: number) => {
+        for (let e = 0; e < 3; e++) if (m.T[3 * t + e] === a && m.T[3 * t + ((e + 1) % 3)] === b) return true;
+        return false;
+      };
+      ok = forward(tris[0]) !== forward(tris[1]);
+    }
+    if (!ok) for (const t of tris) shellClosed[triShell[t]] = false;
+  }
+  budget?.tick(edgeTris.size);
+  return { faceEdges, faceNeighbours, shells, shellVolume, shellCentroid, shellClosed, triShell };
 }

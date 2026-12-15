@@ -296,7 +296,8 @@ export function voids(inp: FeatureInput): VoidFeature[] {
   topo.shells.forEach((tris, si) => {
     const v = topo.shellVolume[si];
     inp.budget?.tick();
-    if (!(v < -(inp.tol ** 3))) return;
+    // Only a closed shell encloses anything: an open one (a stray cap, lone facets) has no inside.
+    if (!(v < -(inp.tol ** 3)) || !topo.shellClosed[si]) return;
     inp.budget?.tick(tris.length);
     const min: Vec3 = [Infinity, Infinity, Infinity], max: Vec3 = [-Infinity, -Infinity, -Infinity];
     const faces = new Set<number>();

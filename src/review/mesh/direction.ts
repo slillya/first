@@ -49,11 +49,11 @@ function faceCentroid(m: MeshModel, tris: number[]): { center: Vec3; area: numbe
   return { center: a > 0 ? scale(c, 1 / a) : c, area: a };
 }
 
-/** Face indices on enclosed void shells: they can be neither moulded nor released. */
+/** Face indices on enclosed void shells (closed, inward): they can be neither moulded nor released. */
 function voidFaces(inp: DirectionInput): Set<number> {
   const out = new Set<number>();
   inp.topo.shells.forEach((tris, si) => {
-    if (inp.topo.shellVolume[si] < 0) for (const t of tris) out.add(inp.m.triFace[t]);
+    if (inp.topo.shellVolume[si] < 0 && inp.topo.shellClosed[si]) for (const t of tris) out.add(inp.m.triFace[t]);
   });
   return out;
 }

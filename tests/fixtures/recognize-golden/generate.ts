@@ -2,7 +2,8 @@
 // The files in this folder were written by the recognizer before the package-101 speed work, and the golden
 // test holds the present code to them. Rerun only on purpose, and say why in the commit. Rewritten since, on
 // purpose: the six gen-a-mechanical entries, whose snap arm on the 3 mm plate is now found as a cantilever
-// (it was a rib and a thin wall).
+// (it was a rib and a thin wall); gen-c-triangles-*, whose lone facets are no longer voids; and rotated-arm.brep,
+// where a two-triangle open shell (volume -0.000) was taken for a void and its faces left out of the undercuts.
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
