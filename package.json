@@ -15,6 +15,7 @@
     "kb:search": "tsx pipeline/kb.ts search",
     "kb:stats": "tsx pipeline/kb.ts stats",
     "kb:review": "tsx pipeline/kb.ts review",
+    "kb:ingest": "tsx pipeline/ingest-docs.ts",
     "bench": "tsx benchmark/run.ts",
     "bench:agent": "tsx benchmark/agent.ts",
     "eval:experts": "tsx pipeline/eval-experts.ts",
