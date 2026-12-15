@@ -54,6 +54,11 @@ export async function runConnector(connector: Connector, run: RunOptions): Promi
   const summary: Summary = { fetched: 0, skipped: 0, planned: 0, failed: 0, refused: 0, limitHit: false };
   const limit = run.limit ?? Infinity;
   const dryRun = run.dryRun ?? false;
+  const mb = Number(run.options?.["max-mb"]);
+  // --max-mb beats the connector's own cap, which beats the fetcher default.
+  const sourceCap = mb > 0 ? mb * 1024 * 1024 : connector.maxBytes;
+  const prevNotice = run.fetcher.onNotice;
+  run.fetcher.onNotice = (m) => log.warn(m);
 
   const ctx: CollectContext = {
     source: connector.id,
@@ -66,7 +71,20 @@ export async function runConnector(connector: Connector, run: RunOptions): Promi
     remaining: () => Math.max(0, limit - summary.fetched),
     sleep: (ms) => run.fetcher.sleep(ms),
     record: async (entry: ManifestEntry) => {
-      if (!dryRun) await run.store.append(entry);
+      if (dryRun) return;
+      await run.store.append(entry);
+      summary.fetched++;
+    },
+    adoptFile: async (file, o) => {
+      if (dryRun) {
+        summary.planned++;
+        log.info(`plan     ${o.url}`);
+        return undefined;
+      }
+      const entry = await run.store.saveFile({ source: connector.id, file, url: o.url, contentType: o.contentType, license: o.license, licenseNote: o.licenseNote, title: o.title, meta: o.meta, kind: o.kind, robots: "unknown", status: 200 });
+      summary.fetched++;
+      log.info(`stored   ${o.url} -> ${entry.path}`);
+      return entry;
     },
     async fetch(url: string, opts: FetchRequestOptions): Promise<FetchOutcome> {
       const cached = opts.force ? undefined : await run.store.lookup(connector.id, url);
@@ -86,18 +104,22 @@ export async function runConnector(connector: Connector, run: RunOptions): Promi
       }
       const base = { source: connector.id, url, license: opts.license, licenseNote: opts.licenseNote, title: opts.title, meta: opts.meta, kind: opts.kind };
       try {
-        const r = await run.fetcher.get(url, { headers: opts.headers, accept: opts.accept, maxBytes: opts.maxBytes });
+        const r = await run.fetcher.get(url, { headers: opts.headers, accept: opts.accept, maxBytes: sourceCap ?? opts.maxBytes, spoolDir: run.store.tmpDir });
         if (!r.ok) {
+          if (r.file) await fs.rm(r.file.path, { force: true });
           summary.failed++;
           log.warn(`http ${r.status} ${url}`);
           const entry = await run.store.saveFailure({ ...base, robots: r.robots, status: r.status, contentType: r.contentType, meta: { ...opts.meta, error: `http ${r.status}`, attempts: r.attempts } });
           return { status: "failed", url, entry, message: `http ${r.status}` };
         }
         const meta = r.finalUrl !== url ? { ...opts.meta, finalUrl: r.finalUrl } : opts.meta;
-        const entry = await run.store.save({ ...base, meta, body: r.body, contentType: r.contentType, robots: r.robots, status: r.status });
+        const entry = r.file
+          ? await run.store.saveFile({ ...base, meta, file: r.file.path, sha256: r.file.sha256, bytes: r.file.bytes, contentType: r.contentType, robots: r.robots, status: r.status })
+          : await run.store.save({ ...base, meta, body: r.body, contentType: r.contentType, robots: r.robots, status: r.status });
         summary.fetched++;
-        log.info(`fetched  ${url} ${r.status} ${r.body.length} bytes -> ${entry.path}`);
-        return { status: "fetched", url, entry, body: r.body, contentType: r.contentType };
+        log.info(`fetched  ${url} ${r.status} ${entry.bytes} bytes -> ${entry.path}`);
+        // Large (spooled) bodies are not held in memory; connectors needing them read the stored file.
+        return { status: "fetched", url, entry, body: r.file ? undefined : r.body, contentType: r.contentType };
       } catch (e) {
         if (!(e instanceof FetchError)) throw e;
         const refused = e.code === "robots" || e.code === "denylist";
@@ -114,11 +136,15 @@ export async function runConnector(connector: Connector, run: RunOptions): Promi
     },
   };
 
-  const res = connector.collect(ctx);
-  if (res && typeof (res as AsyncIterable<FetchOutcome>)[Symbol.asyncIterator] === "function") {
-    for await (const _ of res as AsyncIterable<FetchOutcome>) void _;
-  } else {
-    await res;
+  try {
+    const res = connector.collect(ctx);
+    if (res && typeof (res as AsyncIterable<FetchOutcome>)[Symbol.asyncIterator] === "function") {
+      for await (const _ of res as AsyncIterable<FetchOutcome>) void _;
+    } else {
+      await res;
+    }
+  } finally {
+    run.fetcher.onNotice = prevNotice;
   }
   return summary;
 }

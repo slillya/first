@@ -97,8 +97,10 @@ export interface CollectContext {
   /** Fetches still allowed under --limit. */
   remaining(): number;
   sleep(ms: number): Promise<void>;
-  /** Record a non-HTTP item (e.g. a git clone) in the manifest. */
+  /** Record a non-HTTP item (e.g. a git clone) in the manifest. Counts as one fetch against the limit. */
   record(entry: ManifestEntry): Promise<void>;
+  /** Move a local file into the content-addressed store with a manifest line. No-op in a dry run. */
+  adoptFile(file: string, opts: Omit<FetchRequestOptions, "headers" | "accept" | "force"> & { url: string; contentType: string }): Promise<ManifestEntry | undefined>;
   dataRoot: string;
 }
 
@@ -110,6 +112,10 @@ export interface Connector {
   licensePosition: string;
   /** True only when the connector has been run against the live service. */
   liveTested: boolean;
+  /** Per-source download size cap in bytes; --max-mb overrides it. */
+  maxBytes?: number;
+  /** Opt-in sources are skipped by "collect all". */
+  optIn?: boolean;
   /** Seeds used when seeds/<id>.json is absent. */
   defaultSeeds?: Seed[];
   collect(ctx: CollectContext): Promise<void> | AsyncIterable<FetchOutcome>;

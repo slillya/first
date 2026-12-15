@@ -3,7 +3,7 @@
 //   <root>/models/<sha256>.<ext>
 //   <root>/manifest.jsonl
 import { createHash, randomBytes } from "node:crypto";
-import { promises as fs } from "node:fs";
+import { createReadStream, promises as fs } from "node:fs";
 import path from "node:path";
 import { SUCCESS, type ManifestEntry } from "./types";
 
@@ -169,6 +169,69 @@ export class Store {
     const p = this.chain.then(run, run);
     this.chain = p.catch(() => {});
     return p;
+  }
+
+  /** Directory for in-flight downloads; same file system as the store so the final move is a rename. */
+  get tmpDir(): string {
+    return path.join(this.root, "tmp");
+  }
+
+  async hashFile(file: string): Promise<{ sha256: string; bytes: number }> {
+    const h = createHash("sha256");
+    let bytes = 0;
+    for await (const chunk of createReadStream(file)) {
+      h.update(chunk as Buffer);
+      bytes += (chunk as Buffer).length;
+    }
+    return { sha256: h.digest("hex"), bytes };
+  }
+
+  /**
+   * Move an existing file into the content-addressed store and append its manifest line.
+   * The source file is consumed (renamed, or copied then removed across devices).
+   */
+  async saveFile(input: Omit<SaveInput, "body"> & { file: string; sha256?: string; bytes?: number }): Promise<ManifestEntry> {
+    const source = safeSource(input.source);
+    const { sha256: sha, bytes } = input.sha256 && input.bytes !== undefined ? { sha256: input.sha256, bytes: input.bytes } : await this.hashFile(input.file);
+    const ext = extFor(input.contentType, input.url);
+    const rel = input.kind === "model" ? path.posix.join("models", `${sha}.${ext}`) : path.posix.join("raw", source, `${sha}.${ext}`);
+    const abs = path.join(this.root, rel);
+    let exists = true;
+    try {
+      await fs.access(abs);
+    } catch {
+      exists = false;
+    }
+    if (exists) await fs.rm(input.file, { force: true });
+    else {
+      await fs.mkdir(path.dirname(abs), { recursive: true });
+      try {
+        await fs.rename(input.file, abs);
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code !== "EXDEV") throw e;
+        const tmp = `${abs}.${randomBytes(4).toString("hex")}.tmp`;
+        await fs.copyFile(input.file, tmp);
+        await fs.rename(tmp, abs);
+        await fs.rm(input.file, { force: true });
+      }
+    }
+    const entry: ManifestEntry = {
+      source,
+      url: input.url,
+      fetchedAt: new Date().toISOString(),
+      sha256: sha,
+      bytes,
+      contentType: input.contentType,
+      path: rel,
+      license: input.license,
+      licenseNote: input.licenseNote ?? "",
+      robots: input.robots,
+      status: input.status,
+      ...(input.title ? { title: input.title } : {}),
+      ...(input.meta ? { meta: input.meta } : {}),
+    };
+    await this.append(entry);
+    return entry;
   }
 
   /** Store the body (content-addressed) and append its manifest line. */

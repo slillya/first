@@ -2,13 +2,6 @@
   "_comment": "Editable seed list. verified=false means nobody has opened the URL and confirmed it matches the note. Extend freely.",
   "seeds": [
     {
-      "url": "https://quicksearch.dla.mil/",
-      "title": "DLA ASSIST QuickSearch (MIL handbooks)",
-      "license": "US-Government-Work",
-      "note": "Official source of MIL-HDBK documents; search results are dynamic, owner to add document URLs",
-      "verified": false
-    },
-    {
       "url": "https://www.faa.gov/regulations_policies/advisory_circulars",
       "title": "FAA advisory circulars index",
       "license": "US-Government-Work",
