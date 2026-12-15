@@ -1,0 +1,244 @@
+{
+  "id": "laser-cutting",
+  "name": "Laser cutting",
+  "family": "sheet-cutting",
+  "kind": "cutting",
+  "group": "thermal cutting",
+  "description": "A focused fibre or CO2 laser beam melts or vaporises sheet metal along a programmed path while an assist gas (nitrogen or oxygen) blows the molten metal out of the kerf.",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "alloy-steel",
+      "stainless",
+      "aluminium",
+      "copper-alloy",
+      "titanium",
+      "nickel-alloy"
+    ],
+    "ids": [
+      "steel-1018",
+      "ss-304",
+      "al-5052-h32",
+      "al-6061-t6",
+      "brass-c360"
+    ],
+    "note": "Metals by fibre laser; reflective copper and brass need higher power and care. Non-metals (acrylic, wood) are cut with CO2 lasers but are outside this entry; PVC must never be laser cut."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.05,
+        "typical": 0.1,
+        "max": 0.25,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "profile and hole size in thin to medium sheet; thickness dependent"
+      },
+      "pctOfSize": {
+        "typical": 0.05,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.05,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "thin sheet on a well-maintained fibre laser; looser on thick plate"
+      },
+      "note": "Roughly ISO 9013 class 2 to 4 in common thicknesses; accuracy falls with thickness and with part size. Heat distortion limits accuracy on small, dense layouts and large thin parts."
+    },
+    "roughnessRa": {
+      "min": 1.6,
+      "typical": 3.2,
+      "max": 6.3,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "cut edge in thin and medium sheet; thick plate or oxygen cuts are rougher"
+    },
+    "aspect": {
+      "minHoleToThickness": {
+        "min": 0.5,
+        "typical": 1.0,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "smallest hole diameter relative to sheet thickness; fibre lasers can do 0.5 in thin sheet, thick plate needs 1 or more"
+      }
+    },
+    "limits": {
+      "kerf": {
+        "min": 0.1,
+        "typical": 0.2,
+        "max": 0.6,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "cut width; grows with thickness and nozzle size"
+      },
+      "heatAffectedZone": {
+        "min": 0.05,
+        "typical": 0.2,
+        "max": 0.5,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "width of the heat-affected edge; larger for oxygen cutting of thick carbon steel"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 3,
+        "typical": 1500,
+        "max": 6000,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "part length; common sheets are 3000 x 1500 mm, large-format tables take 6 m"
+      },
+      "thickness": {
+        "min": 0.2,
+        "typical": 3,
+        "max": 30,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "steel; fibre lasers of 6 to 12 kW cut about 25 mm; reflective metals are thinner"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 200,
+      "max": 20000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "no tooling; cost per part is dominated by cut length, so it beats punching for small runs and complex profiles"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "cut length and number of pierces",
+      "sheet thickness (speed falls sharply)",
+      "material utilisation and nesting",
+      "assist gas (nitrogen is dearer than oxygen)",
+      "secondary deburring and forming"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "laser.hole-size",
+      "statement": "Keep holes and slots at least as wide as the sheet thickness (0.5x in thin sheet); smaller holes taper, burn or distort.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "laser.web",
+      "statement": "Keep webs and distances between cut-outs at least 1 to 2 times the sheet thickness; narrow webs overheat, warp and burn away.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "laser.tabs",
+      "statement": "Avoid very thin tabs and narrow long fingers in thick plate; heat distorts them and they need microjoints during cutting.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "laser.edge-quality",
+      "statement": "Specify edge quality needs: oxygen-cut steel edges carry an oxide layer that hinders paint, powder coat and welding, nitrogen-cut edges are clean but cost more.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "laser.nest",
+      "statement": "Allow nesting; avoid tight inside corners and long thin tails that waste sheet.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "dross and burrs on the underside",
+      "cause": "low gas pressure, wrong focus or speed, or worn nozzle",
+      "mitigation": "specify deburr, choose nitrogen for clean edges, avoid holes smaller than thickness"
+    },
+    {
+      "name": "oxide edge layer",
+      "cause": "oxygen assist gas on steel",
+      "mitigation": "specify nitrogen cutting or grind off the oxide before painting and welding"
+    },
+    {
+      "name": "heat distortion of thin or perforated sheets",
+      "cause": "thermal expansion in a dense, closely-spaced pattern",
+      "mitigation": "increase web width, use cut sequencing, flatten after cutting"
+    },
+    {
+      "name": "taper and burn in thick plate corners",
+      "cause": "heat input and beam divergence",
+      "mitigation": "round inside corners, reduce speed at corners, allow looser tolerance on thick plate"
+    }
+  ],
+  "secondaryOperations": [
+    "press-brake-bending",
+    "gmaw-welding",
+    "powder-coat",
+    "anodise-type-ii",
+    "passivation"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "iso-9013",
+      "title": "ISO 9013 Thermal cutting: classification of thermal cuts, geometrical product specification and quality tolerances",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "lia-handbook",
+      "title": "Handbook of Laser Materials Processing",
+      "publisher": "Laser Institute of America",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "hubs-kb",
+      "title": "Hubs / Protolabs Network knowledge base, design guidelines",
+      "publisher": "Protolabs",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-2768",
+      "title": "ISO 2768-1 General tolerances for linear and angular dimensions",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "Capability is the typical range for a fibre laser flatbed on common thicknesses; the thickness limit depends on laser power and material."
+}

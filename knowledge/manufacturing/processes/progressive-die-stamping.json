@@ -1,0 +1,259 @@
+{
+  "id": "progressive-die-stamping",
+  "name": "Progressive die stamping",
+  "family": "sheet-cutting",
+  "kind": "shaping",
+  "group": "stamping",
+  "description": "A strip of sheet or coil passes through a multi-station die in a high-speed press; each stroke pierces, blanks, bends or forms at successive stations and a finished part drops off the end.",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "stainless",
+      "aluminium",
+      "copper-alloy",
+      "nickel-alloy"
+    ],
+    "ids": [
+      "steel-1018",
+      "ss-304",
+      "al-5052-h32",
+      "brass-c360"
+    ],
+    "note": "Ductile strip material in coil; brittle material and heavy plate are not suited."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.02,
+        "typical": 0.05,
+        "max": 0.1,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "blanked and pierced features; bends and forms are looser"
+      },
+      "pctOfSize": {
+        "typical": 0.05,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.02,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "critical pierced features with a precision die; bends and formed dimensions are looser"
+      },
+      "note": "Pierced hole size and position are good because they come from one die; bend angles and formed heights are looser due to springback; die wear drifts dimensions over a run. Not mapped to an ISO 286 key."
+    },
+    "aspect": {
+      "minHoleToThickness": {
+        "min": 1.0,
+        "typical": 1.0,
+        "max": 2.0,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "hole diameter relative to strip thickness; smaller holes break punches"
+      },
+      "holeToEdgeDistanceToThickness": {
+        "typical": 2,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "minimum from hole edge to blank edge"
+      },
+      "bendRadiusToThickness": {
+        "typical": 1,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "minimum inside bend radius for ductile material; harder tempers need more"
+      },
+      "holeToBendDistanceToThickness": {
+        "min": 2,
+        "typical": 2.5,
+        "max": 3,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "hole edge to bend, plus the inside bend radius"
+      }
+    },
+    "limits": {
+      "burrHeight": {
+        "min": 0.05,
+        "typical": 0.1,
+        "max": 0.15,
+        "unit": "fraction",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "fraction of strip thickness at normal die clearance; increases as the die wears"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 2,
+        "typical": 100,
+        "max": 500,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "part length; strip width up to about 600 mm; larger parts use transfer dies"
+      },
+      "thickness": {
+        "min": 0.1,
+        "typical": 1.0,
+        "max": 6.0,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "strip thickness; thicker needs a big press and the progression becomes difficult"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "high",
+    "volume": {
+      "min": 10000,
+      "typical": 250000,
+      "max": 10000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "hard tooling; the die only pays off at volume"
+    },
+    "leadTime": "6+ weeks",
+    "costDrivers": [
+      "die complexity and number of stations",
+      "die steel or carbide and build time",
+      "material utilisation (strip layout)",
+      "press speed and tonnage",
+      "die maintenance and sharpening"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "pds.hole",
+      "statement": "Keep pierced holes at least as wide as the strip thickness (about 1.2 to 2x for hard materials); smaller punches break.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "pds.edge",
+      "statement": "Keep holes at least 2 times the thickness from the edge and from each other; closer causes bulging and tearing.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "pds.bend",
+      "statement": "Allow a bend radius of at least the thickness for ductile metal (more for hard tempers) and bend across the grain where possible.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "pds.hole-to-bend",
+      "statement": "Keep holes at least 2.5 times the thickness plus the bend radius away from bends or they distort.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "pds.carrier",
+      "statement": "Design for the strip layout: leave room for the carrier strip and pilots and reduce material waste by nesting the blank shape.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "pds.tolerance",
+      "statement": "Do not put tight tolerances on bends and forms; hold the tight ones on pierced features from one station.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "burrs",
+      "cause": "die clearance and wear",
+      "mitigation": "specify burr height and direction, maintain tooling, deburr or vibratory finish"
+    },
+    {
+      "name": "springback on bends and forms",
+      "cause": "elastic recovery after forming",
+      "mitigation": "over-bend in the die; allow looser angle tolerance"
+    },
+    {
+      "name": "strip feeding errors and misfeed",
+      "cause": "camber, burrs or part geometry affect progression",
+      "mitigation": "specify strip flatness, design a good carrier and pilots"
+    },
+    {
+      "name": "dimension drift over a run",
+      "cause": "die wear and material variation",
+      "mitigation": "statistical process control, scheduled regrind, specify cpk for critical features"
+    },
+    {
+      "name": "cracking at tight bends",
+      "cause": "work hardening and wrong grain direction",
+      "mitigation": "bend across the grain, use a softer temper or a larger radius"
+    }
+  ],
+  "secondaryOperations": [
+    "zinc-plating",
+    "electroless-nickel",
+    "passivation",
+    "vibratory-finishing"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "asm-hb-14b",
+      "title": "ASM Handbook Vol. 14B Metalworking: Sheet Forming",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "bralla-dfm",
+      "title": "Design for Manufacturability Handbook (J. G. Bralla, ed.)",
+      "publisher": "McGraw-Hill",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "hubs-kb",
+      "title": "Hubs / Protolabs Network knowledge base, design guidelines",
+      "publisher": "Protolabs",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "machinerys-handbook",
+      "title": "Machinery's Handbook",
+      "publisher": "Industrial Press",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "Volume range is the typical economic window; die cost and press time must be quoted for the actual part."
+}

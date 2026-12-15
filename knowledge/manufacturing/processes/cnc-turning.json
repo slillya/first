@@ -1,0 +1,298 @@
+{
+  "id": "cnc-turning",
+  "name": "CNC turning",
+  "family": "machining",
+  "kind": "shaping",
+  "group": "turning",
+  "description": "A workpiece rotates in a chuck or collet while a single-point tool removes material to make round parts, bores, grooves and threads; live tooling and sub-spindles add milled features in one clamping.",
+  "iso286Key": "turning",
+  "materials": {
+    "classes": [
+      "aluminium",
+      "carbon-steel",
+      "alloy-steel",
+      "stainless",
+      "tool-steel",
+      "titanium",
+      "copper-alloy",
+      "nickel-alloy",
+      "magnesium",
+      "thermoplastic"
+    ],
+    "ids": [
+      "al-6061-t6",
+      "al-7075-t6",
+      "steel-1018",
+      "4140",
+      "ss-304",
+      "ss-316l",
+      "brass-c360",
+      "ti-6al-4v",
+      "pom",
+      "peek"
+    ]
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.025,
+        "typical": 0.05,
+        "max": 0.1,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "diameters and lengths on a stable part; ISO 2768-m would allow more"
+      },
+      "pctOfSize": {
+        "typical": 0,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.01,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "at extra cost: finishing pass, in-process gauging, thermally stable part and shop"
+      },
+      "note": "Default +/-0.05 mm on turned diameters. The process holds IT7 to IT11 depending on size, stiffness and finishing pass; the default band is looser than the best capability. Concentricity between features turned in one chucking is much better than between two setups."
+    },
+    "itGrade": {
+      "min": 7,
+      "max": 11,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/iso286.json",
+      "note": "best..routine"
+    },
+    "roughnessRa": {
+      "min": 0.4,
+      "typical": 1.6,
+      "max": 6.3,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "1.6 with a normal finishing pass; roughing 3.2 to 6.3; a fine finish with a wiper insert and low feed reaches 0.4"
+    },
+    "minWall": {
+      "min": 0.5,
+      "typical": 1.0,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "thin-walled tubes and sleeves deflect and go oval under chuck pressure; 0.5 only with soft jaws or internal support"
+    },
+    "recommendedWall": {
+      "typical": 2.0,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "aspect": {
+      "shaftLengthToDiameter": {
+        "typical": 4,
+        "max": 10,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "slender shafts bend away from the tool; about 4 unsupported, up to about 10 with tailstock or steady rest; longer needs a Swiss-type lathe or grinding afterwards"
+      },
+      "boreDepthToDiameter": {
+        "typical": 4,
+        "max": 8,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "internal turning with a boring bar; deeper needs damped bars"
+      }
+    },
+    "limits": {
+      "maxSwingDiameter": {
+        "typical": 300,
+        "max": 1000,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "common chuck lathes swing 300 to 500 mm; larger lathes exist"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 2,
+        "typical": 300,
+        "max": 3000,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "part length; bar-fed lathes to about 100 mm diameter bar, long-bed lathes to metres"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "low",
+    "volume": {
+      "min": 1,
+      "typical": 500,
+      "max": 100000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "bar-fed and Swiss-type lathes make very large runs; one-offs are also routine"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "cycle time per part (bar-fed lathes are cheap per part)",
+      "number of setups and re-chuckings",
+      "tight tolerance or fine surface finish",
+      "material machinability",
+      "long slender or thin-walled parts needing support"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "turn.axisymmetric",
+      "statement": "Design the part around one axis; features off-axis (flats, cross holes, keyways) need live tooling or a second milling operation and add cost.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "turn.slender",
+      "statement": "Keep length-to-diameter under about 4 for unsupported shafts; beyond that specify a steady rest or allow grinding after turning, or accept looser straightness.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "turn.internal-corner",
+      "statement": "Give inside corners and groove bottoms a radius at least equal to the insert nose radius (typically 0.2 to 0.8 mm) rather than a sharp corner.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "turn.undercut",
+      "statement": "Add a thread or grinding relief groove where a thread or ground diameter ends at a shoulder; the tool needs somewhere to run out.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "turn.thin-wall",
+      "statement": "Avoid walls under about 1 mm in metal; chuck pressure and cutting force make thin sleeves go out of round.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "turn.datum",
+      "statement": "Dimension related diameters from one datum and machine them in one chucking; two setups add concentricity error.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "taper and bending on long shafts",
+      "cause": "cutting force deflects slender workpieces",
+      "mitigation": "limit length-to-diameter, add steady rest or tailstock support, or leave grinding stock"
+    },
+    {
+      "name": "chatter marks",
+      "cause": "low stiffness of workpiece, tool overhang or thin walls",
+      "mitigation": "shorten overhang, thicken walls, change speed and feed; specify a realistic finish"
+    },
+    {
+      "name": "out-of-round thin parts",
+      "cause": "clamping pressure distorts the part, which springs back when released",
+      "mitigation": "use soft jaws or a mandrel, finish-bore with light chuck pressure, thicken the wall"
+    },
+    {
+      "name": "burrs at cross holes and grooves",
+      "cause": "tool exit and intersecting features",
+      "mitigation": "specify edge breaks; avoid intersecting drilled holes where possible"
+    }
+  ],
+  "secondaryOperations": [
+    "cylindrical-grinding",
+    "thread-rolling",
+    "quench-temper",
+    "carburising",
+    "induction-hardening",
+    "passivation",
+    "anodise-type-ii",
+    "electroless-nickel",
+    "black-oxide"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "hubs-kb",
+      "title": "Hubs / Protolabs Network knowledge base, design guidelines",
+      "publisher": "Protolabs",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-2768",
+      "title": "ISO 2768-1 General tolerances for linear and angular dimensions",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-286",
+      "title": "ISO 286-1 Geometrical product specifications (GPS): ISO code system for tolerances on linear sizes",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "IT grade tables by nominal size range"
+    },
+    {
+      "id": "iso286-json",
+      "title": "src/eng/data/iso286.json processGrades",
+      "kind": "repo-data",
+      "role": "value-source"
+    },
+    {
+      "id": "asme-b46.1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness, and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "appendix chart of roughness ranges by production process"
+    },
+    {
+      "id": "machinerys-handbook",
+      "title": "Machinery's Handbook",
+      "publisher": "Industrial Press",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asm-hb-16",
+      "title": "ASM Handbook Vol. 16 Machining",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "Capability figures are for a good CNC chuck lathe; Swiss-type machines hold tighter on small slender parts. All numbers are typical, not verified."
+}

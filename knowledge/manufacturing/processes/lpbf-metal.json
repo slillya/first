@@ -1,0 +1,273 @@
+{
+  "id": "lpbf-metal",
+  "name": "Laser powder bed fusion (metal)",
+  "family": "additive",
+  "kind": "shaping",
+  "group": "powder bed fusion (metal)",
+  "description": "A fibre laser selectively melts thin layers of fine metal powder spread over a build plate in an inert atmosphere; the part is built up on supports anchored to the plate, then cut off and stress-relieved.",
+  "materials": {
+    "classes": [
+      "stainless",
+      "titanium",
+      "aluminium",
+      "nickel-alloy",
+      "tool-steel",
+      "alloy-steel",
+      "copper-alloy"
+    ],
+    "ids": [
+      "ss-316l",
+      "17-4ph",
+      "ti-6al-4v"
+    ],
+    "note": "Weldable alloys only: 316L, 17-4PH, maraging steel, Ti-6Al-4V, AlSi10Mg, Inconel 625 and 718, CoCr; high-strength 6xxx/7xxx aluminium and many tool steels crack during building."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.1,
+        "typical": 0.15,
+        "max": 0.3,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "as-built for features under about 100 mm"
+      },
+      "pctOfSize": {
+        "min": 0.05,
+        "typical": 0.1,
+        "max": 0.2,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.05,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "finish-machined critical features, not as-built; as-built tolerances are +/-0.1 mm or looser"
+      },
+      "note": "As-built accuracy is of the order of +/-0.1 to 0.3 mm or +/-0.1 to 0.2 percent of size, whichever is greater, and depends on geometry, orientation and stress relief. Critical dimensions are machined from added stock. Not mapped to an ISO 286 key."
+    },
+    "roughnessRa": {
+      "min": 4,
+      "typical": 8,
+      "max": 15,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "as-built; down-facing and overhang faces rougher than vertical walls, which are rougher than up-facing surfaces"
+    },
+    "minWall": {
+      "typical": 0.4,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "thin walls are possible but warp easily"
+    },
+    "recommendedWall": {
+      "typical": 1.0,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "minFeature": {
+      "typical": 0.3,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "minHole": {
+      "typical": 0.5,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "self-supporting round channels; larger holes need teardrop shapes or supports"
+    },
+    "limits": {
+      "maxOverhang": {
+        "typical": 45,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "from vertical; surfaces flatter than about 45 degrees to the build plate need supports; some alloys and parameter sets allow 30 or less with a rough underside"
+      },
+      "maxBridge": {
+        "typical": 2,
+        "max": 6,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "unsupported horizontal span; larger spans sag and need supports"
+      },
+      "layerThickness": {
+        "min": 0.02,
+        "typical": 0.04,
+        "max": 0.06,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "powder layer thickness; Ti and Al often 30 to 60 um"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 5,
+        "typical": 250,
+        "max": 800,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "common build volumes about 250 to 400 mm; large-format machines exist beyond this"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 10,
+      "max": 1000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "lot-size economics are set by machine hours; no tooling"
+    },
+    "leadTime": "1-2 weeks",
+    "costDrivers": [
+      "build volume and height (machine hours)",
+      "support volume and removal",
+      "post-processing: stress relief, wire-EDM off plate, machining, HIP",
+      "powder and inert gas",
+      "inspection (CT, density)"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "lpbf.overhang",
+      "statement": "Avoid overhangs flatter than about 45 degrees from the build plate; redesign with self-supporting chamfers or teardrop holes, or accept supports and a rough underside.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "lpbf.thickness-change",
+      "statement": "Avoid abrupt cross-section changes and large flat plates; gradual transitions limit residual stress and warping.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "lpbf.powder-escape",
+      "statement": "Provide drain and powder-escape holes in enclosed volumes and avoid internal channels you cannot depowder; trapped powder is a defect and adds mass.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "lpbf.machining-stock",
+      "statement": "Add 0.3 to 1 mm of machining stock to sealing faces, bores and datum features; as-built surfaces are rough and the tolerance is loose.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "lpbf.orient",
+      "statement": "Specify the build orientation or the critical-surface orientation; properties and surface finish vary with build direction (anisotropy).",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "lpbf.fatigue",
+      "statement": "For fatigue-loaded parts plan hot isostatic pressing and surface finishing; as-built porosity and rough surfaces reduce fatigue life.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "residual-stress warping and cracking",
+      "cause": "steep thermal gradients freeze in tensile stress",
+      "mitigation": "stress relieve before removing from the plate, add anchoring supports, limit large flat areas"
+    },
+    {
+      "name": "porosity (lack of fusion, keyhole)",
+      "cause": "wrong energy density or powder condition",
+      "mitigation": "qualified parameters, density inspection, HIP for critical parts"
+    },
+    {
+      "name": "rough, dross-covered downskins",
+      "cause": "unsupported overhangs sag and stick powder",
+      "mitigation": "reorient, add chamfers, plan to machine or blast those faces"
+    },
+    {
+      "name": "trapped powder in internal cavities",
+      "cause": "enclosed volumes cannot be depowdered",
+      "mitigation": "provide escape holes and clean-out access"
+    },
+    {
+      "name": "anisotropic properties",
+      "cause": "layered, columnar grain structure",
+      "mitigation": "state build orientation and test coupons in the critical direction"
+    }
+  ],
+  "secondaryOperations": [
+    "stress-relief",
+    "wire-edm",
+    "cnc-milling",
+    "precipitation-hardening",
+    "bead-blasting",
+    "passivation"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "iso-astm-52900",
+      "title": "ISO/ASTM 52900 Additive manufacturing: general principles, fundamentals and vocabulary",
+      "publisher": "ISO/ASTM",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "astm-f2924",
+      "title": "ASTM F2924 Standard Specification for Additive Manufacturing Titanium-6 Aluminum-4 Vanadium with Powder Bed Fusion",
+      "publisher": "ASTM",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "astm-f3184",
+      "title": "ASTM F3184 Standard Specification for Additive Manufacturing Stainless Steel Alloy (UNS S31603) with Powder Bed Fusion",
+      "publisher": "ASTM",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "hubs-kb",
+      "title": "Hubs / Protolabs Network knowledge base, design guidelines",
+      "publisher": "Protolabs",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "Figures depend on alloy, machine, orientation and operator; stated as typical engineering ranges, not machine-specific. Verify the two ASTM numbers before relying on them."
+}

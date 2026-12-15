@@ -1,0 +1,217 @@
+{
+  "id": "lapping",
+  "name": "Lapping",
+  "family": "machining",
+  "kind": "operation",
+  "group": "abrasive finishing",
+  "description": "Loose abrasive grit in a slurry or paste between the workpiece and a softer lap plate removes micrometres of material and gives very flat, very smooth, very accurately sized surfaces.",
+  "iso286Key": "lapping",
+  "materials": {
+    "classes": [
+      "tool-steel",
+      "alloy-steel",
+      "carbon-steel",
+      "stainless",
+      "cast-iron",
+      "ceramic",
+      "copper-alloy",
+      "aluminium"
+    ],
+    "note": "Hard materials lap best (hardened steel, ceramic, carbide); soft metals embed grit and scratch."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.001,
+        "typical": 0.003,
+        "max": 0.005,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "size and thickness on small parts; the band is IT4 to IT5 at 25 mm"
+      },
+      "pctOfSize": {
+        "typical": 0,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.001,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "optical-quality flats and gauge blocks in a controlled-temperature room"
+      },
+      "note": "Capability is IT4 to IT5 and the practical limit is set by measurement and temperature control: a 1 um tolerance needs a controlled-temperature room and a thermally stable part. Lapping fixes size, flatness and finish but not position."
+    },
+    "itGrade": {
+      "min": 4,
+      "max": 5,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/iso286.json",
+      "note": "best..routine"
+    },
+    "roughnessRa": {
+      "min": 0.025,
+      "typical": 0.1,
+      "max": 0.4,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "fine lapping to 0.05 or below with fine abrasive"
+    },
+    "limits": {
+      "stockRemoval": {
+        "min": 0.002,
+        "typical": 0.005,
+        "max": 0.02,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "per surface; lapping removes micrometres, not tenths of a millimetre; leave only that much on the previously ground part"
+      },
+      "flatness": {
+        "min": 0.0003,
+        "typical": 0.001,
+        "max": 0.003,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "over about 50 mm; one helium light band is about 0.0003 mm"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "medium",
+    "volume": {
+      "min": 1,
+      "typical": 100,
+      "max": 100000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "batch lapping of seals, valve seats, gauge blocks and bearing faces"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "tolerance and finish required",
+      "stock to remove and cycle time",
+      "part material and hardness",
+      "batching and fixturing",
+      "cleaning to remove abrasive"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "lap.stock",
+      "statement": "Leave only 0.002 to 0.02 mm for lapping after grinding; lapping is a finishing step and cannot remove grinding damage that is deeper.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "lap.edges",
+      "statement": "Break and radius edges of lapped faces; lapping rounds edges, so do not specify sharp edges on a lapped surface.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "lap.geometry",
+      "statement": "Keep lapped surfaces simple (flat, cylindrical, spherical); the lap plate has to match the form and wide interruptions cause uneven wear.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "lap.cleaning",
+      "statement": "Plan for cleaning after lapping; embedded or trapped abrasive in blind holes and threads causes wear later.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "lap.spec",
+      "statement": "Specify flatness and Ra, not only a nominal tolerance; flatness (light bands) is what lapped seal faces are bought for.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "embedded abrasive",
+      "cause": "grit presses into soft material",
+      "mitigation": "avoid lapping soft metals or use a matched, sealed lap and fine clean abrasive"
+    },
+    {
+      "name": "rounded edges (dub-off)",
+      "cause": "edge material wears faster than the middle",
+      "mitigation": "chamfer edges, use a guard ring or fixture, specify an edge allowance"
+    },
+    {
+      "name": "scratches",
+      "cause": "coarse particles or contaminated slurry",
+      "mitigation": "filter and control abrasive, clean between grades"
+    },
+    {
+      "name": "thermal distortion",
+      "cause": "heat from handling or friction changes size",
+      "mitigation": "stabilise temperature and measure at 20 C"
+    }
+  ],
+  "secondaryOperations": [],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "iso-286",
+      "title": "ISO 286-1 Geometrical product specifications (GPS): ISO code system for tolerances on linear sizes",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "IT grade tables by nominal size range"
+    },
+    {
+      "id": "iso286-json",
+      "title": "src/eng/data/iso286.json processGrades",
+      "kind": "repo-data",
+      "role": "value-source"
+    },
+    {
+      "id": "asme-b46.1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness, and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "appendix chart of roughness ranges by production process"
+    },
+    {
+      "id": "machinerys-handbook",
+      "title": "Machinery's Handbook",
+      "publisher": "Industrial Press",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asm-hb-16",
+      "title": "ASM Handbook Vol. 16 Machining",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "Typical roughness 0.1 um is a design figure; flatness can be specified in helium light bands."
+}

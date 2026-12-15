@@ -1,0 +1,256 @@
+{
+  "id": "reaming",
+  "name": "Reaming",
+  "family": "machining",
+  "kind": "operation",
+  "group": "hole making",
+  "description": "A multi-flute reamer follows a drilled or bored hole and removes a small stock allowance to give an accurate diameter, round bore and smooth wall.",
+  "iso286Key": "reaming",
+  "materials": {
+    "classes": [
+      "aluminium",
+      "carbon-steel",
+      "alloy-steel",
+      "stainless",
+      "tool-steel",
+      "titanium",
+      "copper-alloy",
+      "nickel-alloy",
+      "magnesium",
+      "cast-iron"
+    ],
+    "ids": [
+      "al-6061-t6",
+      "al-7075-t6",
+      "steel-1018",
+      "ss-304",
+      "brass-c360",
+      "ti-6al-4v"
+    ],
+    "note": "Soft gummy plastics and thin-walled parts ream poorly; ream those only with sharp, correctly relieved tools."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.008,
+        "typical": 0.02,
+        "max": 0.03,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "diameter of a reamed hole up to about 25 mm"
+      },
+      "pctOfSize": {
+        "typical": 0,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.008,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "H7 or better in a stiff setup with a fresh reamer; roughly IT6 at 25 mm"
+      },
+      "note": "Holds the hole diameter and surface, but a reamer follows the pre-drilled hole: it does not correct position, straightness or alignment error. Use boring to fix position."
+    },
+    "itGrade": {
+      "min": 6,
+      "max": 8,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/iso286.json",
+      "note": "best..routine"
+    },
+    "roughnessRa": {
+      "min": 0.4,
+      "typical": 0.8,
+      "max": 1.6,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "bore wall; up to 3.2 with worn reamers or poor lubrication"
+    },
+    "minHole": {
+      "min": 1,
+      "typical": 3,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "machine reamers exist below 1 mm but are fragile; hand reamers are used for small production work"
+    },
+    "aspect": {
+      "holeDepthToDiameter": {
+        "typical": 4,
+        "max": 8,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "deeper holes need floating holders and good coolant flow"
+      }
+    },
+    "limits": {
+      "stockAllowanceDiametral": {
+        "min": 0.1,
+        "typical": 0.2,
+        "max": 0.5,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "diametral stock left for the reamer; about 0.1 to 0.2 for holes up to 12 mm, more for larger; too little rubs and work-hardens, too much overloads the reamer"
+      },
+      "maxDiameter": {
+        "typical": 25,
+        "max": 50,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "larger holes are normally bored"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "low",
+    "volume": {
+      "min": 1,
+      "typical": 200,
+      "max": 100000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "number of reamed holes",
+      "fit class (H7 or tighter)",
+      "hole depth",
+      "blind versus through (blind holes need a clearance below the reamed length)",
+      "reamer cost for non-standard sizes"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "ream.stock",
+      "statement": "Leave only the stock the reamer needs, roughly 0.1 to 0.3 mm on diameter for common holes; drill or bore the hole to the proper pre-size.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "ream.position",
+      "statement": "Do not rely on reaming to fix hole position or straightness; if the drilled hole is off, the reamed hole is too. Bore it instead if position matters.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "ream.through",
+      "statement": "Prefer through holes; a blind hole needs extra drilled depth below the reamed length for chips and the reamer lead.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "ream.interrupt",
+      "statement": "Avoid cross holes and keyways that interrupt the reamed bore; the reamer grabs and leaves a bell-mouth or chatter.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "ream.standard",
+      "statement": "Use standard reamer sizes and tolerance classes (H7, H8); a non-standard size means a special reamer.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "oversize or bell-mouthed bore",
+      "cause": "reamer runout, rigid holder fighting a misaligned hole, worn reamer",
+      "mitigation": "use a floating holder, keep runout low, replace reamers on schedule"
+    },
+    {
+      "name": "chatter marks and poor finish",
+      "cause": "too little stock, worn edges, wrong speed, poor lubrication",
+      "mitigation": "leave correct stock, use fresh tools and cutting fluid"
+    },
+    {
+      "name": "tapered or out-of-position hole",
+      "cause": "reamer follows a drilled hole that was off-axis",
+      "mitigation": "drill with a guide bush, spot-drill, or bore to correct position"
+    },
+    {
+      "name": "undersize hole in aluminium or plastics",
+      "cause": "material springs back after the cut",
+      "mitigation": "allow for it in reamer selection or ream with a slightly oversize tool"
+    }
+  ],
+  "secondaryOperations": [
+    "honing",
+    "electroless-nickel",
+    "passivation"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "iso-286",
+      "title": "ISO 286-1 Geometrical product specifications (GPS): ISO code system for tolerances on linear sizes",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "IT grade tables by nominal size range"
+    },
+    {
+      "id": "iso286-json",
+      "title": "src/eng/data/iso286.json processGrades",
+      "kind": "repo-data",
+      "role": "value-source"
+    },
+    {
+      "id": "asme-b46.1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness, and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "appendix chart of roughness ranges by production process"
+    },
+    {
+      "id": "machinerys-handbook",
+      "title": "Machinery's Handbook",
+      "publisher": "Industrial Press",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asm-hb-16",
+      "title": "ASM Handbook Vol. 16 Machining",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "hubs-kb",
+      "title": "Hubs / Protolabs Network knowledge base, design guidelines",
+      "publisher": "Protolabs",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "A reamer is a finishing tool for diameter and surface, not for position."
+}

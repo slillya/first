@@ -1,0 +1,222 @@
+{
+  "id": "cylindrical-grinding",
+  "name": "Cylindrical grinding",
+  "family": "machining",
+  "kind": "operation",
+  "group": "grinding",
+  "description": "A rotating abrasive wheel removes material from the outside (OD) or inside (ID) of a round workpiece mounted between centres or in a chuck, giving accurate diameters, roundness and fine finish.",
+  "iso286Key": "grinding",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "alloy-steel",
+      "tool-steel",
+      "stainless",
+      "cast-iron",
+      "titanium",
+      "ceramic",
+      "aluminium",
+      "copper-alloy"
+    ],
+    "note": "Mostly hardened steels, tool steels and cemented carbide; soft metals load the wheel."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.004,
+        "typical": 0.008,
+        "max": 0.015,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "diameter on parts of normal size"
+      },
+      "pctOfSize": {
+        "typical": 0,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.004,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "at extra cost on small, stable parts in a temperature-controlled shop; roughly IT5 at 25 mm"
+      },
+      "note": "Holds diameter, roundness and concentricity between ground surfaces. Capability is IT5 to IT7; roundness commonly 0.002 to 0.005 mm. Bores can be ground (ID grinding) but are slower and less accurate than OD grinding."
+    },
+    "itGrade": {
+      "min": 5,
+      "max": 7,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/iso286.json",
+      "note": "best..routine"
+    },
+    "roughnessRa": {
+      "min": 0.1,
+      "typical": 0.4,
+      "max": 1.6,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "fine finishing passes reach 0.1 to 0.2; roughing 0.8 to 1.6"
+    },
+    "aspect": {
+      "shaftLengthToDiameter": {
+        "typical": 10,
+        "max": 20,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "between centres; slender work needs a steady rest or deflects away from the wheel"
+      }
+    },
+    "limits": {
+      "stockAllowanceDiametral": {
+        "min": 0.15,
+        "typical": 0.3,
+        "max": 0.6,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "on diameter after turning or heat treatment; more for parts that distort in heat treatment"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "medium",
+    "volume": {
+      "min": 1,
+      "typical": 200,
+      "max": 100000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "stock removed",
+      "cycle time and wheel dressing",
+      "hardness and heat-treatment distortion",
+      "tight roundness and concentricity tolerance",
+      "centre-hole and workholding setups"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "cgrind.stock",
+      "statement": "Leave diametral grinding stock (about 0.15 to 0.6 mm) on diameters to be ground, more after heat treatment; do not dimension a ground diameter equal to the turned size.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "cgrind.relief",
+      "statement": "Add relief grooves or undercuts at shoulders and thread ends so the wheel can finish a diameter up to a shoulder.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "cgrind.centres",
+      "statement": "Keep centre holes (or a proper chuck datum) on shafts, and grind all related diameters in one setup to hold concentricity.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "cgrind.slender",
+      "statement": "Keep length-to-diameter under about 10 between centres without a steady rest; slender work deflects and chatters.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "cgrind.keyway",
+      "statement": "Avoid keyways, flats and cross holes interrupting a ground diameter; they chip the wheel and leave a defect; grind before cutting them or accept a local blemish.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "grinding burn and cracks",
+      "cause": "local overheating of the surface, especially in hardened steel",
+      "mitigation": "light final passes, sharp dressed wheel, enough coolant; temper etch inspection where critical"
+    },
+    {
+      "name": "out of round or lobed",
+      "cause": "vibration, wheel imbalance, workpiece out of balance",
+      "mitigation": "balance wheel, support work properly, correct speeds"
+    },
+    {
+      "name": "taper along the length",
+      "cause": "deflection of slender work or tailstock misalignment",
+      "mitigation": "steady rest, shorter spans, realign machine"
+    },
+    {
+      "name": "size drift between parts",
+      "cause": "wheel wear and thermal growth",
+      "mitigation": "in-process gauging, compensation, temperature-controlled shop"
+    }
+  ],
+  "secondaryOperations": [
+    "lapping",
+    "hard-chrome",
+    "electroless-nickel"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "iso-286",
+      "title": "ISO 286-1 Geometrical product specifications (GPS): ISO code system for tolerances on linear sizes",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "IT grade tables by nominal size range"
+    },
+    {
+      "id": "iso286-json",
+      "title": "src/eng/data/iso286.json processGrades",
+      "kind": "repo-data",
+      "role": "value-source"
+    },
+    {
+      "id": "asme-b46.1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness, and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "appendix chart of roughness ranges by production process"
+    },
+    {
+      "id": "machinerys-handbook",
+      "title": "Machinery's Handbook",
+      "publisher": "Industrial Press",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asm-hb-16",
+      "title": "ASM Handbook Vol. 16 Machining",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "Typical roughness is finer than CNC turning by design: the usual reason to grind is to get a better finish or a tighter diameter than turning gives."
+}

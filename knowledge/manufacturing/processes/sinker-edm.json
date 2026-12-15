@@ -1,0 +1,204 @@
+{
+  "id": "sinker-edm",
+  "name": "Sinker EDM (die-sinking)",
+  "family": "machining",
+  "kind": "operation",
+  "group": "electrical discharge machining",
+  "description": "A shaped graphite or copper electrode is plunged into a conductive part under dielectric oil; controlled sparks erode the part to the inverse shape, giving blind cavities, ribs, sharp-cornered features and fine textures in hardened tool steel.",
+  "materials": {
+    "classes": [
+      "tool-steel",
+      "alloy-steel",
+      "carbon-steel",
+      "stainless",
+      "titanium",
+      "nickel-alloy",
+      "copper-alloy",
+      "aluminium"
+    ],
+    "note": "Any conductive material, most often hardened tool steel for moulds and dies; non-conductive materials cannot be machined."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.01,
+        "typical": 0.025,
+        "max": 0.05,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "cavity dimensions with finishing electrodes"
+      },
+      "pctOfSize": {
+        "typical": 0,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.005,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "at extra cost: finishing electrodes, small features, temperature control; electrode wear and spark gap must be compensated"
+      },
+      "note": "Accuracy comes from the electrode and the spark gap, which depends on the finishing energy. Rough burns are looser; electrode wear on sharp corners and deep ribs needs extra electrodes. Not mapped to an ISO 286 key."
+    },
+    "roughnessRa": {
+      "min": 0.2,
+      "typical": 1.6,
+      "max": 6.3,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "fine finish burns 0.2 to 0.8, standard 1.6 to 3.2, rough 6.3 or more; set by pulse energy"
+    },
+    "limits": {
+      "sparkGap": {
+        "min": 0.01,
+        "typical": 0.05,
+        "max": 0.3,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "overcut per side; small for finishing, large for roughing"
+      },
+      "recastLayer": {
+        "min": 0.002,
+        "typical": 0.01,
+        "max": 0.05,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "hard brittle layer on the eroded surface; thicker with roughing energy"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "low",
+    "volume": {
+      "min": 1,
+      "typical": 10,
+      "max": 100,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "mostly one-off cavities in dies and moulds; electrode is consumed"
+    },
+    "leadTime": "1-2 weeks",
+    "costDrivers": [
+      "electrode manufacture (graphite or copper) and number of electrodes (rough and finish)",
+      "burn time and depth",
+      "finish and tolerance",
+      "electrode wear",
+      "flushing and dielectric"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "sedm.corners",
+      "statement": "Specify internal corner radii the electrode can hold; sharp edges wear off the electrode and are not reproduced; ask for a small radius (0.05 to 0.1 mm) at least.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "sedm.deep-ribs",
+      "statement": "Narrow deep ribs and slots need several electrodes and good flushing; keep depth-to-width low, or split the feature or use wire EDM instead.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "sedm.flush",
+      "statement": "Provide flushing holes, vents or an access for dielectric at the bottom of deep cavities; trapped debris stops the burn.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "sedm.hardened",
+      "statement": "Machine hardened steel directly with EDM rather than before heat treatment; this avoids heat-treatment distortion, but plan to remove or temper the recast layer.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "sedm.texture",
+      "statement": "Specify a surface texture by Ra or spark-erosion grade; the finishing energy sets both finish and the brittle layer thickness.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "recast layer and micro-cracks",
+      "cause": "melted and resolidified surface layer, brittle and in tension",
+      "mitigation": "finish with low-energy passes, stone or polish the layer off, temper after EDM for fatigue-critical or polished faces"
+    },
+    {
+      "name": "electrode wear and dimensional drift",
+      "cause": "electrode corners and ends erode during the burn",
+      "mitigation": "use roughing and finishing electrodes, compensate for wear, probe electrodes before finish burns"
+    },
+    {
+      "name": "arcing and pitting",
+      "cause": "debris trapped between electrode and part",
+      "mitigation": "improve flushing, use pulsed jump motion, clear vents"
+    },
+    {
+      "name": "heat-affected zone",
+      "cause": "local heating at the surface changes the hardness",
+      "mitigation": "use low-energy finishing, temper where required"
+    }
+  ],
+  "secondaryOperations": [
+    "stress-relief",
+    "nitriding",
+    "hard-chrome"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "asme-b46.1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness, and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "appendix chart of roughness ranges by production process"
+    },
+    {
+      "id": "machinerys-handbook",
+      "title": "Machinery's Handbook",
+      "publisher": "Industrial Press",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asm-hb-16",
+      "title": "ASM Handbook Vol. 16 Machining",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "hubs-kb",
+      "title": "Hubs / Protolabs Network knowledge base, design guidelines",
+      "publisher": "Protolabs",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "Roughness and recast depend strongly on pulse energy; the typical figure is a mid-range finishing burn for tool-steel cavities."
+}

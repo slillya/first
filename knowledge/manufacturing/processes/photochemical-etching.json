@@ -1,0 +1,225 @@
+{
+  "id": "photochemical-etching",
+  "name": "Photochemical etching",
+  "family": "sheet-cutting",
+  "kind": "cutting",
+  "group": "chemical machining",
+  "description": "A photoresist pattern is imaged on both sides of a thin metal sheet, which is then sprayed with etchant to dissolve the unprotected metal, giving burr-free, stress-free, intricate flat parts made from a film phototool.",
+  "materials": {
+    "classes": [
+      "stainless",
+      "carbon-steel",
+      "copper-alloy",
+      "nickel-alloy",
+      "titanium",
+      "aluminium"
+    ],
+    "note": "Thin sheet and foil of etchable metals: stainless, copper alloys, nickel and iron-nickel alloys, titanium; some alloys etch unevenly, and hard-to-etch ones need special etchants."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.01,
+        "typical": 0.025,
+        "max": 0.05,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "about +/-10 percent of metal thickness with a floor near +/-0.025 mm"
+      },
+      "pctOfSize": {
+        "typical": 0.02,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.01,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "thin foil and tight process control; tolerance is tied to metal thickness rather than part size"
+      },
+      "note": "Accuracy scales with the metal thickness: about +/-10 percent of thickness, with about +/-0.025 mm as a practical floor. Sheet-to-sheet and edge-to-edge etch variation set the limit, not the artwork."
+    },
+    "aspect": {
+      "minFeatureToThickness": {
+        "min": 0.5,
+        "typical": 1.0,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "smallest hole, slot or bar width relative to metal thickness: about 1 is routine, 0.5 only for fine work in thin metal"
+      },
+      "minHoleToThickness": {
+        "min": 0.5,
+        "typical": 1.0,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "hole diameter relative to metal thickness"
+      }
+    },
+    "limits": {
+      "undercutPerSide": {
+        "min": 0.3,
+        "typical": 0.5,
+        "max": 0.7,
+        "unit": "fraction",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "etch undercut per side as a fraction of the metal thickness; sets the edge profile and sets the minimum bar width"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 1,
+        "typical": 300,
+        "max": 1200,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "sheet size, typically up to about 600 x 1200 mm; many small parts are etched per sheet"
+      },
+      "thickness": {
+        "min": 0.02,
+        "typical": 0.2,
+        "max": 1.5,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "metal; thicker sheet is etched but undercut and cost rise"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "low",
+    "volume": {
+      "min": 1,
+      "typical": 5000,
+      "max": 1000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "film phototool is cheap and quick to change, so prototype and mass production are both economic; cost per part is nearly independent of complexity"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "sheet area and parts per sheet",
+      "metal thickness (etch time)",
+      "artwork and phototool",
+      "number of parts per batch",
+      "etching and stripping steps and subsequent forming"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "pce.min-feature",
+      "statement": "Keep holes, slots and bars at least as wide as the metal thickness (about 1x); finer features need thin metal and special processing.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "pce.corners",
+      "statement": "Inside corners take a radius of about half the metal thickness or more; sharp inside corners are not produced and etch-profile rounds the feature.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "pce.tabs",
+      "statement": "Leave parts attached to the sheet by small tabs, or specify a method of release; etched islands without a connection fall away or are lost.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "pce.sides",
+      "statement": "State whether edges can show a mild bulge or half-etched profile; double-sided etch leaves a pointed edge, one-sided etch a sloped one. Half-etch features and fold lines are possible and cheap.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "pce.register",
+      "statement": "Allow for front-back registration (about 0.025 mm or more) where features on the two sides must align.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "undercut and edge profile",
+      "cause": "etchant attacks sideways as well as down",
+      "mitigation": "design with thickness-related minimum features, state profile tolerance"
+    },
+    {
+      "name": "etch variation across the sheet",
+      "cause": "spray non-uniformity, temperature and etchant condition",
+      "mitigation": "add tolerance, keep parts near sheet centre for critical work, process control"
+    },
+    {
+      "name": "lost or fragile islands",
+      "cause": "fine isolated features are undercut away",
+      "mitigation": "add connecting bridges or tabs, increase feature size"
+    },
+    {
+      "name": "tab witness marks",
+      "cause": "small remnants where parts attach to the sheet",
+      "mitigation": "specify tab location on non-critical edges and acceptable remnant height"
+    }
+  ],
+  "secondaryOperations": [
+    "press-brake-bending",
+    "passivation",
+    "electroless-nickel",
+    "brazing",
+    "chem-film"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "asm-hb-16",
+      "title": "ASM Handbook Vol. 16 Machining",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "machinerys-handbook",
+      "title": "Machinery's Handbook",
+      "publisher": "Industrial Press",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "hubs-kb",
+      "title": "Hubs / Protolabs Network knowledge base, design guidelines",
+      "publisher": "Protolabs",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "pce-guides",
+      "title": "Photochemical etching design guidelines published by etching service providers",
+      "publisher": "etching service providers",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "Capability is typical for thin sheet and foil; the tolerance rule of about +/-10 percent of metal thickness is general industry practice, not a standard clause. Not verified."
+}

@@ -1,0 +1,243 @@
+{
+  "id": "binder-jet-metal",
+  "name": "Metal binder jetting",
+  "family": "additive",
+  "kind": "shaping",
+  "group": "binder jetting (metal)",
+  "description": "An inkjet head prints binder into layers of fine metal powder; the fragile green part is cured, depowdered, debound and sintered in a furnace to near-full density. Related to metal injection moulding without the tool.",
+  "materials": {
+    "classes": [
+      "stainless",
+      "tool-steel",
+      "alloy-steel",
+      "nickel-alloy",
+      "copper-alloy",
+      "carbon-steel"
+    ],
+    "ids": [
+      "ss-316l",
+      "17-4ph"
+    ],
+    "note": "Sinterable powders only: 316L, 17-4PH, low-alloy and tool steels, Inconel; reactive or poorly sintering alloys are limited."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.1,
+        "typical": 0.2,
+        "max": 0.5,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "small parts; sintering shrinkage dominates"
+      },
+      "pctOfSize": {
+        "min": 0.3,
+        "typical": 0.5,
+        "max": 1.0,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "of size, due to anisotropic shrinkage and sag"
+      },
+      "fine": {
+        "typical": 0.1,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "after sizing or machining critical features; as-sintered accuracy is of the order of 0.5 percent"
+      },
+      "note": "Accuracy is governed by sintering shrinkage (about 15 to 22 percent linear, different in Z than in XY), which the supplier compensates by scaling the part. Larger and heavier parts distort more. Not mapped to an ISO 286 key."
+    },
+    "roughnessRa": {
+      "min": 3,
+      "typical": 6,
+      "max": 10,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "as-sintered; better after tumbling or blasting"
+    },
+    "minWall": {
+      "min": 0.5,
+      "typical": 1.0,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "thin walls handle poorly in the green state"
+    },
+    "recommendedWall": {
+      "typical": 2.0,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "minFeature": {
+      "typical": 0.5,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "limits": {
+      "linearSinterShrinkage": {
+        "min": 15,
+        "typical": 18,
+        "max": 22,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "typical for stainless and tool steel powders; supplier compensates by scaling the model"
+      },
+      "relativeDensity": {
+        "min": 94,
+        "typical": 97,
+        "max": 99.5,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "after sintering; lower than wrought, affects fatigue and corrosion"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 3,
+        "typical": 100,
+        "max": 400,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "limited by build box and furnace; slender and flat parts sag in the furnace"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 10,
+      "typical": 1000,
+      "max": 50000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "production batches fill the build box; one-offs are rarely economic compared with other metal processes"
+    },
+    "leadTime": "1-2 weeks",
+    "costDrivers": [
+      "parts per build box (packing density)",
+      "sintering cycle and furnace loading",
+      "part size and weight",
+      "post-processing and machining of critical features",
+      "powder cost"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "bj.span",
+      "statement": "Avoid long unsupported spans, thin large flat plates and heavy overhangs; parts sag and warp at sintering temperature, so design with ribs or let the supplier use setters.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "bj.wall",
+      "statement": "Keep walls at least 1 mm thick (2 mm recommended) and make them uniform; thin features are delicate in the green state and distort in sintering.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "bj.depowder",
+      "statement": "Provide escape paths for loose powder in internal channels and cavities; blind channels cannot be cleaned.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "bj.stock",
+      "statement": "Add machining stock to sealing faces, bores and datums and design for sintering shrinkage; critical tolerances are finished by machining or sizing.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "bj.density",
+      "statement": "Do not assume wrought properties; about 95 to 99 percent density gives lower strength, ductility and fatigue life, so test coupons of the sintered material.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "sintering distortion and sag",
+      "cause": "gravity and uneven shrinkage at sintering temperature",
+      "mitigation": "add ribs and a flat base, avoid long spans, allow the supplier to use setters"
+    },
+    {
+      "name": "residual porosity",
+      "cause": "incomplete densification in sintering",
+      "mitigation": "specify density, use HIP for critical parts, accept lower fatigue life"
+    },
+    {
+      "name": "trapped powder",
+      "cause": "internal channels are not cleared before sintering",
+      "mitigation": "design drain paths and clean-out access"
+    },
+    {
+      "name": "green-part damage",
+      "cause": "fragile uncured or lightly cured parts break in handling",
+      "mitigation": "avoid thin or delicate features, design generous radii"
+    },
+    {
+      "name": "size drift from shrinkage",
+      "cause": "powder lot, packing density and furnace profile change shrinkage",
+      "mitigation": "supplier calibration per lot, machine critical dimensions"
+    }
+  ],
+  "secondaryOperations": [
+    "cnc-milling",
+    "precipitation-hardening",
+    "passivation",
+    "bead-blasting",
+    "vibratory-finishing"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "iso-astm-52900",
+      "title": "ISO/ASTM 52900 Additive manufacturing: general principles, fundamentals and vocabulary",
+      "publisher": "ISO/ASTM",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "mpif-pm-standards",
+      "title": "Materials standards for sintered (PM and MIM) metals",
+      "publisher": "Metal Powder Industries Federation (MPIF)",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "hubs-kb",
+      "title": "Hubs / Protolabs Network knowledge base, design guidelines",
+      "publisher": "Protolabs",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "Capability figures are typical supplier ranges for production binder-jet systems and sintering; not verified. Shrinkage compensation is what makes dimensional accuracy possible, so ask the supplier for their achieved Cpk on a similar part."
+}

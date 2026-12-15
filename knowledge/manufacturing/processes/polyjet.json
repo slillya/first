@@ -1,0 +1,212 @@
+{
+  "id": "polyjet",
+  "name": "PolyJet (material jetting)",
+  "family": "additive",
+  "kind": "shaping",
+  "group": "material jetting",
+  "description": "Inkjet print heads deposit tiny droplets of liquid photopolymer layer by layer and cure each layer with UV light; a gel-like support material is washed away. Several materials, colours and hardnesses can be mixed in one part.",
+  "materials": {
+    "classes": [
+      "photopolymer"
+    ],
+    "note": "Proprietary photopolymers only: rigid, rubber-like (Shore A 27 to 95), transparent, high-temperature and multi-material or full-colour blends."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.05,
+        "typical": 0.1,
+        "max": 0.2,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "features under about 100 mm; machine and geometry dependent"
+      },
+      "pctOfSize": {
+        "min": 0.05,
+        "typical": 0.1,
+        "max": 0.2,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.05,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "small features on a calibrated machine; large parts and thin walls are looser"
+      },
+      "note": "Dimensional accuracy is good for small parts (vendors quote tens of micrometres on small features) and degrades with size, curing shrinkage and support contact. Not mapped to an ISO 286 key."
+    },
+    "minWall": {
+      "min": 0.4,
+      "typical": 0.6,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "rigid materials; thin walls are fragile during support removal"
+    },
+    "recommendedWall": {
+      "typical": 1.2,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "minFeature": {
+      "typical": 0.3,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "limits": {
+      "layerThickness": {
+        "min": 0.014,
+        "typical": 0.016,
+        "max": 0.032,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "16 um is the common high-resolution layer"
+      },
+      "escapeHole": {
+        "typical": 4,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "support-removal opening for enclosed channels and cavities; gel support will not wash out of small blind channels"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 5,
+        "typical": 300,
+        "max": 1000,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "typical build tray 250 to 500 mm; the largest systems reach about 1 m"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 5,
+      "max": 100,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "prototypes and low-volume models; per-part cost is high"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "part volume and tray packing",
+      "material and colour (multi-material is dearer)",
+      "support removal and post-cleaning",
+      "build height",
+      "finishing and painting"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "pjet.wall",
+      "statement": "Keep rigid walls at least 0.6 mm thick (1.2 mm recommended); thinner walls survive neither support removal nor handling.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "pjet.drain",
+      "statement": "Give enclosed cavities and long channels an escape opening of about 4 mm or more so gel support can be washed out; small blind channels clog.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "pjet.function",
+      "statement": "Do not use as a structural or long-life part; photopolymers are brittle or soft, creep and become brittle in UV, and most soften at about 45 to 65 C (heat deflection).",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "pjet.support-faces",
+      "statement": "Surfaces printed against support are matte and the rest are glossy; orient the visible or sealing faces so they are not against support.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "pjet.clearance",
+      "statement": "Allow clearance in assemblies and hinges of at least 0.2 to 0.5 mm; moving parts printed in place need enough gap to wash out support.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "support residue",
+      "cause": "gel support is not fully removed from small channels",
+      "mitigation": "design wash-out openings, avoid small blind channels, orient channels for draining"
+    },
+    {
+      "name": "curling and warp of large thin flat parts",
+      "cause": "curing shrinkage stresses",
+      "mitigation": "add ribs, orient on edge, split the part"
+    },
+    {
+      "name": "brittle breakage in service",
+      "cause": "photopolymer is not a toughness material and ages in light and heat",
+      "mitigation": "use a different process for functional parts; avoid thin cantilevers and sharp inside corners"
+    },
+    {
+      "name": "surface tackiness and staining",
+      "cause": "incomplete support removal and moisture uptake",
+      "mitigation": "clean thoroughly, seal or paint if needed"
+    }
+  ],
+  "secondaryOperations": [
+    "liquid-paint"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "iso-astm-52900",
+      "title": "ISO/ASTM 52900 Additive manufacturing: general principles, fundamentals and vocabulary",
+      "publisher": "ISO/ASTM",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "hubs-kb",
+      "title": "Hubs / Protolabs Network knowledge base, design guidelines",
+      "publisher": "Protolabs",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "stratasys-polyjet",
+      "title": "PolyJet material and design guidance published by the equipment maker (Stratasys)",
+      "publisher": "Stratasys",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "Layer height, tolerance and material data come from vendor literature that was not fetched here; all numbers are typical, not verified. No Ra is given because it depends on whether the face is matte or glossy."
+}

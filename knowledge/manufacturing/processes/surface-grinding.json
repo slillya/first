@@ -1,0 +1,221 @@
+{
+  "id": "surface-grinding",
+  "name": "Surface grinding",
+  "family": "machining",
+  "kind": "operation",
+  "group": "grinding",
+  "description": "A rotating abrasive wheel removes small amounts of material from a flat face held on a magnetic chuck or fixture, giving flat, parallel faces to tight thickness tolerance and fine finish.",
+  "iso286Key": "grinding",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "alloy-steel",
+      "tool-steel",
+      "stainless",
+      "cast-iron",
+      "aluminium",
+      "copper-alloy",
+      "titanium",
+      "ceramic"
+    ],
+    "note": "Hardened steels and tool steels are the main use; aluminium and other soft metals load the wheel and need special wheels and coolant; non-magnetic parts need vacuum or mechanical clamping."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.004,
+        "typical": 0.01,
+        "max": 0.02,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "thickness and parallelism on faces of a normal size"
+      },
+      "pctOfSize": {
+        "typical": 0,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.004,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "at extra cost on small, stress-relieved parts in a temperature-controlled shop; roughly IT5 at 25 mm"
+      },
+      "note": "Holds thickness, flatness and parallelism rather than position. Capability is IT5 to IT7 on the ground dimension; flatness is typically 0.01 mm per 100 mm or better."
+    },
+    "itGrade": {
+      "min": 5,
+      "max": 7,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/iso286.json",
+      "note": "best..routine"
+    },
+    "roughnessRa": {
+      "min": 0.1,
+      "typical": 0.4,
+      "max": 1.6,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "fine finish passes 0.1 to 0.2; roughing 0.8 to 1.6"
+    },
+    "limits": {
+      "stockAllowance": {
+        "min": 0.1,
+        "typical": 0.25,
+        "max": 0.5,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "per surface; leave more on parts that distort in heat treatment"
+      },
+      "flatness": {
+        "min": 0.002,
+        "typical": 0.01,
+        "max": 0.02,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "over about 100 mm of ground length on a stress-free part; larger or thin parts are worse"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "low",
+    "volume": {
+      "min": 1,
+      "typical": 100,
+      "max": 10000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "stock removed per surface",
+      "number of faces and setups",
+      "flatness and parallelism tolerance",
+      "hardness and wheel wear",
+      "dressing and cycle time"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "sgrind.stock",
+      "statement": "Leave grinding stock (about 0.1 to 0.5 mm per face) on faces to be ground, more if the part distorts in heat treatment; do not dimension a ground face to the unground blank size.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "sgrind.relief",
+      "statement": "Add undercuts or relief grooves at inside corners of ground faces; the wheel cannot produce a sharp inside corner and an undercut keeps the wheel edge from loading.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "sgrind.thin",
+      "statement": "Avoid thin, flexible parts or give them support; a magnetic chuck clamps them flat and they spring back after release, so they are not flat unclamped.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "sgrind.interrupted",
+      "statement": "Avoid wide slots or interrupted faces in the ground surface; they chip the wheel edge and leave burrs.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "sgrind.reference",
+      "statement": "Grind both faces from alternate sides when parallelism or flatness must be held; the chuck face itself must be accurate.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "grinding burn",
+      "cause": "too much heat locally tempers or rehardens the surface",
+      "mitigation": "use light cuts, sharp dressed wheels, adequate coolant; specify a temper etch inspection for critical parts"
+    },
+    {
+      "name": "grinding cracks",
+      "cause": "thermal shock and residual tensile stress in hardened steel",
+      "mitigation": "reduce cut depth, keep wheel sharp, stress relieve after hardening"
+    },
+    {
+      "name": "chatter marks",
+      "cause": "wheel imbalance or vibration",
+      "mitigation": "balance and dress the wheel, firm workholding"
+    },
+    {
+      "name": "flatness lost after unclamping",
+      "cause": "magnetic chuck pulls a warped part flat while grinding; it relaxes when released",
+      "mitigation": "flip and regrind, stress relieve before final grinding, use light clamping"
+    }
+  ],
+  "secondaryOperations": [
+    "lapping",
+    "hard-chrome",
+    "black-oxide"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "iso-286",
+      "title": "ISO 286-1 Geometrical product specifications (GPS): ISO code system for tolerances on linear sizes",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "IT grade tables by nominal size range"
+    },
+    {
+      "id": "iso286-json",
+      "title": "src/eng/data/iso286.json processGrades",
+      "kind": "repo-data",
+      "role": "value-source"
+    },
+    {
+      "id": "asme-b46.1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness, and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "appendix chart of roughness ranges by production process"
+    },
+    {
+      "id": "machinerys-handbook",
+      "title": "Machinery's Handbook",
+      "publisher": "Industrial Press",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asm-hb-16",
+      "title": "ASM Handbook Vol. 16 Machining",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "The usual last operation on hardened tooling, dies and precision plates; the catalog entry describes the operation, not a particular machine class."
+}

@@ -1,0 +1,228 @@
+{
+  "id": "honing",
+  "name": "Honing",
+  "family": "machining",
+  "kind": "operation",
+  "group": "abrasive finishing",
+  "description": "Abrasive stones on an expanding tool rotate and oscillate in a bore, removing a very small amount of material to correct size, roundness and straightness and to leave a cross-hatch finish that holds oil.",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "alloy-steel",
+      "stainless",
+      "tool-steel",
+      "cast-iron",
+      "aluminium",
+      "copper-alloy",
+      "titanium"
+    ]
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.003,
+        "typical": 0.008,
+        "max": 0.015,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "bore diameter"
+      },
+      "pctOfSize": {
+        "typical": 0,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.003,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "small bores in a temperature-controlled shop with in-process air gauging"
+      },
+      "note": "Honing corrects diameter, roundness, taper and straightness left by boring or grinding, but it does not correct position or axis alignment: the stones follow the existing bore. No matching key in iso286.json, so the IT range here is from general knowledge."
+    },
+    "itGrade": {
+      "min": 5,
+      "max": 7,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "best..routine; bore diameter, general knowledge, not a key of iso286.json processGrades"
+    },
+    "roughnessRa": {
+      "min": 0.05,
+      "typical": 0.2,
+      "max": 0.8,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "0.2 typical for a finish hone; plateau honing as low as 0.05 to 0.1 on cylinder bores"
+    },
+    "minHole": {
+      "min": 2,
+      "typical": 6,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "smallest bores honed with small-diameter single-pass tools; below about 2 mm is specialist work"
+    },
+    "aspect": {
+      "holeDepthToDiameter": {
+        "typical": 5,
+        "max": 30,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "long bores of hydraulic cylinders are honed at length-to-diameter of tens; long bores need more care to avoid taper"
+      }
+    },
+    "limits": {
+      "stockRemovalDiametral": {
+        "min": 0.01,
+        "typical": 0.05,
+        "max": 0.2,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "material removed on diameter; honing is slow and is a finishing step, not a roughing step"
+      },
+      "crossHatchAngle": {
+        "min": 30,
+        "typical": 45,
+        "max": 60,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "included angle between stroke marks; sets oil retention and wear-in"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "medium",
+    "volume": {
+      "min": 1,
+      "typical": 500,
+      "max": 1000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "high-volume engine and hydraulic bores are honed in automated machines"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "bore length and diameter",
+      "stock to remove",
+      "tolerance on size and cylindricity",
+      "cross-hatch and plateau finish specification",
+      "in-process gauging"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "hone.pre-bore",
+      "statement": "Bore or grind to within about 0.05 to 0.15 mm of final diameter; honing cannot fix position, large taper or deep scoring.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "hone.through",
+      "statement": "Prefer through bores; a blind bore needs a relief groove at the bottom so the stone can overtravel and not leave a tapered end.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "hone.cross-hole",
+      "statement": "Avoid ports and cross holes in a honed bore, or deburr and radius them; the stones catch and score the edges.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "hone.wall",
+      "statement": "Make the wall around the bore stiff enough to stay round after clamping; thin sleeves distort and spring back after honing.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "hone.spec",
+      "statement": "Specify cross-hatch angle and Ra or Rpk/Rvk for sliding bores, not just Ra; a too-smooth bore will not hold oil.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "bell-mouth and taper at the bore ends",
+      "cause": "stone overtravel is insufficient or too much, or the tool is not centred",
+      "mitigation": "set stroke length and overtravel for the part, specify a relief groove, check with an air gauge"
+    },
+    {
+      "name": "barrelling in the middle",
+      "cause": "stone pressure and cutting action concentrated at mid-length of a long bore",
+      "mitigation": "adjust stroke, use longer stones, take light final passes"
+    },
+    {
+      "name": "scored or smeared surface",
+      "cause": "embedded grit, wrong stone grade, contaminated coolant",
+      "mitigation": "filter honing oil, choose the right stone, clean the part"
+    },
+    {
+      "name": "out-of-round bore after unclamping",
+      "cause": "clamping stress in thin-walled parts",
+      "mitigation": "hone with light clamping or fixture the part in its working support"
+    }
+  ],
+  "secondaryOperations": [],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "asme-b46.1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness, and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "appendix chart of roughness ranges by production process"
+    },
+    {
+      "id": "machinerys-handbook",
+      "title": "Machinery's Handbook",
+      "publisher": "Industrial Press",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asm-hb-16",
+      "title": "ASM Handbook Vol. 16 Machining",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "hubs-kb",
+      "title": "Hubs / Protolabs Network knowledge base, design guidelines",
+      "publisher": "Protolabs",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "Typically the last operation on a bore; Ra here is a typical finish hone, plateau finishes are specified by their own parameters."
+}

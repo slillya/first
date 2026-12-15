@@ -1,0 +1,255 @@
+{
+  "id": "wire-edm",
+  "name": "Wire EDM",
+  "family": "machining",
+  "kind": "cutting",
+  "group": "electrical discharge machining",
+  "description": "A thin travelling wire electrode cuts a conductive part by controlled sparks in a deionised water bath; the part is cut along a programmed path with no contact force, and skim passes refine size and finish.",
+  "materials": {
+    "classes": [
+      "tool-steel",
+      "alloy-steel",
+      "carbon-steel",
+      "stainless",
+      "aluminium",
+      "titanium",
+      "nickel-alloy",
+      "copper-alloy",
+      "cast-iron"
+    ],
+    "note": "Any electrically conductive material, including hardened steel, carbide and titanium; non-conductive materials cannot be cut. Magnesium is avoided in water because of hydrogen and fire risk."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.005,
+        "typical": 0.01,
+        "max": 0.025,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "profile dimensions with one or more skim passes"
+      },
+      "pctOfSize": {
+        "typical": 0,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.003,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "at extra cost: several skim passes, temperature-controlled shop, small part, machine with glass scales"
+      },
+      "note": "Dimensional accuracy is set mainly by machine class, number of skim passes, wire diameter and thermal stability. Roughing alone is looser (about +/-0.025 mm or worse). Thick parts lose accuracy through wire deflection and flushing."
+    },
+    "roughnessRa": {
+      "min": 0.2,
+      "typical": 0.8,
+      "max": 3.2,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "0.8 with skim passes; a rough cut leaves 2.5 to 3.5; fine multi-skim cuts reach 0.2 to 0.4"
+    },
+    "aspect": {
+      "minInsideRadiusToWire": {
+        "typical": 1,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "smallest inside radius is about the wire radius plus the spark gap; wire diameter 0.1 to 0.3 mm gives radii near 0.1 to 0.2 mm"
+      }
+    },
+    "limits": {
+      "kerf": {
+        "min": 0.15,
+        "typical": 0.3,
+        "max": 0.45,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "cut width for a 0.1 to 0.25 mm wire including spark gap; smaller for fine wire"
+      },
+      "minInsideRadius": {
+        "min": 0.05,
+        "typical": 0.15,
+        "max": 0.2,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "set by wire diameter plus spark gap"
+      },
+      "maxTaper": {
+        "min": 5,
+        "typical": 15,
+        "max": 30,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "cut-wall taper possible on machines with taper heads; capability falls with height"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 1,
+        "typical": 300,
+        "max": 1000,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "work envelope in the X-Y plane; large machines cut parts over 1 m but at high cost"
+      },
+      "thickness": {
+        "min": 0.1,
+        "typical": 50,
+        "max": 300,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "work height; accuracy and speed fall with height; machines to 400 mm exist"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 20,
+      "max": 1000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "cutting is slow (tens to a few hundred mm2/min); not economic for large runs of simple shapes unless stacked"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "cut length and part height (cutting speed in mm2/min)",
+      "number of skim passes (finish and tolerance)",
+      "start holes and threading",
+      "stack-cutting or tab removal",
+      "wire consumption"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "wedm.start-hole",
+      "statement": "Internal profiles need a start hole (about 0.3 mm or more, EDM-drilled or pre-drilled) for threading the wire; place it inside waste material.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "wedm.inside-radius",
+      "statement": "Inside corners take the wire radius plus spark gap, typically 0.1 to 0.2 mm; do not specify a sharper corner than that and do not mix tolerances smaller than the wire path allows.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "wedm.parallel",
+      "statement": "Prefer straight parallel walls; taper cuts are possible but slower and less accurate, especially in thick parts.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "wedm.thick",
+      "statement": "Avoid very tall parts: accuracy, finish and speed fall with height; leave generous tolerance on parts over about 100 mm tall.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "wedm.slug",
+      "statement": "Plan how the slug is held when it is cut free; a falling slug can jam the wire and leave a witness mark, so leave a tab or support it.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "recast layer and micro-cracks",
+      "cause": "a thin melted and resolidified surface layer is left, hard and brittle, with tensile residual stress",
+      "mitigation": "use finishing skim passes, stress-relieve or polish for fatigue-critical parts, avoid cracks in hardened steel by tempering after EDM"
+    },
+    {
+      "name": "taper and barrelling on tall parts",
+      "cause": "wire deflection and poor flushing in the middle of the cut",
+      "mitigation": "limit height, use higher wire tension and good flushing, specify looser tolerance"
+    },
+    {
+      "name": "stress-release distortion",
+      "cause": "residual stress in plate or bar is released when material is cut away",
+      "mitigation": "stress relieve stock, cut symmetrically, leave stock and finish-cut after relieving"
+    },
+    {
+      "name": "wire breakage and corner overcut",
+      "cause": "wire wear, contamination or speed loss in corners",
+      "mitigation": "reduce cutting speed at corners, add corner-compensation passes"
+    }
+  ],
+  "secondaryOperations": [
+    "stress-relief",
+    "anodise-type-ii",
+    "passivation"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "iso-286",
+      "title": "ISO 286-1 Geometrical product specifications (GPS): ISO code system for tolerances on linear sizes",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "IT grade tables by nominal size range"
+    },
+    {
+      "id": "asme-b46.1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness, and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "appendix chart of roughness ranges by production process"
+    },
+    {
+      "id": "machinerys-handbook",
+      "title": "Machinery's Handbook",
+      "publisher": "Industrial Press",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asm-hb-16",
+      "title": "ASM Handbook Vol. 16 Machining",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "hubs-kb",
+      "title": "Hubs / Protolabs Network knowledge base, design guidelines",
+      "publisher": "Protolabs",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "Ra of 0.8 um assumes a standard brass wire and two to three skim passes; no skim pass leaves roughly 2.5 to 3.5 um. Capability is not mapped to an ISO 286 key."
+}

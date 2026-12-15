@@ -1,0 +1,250 @@
+{
+  "id": "waterjet-cutting",
+  "name": "Waterjet cutting",
+  "family": "sheet-cutting",
+  "kind": "cutting",
+  "group": "cold cutting",
+  "description": "A very-high-pressure water jet, usually carrying abrasive garnet, erodes through almost any material without heat; used on thick plate, reflective metals, composites, glass, stone and ceramics.",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "alloy-steel",
+      "stainless",
+      "aluminium",
+      "copper-alloy",
+      "tool-steel",
+      "titanium",
+      "nickel-alloy",
+      "cast-iron",
+      "magnesium",
+      "ceramic",
+      "fibre-composite",
+      "thermoplastic",
+      "thermoset",
+      "elastomer",
+      "wood"
+    ],
+    "note": "Nearly any material, including laminated and brittle materials that heat-based processes crack or burn. Brittle materials need a low-pressure pierce to avoid cracking at the start."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.08,
+        "typical": 0.15,
+        "max": 0.3,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "flat profile after taper compensation in plate up to about 25 mm; looser in thicker plate"
+      },
+      "pctOfSize": {
+        "min": 0.05,
+        "typical": 0.1,
+        "max": 0.2,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.05,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "thin plate, slow cut quality and a dynamic cutting head that compensates for taper"
+      },
+      "note": "Accuracy falls with thickness because the jet lags and tapers. Dynamic heads tilt the jet to compensate; an uncompensated cut in thick plate can taper by tenths of a millimetre per 25 mm."
+    },
+    "roughnessRa": {
+      "min": 1.6,
+      "typical": 3.2,
+      "max": 12.5,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "edge; fine at slow cutting speeds, rough with striations and jet lag at fast separation cuts on thick plate"
+    },
+    "minHole": {
+      "typical": 1.5,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "piercing small holes in thick plate tapers them; keep holes about as wide as the thickness"
+    },
+    "limits": {
+      "kerf": {
+        "min": 0.5,
+        "typical": 1.0,
+        "max": 1.5,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "abrasive jet cut width; narrower for fine nozzles"
+      },
+      "minInsideRadius": {
+        "typical": 0.5,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "about half the kerf plus the radius of the jet lag; smaller radii are rounded"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 3,
+        "typical": 2000,
+        "max": 6000,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "part length; table sizes 1.5 x 3 m common, up to 4 x 12 m"
+      },
+      "thickness": {
+        "min": 0.5,
+        "typical": 25,
+        "max": 200,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "metal; accuracy drops past about 50 mm; very thick cuts are slow and rough"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 50,
+      "max": 5000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "no tooling; slow cutting speed makes high volumes uneconomic compared with laser or punching"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "cut length and cutting speed (falls with thickness and quality grade)",
+      "number of pierces",
+      "abrasive consumption",
+      "material cost and nesting",
+      "edge quality grade"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "wj.thick",
+      "statement": "Expect taper and looser tolerance on thick cuts; specify the critical edge and quality grade, or allow finishing for edges that must be square.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "wj.inside-corners",
+      "statement": "Give inside corners at least about 0.5 mm radius; the jet lags and rounds sharp corners at speed.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "wj.thin-features",
+      "statement": "Avoid very thin slender features and narrow slots; they vibrate in the jet or are cut away; keep webs at least a thickness wide.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "wj.pierce",
+      "statement": "For brittle or laminated materials allow a pierce in scrap, away from the finished edge; piercing cracks or delaminates glass, ceramic and composites near the start.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "wj.garnet",
+      "statement": "Allow cleaning for abrasive residue; soft metals can retain embedded garnet along the edge.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "taper and jet lag",
+      "cause": "the jet widens and lags behind as it passes through thick material",
+      "mitigation": "use a tilt-compensating head, reduce speed, accept looser tolerance"
+    },
+    {
+      "name": "delamination and pierce cracking",
+      "cause": "water pressure at the pierce entry damages layered and brittle materials",
+      "mitigation": "low-pressure pierce, pierce in scrap, support the sheet"
+    },
+    {
+      "name": "embedded garnet",
+      "cause": "abrasive particles stick in soft materials",
+      "mitigation": "clean, use finer abrasive or alternative process"
+    },
+    {
+      "name": "rust and water staining",
+      "cause": "wet cut surfaces on carbon steel",
+      "mitigation": "dry quickly, apply rust inhibitor or clean before coating"
+    }
+  ],
+  "secondaryOperations": [
+    "cnc-milling",
+    "press-brake-bending",
+    "anodise-type-ii",
+    "powder-coat"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "iso-2768",
+      "title": "ISO 2768-1 General tolerances for linear and angular dimensions",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asme-b46.1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness, and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "appendix chart of roughness ranges by production process"
+    },
+    {
+      "id": "asm-hb-16",
+      "title": "ASM Handbook Vol. 16 Machining",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "hubs-kb",
+      "title": "Hubs / Protolabs Network knowledge base, design guidelines",
+      "publisher": "Protolabs",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "wjta",
+      "title": "Waterjet cutting and abrasive jet guidance from industry associations and machine makers (for example the WJTA); quality scale Q1 to Q5",
+      "publisher": "WJTA",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "No ISO 9013 equivalent: waterjet quality is expressed by machine makers on a Q1 to Q5 scale; tolerance and roughness are typical for Q3 on mid-thickness plate."
+}

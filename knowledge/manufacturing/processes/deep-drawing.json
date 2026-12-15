@@ -1,0 +1,278 @@
+{
+  "id": "deep-drawing",
+  "name": "Deep drawing",
+  "family": "sheet-cutting",
+  "kind": "shaping",
+  "group": "sheet forming",
+  "description": "A punch draws a flat blank into a die cavity, pulling it into a cup-shaped or box-shaped part while a blank holder controls the flange; deeper parts use redraws, often with intermediate annealing.",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "stainless",
+      "aluminium",
+      "copper-alloy",
+      "titanium",
+      "nickel-alloy"
+    ],
+    "ids": [
+      "steel-1018",
+      "ss-304",
+      "al-5052-h32"
+    ],
+    "note": "Good drawing needs ductile metal with high r-value and strain hardening that is not too steep: deep-drawing steels, austenitic stainless, annealed aluminium and cartridge brass draw well."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.05,
+        "typical": 0.15,
+        "max": 0.3,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "diameter and flange; wall thickness and depth are looser"
+      },
+      "pctOfSize": {
+        "typical": 0.1,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.05,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "after ironing or sizing, which is an extra operation"
+      },
+      "note": "Outside diameter is set by the punch and die; wall thickness varies (thinner at the punch radius, thicker at the rim); depth and flange are trimmed. Springback and earing limit shape accuracy. Not mapped to an ISO 286 key."
+    },
+    "aspect": {
+      "depthToDiameterFirstDraw": {
+        "min": 0.4,
+        "typical": 0.6,
+        "max": 0.75,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "first draw cup height over diameter: from volume constancy with no thinning the upper bound is (LDR^2 - 1)/4 = 0.75 at LDR 2.0; practical 0.5 to 0.6"
+      },
+      "punchRadiusToThickness": {
+        "min": 4,
+        "typical": 6,
+        "max": 10,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "punch nose radius relative to thickness; sharper radii tear the cup"
+      },
+      "dieRadiusToThickness": {
+        "min": 4,
+        "typical": 6,
+        "max": 10,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "die entry radius relative to thickness"
+      }
+    },
+    "limits": {
+      "limitingDrawRatio": {
+        "min": 1.6,
+        "typical": 2.0,
+        "max": 2.2,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "blank diameter over punch diameter for a single first draw; steel and stainless about 1.8 to 2.1, annealed aluminium about 1.8 to 2.0; higher with good lubrication and r-value"
+      },
+      "redrawRatio": {
+        "min": 1.15,
+        "typical": 1.25,
+        "max": 1.4,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "later draw ratio of each redraw; smaller than the first draw, work hardening limits it"
+      },
+      "wallThinning": {
+        "min": 0.05,
+        "typical": 0.1,
+        "max": 0.25,
+        "unit": "fraction",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "maximum thinning at the punch radius as a fraction of sheet thickness"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 5,
+        "typical": 200,
+        "max": 1000,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "part diameter; larger shells and car panels are covered by large-panel stamping"
+      },
+      "thickness": {
+        "min": 0.2,
+        "typical": 1.0,
+        "max": 6.0,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "sheet; thicker sheet is drawn hot or with heavy presses"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "high",
+    "volume": {
+      "min": 1000,
+      "typical": 20000,
+      "max": 1000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "hard tooling (blanking die, draw die, redraw and trim dies); only economic at volume"
+    },
+    "leadTime": "6+ weeks",
+    "costDrivers": [
+      "tooling cost (draw, redraw, trim) and number of stages",
+      "press tonnage and blank holder force",
+      "material grade and thickness",
+      "intermediate annealing and lubrication",
+      "trimming scrap and material utilisation"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "dd.draw-ratio",
+      "statement": "Limit the first draw to a blank diameter of about 2.0 times the punch diameter; deeper parts need redraws at about 1.15 to 1.4 each, with intermediate annealing for hardening materials such as stainless steel.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "dd.radii",
+      "statement": "Give the punch nose and die entry radii of at least 4 to 10 times the sheet thickness; sharp radii tear the cup bottom or thin the wall.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "dd.corner",
+      "statement": "For box or rectangular draws use generous corner radii (as large as the design allows) and moderate depth; the corners draw like a cup of small diameter.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "dd.flange",
+      "statement": "Leave a trim allowance on the flange; the rim has earing and uneven thickness and is trimmed in a later station.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "dd.wall",
+      "statement": "Allow for wall thinning (typically 10 to 25 percent at the punch radius) and do not specify a uniform wall; use ironing if a controlled wall thickness is needed.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "dd.holes",
+      "statement": "Pierce holes after drawing, away from the radius, rather than before; hole edges tear and stretch during draw.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "wrinkling of flange and wall",
+      "cause": "too little blank-holder force or too thin a blank",
+      "mitigation": "increase blank holder force, add draw beads, thicker sheet or reduce draw ratio"
+    },
+    {
+      "name": "tearing at the punch radius",
+      "cause": "draw ratio too high, poor lubrication, radius too sharp",
+      "mitigation": "larger radius, better lubrication, redraw, annealing, lower draw ratio"
+    },
+    {
+      "name": "earing",
+      "cause": "planar anisotropy of rolled sheet",
+      "mitigation": "allow for trim, use low-anisotropy material"
+    },
+    {
+      "name": "galling and scoring on aluminium and stainless",
+      "cause": "metal-to-metal adhesion and heavy contact pressure",
+      "mitigation": "draw lubricant, tool coating or polished tooling"
+    },
+    {
+      "name": "residual stress and season cracking in brass cups",
+      "cause": "stress corrosion cracking of cold-worked copper-zinc alloys",
+      "mitigation": "stress relief anneal soon after drawing"
+    },
+    {
+      "name": "springback",
+      "cause": "elastic recovery of the walls and flange",
+      "mitigation": "over-draw or re-strike; allow looser tolerance"
+    }
+  ],
+  "secondaryOperations": [
+    "stress-relief",
+    "passivation",
+    "zinc-plating",
+    "anodise-type-ii"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "asm-hb-14b",
+      "title": "ASM Handbook Vol. 14B Metalworking: Sheet Forming",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "bralla-dfm",
+      "title": "Design for Manufacturability Handbook (J. G. Bralla, ed.)",
+      "publisher": "McGraw-Hill",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "lange-metal-forming",
+      "title": "Handbook of Metal Forming (K. Lange, ed.)",
+      "publisher": "McGraw-Hill",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "hubs-kb",
+      "title": "Hubs / Protolabs Network knowledge base, design guidelines",
+      "publisher": "Protolabs",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "Limiting draw ratio of about 2.0 is for a first draw of a round cup in a deep-drawing grade; true limits depend on r-value, n-value, friction, blank-holder force and tooling radii. Not verified."
+}

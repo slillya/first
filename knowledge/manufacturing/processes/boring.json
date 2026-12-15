@@ -1,0 +1,244 @@
+{
+  "id": "boring",
+  "name": "Boring",
+  "family": "machining",
+  "kind": "operation",
+  "group": "hole making",
+  "description": "A single-point tool on a boring bar or boring head enlarges and finishes an existing hole, correcting its diameter, position and straightness; used on mills, lathes and jig borers.",
+  "iso286Key": "boring",
+  "materials": {
+    "classes": [
+      "aluminium",
+      "carbon-steel",
+      "alloy-steel",
+      "stainless",
+      "tool-steel",
+      "titanium",
+      "copper-alloy",
+      "nickel-alloy",
+      "magnesium",
+      "cast-iron"
+    ],
+    "ids": [
+      "al-6061-t6",
+      "steel-1018",
+      "ss-304",
+      "brass-c360",
+      "ti-6al-4v"
+    ]
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.01,
+        "typical": 0.03,
+        "max": 0.05,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "diameter on bores of normal size"
+      },
+      "pctOfSize": {
+        "typical": 0,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.01,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "fine boring head, diamond or CBN tool, stable temperature; position held to about +/-0.01 on a jig borer"
+      },
+      "note": "Boring corrects position and straightness as well as diameter. Capability is IT7 to IT9, better with fine boring heads and thermally stable parts; long overhangs lose accuracy."
+    },
+    "itGrade": {
+      "min": 7,
+      "max": 9,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/iso286.json",
+      "note": "best..routine"
+    },
+    "roughnessRa": {
+      "min": 0.4,
+      "typical": 1.6,
+      "max": 6.3,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "rough boring 3.2 to 6.3; finish boring about 0.8 to 1.6; diamond boring of aluminium reaches 0.4"
+    },
+    "minHole": {
+      "min": 3,
+      "typical": 8,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "smallest practical bar diameter limits bore size; Swiss-type lathes bore smaller on special bars"
+    },
+    "aspect": {
+      "boreDepthToDiameter": {
+        "typical": 4,
+        "max": 10,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "about 4 with a steel bar, 6 to 10 with a carbide or damped bar; longer overhang costs accuracy and finish"
+      }
+    },
+    "limits": {
+      "maxDiameter": {
+        "typical": 300,
+        "max": 1500,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "large bores use boring mills and heads; there is no practical upper limit except machine size"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "low",
+    "volume": {
+      "min": 1,
+      "typical": 100,
+      "max": 50000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "bore depth and bar overhang",
+      "tolerance on diameter and position",
+      "interrupted cuts",
+      "thermal stability during measurement",
+      "tool adjustment and in-process gauging"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "bore.depth",
+      "statement": "Keep bore depth under about 4 diameters where accuracy matters; deeper bores need damped bars and lose finish.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "bore.bottom",
+      "statement": "A blind bore needs a relief groove or undercut at the bottom if the finished bore is to reach a flat shoulder.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "bore.interrupted",
+      "statement": "Avoid cross holes and keyways breaking into a precision bore; they cause tool deflection and burrs. Place them after or away from the bore.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "bore.coaxial",
+      "statement": "Bore coaxial holes in one setup (line boring); two setups lose alignment and add cost.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "bore.wall",
+      "statement": "Keep walls around a precision bore thick enough to stay round after clamping and release; thin housings distort.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "taper in deep bores",
+      "cause": "tool deflection increases with overhang",
+      "mitigation": "limit depth, use stiffer or damped bars, take a final spring pass"
+    },
+    {
+      "name": "chatter",
+      "cause": "long bar overhang or thin walls",
+      "mitigation": "shorten overhang, use damped bars, change speed or nose radius"
+    },
+    {
+      "name": "bore out of round after unclamping",
+      "cause": "clamping stress and residual stress release in thin or cast parts",
+      "mitigation": "finish bore under light clamping or after stress relief; leave a final light pass"
+    },
+    {
+      "name": "size drift from tool wear",
+      "cause": "insert wear changes the diameter between parts",
+      "mitigation": "specify in-process gauging or tool offset updates"
+    }
+  ],
+  "secondaryOperations": [
+    "honing",
+    "electroless-nickel",
+    "hard-chrome"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "iso-286",
+      "title": "ISO 286-1 Geometrical product specifications (GPS): ISO code system for tolerances on linear sizes",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "IT grade tables by nominal size range"
+    },
+    {
+      "id": "iso286-json",
+      "title": "src/eng/data/iso286.json processGrades",
+      "kind": "repo-data",
+      "role": "value-source"
+    },
+    {
+      "id": "asme-b46.1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness, and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "appendix chart of roughness ranges by production process"
+    },
+    {
+      "id": "machinerys-handbook",
+      "title": "Machinery's Handbook",
+      "publisher": "Industrial Press",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asm-hb-16",
+      "title": "ASM Handbook Vol. 16 Machining",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "hubs-kb",
+      "title": "Hubs / Protolabs Network knowledge base, design guidelines",
+      "publisher": "Protolabs",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "Boring and reaming are often combined: bore for position and straightness, then hone or ream for final size and finish."
+}

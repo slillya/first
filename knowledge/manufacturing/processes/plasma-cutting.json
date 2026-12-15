@@ -1,0 +1,249 @@
+{
+  "id": "plasma-cutting",
+  "name": "Plasma cutting",
+  "family": "sheet-cutting",
+  "kind": "cutting",
+  "group": "thermal cutting",
+  "description": "A constricted electric arc through ionised gas melts conductive metal along a path, and the gas jet blows it away; fast and economical for thicker steel, stainless and aluminium plate.",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "alloy-steel",
+      "stainless",
+      "aluminium",
+      "copper-alloy"
+    ],
+    "ids": [
+      "steel-1018",
+      "ss-304",
+      "al-6061-t6"
+    ],
+    "note": "Electrically conductive metals only. Not suitable for fine detail in thin sheet."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.25,
+        "typical": 0.5,
+        "max": 1.0,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "profile in plate; high-definition systems are at the lower end, conventional at or above 1 mm"
+      },
+      "pctOfSize": {
+        "typical": 0.05,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.25,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "high-definition plasma on mid-thickness plate; extra cost and slower speed"
+      },
+      "note": "Looser than laser: arc width, edge angle and thermal distortion limit accuracy. ISO 9013 quality ranges depend on the plasma system; plan on machining or grinding critical edges and holes."
+    },
+    "roughnessRa": {
+      "min": 6.3,
+      "typical": 12.5,
+      "max": 25,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "cut edge; fine-quality edges at the lower end, thick plate and conventional plasma at the upper"
+    },
+    "aspect": {
+      "minHoleToThickness": {
+        "min": 1.0,
+        "typical": 1.5,
+        "max": 2.0,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "smallest hole diameter relative to plate thickness; holes drilled or lasered instead where fits matter"
+      }
+    },
+    "limits": {
+      "kerf": {
+        "min": 1.0,
+        "typical": 2.0,
+        "max": 4.0,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "wide, grows with thickness and amperage"
+      },
+      "edgeAngle": {
+        "min": 0.5,
+        "typical": 2.0,
+        "max": 5.0,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "cut-face squareness error: small with high-definition systems, large with conventional plasma and with thick plate"
+      },
+      "heatAffectedZone": {
+        "min": 0.5,
+        "typical": 1.5,
+        "max": 4.0,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "width of the heat-affected and hardened edge on carbon steel; wide"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 20,
+        "typical": 3000,
+        "max": 12000,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "large gantries; plate sizes in metres"
+      },
+      "thickness": {
+        "min": 1,
+        "typical": 12,
+        "max": 50,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "mild steel quality cuts; heavy systems separate to 80 mm and more but with rough edges"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 100,
+      "max": 10000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "no tooling"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "cut length and plate thickness",
+      "gas and consumables",
+      "edge quality and angle requirements",
+      "post-cutting dross removal and machining",
+      "nesting"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "plasma.hole-size",
+      "statement": "Keep holes at least about 1.5 times the plate thickness in diameter; smaller holes come out tapered and out of round; drill or ream holes that must fit.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "plasma.thin",
+      "statement": "Avoid thin sheet (under about 1 mm), small parts and fine detail; the arc is wide and the heat distorts them. Use a laser or waterjet instead.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "plasma.edge",
+      "statement": "Allow machining or grinding stock on cut edges that will be welded, mated or machined; the edge is rough, beveled and heat hardened.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "plasma.distortion",
+      "statement": "Keep long thin parts and strips wide enough, or cut with tabs; plate distorts with heat and parts spring when released.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "plasma.stainless",
+      "statement": "Specify the intended gas for stainless or aluminium parts for weld or corrosion-critical edges; nitrogen or air plasma can leave nitrogen in the edge and porosity in welds.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "dross on the bottom edge",
+      "cause": "wrong speed, standoff or worn consumables",
+      "mitigation": "grind off dross, specify quality level, tune cutting speed"
+    },
+    {
+      "name": "bevel and top-edge rounding",
+      "cause": "the arc is wider at the top of the cut",
+      "mitigation": "allow stock and machine critical edges, or use high-definition plasma"
+    },
+    {
+      "name": "hardened heat-affected edge",
+      "cause": "rapid cooling of carbon steel",
+      "mitigation": "allow for machinability, grind edge before welding or machining"
+    },
+    {
+      "name": "distortion of plate",
+      "cause": "heat input and released stress",
+      "mitigation": "cut symmetrically, leave tabs, flatten afterwards"
+    },
+    {
+      "name": "weld porosity from nitrogen",
+      "cause": "nitrogen or air plasma gas dissolves in the cut edge",
+      "mitigation": "grind the edge back before welding or use another gas"
+    }
+  ],
+  "secondaryOperations": [
+    "cnc-milling",
+    "gmaw-welding",
+    "press-brake-bending",
+    "powder-coat",
+    "liquid-paint"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "iso-9013",
+      "title": "ISO 9013 Thermal cutting: classification of thermal cuts, geometrical product specification and quality tolerances",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "hubs-kb",
+      "title": "Hubs / Protolabs Network knowledge base, design guidelines",
+      "publisher": "Protolabs",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "aws-plasma",
+      "title": "Recommended practices for plasma arc cutting",
+      "publisher": "American Welding Society (AWS)",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "Typical roughness range 6.3 to 25 um is the cut face of conventional to fine plasma; thickness limits depend on the power source, so use vendor charts for a specific machine."
+}

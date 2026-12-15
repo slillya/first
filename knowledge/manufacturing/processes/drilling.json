@@ -1,0 +1,255 @@
+{
+  "id": "drilling",
+  "name": "Drilling",
+  "family": "machining",
+  "kind": "operation",
+  "group": "hole making",
+  "description": "A rotating twist drill, indexable or carbide drill cuts a round hole by axial feed; the usual first step for any hole that is later tapped, reamed or bored.",
+  "iso286Key": "drilling",
+  "materials": {
+    "classes": [
+      "aluminium",
+      "carbon-steel",
+      "alloy-steel",
+      "stainless",
+      "tool-steel",
+      "titanium",
+      "copper-alloy",
+      "nickel-alloy",
+      "magnesium",
+      "thermoplastic",
+      "cast-iron"
+    ],
+    "ids": [
+      "al-6061-t6",
+      "steel-1018",
+      "ss-304",
+      "brass-c360",
+      "ti-6al-4v",
+      "pom",
+      "peek"
+    ]
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.05,
+        "typical": 0.1,
+        "max": 0.25,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "hole diameter; position of the hole is a separate and usually larger error"
+      },
+      "pctOfSize": {
+        "typical": 0,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.05,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "carbide drill in a rigid, jig-guided setup; for better, ream or bore"
+      },
+      "note": "A drilled hole is typically oversize by 0.05 to 0.2 mm (IT10 to IT13), is not round or straight to better than the drill allows, and the entry point can wander on slanted or rough surfaces. Treat drilled holes as roughing for any fit."
+    },
+    "itGrade": {
+      "min": 10,
+      "max": 13,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/iso286.json",
+      "note": "best..routine"
+    },
+    "roughnessRa": {
+      "min": 1.6,
+      "typical": 3.2,
+      "max": 6.3,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "bore wall; coarser near the exit and with worn drills"
+    },
+    "minHole": {
+      "min": 0.3,
+      "typical": 1.0,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "below about 1 mm drills break easily; micro-drilling to 0.3 mm or below needs high-speed spindles and peck cycles"
+    },
+    "aspect": {
+      "holeDepthToDiameter": {
+        "typical": 5,
+        "max": 10,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "about 4 to 5 with standard twist drills, up to about 10 with peck drilling or through-coolant carbide drills; deeper needs gun or BTA drilling"
+      }
+    },
+    "limits": {
+      "gunDrillingDepthToDiameter": {
+        "typical": 30,
+        "max": 100,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "gun drilling; special machine; holes are straight and Ra about 0.8 to 1.6 um"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "low",
+    "volume": {
+      "min": 1,
+      "typical": 100,
+      "max": 1000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "hole depth-to-diameter ratio",
+      "number of different hole sizes (tool changes)",
+      "position and diameter tolerance",
+      "hard or sticky materials (stainless, titanium)",
+      "deburring and chamfering"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "drill.standard-sizes",
+      "statement": "Specify standard drill sizes (metric steps or fractional) so no special tool is needed; use tap-drill sizes for threaded holes.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "drill.depth",
+      "statement": "Keep blind holes under about 4 to 5 diameters deep; anything deeper needs peck cycles or special drills and a vented chip path.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "drill.flat-entry",
+      "statement": "Drill into a surface square to the drill axis; slanted or curved entry surfaces make the drill walk. Add a spot face or a locating flat.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "drill.exit",
+      "statement": "Avoid breaking out through a slanted, thin or interrupted surface; the drill grabs and burrs, and intersecting cross holes leave burrs inside.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "drill.blind-bottom",
+      "statement": "A drilled blind hole ends in a 118 to 140 degree cone; do not dimension full depth to the cone tip and do not expect a flat bottom (use milling or boring for flat bottoms).",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "drill.fit",
+      "statement": "Do not ask a drilled hole to hold a close fit; call out reaming or boring for any hole tighter than about +/-0.1 mm.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "hole walks or is off position",
+      "cause": "drill point skids on a slanted or rough surface, or the drill is long and flexible",
+      "mitigation": "spot drill first, give a flat entry, use a stiff short drill, allow tolerance on position"
+    },
+    {
+      "name": "exit burr and breakout",
+      "cause": "drill pushes through the last layer of material",
+      "mitigation": "specify deburr or edge break, support the exit side, avoid exit on a thin or angled face"
+    },
+    {
+      "name": "oversize or bell-mouthed hole",
+      "cause": "drill runout, worn point, unequal lip grinding",
+      "mitigation": "ream or bore when size matters; keep drills sharp and runout low"
+    },
+    {
+      "name": "drill breakage and chip packing",
+      "cause": "chips cannot escape from deep holes, especially in gummy materials",
+      "mitigation": "limit depth, peck drill, use through-coolant drills, choose a free-machining grade"
+    }
+  ],
+  "secondaryOperations": [
+    "reaming",
+    "boring",
+    "anodise-type-ii",
+    "zinc-plating"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "hubs-kb",
+      "title": "Hubs / Protolabs Network knowledge base, design guidelines",
+      "publisher": "Protolabs",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-286",
+      "title": "ISO 286-1 Geometrical product specifications (GPS): ISO code system for tolerances on linear sizes",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "IT grade tables by nominal size range"
+    },
+    {
+      "id": "iso286-json",
+      "title": "src/eng/data/iso286.json processGrades",
+      "kind": "repo-data",
+      "role": "value-source"
+    },
+    {
+      "id": "asme-b46.1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness, and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "appendix chart of roughness ranges by production process"
+    },
+    {
+      "id": "machinerys-handbook",
+      "title": "Machinery's Handbook",
+      "publisher": "Industrial Press",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asm-hb-16",
+      "title": "ASM Handbook Vol. 16 Machining",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "Drilling is almost always a preparatory step; in a design drawing a hole needing a fit should name its finishing process, not just the drill."
+}

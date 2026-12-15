@@ -1,0 +1,236 @@
+{
+  "id": "turret-punching",
+  "name": "Turret punching",
+  "family": "sheet-cutting",
+  "kind": "cutting",
+  "group": "mechanical cutting",
+  "description": "A CNC punch press with a rotating turret of standard punches and dies punches holes, slots and shapes, nibbles contours and forms louvres, extrusions and embosses in sheet metal without dedicated tooling.",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "stainless",
+      "aluminium",
+      "copper-alloy"
+    ],
+    "ids": [
+      "steel-1018",
+      "ss-304",
+      "al-5052-h32"
+    ],
+    "note": "Ductile sheet metals; hard or brittle materials crack and wear tooling."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.05,
+        "typical": 0.1,
+        "max": 0.2,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "hole size and position within the sheet; across bends is looser"
+      },
+      "pctOfSize": {
+        "typical": 0.05,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.05,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "hole size with a correctly clearanced standard tool; position relative to sheet datum is looser"
+      },
+      "note": "Hole and feature positions are good because many are made in one setup; contours made by nibbling show scallops. Formed features (louvres, extrusions) are looser. Not mapped to an ISO 286 key."
+    },
+    "aspect": {
+      "minHoleToThickness": {
+        "min": 1.0,
+        "typical": 1.0,
+        "max": 2.0,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "smallest punched hole diameter relative to sheet thickness: 1 for mild steel, up to 2 for stainless, hard or thick sheets"
+      },
+      "holeToEdgeDistanceToThickness": {
+        "typical": 2,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "minimum from hole edge to sheet edge; closer causes bulging"
+      },
+      "webToThickness": {
+        "typical": 2,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "minimum between adjacent punched holes"
+      }
+    },
+    "limits": {
+      "burrHeight": {
+        "min": 0.05,
+        "typical": 0.1,
+        "max": 0.15,
+        "unit": "fraction",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "fraction of sheet thickness at normal tool clearance; grows with tool wear"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 10,
+        "typical": 1250,
+        "max": 3000,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "part length; sheet is repositioned in the machine for longer parts; typical sheet 1250 x 2500 mm"
+      },
+      "thickness": {
+        "min": 0.5,
+        "typical": 2,
+        "max": 6.4,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "mild steel; about 3 mm in stainless; limited by press tonnage"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 200,
+      "max": 10000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "standard-tool library; no dedicated tooling for simple shapes; beyond about 10k a progressive die is cheaper"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "number of hits and tool changes",
+      "sheet thickness and material",
+      "special tools for forms (louvres, extrusions)",
+      "nesting and sheet utilisation",
+      "deburring and flattening"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "punch.hole",
+      "statement": "Keep punched holes at least as wide as the sheet thickness (about 1.5 to 2x for stainless and thick or hard sheet) and use standard punch shapes where possible.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "punch.edge",
+      "statement": "Place holes at least 2 times the thickness from the sheet edge and from each other; closer causes bulging and tearing.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "punch.bend-distance",
+      "statement": "Keep holes and forms away from bend lines by about 2.5 times the thickness plus the bend radius, or they distort when the part is bent.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "punch.form-radii",
+      "statement": "Specify formed features (louvres, ribs, extrusions) from the standard tool list; custom forms need special tooling.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "punch.large-profile",
+      "statement": "For large smooth contours, laser cutting is cheaper than nibbling; combine punching for hole-rich sheets and laser for profile.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "burrs and rollover",
+      "cause": "punch-die clearance and tool wear",
+      "mitigation": "specify burr direction and maximum burr height, keep tooling sharp, deburr"
+    },
+    {
+      "name": "sheet distortion and dishing",
+      "cause": "punching stresses and a dense pattern of holes",
+      "mitigation": "increase web width between holes, flatten after punching"
+    },
+    {
+      "name": "slug pulling and marking",
+      "cause": "slugs lift out with the punch and mark the sheet",
+      "mitigation": "use slug-retaining or ejecting tools; accept tool marks on cosmetic faces only in a defined area"
+    },
+    {
+      "name": "scalloped contours from nibbling",
+      "cause": "contours are made from overlapping hits",
+      "mitigation": "allow scallop in tolerance, finish edge, or use laser for contours"
+    }
+  ],
+  "secondaryOperations": [
+    "press-brake-bending",
+    "resistance-spot-welding",
+    "threaded-inserts",
+    "powder-coat",
+    "zinc-plating"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "asm-hb-14b",
+      "title": "ASM Handbook Vol. 14B Metalworking: Sheet Forming",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "bralla-dfm",
+      "title": "Design for Manufacturability Handbook (J. G. Bralla, ed.)",
+      "publisher": "McGraw-Hill",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "hubs-kb",
+      "title": "Hubs / Protolabs Network knowledge base, design guidelines",
+      "publisher": "Protolabs",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "machinerys-handbook",
+      "title": "Machinery's Handbook",
+      "publisher": "Industrial Press",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "Punch-and-die clearance, burr height and minimum hole sizes are typical figures; confirm the actual rule with the supplier's tool library."
+}
