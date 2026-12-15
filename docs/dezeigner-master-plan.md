@@ -791,9 +791,11 @@ Packages 1 to 26 are tracked in `design-reviewer-plan.md`. A package not listed 
 
 | # | Package | State |
 |---|---|---|
-| 27 | Tool server | Done, lead-checked: 13 tools and 183 calculations; driven by a scripted client, hand-checked values reproduced, refusals read. 40 functions are left out of the catalog, 18 of them until their units are confirmed. Independent review still to run |
+| 27 | Tool server | Done, lead-checked: 13 tools and 201 calculations; driven by a scripted client, hand-checked values reproduced, refusals read. Inputs may carry their unit and are converted. The 22 names left out of the catalog are constants, tables and helpers. Independent review running |
+| 28 | Model clients and the agent exam | Started |
+| 30, 32 | Grades, property tests and the scoreboard command | Started |
 | 31 | Closed-form reference table | Done, lead-checked: 62 cases, each derived by two routes in a script that does not use the project's functions; 18 formulas checked by the lead. The 27 cases an existing function covers all agree. Sources are named from memory and still to be attached |
-| 33 | Collector hardening | Done, lead-checked (151 tests run; denylist read). Tested against the local fixture server only; rate-limit and large-file behaviour has not met a real host. Independent review still to run |
+| 33 | Collector hardening | Done, lead-checked (151 tests run; denylist read). Tested against the local fixture server only; rate-limit and large-file behaviour has not met a real host. Independent review running |
 | 97 | Shape keys and confirmation | Started |
 
 ## 18. Risks
