@@ -2,11 +2,10 @@
 // the viewer's own Claude account (the artifact runtime's `sample` capability)
 // instead of our server, so no API key or deployment is needed.
 import { z } from "zod";
-import { FeatureSchema } from "../model/schema";
 import { viewport } from "../view/Viewport";
 import { aiStatus, describeState, liveReply, runTool } from "./agent";
 import { SYSTEM_PROMPT } from "./prompt";
-import { TOOL_DESCRIPTIONS, type ToolName } from "./tools";
+import { AddableFeatureSchema, TOOL_DESCRIPTIONS, type ToolName } from "./tools";
 
 type SampleTool = {
   name: string;
@@ -67,7 +66,7 @@ const INSTRUCTIONS = `${SYSTEM_PROMPT}
 
 # Feature format
 Every feature passed to add_features, and every feature after update_feature's changes are merged in, must match this JSON Schema:
-${JSON.stringify(z.toJSONSchema(FeatureSchema))}`;
+${JSON.stringify(z.toJSONSchema(AddableFeatureSchema))}`;
 
 const COPY: Record<string, string> = {
   not_granted: "Claude was not allowed for this page, so the chat is off. The tools still work.",

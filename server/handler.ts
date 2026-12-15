@@ -3,8 +3,10 @@
 // browser, because that is where the CAD kernel and the part are.
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
-import { TOOL_DESCRIPTIONS, ToolInputs, type ToolName } from "../src/ai/tools";
+import { TOOL_DESCRIPTIONS, ToolSchemas, type ToolName } from "../src/ai/tools";
 import { SYSTEM_PROMPT } from "../src/ai/prompt";
+import { REVIEW_SYSTEM_PROMPT } from "../src/review/prompt";
+import { REVIEW_TOOL_DESCRIPTIONS, ReviewToolInputs, type ReviewToolName } from "../src/review/tools";
 
 export interface Env {
   ANTHROPIC_API_KEY?: string;
@@ -22,16 +24,21 @@ type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 const EFFORTS: readonly string[] = ["low", "medium", "high", "xhigh", "max"];
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
 
-const tools: Anthropic.Beta.BetaTool[] = (Object.keys(ToolInputs) as ToolName[]).map((name) => {
-  const { $schema: _drop, ...schema } = z.toJSONSchema(ToolInputs[name]) as Record<string, unknown>;
-  return {
-    name,
-    description: TOOL_DESCRIPTIONS[name],
-    // Inputs stream as they are generated; the browser validates each one against the same zod schema.
-    eager_input_streaming: true,
-    input_schema: schema as Anthropic.Beta.BetaTool["input_schema"],
-  };
-});
+function toolList(inputs: Record<string, z.ZodType>, descriptions: Record<string, string>): Anthropic.Beta.BetaTool[] {
+  return Object.keys(inputs).map((name) => {
+    const { $schema: _drop, ...schema } = z.toJSONSchema(inputs[name]) as Record<string, unknown>;
+    return {
+      name,
+      description: descriptions[name],
+      // Inputs stream as they are generated; the browser validates each one against the same zod schema.
+      eager_input_streaming: true,
+      input_schema: schema as Anthropic.Beta.BetaTool["input_schema"],
+    };
+  });
+}
+
+const editTools = toolList(ToolSchemas as Record<ToolName, z.ZodType>, TOOL_DESCRIPTIONS);
+const reviewTools = toolList(ReviewToolInputs as Record<ReviewToolName, z.ZodType>, REVIEW_TOOL_DESCRIPTIONS);
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -69,12 +76,15 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
   const raw = await request.text();
   if (raw.length > MAX_BODY_BYTES) return json({ error: "Request too large" }, 413);
   let messages: Anthropic.Beta.BetaMessageParam[];
+  let review = false;
   try {
-    const parsed = JSON.parse(raw) as { messages?: unknown };
+    const parsed = JSON.parse(raw) as { messages?: unknown; mode?: unknown };
+    if (parsed.mode !== undefined && parsed.mode !== "edit" && parsed.mode !== "review") throw new Error("unknown mode");
+    review = parsed.mode === "review";
     if (!Array.isArray(parsed.messages) || !parsed.messages.length) throw new Error("no messages");
     messages = parsed.messages as Anthropic.Beta.BetaMessageParam[];
   } catch {
-    return json({ error: "Body must be JSON with a non-empty messages array" }, 400);
+    return json({ error: "Body must be JSON with a non-empty messages array and, if given, mode \"edit\" or \"review\"" }, 400);
   }
 
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, ...(env.ANTHROPIC_BASE_URL ? { baseURL: env.ANTHROPIC_BASE_URL } : {}) });
@@ -89,8 +99,8 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
     // If a safety classifier declines a turn, the API re-runs it on its recommended fallback model.
     ...(useFallbacks ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
     cache_control: { type: "ephemeral" },
-    system: SYSTEM_PROMPT,
-    tools,
+    system: review ? REVIEW_SYSTEM_PROMPT : SYSTEM_PROMPT,
+    tools: review ? reviewTools : editTools,
     messages,
   });
   request.signal.addEventListener("abort", () => stream.abort());

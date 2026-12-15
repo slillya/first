@@ -2,7 +2,23 @@
 // zod schemas into JSON Schema for the API) and the browser (which validates
 // each call against the same schemas and runs it on the local model).
 import { z } from "zod";
-import { FeatureSchema, ProfileSchema } from "../model/schema";
+import {
+  ChamferSchema,
+  ExtrudeSchema,
+  FeatureSchema,
+  FilletSchema,
+  PlaneFeatureSchema,
+  ProfileSchema,
+  RevolveSchema,
+  ShellSchema,
+  SketchSchema,
+} from "../model/schema";
+
+/**
+ * The feature types Claude may add: everything except `import`, which needs a
+ * file the user picks. The runner still refuses an import if one arrives.
+ */
+export const AddableFeatureSchema = z.discriminatedUnion("type", [SketchSchema, PlaneFeatureSchema, ExtrudeSchema, RevolveSchema, FilletSchema, ChamferSchema, ShellSchema]);
 
 export const ToolInputs = {
   add_features: z.object({
@@ -36,6 +52,12 @@ export const ToolInputs = {
       .min(1)
       .max(100),
   }),
+};
+
+/** What Claude is shown: same as ToolInputs, but add_features offers no import. */
+export const ToolSchemas: Record<ToolName, z.ZodType> = {
+  ...ToolInputs,
+  add_features: ToolInputs.add_features.extend({ features: z.array(AddableFeatureSchema).min(1).max(40).describe(ToolInputs.add_features.shape.features.description ?? "") }),
 };
 
 export type ToolName = keyof typeof ToolInputs;

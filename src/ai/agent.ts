@@ -57,6 +57,9 @@ let controller: AbortController | null = null;
 
 const r3 = (v: number) => Math.round(v * 1000) / 1000;
 
+/** "review" is the design-review turn: same loop, different system prompt and tools on the server. */
+export type TurnMode = "edit" | "review";
+
 class ServerError extends Error {
   constructor(
     message: string,
@@ -67,7 +70,7 @@ class ServerError extends Error {
   }
 }
 
-function passcode(): string {
+export function passcode(): string {
   try {
     return localStorage.getItem(PASS_KEY) ?? "";
   } catch {
@@ -76,11 +79,11 @@ function passcode(): string {
 }
 
 /** One model step: POST the conversation, stream text as it arrives, return the finished message. */
-async function step(messages: MessageParam[], signal: AbortSignal): Promise<Message> {
+async function step(messages: MessageParam[], signal: AbortSignal, mode: TurnMode): Promise<Message> {
   const res = await fetch("/api/chat", {
     method: "POST",
     headers: { "content-type": "application/json", "x-app-passcode": passcode() },
-    body: JSON.stringify({ messages }),
+    body: JSON.stringify(mode === "review" ? { messages, mode } : { messages }),
     signal,
   });
   if (!res.ok || !res.body) {
@@ -106,7 +109,7 @@ async function step(messages: MessageParam[], signal: AbortSignal): Promise<Mess
         | { type: "message"; message: Message }
         | { type: "error"; error: string; retryable?: boolean };
       if (ev.type === "text") liveReply.value += ev.text;
-      else if (ev.type === "tool") aiStatus.value = ev.name === "delete_features" ? "Removing…" : "Building…";
+      else if (ev.type === "tool") aiStatus.value = mode === "review" ? "Checking…" : ev.name === "delete_features" ? "Removing…" : "Building…";
       else if (ev.type === "message") final = ev.message;
       else throw new ServerError(ev.error, !!ev.retryable);
     }
@@ -323,8 +326,94 @@ function liveTools(content: ContentBlock[]): Anthropic.Beta.BetaToolUseBlock[] {
 // ---------------------------------------------------------------------------
 // Turn
 
+export interface LoopOptions {
+  mode: TurnMode;
+  runTool: (name: string, input: unknown) => Promise<{ content: string; isError?: boolean }>;
+  /** Status text while a tool runs, and while the next model step is awaited. */
+  labels: [string, string];
+}
+
+/**
+ * The request / stream / tool loop shared by chat edits and the design review:
+ * posts the conversation, runs the tools Claude asks for in the browser, and
+ * repeats until it answers in words. Appends to `messages`.
+ */
+export async function runLoop(messages: MessageParam[], signal: AbortSignal, opts: LoopOptions): Promise<{ reply: string; failed: boolean }> {
+  let reply = "";
+  let failed = false;
+  let retries = 0;
+  for (let i = 0; i < MAX_STEPS; i++) {
+    let msg: Message;
+    try {
+      msg = await step(messages, signal, opts.mode);
+      retries = 0;
+    } catch (e) {
+      // An unparseable tool input or a dropped stream is safe to re-issue; API errors are not.
+      if (e instanceof ServerError && e.retryable && retries++ < 2) {
+        liveReply.value = "";
+        i--;
+        continue;
+      }
+      if (e instanceof ServerError && e.code === "passcode") {
+        const entered = window.prompt("Passcode for this app");
+        if (entered) {
+          try {
+            localStorage.setItem(PASS_KEY, entered);
+          } catch {
+            // Without storage the passcode simply has to be re-entered next time.
+          }
+          i--;
+          continue;
+        }
+      }
+      throw e;
+    }
+
+    const said = msg.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("").trim();
+    if (said) reply = said;
+    if (msg.stop_reason === "refusal") return { reply: "Claude declined that request.", failed: true };
+    if (msg.stop_reason === "pause_turn") {
+      messages.push({ role: "assistant", content: echo(msg.content) });
+      continue;
+    }
+    const calls = liveTools(msg.content);
+    if (!calls.length) break;
+    // A tool input cut off at the token limit can still parse; never run it.
+    if (msg.stop_reason === "max_tokens") throw new ServerError("The change was too large to finish in one step. Try asking for it in smaller pieces.");
+
+    messages.push({ role: "assistant", content: echo(msg.content) });
+    const results: ToolResult[] = [];
+    for (const call of calls) {
+      aiStatus.value = opts.labels[0];
+      const r = await opts.runTool(call.name, call.input);
+      results.push({ type: "tool_result", tool_use_id: call.id, content: r.content, ...(r.isError ? { is_error: true } : {}) });
+    }
+    messages.push({ role: "user", content: results });
+    aiStatus.value = opts.labels[1];
+    liveReply.value = "";
+    if (i === MAX_STEPS - 1) reply = reply || "Stopped after many steps; check the result.";
+  }
+  return { reply, failed };
+}
+
 export function stop() {
   controller?.abort();
+}
+
+/** Lets another turn type (the design review) own the shared busy state and abort handle. */
+export function beginTurn(): AbortController {
+  controller = new AbortController();
+  aiBusy.value = true;
+  aiStatus.value = "Thinking…";
+  liveReply.value = "";
+  return controller;
+}
+
+export function endTurn() {
+  controller = null;
+  liveReply.value = "";
+  aiStatus.value = "";
+  aiBusy.value = false;
 }
 
 export async function send(userText: string) {
@@ -350,62 +439,11 @@ export async function send(userText: string) {
   let failed = false;
 
   try {
-    let retries = 0;
     if (artifactTurn) reply = await artifactTurn(controller.signal);
-    for (let i = 0; !artifactTurn && i < MAX_STEPS; i++) {
-      let msg: Message;
-      try {
-        msg = await step(messages, controller.signal);
-        retries = 0;
-      } catch (e) {
-        // An unparseable tool input or a dropped stream is safe to re-issue; API errors are not.
-        if (e instanceof ServerError && e.retryable && retries++ < 2) {
-          liveReply.value = "";
-          i--;
-          continue;
-        }
-        if (e instanceof ServerError && e.code === "passcode") {
-          const entered = window.prompt("Passcode for this app");
-          if (entered) {
-            try {
-              localStorage.setItem(PASS_KEY, entered);
-            } catch {
-              // Without storage the passcode simply has to be re-entered next time.
-            }
-            i--;
-            continue;
-          }
-        }
-        throw e;
-      }
-
-      const said = msg.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("").trim();
-      if (said) reply = said;
-      if (msg.stop_reason === "refusal") {
-        reply = "Claude declined that request.";
-        failed = true;
-        break;
-      }
-      if (msg.stop_reason === "pause_turn") {
-        messages.push({ role: "assistant", content: echo(msg.content) });
-        continue;
-      }
-      const calls = liveTools(msg.content);
-      if (!calls.length) break;
-      // A tool input cut off at the token limit can still parse; never run it.
-      if (msg.stop_reason === "max_tokens") throw new ServerError("The change was too large to finish in one step. Try asking for it in smaller pieces.");
-
-      messages.push({ role: "assistant", content: echo(msg.content) });
-      const results: ToolResult[] = [];
-      for (const call of calls) {
-        aiStatus.value = "Building…";
-        const r = await runTool(call.name, call.input);
-        results.push({ type: "tool_result", tool_use_id: call.id, content: r.content, ...(r.isError ? { is_error: true } : {}) });
-      }
-      messages.push({ role: "user", content: results });
-      aiStatus.value = "Checking…";
-      liveReply.value = "";
-      if (i === MAX_STEPS - 1) reply = reply || "Stopped after many steps; check the feature tree.";
+    else {
+      const r = await runLoop(messages, controller.signal, { mode: "edit", runTool, labels: ["Building…", "Checking…"] });
+      reply = r.reply;
+      failed = r.failed;
     }
     if (!reply) reply = doc.value !== before ? "Done." : "No changes made.";
   } catch (e) {

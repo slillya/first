@@ -4,6 +4,8 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { SYSTEM_PROMPT } from "../src/ai/prompt";
+import { REVIEW_SYSTEM_PROMPT } from "../src/review/prompt";
 import { handleApi, type Env } from "../server/handler";
 
 let server: Server;
@@ -97,6 +99,33 @@ describe("/api/chat", () => {
     // The feature union must reach Claude as real JSON Schema with every feature type present.
     const featureSchema = JSON.stringify(b.tools[0].input_schema);
     for (const type of ["sketch", "extrude", "revolve", "fillet", "chamfer", "shell", "rect", "circle", "polygon", "slot"]) expect(featureSchema).toContain(`"${type}"`);
+  });
+
+  it("never offers Claude an import feature", async () => {
+    await (await post({ ANTHROPIC_API_KEY: "sk-test", ANTHROPIC_BASE_URL: baseURL }, { messages })).text();
+    const add = seen.at(-1)!.body.tools.find((t: any) => t.name === "add_features");
+    expect(JSON.stringify(add.input_schema)).not.toContain('"import"');
+  });
+
+  it("mode review swaps in the review prompt and tools, and edit mode is the default", async () => {
+    const env = { ANTHROPIC_API_KEY: "sk-test", ANTHROPIC_BASE_URL: baseURL };
+    const ev = await events(await post(env, { messages, mode: "review" }));
+    expect(ev.find((e) => e.type === "error")).toBeUndefined();
+    const review = seen.at(-1)!.body;
+    expect(review.system).toBe(REVIEW_SYSTEM_PROMPT);
+    expect(review.tools.map((t: any) => t.name)).toEqual(["get_features", "check_snap_fit", "check_fit", "lookup_material", "lookup_process", "search_knowledge", "report_findings"]);
+    for (const t of review.tools) {
+      expect(t.eager_input_streaming).toBe(true);
+      expect(t.input_schema.type).toBe("object");
+      expect(t.input_schema.$schema).toBeUndefined();
+    }
+    expect(JSON.stringify(review.tools.find((t: any) => t.name === "report_findings").input_schema)).toContain("severity");
+
+    await (await post(env, { messages, mode: "edit" })).text();
+    expect(seen.at(-1)!.body.system).toBe(SYSTEM_PROMPT);
+    await (await post(env, { messages })).text();
+    expect(seen.at(-1)!.body.tools[0].name).toBe("add_features");
+    expect((await post(env, { messages, mode: "other" })).status).toBe(400);
   });
 
   it("honours model, effort and fallback settings", async () => {
