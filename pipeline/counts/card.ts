@@ -1,7 +1,9 @@
 // The seen-before card (package 99 part B, section 4): for a part the user brings, how often have the standard sizes of its holes
 // been seen in what was collected, and what else collected has the same shape. Nothing is computed here that src/counts did not
 // already compute at build time: this file reads count_stats rows and words them. The wording of a figure is the estimator's, verbatim.
+import { closeSync, existsSync, openSync, readSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
+import { pathToFileURL } from "node:url";
 import type { SqlDriver, SqlValue } from "../../knowledge/driver";
 import { compare, keyRanges, keysAgree, samePart, type Body, type ShapeKey } from "../../src/identity";
 import { CALIBRATION_STATEMENT, formatCountKey, identifyHole, unitSystemEvidence, type CountKey } from "../../src/standards";
@@ -38,13 +40,28 @@ export const CARD_CAVEAT = "What has been collected over-represents projects tha
 export const MESH_NOT_COUNTED = "Holes read from a mesh are not counted yet.";
 export const MAX_COMPARES = 5;
 
+/**
+ * The structured figure of a block. A published or too-few row carries the figure; a withheld row carries only how often the key was
+ * seen (`designs`, `sampleOriginNames`), why nothing more is given, and the counts of what is open. Nothing a share can be worked out
+ * from is in a withheld row: no estimate, interval or bounds, no size of the sample, no estimate without the most influential origin.
+ * No origin is named anywhere.
+ */
 export interface StatFigure {
-  estimate: number | null; lo: number | null; hi: number | null; loWidened: number | null; loAllOrigins: number | null; hiAllOrigins: number | null; essUsed: number | null;
-  origins: number; sampleOrigins: number; designs: number; sampleDesigns: number; sampleOriginNames: number;
-  influentialOrigin: string | null; influentialDesigns: number | null; estimateWithout: number | null;
-  excludedSearchThisKey: number; excludedSearchOtherKeys: number; excludedCatalogue: number; excludedOwner: number; listedInCatalogues: number;
-  mix: unknown; level: number; intervalMethod: string; robustTo: string; verdict: string; openAuthorLinks: number;
   gate: "published" | "withheld" | "too-few";
+  gateReason: "open-author-links" | "questioned-designs" | null;
+  /** Designs with the key, and origin names holding it: sightings, not a frequency. */
+  designs: number;
+  sampleOriginNames: number;
+  questionedDesigns: number;
+  questionedOrigins: number;
+  questionedOnlyOrigins: number;
+  openAuthorLinks: number;
+  estimate: number | null; lo: number | null; hi: number | null; loWidened: number | null; loAllOrigins: number | null; hiAllOrigins: number | null; essUsed: number | null;
+  boundLo: number | null; boundHi: number | null;
+  origins: number | null; sampleOrigins: number | null; sampleDesigns: number | null;
+  influentialDesigns: number | null; estimateWithout: number | null;
+  excludedSearchThisKey: number | null; excludedSearchOtherKeys: number | null; excludedCatalogue: number | null; excludedOwner: number | null; listedInCatalogues: number | null;
+  mix: unknown; level: number | null; intervalMethod: string | null; robustTo: string | null; verdict: string | null;
 }
 export interface CardBlock {
   unitSystem: UnitSystem | null;
@@ -60,6 +77,8 @@ export interface ShapeMatch { verdict: string; reason: string; resolution: numbe
 export interface Card {
   available: boolean;
   note?: string;
+  /** Why nothing is available: no counts built (run the bundle step), the database cannot be read, or it is busy. */
+  reason?: "not-built" | "unreadable" | "busy";
   build?: { build_id: number; at: string };
   part?: { geometry: Geometry; unitEvidence: { pInch: number; unitSystem: UnitSystem }; holes: number; keys: number };
   blocks?: CardBlock[];
@@ -82,11 +101,30 @@ const pct2 = (x: number): string => {
 interface Row extends Record<string, unknown> {
   statistic: string; q: number; wording: string; gate: "published" | "withheld" | "too-few"; verdict: string; open_author_links: number;
   designs: number; sample_origin_names: number;
+  gate_reason: "open-author-links" | "questioned-designs" | null; questioned_designs: number; questioned_origins: number; questioned_only_origins: number;
 }
 
-/** A read-only driver over an existing database file (the tool never changes the data folder). */
+/** True when the file's header says WAL journal mode. */
+function walMode(file: string): boolean {
+  let fd: number | null = null;
+  try {
+    fd = openSync(file, "r");
+    const b = Buffer.alloc(20);
+    return readSync(fd, b, 0, 20, 0) === 20 && b[18] === 2 && b[19] === 2;
+  } catch {
+    return false;
+  } finally {
+    if (fd !== null) closeSync(fd);
+  }
+}
+
+/**
+ * A read-only driver over an existing database file (the tool never changes the data folder). A database in WAL mode that no writer
+ * has open (no -wal or -shm beside it) is read as immutable: an ordinary read-only open would leave those two files behind.
+ */
 export function readOnlyDriver(file: string): SqlDriver {
-  const db = new DatabaseSync(file, { readOnly: true });
+  const quiet = walMode(file) && !existsSync(`${file}-wal`) && !existsSync(`${file}-shm`);
+  const db = new DatabaseSync(quiet ? `${pathToFileURL(file).href}?immutable=1` : file, { readOnly: true });
   return {
     async exec() { throw new Error("read-only"); },
     async run() { throw new Error("read-only"); },
@@ -95,30 +133,54 @@ export function readOnlyDriver(file: string): SqlDriver {
   };
 }
 
-const figureOf = (r: Record<string, any>, hide: boolean): StatFigure => ({
-  estimate: hide ? null : r.estimate, lo: hide ? null : r.lo, hi: hide ? null : r.hi, loWidened: hide ? null : r.lo_widened, loAllOrigins: hide ? null : r.lo_all_origins, hiAllOrigins: hide ? null : r.hi_all_origins,
-  essUsed: hide ? null : r.ess_used, origins: r.origins, sampleOrigins: r.sample_origins, designs: r.designs, sampleDesigns: r.sample_designs, sampleOriginNames: r.sample_origin_names,
-  influentialOrigin: hide ? null : r.influential_origin, influentialDesigns: hide ? null : r.influential_designs, estimateWithout: hide ? null : r.estimate_without,
-  excludedSearchThisKey: r.excluded_search_this_key, excludedSearchOtherKeys: r.excluded_search_other_keys, excludedCatalogue: r.excluded_catalogue, excludedOwner: r.excluded_owner, listedInCatalogues: r.listed_in_catalogues,
-  mix: JSON.parse(r.mix), level: r.level, intervalMethod: r.interval_method, robustTo: r.robust_to, verdict: r.verdict, openAuthorLinks: r.open_author_links, gate: r.gate,
-});
+/** What a failed first query means: no counts built, a database that cannot be read, or one that is busy. */
+export function whyUnavailable(e: unknown): { reason: "not-built" | "unreadable" | "busy"; note: string } {
+  const m = e instanceof Error ? e.message : String(e);
+  if (/no such table/i.test(m)) return { reason: "not-built", note: "no counts have been built in the data folder yet (run the bundle step after collecting and ingesting files)" };
+  if (/locked|busy/i.test(m)) return { reason: "busy", note: `the database is busy (${m}): try again in a moment` };
+  return { reason: "unreadable", note: `the database in the data folder cannot be read (${m})` };
+}
+
+const figureOf = (r: Record<string, any>): StatFigure => {
+  const hide = r.gate === "withheld";
+  const keep = <T,>(v: T): T | null => (hide ? null : v);
+  return {
+    gate: r.gate, gateReason: r.gate_reason ?? null, designs: r.designs, sampleOriginNames: r.sample_origin_names,
+    questionedDesigns: r.questioned_designs ?? 0, questionedOrigins: r.questioned_origins ?? 0, questionedOnlyOrigins: r.questioned_only_origins ?? 0, openAuthorLinks: r.open_author_links,
+    estimate: keep(r.estimate), lo: keep(r.lo), hi: keep(r.hi), loWidened: keep(r.lo_widened), loAllOrigins: keep(r.lo_all_origins), hiAllOrigins: keep(r.hi_all_origins), essUsed: keep(r.ess_used),
+    boundLo: keep(r.bound_lo ?? null), boundHi: keep(r.bound_hi ?? null),
+    origins: keep(r.origins), sampleOrigins: keep(r.sample_origins), sampleDesigns: keep(r.sample_designs),
+    influentialDesigns: keep(r.influential_designs), estimateWithout: keep(r.estimate_without),
+    excludedSearchThisKey: keep(r.excluded_search_this_key), excludedSearchOtherKeys: keep(r.excluded_search_other_keys), excludedCatalogue: keep(r.excluded_catalogue), excludedOwner: keep(r.excluded_owner), listedInCatalogues: keep(r.listed_in_catalogues),
+    mix: hide ? null : JSON.parse(r.mix), level: keep(r.level), intervalMethod: keep(r.interval_method), robustTo: keep(r.robust_to), verdict: keep(r.verdict),
+  };
+};
 
 /** The collected line for a row, by its gate (4.1, line 3 and 4). `prefix` is "Collected: " or the depth prefix. */
 function collectedLine(prefix: string, r: Row, chance: Record<string, any> | null, proportion: boolean): string {
   if (r.gate === "withheld") {
-    const n = r.open_author_links;
-    return `${prefix.replace(/: $/, "")}: not shown. ${n} possible same-author pair(s) among the origins of this figure have not been reviewed, and the interval could be too narrow until they are. Seen in ${r.designs} designs from ${r.sample_origin_names} origin names.`;
+    const head = `${prefix.replace(/: $/, "")}: not shown.`;
+    const seen = `Seen in ${r.designs} designs from ${r.sample_origin_names} origin names`;
+    if (r.gate_reason === "questioned-designs")
+      return `${head} ${r.questioned_designs} designs of ${r.questioned_origins} origins are not settled as independent designs (shapes other origins hold too, or fork owners' parts), and settling them could move the figure outside its interval. ${seen} whose designs are settled. These are sightings, not a frequency: no share is given, because it could change.`;
+    return `${head} ${r.open_author_links} possible same-author pair(s) among the origins of this figure have not been reviewed, and the interval could be too narrow until they are. ${seen}. These are sightings, not a frequency: no share is given until the pairs are reviewed.`;
   }
   const base = `${prefix}${r.wording}`;
   if (r.gate !== "published" || !proportion || !chance) return base;
+  if (chance.chance_n === 0 && chance.chance_f === 0) return `${base} Chance matches: none of these designs has a hole of no standard size, so none can land in this window by chance; the lower end is not widened.`;
   if (chance.chance_f === null || chance.chance_f === undefined) return `${base} Chance matches could not be estimated here; the lower end is shown as 0.`;
   return `${base} Chance matches: a hole of no standard size lands in this ${chance.window} mm window in an estimated ${pct2(chance.chance_f)} of designs (from ${chance.chance_h} of ${chance.chance_n} holes of no standard size in this stratum, within 0.5 mm of it); the lower end of the interval allows for that: ${pct2(chance.lo_widened)} instead of ${pct2(chance.lo)}.`;
 }
 
 /** The seen-before card of a part. Reads only; never throws for a part with nothing to say. */
 export async function seenBeforeCard(db: SqlDriver, part: PartAnalysis, opts: CardOptions = {}): Promise<Card> {
-  const [build] = await db.all<{ build_id: number; at: string; detail: string }>("SELECT build_id, at, detail FROM count_builds ORDER BY build_id DESC LIMIT 1").catch(() => []);
-  if (!build) return { available: false, note: "no counts have been built in the data folder yet (run the bundle step after collecting and ingesting files)" };
+  let build: { build_id: number; at: string; detail: string } | undefined;
+  try {
+    [build] = await db.all<{ build_id: number; at: string; detail: string }>("SELECT build_id, at, detail FROM count_builds ORDER BY build_id DESC LIMIT 1");
+  } catch (e) {
+    return { available: false, ...whyUnavailable(e) };
+  }
+  if (!build) return { available: false, reason: "not-built", note: whyUnavailable(new Error("no such table")).note };
   const geometry = geometryOf(part.format);
   const pInch = unitSystemEvidence(part.dims);
   const evidence = unitSystemOf(pInch);
@@ -173,7 +235,7 @@ export async function seenBeforeCard(db: SqlDriver, part: PartAnalysis, opts: Ca
       }
       blocks.push({
         unitSystem: u, label, holes: n, countKey: g.countKey,
-        stat: p ? figureOf(p, p.gate === "withheld") : null,
+        stat: p ? figureOf(p) : null,
         chance: p && p.gate === "published" ? { f: (p as any).chance_f, lambda: (p as any).chance_lambda, h: (p as any).chance_h, n: (p as any).chance_n } : null,
         lines,
       });

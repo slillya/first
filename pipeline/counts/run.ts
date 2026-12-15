@@ -6,6 +6,7 @@ import type { ManifestEntry } from "../collect/types";
 import { openBundleStore } from "../ingest/db";
 import { bodyLoader, rawResolver } from "./bodies";
 import { syncForks } from "./forks";
+import { reconcileWithManifest } from "./reconcile";
 import { buildCounts, syncHoldings, type BuildOptions, type BuildReport } from "./build";
 
 export interface CountsStepResult { ran: boolean; report?: BuildReport }
@@ -16,12 +17,19 @@ export async function runCountsStep(dataDir: string, dbFile: string, log: (s: st
   const kb = await openBundleStore(dbFile);
   try {
     const [n] = await kb.db.all<{ n: number }>("SELECT COUNT(*) AS n FROM count_files");
-    if (!n.n) return { ran: false };
+    const [built] = await kb.db.all<{ n: number }>("SELECT COUNT(*) AS n FROM count_builds");
+    if (!n.n && !built.n) return { ran: false };
     let manifest: ManifestEntry[] = [];
+    let manifestRead = false;
     try {
       manifest = await new Store(dataDir).readManifest();
+      manifestRead = manifest.length > 0;
     } catch {
       /* no manifest in this data folder: holdings written at ingestion stand, and shape classes keep what ingestion gave them */
+    }
+    if (manifestRead) {
+      const gone = await reconcileWithManifest(kb.db, manifest);
+      if (gone.holdings) log(`counts tables follow the manifest: ${gone.holdings} holding(s), ${gone.files} file(s), ${gone.origins} origin(s) and ${gone.keys} key(s) of entries no longer in it removed`);
     }
     const forks = await syncForks(kb.db, dataDir, manifest);
     if (forks) log(`forks recorded from the manifest: ${forks}`);

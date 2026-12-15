@@ -7,7 +7,7 @@ import { Store } from "../../pipeline/collect/store";
 import type { ManifestEntry } from "../../pipeline/collect/types";
 import { type AnalysisEngine } from "../../pipeline/ingest/engine";
 import { bodyLoader, bodyOfBytes, rawResolver } from "../../pipeline/counts/bodies";
-import { type CardOptions, seenBeforeCard, readOnlyDriver, shapeLines } from "../../pipeline/counts/card";
+import { type CardOptions, seenBeforeCard, readOnlyDriver, shapeLines, whyUnavailable } from "../../pipeline/counts/card";
 
 export interface SeenBeforeEnv {
   dataDir: string;
@@ -21,7 +21,7 @@ export type SeenBeforeResult = { ok: true; body: Record<string, unknown> } | { o
 
 export async function seenBefore(env: SeenBeforeEnv, part: { bytes: Uint8Array; name: string; format: "step" | "stl" }, opts: Pick<CardOptions, "unitSystem" | "maxKeys" | "matchShape">): Promise<SeenBeforeResult> {
   const file = dataPaths(env.dataDir, {}).db;
-  if (!existsSync(file)) return { ok: true, body: { available: false, note: "no data folder with a built database was found, so nothing collected can be shown" } };
+  if (!existsSync(file)) return { ok: true, body: { available: false, reason: "not-built", note: "no data folder with a built database was found, so nothing collected can be shown (run the bundle step)" } };
   const r = await env.engine.analyze({ format: part.format, bytes: part.bytes, maxTriangles: env.maxTriangles, timeLimitMs: env.timeoutMs }, env.timeoutMs);
   if (!r.ok) {
     const timedOut = r.kind === "timeout";
@@ -31,7 +31,7 @@ export async function seenBefore(env: SeenBeforeEnv, part: { bytes: Uint8Array; 
   try {
     db = readOnlyDriver(file);
   } catch (e) {
-    return { ok: true, body: { available: false, note: `${file} could not be opened (${(e as Error).message})` } };
+    return { ok: true, body: { available: false, ...whyUnavailable(e) } };
   }
   try {
     let manifest: ManifestEntry[] = [];
@@ -48,7 +48,7 @@ export async function seenBefore(env: SeenBeforeEnv, part: { bytes: Uint8Array; 
       bodyOf: bodyLoader(rawResolver(env.dataDir, manifest, addresses)),
       compareBudgetMs: 10_000,
     });
-    if (!card.available) return { ok: true, body: { available: false, note: card.note } };
+    if (!card.available) return { ok: true, body: { available: false, reason: card.reason, note: card.note } };
     return { ok: true, body: { ...card, ...(card.shape ? { shape: { ...card.shape, lines: shapeLines(card.shape) } } : {}) } };
   } finally {
     await db.close();

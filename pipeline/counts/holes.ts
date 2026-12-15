@@ -5,6 +5,13 @@ import { countKeyOf, type CountKey, type SizeRecord } from "../../src/standards"
 /** The recogniser reads a STEP file from the kernel's exact solid, an STL from its triangles. */
 export type Geometry = "solid" | "mesh";
 
+/**
+ * How a hole read from a solid is observed: the one setting the recogniser's count key (countKeyOf, below) and the density of holes of
+ * no standard size beside a window (offSizeDensity, in the build) both read, so that the chance bands match the windows that decided what is
+ * of no standard size.
+ */
+export const SOLID_OBSERVATION = { kind: "exact-solid", sigma: 1e-6, systematic: null } as const;
+
 /** Count key class of a hole row: 0 size, 1 ambiguous, 2 none, 3 off-size. */
 export type CK = 0 | 1 | 2 | 3;
 export const CK_SIZE = 0, CK_AMBIGUOUS = 1, CK_NONE = 2, CK_OFFSIZE = 3;
@@ -28,7 +35,7 @@ const roundsOf = (r: SizeRecord): { name: string; by: string }[] => (r.roundsFro
  * A mesh key is "none" until a bound on the mesh's systematic error is stated (open question Q2): nothing here supplies one.
  */
 export function holeKey(diameter: number, geometry: Geometry): HoleKey {
-  const countKey = countKeyOf(geometry === "solid" ? { diameter, unit: "mm", kind: "exact-solid" } : { diameter, unit: "mm", kind: "mesh", sigma: 0 });
+  const countKey = countKeyOf(geometry === "solid" ? { diameter, unit: "mm", kind: SOLID_OBSERVATION.kind, sigma: SOLID_OBSERVATION.sigma } : { diameter, unit: "mm", kind: "mesh", sigma: 0 });
   switch (countKey.kind) {
     case "size":
       return { ck: CK_SIZE, countKey, key: { name: sizeKeyName(countKey.diameter), window: countKey.window, nominal: countKey.diameter, roundsFrom: roundsOf(countKey) } };

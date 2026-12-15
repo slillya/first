@@ -17,7 +17,7 @@ import type { BodyLoader } from "./bodies";
 import { applyForks, type ForkReport } from "./forks";
 import { addHolding, holdingOf } from "./ingest";
 import { rebuildShapeClasses, shapesSignature } from "./classes";
-import { CK_AMBIGUOUS, CK_OFFSIZE, CK_SIZE, type Geometry } from "./holes";
+import { CK_AMBIGUOUS, CK_NONE, CK_OFFSIZE, CK_SIZE, SOLID_OBSERVATION, type Geometry } from "./holes";
 
 export const GEOMETRIES: readonly Geometry[] = ["solid", "mesh"];
 export const UNIT_SYSTEMS = ["inch", "metric", "undetermined"] as const;
@@ -136,12 +136,57 @@ export function groupsOf(stored: { origin: string; grp: string }[], reviews: { a
 }
 
 /**
+ * The `different` decisions that a chain of same-author decisions overrules. Same-author is transitive and stands: a and b the same author,
+ * b and c the same author, a and c marked different gives one group a, b, c, and the `different` decision is not applied.
+ * `chain` is the shortest path of same-author links from a to b.
+ */
+export function contradictions(stored: { origin: string; grp: string }[], reviews: { a: string; b: string; decision: string }[]): { a: string; b: string; chain: string[] }[] {
+  const graph = (withStored: boolean) => {
+    const adj = new Map<string, Set<string>>();
+    const link = (x: string, y: string) => {
+      (adj.get(x) ?? adj.set(x, new Set()).get(x)!).add(y);
+      (adj.get(y) ?? adj.set(y, new Set()).get(y)!).add(x);
+    };
+    if (withStored) {
+      const byGrp = new Map<string, string[]>();
+      for (const g of stored) (byGrp.get(g.grp) ?? byGrp.set(g.grp, []).get(g.grp)!).push(g.origin);
+      for (const os of byGrp.values()) for (const o of os.slice(1)) link(os[0], o);
+    }
+    for (const r of reviews) if (r.decision === "same-author") link(r.a, r.b);
+    return adj;
+  };
+  // the chain is told in the person's own decisions where they reach, and through the stored groups where they do not
+  const graphs = [graph(false), graph(true)];
+  const path = (adj: Map<string, Set<string>>, from: string, to: string): string[] | null => {
+    const prev = new Map<string, string | null>([[from, null]]);
+    const queue = [from];
+    for (let i = 0; i < queue.length && !prev.has(to); i++) {
+      for (const n of [...(adj.get(queue[i]) ?? [])].sort(byText)) if (!prev.has(n)) { prev.set(n, queue[i]); queue.push(n); }
+    }
+    if (!prev.has(to)) return null;
+    const chain: string[] = [];
+    for (let at: string | null = to; at !== null; at = prev.get(at) ?? null) chain.unshift(at);
+    return chain;
+  };
+  const out: { a: string; b: string; chain: string[] }[] = [];
+  for (const r of reviews) {
+    if (r.decision !== "different") continue;
+    const chain = path(graphs[0], r.a, r.b) ?? path(graphs[1], r.a, r.b);
+    if (chain) out.push({ a: r.a, b: r.b, chain });
+  }
+  return out;
+}
+
+/**
  * Build the figures and write them. One transaction replaces the previous build. The manifest is not read here: holdings are
  * written by ingestion (and completed from the manifest by syncHoldings before this is called).
  */
 export async function buildCounts(db: SqlDriver, opts: BuildOptions = {}): Promise<BuildReport> {
   const log = opts.log ?? (() => {});
   const now = (opts.now ?? (() => new Date().toISOString()))();
+  // Every row the build writes itself is derived again from the decisions as they stand: the rows it wrote last time are deleted first.
+  // A person's rows are never touched.
+  await db.run("DELETE FROM count_link_reviews WHERE reviewer = 'build'");
 
   // Shape classes: from scratch, in file order, whenever the stored shapes changed since the last build.
   const sig = await shapesSignature(db);
@@ -164,8 +209,13 @@ export async function buildCounts(db: SqlDriver, opts: BuildOptions = {}): Promi
   const ignoredDecisions: string[] = [];
   const authorReviews = new Set((await db.all<{ origin: string }>("SELECT origin FROM count_author_reviews WHERE decision = 'independent-author'")).map((r) => r.origin));
   const shapeReviews = await db.all<{ sha256: string; decision: "owner" | "nobody" | "each"; origin: string | null }>("SELECT sha256, decision, origin FROM count_shape_reviews ORDER BY sha256");
-  const linkReviewsEarly = await db.all<{ a: string; b: string; decision: string }>("SELECT a, b, decision FROM count_link_reviews");
-  const groupsEarly = groupsOf(await db.all<{ origin: string; grp: string }>("SELECT origin, grp FROM count_groups"), linkReviewsEarly);
+  const storedGroups = await db.all<{ origin: string; grp: string }>("SELECT origin, grp FROM count_groups");
+  const linkReviewsAll = await db.all<{ a: string; b: string; decision: "same-author" | "different" }>("SELECT a, b, decision FROM count_link_reviews");
+  // same-author is transitive and stands; a `different` decision between two origins it joins is not applied, and is reported with its chain
+  const contradicted = contradictions(storedGroups, linkReviewsAll);
+  for (const c of contradicted) ignoredDecisions.push(`${c.a} and ${c.b} marked different, not applied: they are the same author through ${c.chain.join(" - ")}`);
+  const linkReviewsEarly = linkReviewsAll.filter((r) => !contradicted.some((c) => c.a === r.a && c.b === r.b && r.decision === "different"));
+  const groupsEarly = groupsOf(storedGroups, linkReviewsEarly);
   const unitOf = (o: string) => groupsEarly.get(o) ?? o;
   const fileOfSha = new Map(files.map((f) => [f.sha256, f.file_id]));
   const classOfFile = (fid: number): number | null => shapes.get(fid)?.shape_class ?? null;
@@ -207,9 +257,9 @@ export async function buildCounts(db: SqlDriver, opts: BuildOptions = {}): Promi
   const keys = await db.all<{ key: string; window: number; nominal: number | null }>("SELECT key, window, nominal FROM count_keys ORDER BY key");
   const originRows = await db.all<{ origin: string; kind: "author" | "site" }>("SELECT origin, kind FROM count_origins ORDER BY origin");
   const entryRows = await db.all<{ origin: string; route: string }>("SELECT origin, route FROM count_origin_entries ORDER BY origin, route");
-  const linkReviews = await db.all<{ a: string; b: string; decision: "same-author" | "different" }>("SELECT a, b, decision FROM count_link_reviews");
+  const linkReviews = linkReviewsEarly as { a: string; b: string; decision: "same-author" | "different" }[];
   const originReviews = new Map((await db.all<{ origin: string; decision: string }>("SELECT origin, decision FROM count_origin_reviews")).map((r) => [r.origin, r.decision]));
-  const groups = groupsOf(await db.all<{ origin: string; grp: string }>("SELECT origin, grp FROM count_groups"), linkReviews);
+  const groups = groupsEarly;
 
   const kindOf = new Map(originRows.map((o) => [o.origin, o.kind]));
   for (const o of forked.created) if (!kindOf.has(o)) kindOf.set(o, "author");
@@ -273,7 +323,10 @@ export async function buildCounts(db: SqlDriver, opts: BuildOptions = {}): Promi
       let best = d.ownFiles[0];
       for (const id of d.ownFiles) if ((holesOf.get(id)?.length ?? 0) > (holesOf.get(best)?.length ?? 0)) best = id;
       rep.set(d.id, best);
-      d.stratum.unitSystem = unitSystemOf(analysed.get(best)!.p_inch);
+      // each file with a counted hole classifies itself: agreement gives the design that system, disagreement gives undetermined (11.8.1)
+      const voters = d.ownFiles.filter((id) => (holesOf.get(id) ?? []).some((h) => h.ck !== CK_NONE));
+      const systems = new Set((voters.length ? voters : [best]).map((id) => unitSystemOf(analysed.get(id)!.p_inch)));
+      d.stratum.unitSystem = systems.size === 1 ? [...systems][0] : "undetermined";
     }
 
     // ---- repost sites that a person has confirmed: their copies are folded into the author's design ----
@@ -368,22 +421,43 @@ export async function buildCounts(db: SqlDriver, opts: BuildOptions = {}): Promi
     for (const [a, b] of index.openCandidates)
       for (const l of links.filter((x) => (x.a === a && x.b === b) || (x.a === b && x.b === a))) if (!report.openPairs.some((x) => x.a === l.a && x.b === l.b && x.reason === l.reason)) report.openPairs.push({ a: l.a, b: l.b, reason: l.reason, evidence: l.evidence, count: l.count });
 
-    // ---- the chance-match allowance: density cells (sourceClass, unitSystem, format), off-size holes of the representative files ----
+    // ---- the chance-match allowance (11.8): density cells (source class, unit system; the format is the geometry) formed from the designs of
+    // the figure's sample only. A design's n_j is, per shape class, the largest count of holes of no standard size among its files of that
+    // class (a tie to the lowest file id), summed over its classes; the density's H and N come from those same files. ----
+    const entriesList = (origin: string) => entriesOf.get(origin) ?? [...new Set((holdingsOf.get(origin) ?? []).map((h) => h.route))];
+    const inSample = (d: Design): boolean => {
+      if (d.questioned) return false;
+      const routes = designRows.find((x) => x.design === d.id)!.routes.map((r) => r.kind);
+      const entries = entriesList(d.origin);
+      if (routes.some((r) => r === "catalogue" || r === "owner-registry") || entries.some((r) => r === "catalogue" || r === "owner-registry")) return false;
+      if (entries.every((r) => r.startsWith("search:")) || routes.every((r) => r === "search")) return false;
+      return true;
+    };
     const cellOf = (d: Design) => `${d.stratum.sourceClass}\u0000${d.stratum.unitSystem}`;
-    const countedInCell = (d: Design) => !designRows.find((x) => x.design === d.id)!.routes.some((r) => r.kind === "catalogue" || r.kind === "owner-registry") && !(entriesOf.get(d.origin) ?? []).some((r) => r === "catalogue" || r === "owner-registry");
+    const offSizeOf = (id: number): number[] => (holesOf.get(id) ?? []).filter((h) => h.ck === CK_OFFSIZE).map((h) => h.d);
+    const chosenFiles = (d: Design): number[] => {
+      const best = new Map<string, number>();
+      for (const id of [...d.files].sort((x, y) => x - y)) {
+        const cls = shapes.get(id);
+        const k = cls ? `c${cls.shape_class}` : `f${id}`;
+        const cur = best.get(k);
+        if (cur === undefined || offSizeOf(id).length > offSizeOf(cur).length) best.set(k, id);
+      }
+      return [...best.values()].sort((x, y) => x - y);
+    };
+    const nOff = new Map<string, number>();
     const cells = new Map<string, number[]>();
     for (const d of kept) {
-      if (!countedInCell(d)) continue;
-      const c = cellOf(d);
-      const list = cells.get(c) ?? cells.set(c, []).get(c)!;
-      for (const h of holesOf.get(rep.get(d.id)!) ?? []) if (h.ck === CK_OFFSIZE) list.push(h.d);
+      if (!inSample(d)) continue;
+      const ds = chosenFiles(d).flatMap(offSizeOf);
+      nOff.set(d.id, ds.length);
+      (cells.get(cellOf(d)) ?? cells.set(cellOf(d), []).get(cellOf(d))!).push(...ds);
     }
-    const nOff = new Map(kept.map((d) => [d.id, analysed.get(rep.get(d.id)!)!.n_offsize]));
 
     // ---- one set of figures per key and unit system ----
     for (const k of keys) {
       for (const unitSystem of UNIT_SYSTEMS) {
-        const inStratum = kept.filter((d) => d.stratum.unitSystem === unitSystem);
+        const sample = kept.filter((d) => d.stratum.unitSystem === unitSystem && nOff.has(d.id));
         let chance: ChanceInput;
         let note: ChanceNote | null = null;
         if (k.nominal === null) {
@@ -394,10 +468,16 @@ export async function buildCounts(db: SqlDriver, opts: BuildOptions = {}): Promi
           const perDesign = new Map<string, number>();
           let bad: string | null = null;
           const used = new Map<string, ReturnType<typeof offSizeDensity>>();
-          for (const d of inStratum) {
+          for (const d of sample) {
             const c = cellOf(d);
+            const list = cells.get(c) ?? [];
+            // no design of this cell has a hole of no standard size: none can land in the window by chance, and the cell adds 0
+            if (!list.length) {
+              perDesign.set(d.id, 0);
+              continue;
+            }
             let dens = used.get(c);
-            if (!dens) used.set(c, (dens = offSizeDensity({ nominal: k.nominal, window: k.window, offSize: cells.get(c) ?? [], kind: "exact-solid", sigma: 1e-6, systematic: null })));
+            if (!dens) used.set(c, (dens = offSizeDensity({ nominal: k.nominal, window: k.window, offSize: list, kind: SOLID_OBSERVATION.kind, sigma: SOLID_OBSERVATION.sigma, systematic: SOLID_OBSERVATION.systematic })));
             if (!dens.estimable) bad ??= dens.reason;
             else perDesign.set(d.id, designChance(dens.lambda, k.window, nOff.get(d.id)!));
           }
@@ -461,7 +541,7 @@ export async function buildCounts(db: SqlDriver, opts: BuildOptions = {}): Promi
     const refusedTotal = refused.solid + refused.mesh;
     await db.run("INSERT INTO count_builds (build_id, at, counts_version, designs, origins, files_refused, shapes_signature, detail) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [
       buildId, now, countsVersion(), report.strata.reduce((s, x) => s + x.designs, 0), new Set(holdings.filter((h) => analysed.has(h.file_id)).map((h) => h.origin)).size, refusedTotal, sig,
-      JSON.stringify({ strata: report.strata, refused }),
+      JSON.stringify({ strata: report.strata, refused, questionedShapes: report.questionedShapes, questioned: report.questioned, openPairs: report.openPairs, repostCandidates: report.repostCandidates, ignoredDecisions }),
     ]);
     await db.exec("COMMIT");
   } catch (e) {
