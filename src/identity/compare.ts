@@ -28,6 +28,7 @@
 //   found (a plate made uniformly thicker can be aligned with its hole off); below SETTLED_SHARE the size of the
 //   change is therefore given only as a lower bound, which for such parts is weak.
 import type { FaceKind, Vec3 } from "../review/types";
+import { widths, type Widths } from "./hull";
 import { candidateRotations, fieldScore, refineOverlap, searchMode, pickDistinct, refineExact, refineOnField, type Frame, type PointSet, type Pose } from "./align";
 import { closestOf, gridOf, type Body } from "./body";
 import type { ClosestPoint } from "./closest";
@@ -119,7 +120,19 @@ export interface Comparison {
    * The difference as reported: measured at an alignment on the coinciding majority, or, where less than
    * SETTLED_SHARE of the surface coincides, a lower bound that holds for every alignment.
    */
-  difference: { value: number; bound: "measured" | "at least"; basis: string } | null;
+  difference: {
+    value: number;
+    /**
+     * measured: at an alignment on the coinciding majority; between: lower and upper bound (one number when they
+     * differ by no more than the tolerance); at most: no lower bound above the tolerance; at least: a lower bound.
+     */
+    bound: "measured" | "at least" | "between" | "at most";
+    basis: string;
+    /** Lower bound for every placement, from the widths (hull.ts) */
+    lower?: number;
+    /** All of the surface fitted without trimming: the surfaces can be laid within this of each other */
+    upper?: number | null;
+  } | null;
   /** Remarks on the inputs (for instance bodies that share only a vertex) */
   notes: string[];
   timeMs: number;
@@ -472,6 +485,42 @@ function polish(a: Body, b: Body, x0: Placed, tol: number, full = false): { x: P
   return { x: bestX, max: bestQuick };
 }
 
+/**
+ * Lower the largest distance (both directions, quick measurement) from a placement by pattern search over
+ * translations and rotations about b's centroid and about points a largest radius away, with steps from half the
+ * current largest distance down to a tenth of the tolerance. Used for the upper bound of a change over the whole
+ * surface, where the largest distance is set by large regions rather than a few points.
+ */
+function minimaxFit(a: Body, b: Body, x0: Placed, tol: number): Placed {
+  const rmax = a.key.rmax;
+  const moves: { w: Vec3; d: Vec3 }[] = [];
+  const e = (i: number, v: number): Vec3 => [i === 0 ? v : 0, i === 1 ? v : 0, i === 2 ? v : 0];
+  for (let k = 0; k < 3; k++) moves.push({ w: [0, 0, 0], d: e(k, 1) }, { w: e(k, 1 / rmax), d: [0, 0, 0] });
+  const apply = (x: Placed, mv: { w: Vec3; d: Vec3 }, v: number): Placed => ({
+    ...x,
+    R: mul3(expRot([mv.w[0] * v, mv.w[1] * v, mv.w[2] * v]), x.R),
+    t: [x.t[0] + mv.d[0] * v, x.t[1] + mv.d[1] * v, x.t[2] + mv.d[2] * v],
+  });
+  let x = x0;
+  let cur = measure(a, b, x, tol, true).max;
+  let step = cur / 2;
+  let evals = 0;
+  while (step >= tol / 10 && evals < MINIMAX_EVALS) {
+    let improved = false;
+    for (const mv of moves)
+      for (const sgn of [1, -1]) {
+        const y = apply(x, mv, sgn * step);
+        const m = measure(a, b, y, tol, true).max;
+        evals++;
+        if (m < cur) [x, cur, improved] = [y, m, true];
+      }
+    if (!improved) step /= 2;
+  }
+  return x;
+}
+/** Budget of quick measurements for minimaxFit. */
+const MINIMAX_EVALS = 400;
+
 // ---------------------------------------------------------------- measurement
 
 interface Side {
@@ -734,27 +783,35 @@ export function samePart(r: Comparison, opts: { maxResolution: number }): boolea
   return r.verdict === "same-within-tolerance" && r.resolution != null && r.resolution <= opts.maxResolution;
 }
 
+/** Where a match was found: the owner's registry of parts, or the collected corpus of seen parts. */
+export type MatchPlace = "registry" | "collection";
+
 /**
- * The sentence for people about a registry match: "matches part X in the registry (shape only)" and the like.
- * Never says whose a part is.
+ * The sentence for people about a match, worded for where it was found: "matches part X in the registry (shape
+ * only)" for the registry, "the same shape as item X in the collection (shape only)" for the collected corpus.
+ * Never says whose a part is, and names no origin, address or licence.
  */
-export function matchSentence(partId: string, c: Comparison): string {
+export function matchSentence(partId: string, c: Comparison, place: MatchPlace = "registry"): string {
+  const what = place === "registry" ? `part ${partId} in the registry` : `item ${partId} in the collection`;
   switch (c.verdict) {
     case "identical":
     case "same-within-tolerance":
-      return `matches part ${partId} in the registry (shape only): ${c.reason}`;
+      return place === "registry" ? `matches ${what} (shape only): ${c.reason}` : `the same shape as ${what} (shape only): ${c.reason}`;
     case "opposite-hand":
-      return `the mirror image of part ${partId} in the registry (shape only): ${c.reason}`;
+      return `the mirror image of ${what} (shape only): ${c.reason}`;
     case "scaled":
-      return `part ${partId} in the registry at another scale (shape only): ${c.reason}`;
+      return `${what} at another scale (shape only): ${c.reason}`;
     case "changed":
-      return `a changed form of part ${partId} in the registry (shape only): ${c.reason}`;
+      return `a changed form of ${what} (shape only): ${c.reason}`;
     case "different":
-      return `does not match part ${partId} in the registry: ${c.reason}`;
+      return `does not match ${what}: ${c.reason}`;
     default:
-      return `not determined against part ${partId} in the registry: ${c.reason}`;
+      return `not determined against ${what}: ${c.reason}`;
   }
 }
+
+/** matchSentence for the collected corpus (the seen-before card): never "the registry". */
+export const collectionMatchSentence = (itemId: string, c: Comparison): string => matchSentence(itemId, c, "collection");
 
 interface Cand {
   x: Placed;
@@ -810,53 +867,57 @@ function bestFit(a: Body, b: Body, cands: Cand[], tol: number): Fit {
   return best!;
 }
 
-/** Diameter bounds of a surface's vertex set: [lower, upper]. */
-const diameterCache = new WeakMap<Body, [number, number]>();
-const DIAMETER_DIRS = (() => {
-  // Fibonacci points on the half sphere; their covering angle is measured once and doubled for the bound.
-  const n = 600, out: Vec3[] = [];
-  for (let i = 0; i < n; i++) {
-    const z = (i + 0.5) / n, r = Math.sqrt(1 - z * z), ph = i * Math.PI * (3 - Math.sqrt(5));
-    out.push([r * Math.cos(ph), r * Math.sin(ph), z]);
-  }
-  const rand = rng(0xd1a);
-  let worst = 0;
-  for (let k = 0; k < 4000; k++) {
-    const z = rand(), r = Math.sqrt(1 - z * z), ph = 2 * Math.PI * rand();
-    const u: Vec3 = [r * Math.cos(ph), r * Math.sin(ph), z];
-    let best = -1;
-    for (const d of out) best = Math.max(best, Math.abs(d[0] * u[0] + d[1] * u[1] + d[2] * u[2]));
-    worst = Math.max(worst, Math.acos(Math.min(1, best)));
-  }
-  return { dirs: out, cos: Math.cos(Math.min(Math.PI / 4, 2 * worst)) };
-})();
+const widthCache = new WeakMap<Body, Widths>();
+/** Diameter and smallest width of a body's confirmation surface (hull.ts), cached. */
+export function widthsOf(b: Body): Widths {
+  let w = widthCache.get(b);
+  if (!w) widthCache.set(b, (w = widths(b.surface.P, 1e-9 * b.surface.diag)));
+  return w;
+}
 
-function diameterBounds(b: Body): [number, number] {
-  let r = diameterCache.get(b);
-  if (r) return r;
-  const P = b.surface.P, nv = P.length / 3;
-  const ext: number[] = [];
-  let width = 0;
-  for (const d of DIAMETER_DIRS.dirs) {
-    let lo = Infinity, hi = -Infinity, il = 0, ih = 0;
-    for (let v = 0; v < nv; v++) {
-      const x = P[3 * v] * d[0] + P[3 * v + 1] * d[1] + P[3 * v + 2] * d[2];
-      if (x < lo) [lo, il] = [x, v];
-      if (x > hi) [hi, ih] = [x, v];
-    }
-    width = Math.max(width, hi - lo);
-    ext.push(il, ih);
-  }
-  const pts = [...new Set(ext)];
-  let lower = 0;
-  for (let i = 0; i < pts.length; i++)
-    for (let j = i + 1; j < pts.length; j++) {
-      const p = 3 * pts[i], q = 3 * pts[j];
-      lower = Math.max(lower, Math.hypot(P[p] - P[q], P[p + 1] - P[q + 1], P[p + 2] - P[q + 2]));
-    }
-  r = [lower, Math.max(lower, width / DIAMETER_DIRS.cos)];
-  diameterCache.set(b, r);
-  return r;
+/** A quantity that does not depend on placement, on both sides, with the window within which they agree. */
+export interface PlacementFree {
+  name: string;
+  unit: string;
+  a: number;
+  b: number;
+  /** They differ by more than this only if the parts differ in it */
+  window: number;
+  differs: boolean;
+}
+
+/**
+ * Placement-free quantities of a and b: smallest width and diameter of the hulls (true value within twice the
+ * surface accuracy above the mesh's, plus the hull's own error), volume and area (within the keys' error bounds).
+ */
+export function placementFree(a: Body, b: Body): { list: PlacementFree[]; lower: number; lowerMesh: number; lowerFrom: string; widthNote: string | null } {
+  const wa = widthsOf(a), wb = widthsOf(b);
+  const ea = a.surface.accuracy, eb = b.surface.accuracy;
+  const ka = keyErrors(a.key), kb = keyErrors(b.key);
+  const list: PlacementFree[] = [];
+  const add = (name: string, unit: string, x: number, y: number, window: number) => list.push({ name, unit, a: x, b: y, window, differs: Math.abs(x - y) > window });
+  const err = wa.error + wb.error;
+  if (wa.minWidth != null && wb.minWidth != null) add("smallest width", "mm", wa.minWidth, wb.minWidth, 2 * (ea + eb) + err);
+  const da = (wa.diameter.lo + wa.diameter.hi) / 2, db = (wb.diameter.lo + wb.diameter.hi) / 2;
+  add("diameter", "mm", da, db, (wa.diameter.hi - wa.diameter.lo) / 2 + (wb.diameter.hi - wb.diameter.lo) / 2 + 2 * (ea + eb) + err);
+  add("volume", "mm³", a.key.volume, b.key.volume, ka.volume + kb.volume);
+  add("area", "mm²", a.key.area, b.key.area, ka.area + kb.area);
+  // Lower bound for every placement: surfaces within d of each other have support functions within d in every
+  // direction, so each width differs by at most 2d. The meshes' widths are exact to their hull error; the true
+  // surfaces lie within their accuracies of the meshes (subtracted as the tolerance).
+  const dTerm = Math.max(wa.diameter.lo - wb.diameter.hi, wb.diameter.lo - wa.diameter.hi) - err;
+  const wTerm = wa.minWidth != null && wb.minWidth != null ? Math.abs(wa.minWidth - wb.minWidth) - err : -Infinity;
+  const lowerMesh = Math.max(0, Math.max(dTerm, wTerm) / 2);
+  const lower = Math.max(0, lowerMesh - (ea + eb));
+  const lowerFrom = wTerm >= dTerm ? "the smallest widths" : "the diameters";
+  const skipped = wa.skipped ?? wb.skipped;
+  return { list, lower, lowerMesh, lowerFrom, widthNote: skipped ? `the smallest width was not computed (${skipped}); the bound uses the diameters only` : null };
+}
+
+/** "smallest width 6.000 -> 6.500 mm; volume ..." for the quantities that differ. */
+function fromTo(list: PlacementFree[]): string {
+  const f = (x: number) => (Math.abs(x) >= 1000 ? x.toFixed(1) : Math.abs(x) >= 1 ? x.toFixed(3) : x.toPrecision(4));
+  return list.filter((q) => q.differs).map((q) => `${q.name} ${f(q.a)} → ${f(q.b)} ${q.unit}`).join("; ");
 }
 
 const pct = (x: number) => `${Math.floor(100 * x)}%`;
@@ -974,22 +1035,50 @@ function compareInner(a: Body, b: Body, opts: CompareOptions, t0: number): Compa
   const m = measure(a, b, bx, tol, false);
   const share = minShare(m);
   const diameter = 2 * Math.min(ka.rmax, kb.rmax);
-  const related = share >= CHANGED_SHARE || m.max <= CHANGED_RELATIVE * diameter;
   const at = m.where ? ` at (${m.where.a.map((v) => v.toFixed(2)).join(", ")}) in a` : "";
   const numbers = `${pct(share)} of the surface coincides within ${fmt(tol)} mm; the largest difference is ${fmt(m.max)} mm, ${(100 * m.max / diameter).toPrecision(2)}% of the smaller part's size (${fmt(diameter)} mm)`;
+  const free = placementFree(a, b);
+  const changes = fromTo(free.list);
+  const named = changes ? `${changes}; ` : "";
   let difference: Comparison["difference"];
   let said: string;
   if (share >= SETTLED_SHARE) {
-    difference = { value: m.max, bound: "measured", basis: `aligned on the ${pct(share)} of the surface that coincides` };
-    said = `the largest difference is ${fmt(m.max)} mm${at}, aligned on the ${pct(share)} of the surface that coincides${bx.mirrored ? " (mirrored alignment)" : ""}`;
+    difference = { value: m.max, bound: "measured", basis: `aligned on the ${pct(share)} of the surface that coincides`, lower: free.lower, upper: null };
+    said = `${named}the largest difference is ${fmt(m.max)} mm${at}, aligned on the ${pct(share)} of the surface that coincides${bx.mirrored ? " (mirrored alignment)" : ""}`;
   } else {
-    // Too little coincides to settle the alignment: a bound that holds for every alignment. The diameters of two
-    // surfaces at Hausdorff distance h differ by at most 2h; each true surface lies within its accuracy of its mesh.
-    const [la, ua] = diameterBounds(a), [lb, ub] = diameterBounds(b);
-    const lower = Math.max(0, Math.max(la - ub, lb - ua) / 2 - tol);
-    difference = { value: lower, bound: "at least", basis: `only ${pct(share)} of the surface coincides at the best alignment found, so the alignment is not settled; the bound holds for every alignment (from the diameters)` };
-    said = `the difference is at least ${fmt(lower)} mm (from the diameters, for every alignment); only ${pct(share)} of the surface coincides at the best alignment found, so its largest distance there (${fmt(m.max)} mm${at}) is not a measure of the change`;
+    // The unchanged majority does not settle the alignment: a bracket. Lower: from the widths, for every placement.
+    // Upper: all of the surface fitted without trimming (least squares, then steps that lower the largest
+    // distance); the surfaces can be laid within it of each other everywhere.
+    const L = free.lower;
+    let U = bx.mirrored ? Infinity : m.max;
+    let ux = bx;
+    const starts = [...pool].filter((c) => !c.x.mirrored).sort((p, q) => p.quick.max - q.quick.max).slice(0, 1).map((c) => c.x);
+    if (!bx.mirrored) starts.push(bx);
+    for (const x0 of starts) {
+      const f = refineExact(cpA, a.surface.N, fine, x0, Infinity, Infinity, 20);
+      let x: Placed = { ...x0, R: f.R, t: f.t };
+      x = minimaxFit(a, b, x, tol);
+      const mu = measure(a, b, x, tol, false).max;
+      if (mu < U) [U, ux] = [mu, x];
+    }
+    const why = `only ${pct(share)} of the surface coincides at the best alignment found, so the change is not local`;
+    if (L <= tol) {
+      difference = { value: U, bound: "at most", basis: `${why}; no bound above the tolerance holds for every placement${free.widthNote ? `; ${free.widthNote}` : ""}`, lower: L, upper: U };
+      said = `${named}the size of the change is not determined: the surfaces can be laid within ${fmt(U)} mm of each other everywhere (at most ${fmt(U)} mm), and no lower bound above the tolerance (${fmt(tol)} mm) holds for every placement; ${why}`;
+    } else if (U - free.lowerMesh <= tol) {
+      // one number: U against the widths' bound between the same surfaces (L before the accuracies are subtracted)
+      difference = { value: U, bound: "between", basis: `${why}; at least ${fmt(L)} mm from ${free.lowerFrom} for every placement, at most ${fmt(U)} mm with all of the surface fitted`, lower: L, upper: U };
+      said = `over the whole surface: ${named}the difference is ${fmt(U)} mm (at least ${fmt(L)} mm from ${free.lowerFrom} for every placement, at most ${fmt(U)} mm with all of the surface fitted)`;
+    } else {
+      difference = { value: L, bound: "between", basis: `${why}; at least ${fmt(L)} mm from ${free.lowerFrom} for every placement, at most ${fmt(U)} mm with all of the surface fitted${free.widthNote ? `; ${free.widthNote}` : ""}`, lower: L, upper: U };
+      said = `${named}the difference is between ${fmt(L)} mm (from ${free.lowerFrom}, for every placement) and ${fmt(U)} mm (all of the surface fitted); ${why}`;
+    }
+    void ux;
   }
+  // Related: half the surface coincides, or the surfaces can be laid within 1% of the size of each other (at the
+  // alignment found, or with all of the surface fitted).
+  const closest = Math.min(m.max, difference?.upper ?? Infinity);
+  const related = share >= CHANGED_SHARE || closest <= CHANGED_RELATIVE * diameter;
   const extra: Partial<Comparison> = { difference, scale: 1, keyDifferences: bothExact ? keyDifferences(ka, kb) : [] };
   if (related) {
     const faces = opts.faces === false ? null : faceChanges(a, b, m, tol);

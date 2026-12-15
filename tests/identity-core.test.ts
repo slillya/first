@@ -3,7 +3,7 @@
 // orientation; lookup ranges; determinism.
 import { describe, expect, it, vi } from "vitest";
 import { bodyOfMesh, shapeKeyOfMesh } from "../src/identity/body";
-import { compare, matchSentence } from "../src/identity/compare";
+import { collectionMatchSentence, compare, matchSentence, type Comparison } from "../src/identity/compare";
 import { IdentityInputError, MAX_COORD, surfaceFromMesh } from "../src/identity/surface";
 import { ShapeIndex } from "../src/identity/lookup";
 import { keyRanges, keysAgree } from "../src/identity/key";
@@ -195,3 +195,24 @@ describe("identity core: keys and lookup", () => {
     expect(a.code).toMatch(/^[0-9A-Z]{5}-[0-9A-Z]{5}$/);
   });
 });
+
+describe("R16: match sentences for the registry and for the collection", () => {
+  const cases: [Comparison["verdict"], RegExp, RegExp][] = [
+    ["identical", /^matches part P-1 in the registry \(shape only\): why$/, /^the same shape as item C-1 in the collection \(shape only\): why$/],
+    ["same-within-tolerance", /^matches part P-1 in the registry \(shape only\)/, /^the same shape as item C-1 in the collection \(shape only\)/],
+    ["opposite-hand", /^the mirror image of part P-1 in the registry \(shape only\)/, /^the mirror image of item C-1 in the collection \(shape only\)/],
+    ["scaled", /^part P-1 in the registry at another scale \(shape only\)/, /^item C-1 in the collection at another scale \(shape only\)/],
+    ["changed", /^a changed form of part P-1 in the registry \(shape only\)/, /^a changed form of item C-1 in the collection \(shape only\)/],
+    ["different", /^does not match part P-1 in the registry: why$/, /^does not match item C-1 in the collection: why$/],
+    ["not-determined", /^not determined against part P-1 in the registry: why$/, /^not determined against item C-1 in the collection: why$/],
+  ];
+  for (const [verdict, reg, col] of cases)
+    it(`${verdict}`, () => {
+      const c = { verdict, reason: "why" } as Comparison;
+      expect(matchSentence("P-1", c)).toMatch(reg);
+      const s = collectionMatchSentence("C-1", c);
+      expect(s).toMatch(col);
+      expect(s).not.toMatch(/registry|yours|owner|licen|http/i);
+    });
+});
+

@@ -65,6 +65,7 @@ describe(`identity: planted changes and the edge of tolerance (seed ${SEED})`, (
     const r = rng(SEED * 67 + 3);
     const chords = [0.01, 0.02, 0.05, 0.1, 0.2];
     const zones: Record<string, Record<string, number>> = { copy: {}, "1.5 tol change": {} };
+    const otherNd: Record<string, { n: number; example: string }> = {};
     const wrong: string[] = [];
     const N = 300;
     for (let i = 0; i < N; i++) {
@@ -84,11 +85,17 @@ describe(`identity: planted changes and the edge of tolerance (seed ${SEED})`, (
       const ch = compare(a, bodyOfMesh(stlLike(moved(p.changed, motion), chord)), { faces: false });
       const z = zone(ch);
       zones["1.5 tol change"][z] = (zones["1.5 tol change"][z] ?? 0) + 1;
+      if (z === "not-determined") {
+        // R15: the reason, by its kind, with the first example of each
+        const kind = /hand is not decided/.test(ch.reason) ? "hand not decided (nearly mirror-symmetric)" : /keys agree but no alignment/.test(ch.reason) ? "keys agree, no alignment" : /comparison failed/.test(ch.reason) ? "comparison failed" : ch.reason.slice(0, 60);
+        const e = (otherNd[kind] ??= { n: 0, example: `${i} ${p.describe}, chord ${chord}, change ${size.toPrecision(3)}: ${ch.reason}` });
+        e.n++;
+      }
       if (ch.verdict === "identical") wrong.push(`${i} change called identical`);
       if (ch.verdict === "same-within-tolerance" && !(ch.resolution! >= size)) wrong.push(`${i} change of ${size} called the same within ${ch.resolution}`);
     }
     const line = (k: string) => `  ${k.padEnd(15)} ` + ["same", "edge", "changed", "different", "scaled", "opposite-hand", "not-determined"].map((z) => `${z} ${(((zones[k][z] ?? 0) / N) * 100).toFixed(1)}%`).join(", ");
-    console.log(`R4 zones over ${2 * N} STL cases, seed ${SEED}:\n${line("copy")}\n${line("1.5 tol change")}${wrong.length ? `\nwrong:\n  ${wrong.join("\n  ")}` : ""}`);
+    console.log(`R4 zones over ${2 * N} STL cases, seed ${SEED}:\n${line("copy")}\n${line("1.5 tol change")}\n  not determined, other than the edge zone, by reason:\n${Object.entries(otherNd).map(([k, v]) => `    ${k}: ${v.n} (${((100 * v.n) / N).toFixed(1)}%), e.g. ${v.example}`).join("\n")}${wrong.length ? `\nwrong:\n  ${wrong.join("\n  ")}` : ""}`);
     expect(wrong, wrong.join("\n")).toEqual([]);
   }, TIMEOUT);
 });
