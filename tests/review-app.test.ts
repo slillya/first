@@ -1,6 +1,7 @@
 // The review in the app, without a browser: the tool runner, the anchor
 // logic, and the kernel's analyze path on a real solid.
 import { beforeAll, describe, expect, it } from "vitest";
+import { cappedPart, PAYLOAD_CAP } from "../src/review/runner";
 import { parsePart } from "../src/model/files";
 import { meshOf } from "../src/kernel/mesh";
 import { analyzeShape } from "../src/review/analyze";
@@ -195,6 +196,33 @@ describe("analyze path", () => {
     expect(anchorOf(f(null), pf, true)).toEqual({ point: [5, 6, 7] });
     expect(anchorOf(f("b1"), pf, true)).toEqual({ point: [3, 3, 3] });
     expect(anchorOf(f("v1"), pf, true)).toBeNull();
+    // A direction finding has no feature; its face centre is in x, y, z.
+    expect(anchorOf({ id: "u", featureId: null, values: { area: 5, x: 1, y: 2, z: 3 } } as unknown as Finding, pf, true)).toEqual({ point: [1, 2, 3] });
+  });
+});
+
+describe("get_features payload", () => {
+  it("keeps the worst of many inside corners and says how many were left out", () => {
+    const corners = Array.from({ length: 40 }, (_, i) => ({ type: "inside-corner", id: `ic${i}`, radius: i === 17 ? 0 : 0.5 + i * 0.01, wallThickness: 2, length: 5, center: [i, 0, 0], faceIds: [] }));
+    const pf = {
+      bbox: { min: [0, 0, 0], max: [1, 1, 1] },
+      thickness: { min: 1, minAt: [0, 0, 0], median: 2 },
+      features: [{ type: "hole", id: "h1", diameter: 3, depth: 4, through: true, axis: [0, 0, 1], center: [0, 0, 0], faceIds: [] }, ...corners],
+      draft: { pull: [0, 0, 1], listBelowDeg: 2, faces: Array.from({ length: 30 }, (_, i) => ({ faceId: i, draftDeg: 30 - i, area: 1, center: [0, 0, 0] })) },
+    } as unknown as PartFeatures;
+    const out = cappedPart(pf) as { features: { id: string; type: string }[]; leftOut: Record<string, number>; draft: { faces: { draftDeg: number }[] } };
+    const kept = out.features.filter((f) => f.type === "inside-corner");
+    expect(kept).toHaveLength(PAYLOAD_CAP);
+    expect(kept.some((f) => f.id === "ic17")).toBe(true); // the sharp one survives
+    expect(out.features.some((f) => f.id === "h1")).toBe(true);
+    expect(out.leftOut).toEqual({ "inside-corner": 40 - PAYLOAD_CAP, "draft faces": 30 - PAYLOAD_CAP });
+    expect(Math.max(...out.draft.faces.map((f) => f.draftDeg))).toBeLessThanOrEqual(30 - 17); // least draft kept
+    const ctx = { ...empty(), features: pf };
+    expect(JSON.parse(runReviewTool("get_features", {}, ctx).content).part.leftOut["inside-corner"]).toBe(28);
+  });
+
+  it("a short list is left whole", () => {
+    expect((cappedPart({ bbox: { min: [0, 0, 0], max: [1, 1, 1] }, thickness: { min: 1, minAt: [0, 0, 0], median: 1 }, features: [] } as unknown as PartFeatures) as { leftOut?: unknown }).leftOut).toBeUndefined();
   });
 });
 
@@ -205,5 +233,6 @@ describe("part properties", () => {
     expect(d.useCase).toHaveLength(500);
     const bad = parsePart({ name: "P", features: [], material: "wood", process: 3 });
     expect(bad).toEqual({ name: "P", features: [] });
+    expect(parsePart({ name: "P", features: [], pullDirection: "-X", buildDirection: "up" })).toEqual({ name: "P", features: [], pullDirection: "-X" });
   });
 });

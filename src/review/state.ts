@@ -3,11 +3,12 @@
 import { signal } from "@preact/signals";
 import { getMaterial, getProcess } from "../eng";
 import { kernel } from "../kernel/client";
+import { DIRECTION_VECTORS, type DirectionId } from "../model/schema";
 import { asm, bodyInfo, doc, evalStatus, kernelError, kernelPhase, setPartProps } from "../model/store";
 import { viewport } from "../view/Viewport";
 import { anchorOf } from "./anchor";
 import { reviewPart } from "./rules";
-import type { Finding, PartFeatures } from "./types";
+import type { Finding, PartFeatures, Vec3 } from "./types";
 
 export type ReviewPhase = "idle" | "measuring" | "ready" | "nosolid" | "error";
 
@@ -51,6 +52,25 @@ export function chosen(): { material: string | null; process: string | null } {
   const p = doc.value.process ?? last.process;
   return { material: m && getMaterial(m) ? getMaterial(m)!.id : null, process: p && getProcess(p) ? getProcess(p)!.id : null };
 }
+
+/** Processes the directions mean something for: a mould is pulled, a print is built up. */
+export const MOULDING = ["im"];
+export const PRINTING = ["fdm", "sla", "sls", "mjf"];
+
+export const directions = (): { pull: DirectionId; build: DirectionId } => ({ pull: doc.value.pullDirection ?? "+Z", build: doc.value.buildDirection ?? "+Z" });
+
+/** Recogniser and rule settings for a process: a direction that does not apply is null (skipped). */
+export function analysisSettings(process: string | null): { pullDirection?: Vec3 | null; buildDirection?: Vec3 | null } {
+  if (!process) return {};
+  const d = directions();
+  return {
+    pullDirection: MOULDING.includes(process) ? DIRECTION_VECTORS[d.pull] : null,
+    buildDirection: PRINTING.includes(process) ? DIRECTION_VECTORS[d.build] : null,
+  };
+}
+
+export const choosePull = (id: DirectionId) => setPartProps({ pullDirection: id });
+export const chooseBuild = (id: DirectionId) => setPartProps({ buildDirection: id });
 
 export function chooseMaterial(id: string) {
   remember({ material: id });
@@ -125,12 +145,13 @@ export async function runReview() {
   }
   reviewPhase.value = "measuring";
   try {
-    const r = await kernel.analyze();
+    const { material, process } = chosen();
+    const settings = analysisSettings(process);
+    const r = await kernel.analyze(settings);
     if (mine !== seq) return;
     reviewFeatures.value = r.features;
     reviewFaceIdsAreDisplay.value = r.displayFaceIds;
-    const { material, process } = chosen();
-    autoFindings.value = material && process ? reviewPart(r.features, { material, process }) : [];
+    autoFindings.value = material && process ? reviewPart(r.features, { material, process, ...settings }) : [];
     reviewPhase.value = "ready";
     reviewMessage.value = "";
   } catch (e) {

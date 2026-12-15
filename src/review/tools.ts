@@ -47,7 +47,7 @@ export const ReviewToolInputs = {
   lookup_process: z.object({ id: z.string().min(1).describe("Process id, e.g. fdm, im, cnc") }),
   search_knowledge: z.object({
     query: z.string().min(2).describe("What to look for, in plain words, e.g. \"snap hook strain limit\""),
-    feature: z.string().optional().describe("Restrict to a feature type: cantilever, hole, shaft, thin-wall"),
+    feature: z.string().optional().describe("Restrict to a feature type: cantilever, hole, shaft, thin-wall, boss, coaxial-pair, rib, inside-corner, void; or an analysis: draft, undercut, overhang"),
     family: z.string().optional().describe("Restrict to a material family: amorphous, semicrystalline, semicrystalline-filled, metal"),
     process: z.string().optional().describe("Restrict to a process id"),
     limit: z.number().int().min(1).max(10).optional().describe("How many rules to return. Default 5."),
@@ -61,7 +61,7 @@ export type ReviewToolName = keyof typeof ReviewToolInputs;
 
 export const REVIEW_TOOL_DESCRIPTIONS: Record<ReviewToolName, string> = {
   get_features:
-    "Returns what the app measured on the part: bounding box, minimum and median wall thickness, and every recognised feature (holes, shafts, snap arms, thin walls) with its dimensions in mm and degrees, plus the chosen material, process, the user's stated use case and the automatic findings already shown. Call this first.",
+    "Returns what the app measured on the part: bounding box, minimum and median wall thickness, and every recognised feature with its dimensions in mm and degrees: holes, shafts (pins), snap arms, thin walls, bosses, coaxial pin-in-hole pairs (with their clearance), ribs, inside corners and voids. It also carries the draft, undercut and overhang analyses when they apply to the process, each against a mould pull or print build direction. Long lists are cut to the worst cases (sharpest corners, thinnest ribs, largest voids, least draft) and `leftOut` counts what was dropped. Also returns the chosen material, process, the user's stated use case and the automatic findings already shown. Call this first.",
   check_snap_fit:
     "Cantilever snap-fit calculation: root strain, deflection force, push-on and pull-off force, permissible strain and verdict, shortest length and thickest root that would pass. Use it for any number about a snap arm instead of computing it yourself.",
   check_fit:
@@ -69,7 +69,7 @@ export const REVIEW_TOOL_DESCRIPTIONS: Record<ReviewToolName, string> = {
   lookup_material: "Properties of a material (modulus, yield, permissible snap strain, friction, temperature limit, notes). Returns the available ids if the name is not found.",
   lookup_process: "Limits of a manufacturing process (tolerance, minimum wall, minimum hole, clearances, draft, notes). Returns the available ids if the id is not found.",
   search_knowledge:
-    "Search the design-rule library. Returns matching rules with id, title, statement, severity and source. Cite a rule or source only by an id this returns.",
+    "Search the design-rule library. Returns matching rules with id, title, statement, severity and source. The feature filter takes any recognised feature type (including boss, rib, inside-corner, void, coaxial-pair) or draft, undercut, overhang. Cite a rule or source only by an id this returns.",
   report_findings:
     "Add your findings to the list the user sees, marked as coming from you. Validated; call once with everything you want to add. Do not use it to repeat what the automatic review already found.",
 };

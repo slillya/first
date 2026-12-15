@@ -64,6 +64,20 @@ async function hookedArmStep() {
   await sheet.locator('input[aria-label="What is this part for?"]').blur();
   await page.waitForSelector('.finding[data-severity="error"]', { timeout: 30_000 });
 
+  // A printing process offers the build direction and no mould pull; moulding is the other way round.
+  assert.equal(await sheet.locator('select[aria-label="Print build"]').inputValue(), "+Z");
+  assert.equal(await sheet.locator('select[aria-label="Mould pull"]').count(), 0);
+  await sheet.locator('select[aria-label="Process"]').selectOption("im");
+  await sheet.locator('select[aria-label="Mould pull"]').waitFor();
+  assert.equal(await sheet.locator('select[aria-label="Print build"]').count(), 0);
+  await sheet.locator('select[aria-label="Mould pull"]').selectOption("-X");
+  await sheet.locator("details.measured summary").click();
+  await page.waitForFunction(() => /mould pull -X/.test(document.querySelector("details.measured")?.textContent ?? ""));
+  await sheet.locator("details.measured summary").click();
+  await sheet.locator('select[aria-label="Process"]').selectOption("fdm");
+  await sheet.locator('select[aria-label="Print build"]').waitFor();
+  await page.waitForSelector('.finding[data-severity="error"]', { timeout: 30_000 });
+
   // The arm has a square return face, so it is a permanent catch: single-use strain limit of ABS
   // (1.8 %), shortest length sqrt(t*y / (2/3 * 0.018)) = sqrt(1.5 * 1.2 / 0.012) = 12.25 mm.
   // (A releasable hook would use the repeated-use limit and give 15.67 mm.) The measured geometry

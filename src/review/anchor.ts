@@ -13,6 +13,9 @@ export interface Anchor {
 
 export function anchorOf(finding: Finding, pf: PartFeatures | null, displayFaceIds: boolean): Anchor | null {
   if (!pf) return null;
+  // Draft, undercut and overhang findings have no feature; they carry the centre of their worst face.
+  const v = finding.values as Record<string, unknown> | undefined;
+  if (v && !finding.featureId && [v.x, v.y, v.z].every((n) => typeof n === "number" && Number.isFinite(n))) return { point: [v.x, v.y, v.z] as Vec3 };
   const f = finding.featureId ? pf.features.find((x) => x.id === finding.featureId) : undefined;
   if (!f) return isVec3(pf.thickness?.minAt) ? { point: pf.thickness.minAt } : null;
   const rec = f as unknown as Record<string, unknown>;

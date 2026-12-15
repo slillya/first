@@ -263,6 +263,18 @@ export type ImportFeature = z.infer<typeof ImportSchema>;
 export type Feature = z.infer<typeof FeatureSchema>;
 export type FeatureType = Feature["type"];
 
+/** Axis directions the review accepts for mould pull and print build direction. */
+export const DIRECTIONS = ["+Z", "-Z", "+X", "-X", "+Y", "-Y"] as const;
+export type DirectionId = (typeof DIRECTIONS)[number];
+export const DIRECTION_VECTORS: Record<DirectionId, Vec3> = {
+  "+Z": [0, 0, 1],
+  "-Z": [0, 0, -1],
+  "+X": [1, 0, 0],
+  "-X": [-1, 0, 0],
+  "+Y": [0, 1, 0],
+  "-Y": [0, -1, 0],
+};
+
 /** Longest "what is this part for?" text kept on a part. */
 export const USE_CASE_MAX = 500;
 
@@ -275,6 +287,10 @@ export interface PartDoc {
   process?: string;
   /** What the part is for, in the user's words (at most USE_CASE_MAX characters). */
   useCase?: string;
+  /** Mould pull direction for the draft and undercut checks (injection moulding). Default +Z. */
+  pullDirection?: DirectionId;
+  /** Print build direction for the overhang check (printing processes). Default +Z. */
+  buildDirection?: DirectionId;
 }
 
 /** SolidWorks-style default label for a new feature. */

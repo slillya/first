@@ -4,15 +4,20 @@
 import { useEffect, useState } from "preact/hooks";
 import { MATERIALS, PROCESSES, type MaterialFamily } from "../eng";
 import { seedRule, seedSource } from "../../knowledge/seed-search";
-import { USE_CASE_MAX } from "../model/schema";
+import { DIRECTIONS, USE_CASE_MAX, type DirectionId } from "../model/schema";
 import { aiBusy, aiStatus, stop } from "../ai/agent";
 import { asm, doc, kernelPhase, mesh, setPartProps } from "../model/store";
 import { askClaude } from "../review/agent";
 import {
   autoFindings,
+  chooseBuild,
   chooseMaterial,
   chooseProcess,
+  choosePull,
   chosen,
+  directions,
+  MOULDING,
+  PRINTING,
   claudeConfigured,
   claudeError,
   claudeFindings,
@@ -145,6 +150,12 @@ export function describeFeature(f: Feature): { name: string; text: string } {
   }
 }
 
+/** "+Z" for an axis direction, else the vector. */
+export function directionName(v: Vec3): string {
+  const i = v.findIndex((x) => Math.abs(Math.abs(x) - 1) < 1e-6);
+  return i >= 0 && v.every((x, k) => k === i || Math.abs(x) < 1e-6) ? `${v[i] > 0 ? "+" : "-"}${"XYZ"[i]}` : vec(v);
+}
+
 const vec = (v: Vec3) => `(${v.map((x) => num(x, 1)).join(", ")})`;
 
 function Measured({ pf }: { pf: PartFeatures }) {
@@ -160,6 +171,15 @@ function Measured({ pf }: { pf: PartFeatures }) {
             {size.map((v) => num(v, 1)).join(" × ")} mm · wall minimum {num(pf.thickness.min, 2)} mm at {vec(pf.thickness.minAt)}, median {num(pf.thickness.median, 2)} mm
           </span>
         </li>
+        {(pf.draft || pf.undercuts || pf.overhangs) && (
+          <li>
+            <b>Directions</b>
+            <span>
+              {[pf.draft && `mould pull ${directionName(pf.draft.pull)}`, pf.overhangs && `print build ${directionName(pf.overhangs.build)}`].filter(Boolean).join(" · ") ||
+                `mould pull ${directionName(pf.undercuts!.pull)}`}
+            </span>
+          </li>
+        )}
         {pf.features.map((f) => {
           const d = describeFeature(f);
           return (
@@ -243,6 +263,21 @@ function FindingRow({ f, mine }: { f: Finding; mine: boolean }) {
   );
 }
 
+function DirectionPick(props: { label: string; value: DirectionId; onChange: (d: DirectionId) => void }) {
+  return (
+    <label class="field">
+      <span class="field-label">{props.label}</span>
+      <select class="review-input" value={props.value} aria-label={props.label} onChange={(e) => props.onChange(e.currentTarget.value as DirectionId)}>
+        {DIRECTIONS.map((d) => (
+          <option key={d} value={d}>
+            {d}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 function Pickers() {
   const { material, process } = chosen();
   const [text, setText] = useState(doc.value.useCase ?? "");
@@ -280,6 +315,8 @@ function Pickers() {
           ))}
         </select>
       </label>
+      {process && MOULDING.includes(process) && <DirectionPick label="Mould pull" value={directions().pull} onChange={choosePull} />}
+      {process && PRINTING.includes(process) && <DirectionPick label="Print build" value={directions().build} onChange={chooseBuild} />}
       <label class="field">
         <span class="field-label">Used for</span>
         <input
@@ -300,6 +337,7 @@ function Pickers() {
 
 function ReviewSheet() {
   const { material, process } = chosen();
+  const { pull, build } = directions();
   const phase = reviewPhase.value;
   const pf = reviewFeatures.value;
   const loading = kernelPhase.value === "loading";
@@ -315,7 +353,7 @@ function ReviewSheet() {
   // Measure again whenever the geometry, the part or the choices change.
   useEffect(() => {
     void runReview();
-  }, [material, process, meshNow, loading, isAsm]);
+  }, [material, process, pull, build, meshNow, loading, isAsm]);
 
   const all = [...autoFindings.value.map((f) => ({ f, mine: false })), ...claudeFindings.value.map((f) => ({ f, mine: true }))].sort(
     (a, b) => SEV_ORDER[a.f.severity] - SEV_ORDER[b.f.severity],

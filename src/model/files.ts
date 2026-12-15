@@ -4,7 +4,7 @@
 import { signal } from "@preact/signals";
 import { getMaterial, getProcess } from "../eng";
 import { normalizeSketch } from "../sketch/build";
-import { AssemblySchema, FeatureSchema, USE_CASE_MAX, type AnyDoc, type AssemblyDoc, type Feature, type FileEntry, type PartDoc } from "./schema";
+import { AssemblySchema, DIRECTIONS, FeatureSchema, USE_CASE_MAX, type DirectionId, type AnyDoc, type AssemblyDoc, type Feature, type FileEntry, type PartDoc } from "./schema";
 
 const INDEX_KEY = "napkin.files.v1";
 const CURRENT_KEY = "napkin.current";
@@ -34,7 +34,7 @@ const newFileId = () => `f${Date.now().toString(36)}${Math.floor(Math.random() *
 
 /** Parses a stored part, dropping features that no longer validate and upgrading old sketches. */
 export function parsePart(raw: unknown, fallbackName = "Part1"): PartDoc {
-  const d = (raw ?? {}) as { name?: unknown; features?: unknown[]; material?: unknown; process?: unknown; useCase?: unknown };
+  const d = (raw ?? {}) as { name?: unknown; features?: unknown[]; material?: unknown; process?: unknown; useCase?: unknown; pullDirection?: unknown; buildDirection?: unknown };
   const features = (Array.isArray(d.features) ? d.features : []).flatMap((f): Feature[] => {
     const r = FeatureSchema.safeParse(f);
     if (!r.success) return [];
@@ -48,6 +48,9 @@ export function parsePart(raw: unknown, fallbackName = "Part1"): PartDoc {
   if (material) doc.material = material;
   if (process) doc.process = process;
   if (useCase) doc.useCase = useCase;
+  const dir = (v: unknown) => (DIRECTIONS as readonly unknown[]).includes(v) ? (v as DirectionId) : undefined;
+  if (dir(d.pullDirection)) doc.pullDirection = dir(d.pullDirection);
+  if (dir(d.buildDirection)) doc.buildDirection = dir(d.buildDirection);
   return doc;
 }
 
