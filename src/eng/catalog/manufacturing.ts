@@ -276,9 +276,6 @@ export const MANUFACTURING_CALCS: CalcDef[] = [
       { kind: "power", arg: "safetyFactor", result: "capacity", exponent: -1, statement: "capacity is inversely proportional to the safety factor", over: [1, 2] },
       { kind: "power", arg: "lateralForce", result: "ratio", exponent: -1, statement: "the ratio is inversely proportional to the lateral force" },
     ],
-    scaling: { kind: "exempt", why: "constant", reason: "the effective vacuum is limited to one atmosphere, 101.325 kPa, a fixed pressure: the entry refuses a larger value, so scaling the pressure argument leaves the declared range" },
-    // the upper limit of the friction coefficient is a condition of its own (a coefficient above 2 is not a friction between part and table)
-    check: (a) => (typeof a.friction === "number" && a.friction > 2 ? `friction must be at most 2 (got ${a.friction}): a larger coefficient is not a friction between part and table` : undefined),
     keyed: "none",
   },
   {
@@ -299,7 +296,6 @@ export const MANUFACTURING_CALCS: CalcDef[] = [
       { kind: "power", arg: "sealedAreaMm2", result: "capacity", exponent: 1, statement: "capacity is proportional to the sealed area" },
       { kind: "power", arg: "axialPull", result: "ratio", exponent: -1, statement: "the ratio is inversely proportional to the axial pull" },
     ],
-    scaling: { kind: "exempt", why: "constant", reason: "the effective vacuum is limited to one atmosphere, 101.325 kPa, a fixed pressure: the entry refuses a larger value, so scaling the pressure argument leaves the declared range" },
     keyed: "none",
   },
   {

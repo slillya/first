@@ -1199,7 +1199,11 @@ export const MECHANICS_CALCS: CalcDef[] = [
     args: { range1: num("MPa", "Stress range with life N1"), N1: num("count", "Life at range1, cycles"), N2: num("count", "Wanted life, cycles"), m: num("1", "Exponent") },
     results: { value: res("MPa", "Stress range for life N2") },
     run: scalar(stressRangeFromLifeScaling, ["range1", "N1", "N2", "m"]),
-    example: { args: { range1: 100, N1: 1600, N2: 100, m: 4 }, expect: { value: 200 }, tolerance: 1e-9, origin: T("life scales as range^-m: 16x shorter life doubles the range for m = 4", MECH, "life scales as range^-m") },
+    // ln(2.4e6 / 7.3e4) = 14.69098 - 11.19821 = 3.49277; / 3.2 = 1.091489; exp = 2.97869; x 143 = 425.955 MPa
+    example: {
+      args: { range1: 143, N1: 2.4e6, N2: 7.3e4, m: 3.2 }, expect: { value: 425.9549374353663 }, tolerance: 1e-9,
+      origin: "tests/catalog-step1.test.ts 'stress range for a different life' (derived by hand there: 143 exp(ln(2.4e6 / 7.3e4) / 3.2))",
+    },
     keyed: "published",
   },
 
