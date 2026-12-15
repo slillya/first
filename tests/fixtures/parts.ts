@@ -2,7 +2,7 @@
 // Call initKernel() in beforeAll first.
 import { createRequire } from "node:module";
 import opencascade from "replicad-opencascadejs";
-import { makeBox, makeCompound, makeCylinder, setOC, type Shape3D } from "replicad";
+import { drawRectangle, makeBox, makeCompound, makeCylinder, setOC, type Shape3D, type Sketch } from "replicad";
 import { evaluate } from "../../src/kernel/evaluate";
 import { FeatureSchema, type Feature } from "../../src/model/schema";
 import { normalizeSketch } from "../../src/sketch/build";
@@ -250,4 +250,27 @@ export function filletedBracket(r = 1): Shape3D {
 /** Block 30 x 30 x 20 with a closed cavity 10 x 10 x 8 centred at (0, 0, 10): volume 800. */
 export function voidBlock(): Shape3D {
   return makeBox([-15, -15, 0], [15, 15, 20]).cut(makeBox([-5, -5, 6], [5, 5, 14]));
+}
+
+/** Block 40 x 30 at the base, 20 high, every side drafted `draftDeg` inward toward +Z (a loft). */
+export function draftedBlock(draftDeg = 1.5): Shape3D {
+  const shrink = 2 * 20 * Math.tan(rad(draftDeg));
+  const bottom = drawRectangle(40, 30).sketchOnPlane("XY", 0) as Sketch;
+  const top = drawRectangle(40 - shrink, 30 - shrink).sketchOnPlane("XY", 20) as Sketch;
+  return bottom.loftWith(top, { ruled: true });
+}
+
+/** hookedArm with a window through the block under the hook, so a mould core can form the return face. */
+export function hookedArmWindow(a: ArmSpec): Shape3D {
+  return hookedArm(a).cut(makeBox([-a.b / 2 - 1, a.t, -1], [a.b / 2 + 1, a.t + a.H + 1, 6]));
+}
+
+/** Column 10 x 16 x 20 carrying a slab 40 x 16 x 3 that runs 30 mm out to +X: an unsupported ceiling 30 x 16. */
+export function ledge(): Shape3D {
+  return makeBox([0, -8, 0], [10, 8, 20]).fuse(makeBox([0, -8, 20], [40, 8, 23]));
+}
+
+/** Two posts 4 x 8 x 10 with a slab across them: a ceiling 8 x 8 between supports. */
+export function bridge(): Shape3D {
+  return makeBox([-8, -4, 0], [-4, 4, 10]).fuse(makeBox([4, -4, 0], [8, 4, 10])).fuse(makeBox([-8, -4, 10], [8, 4, 13]));
 }

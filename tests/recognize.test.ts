@@ -142,11 +142,18 @@ describe("recognizer on kernel-built fixtures (B-rep mesh and STL)", () => {
   it("50k triangles in under 2 s", () => {
     const mesh = F.meshOfShape(F.perforatedPlate(14), 0.002);
     expect(mesh.indices.length / 3).toBeGreaterThan(50_000);
+    // Base recognition only: the direction analyses are timed separately below.
     const t0 = performance.now();
-    const r = recognize(mesh);
+    const r = recognize(mesh, { pullDirection: null, buildDirection: null });
     const ms = performance.now() - t0;
     expect(ms).toBeLessThan(2000);
     expect(of(r, "hole")).toHaveLength(196);
+    const t1 = performance.now();
+    const d = recognize(mesh);
+    const total = performance.now() - t1;
+    console.info(`recognize ${mesh.indices.length / 3} triangles: base ${ms.toFixed(0)} ms, with draft, undercuts and overhangs ${total.toFixed(0)} ms`);
+    expect(d.undercuts!.faces).toHaveLength(0);
+    expect(d.overhangs!.faces).toHaveLength(0);
   });
 });
 
@@ -246,6 +253,70 @@ describe("second-tier features (B-rep mesh and STL)", () => {
       expect(v[0].bbox).toEqual({ min: [-5, -5, 6], max: [5, 5, 14] });
     }
     for (const shape of [F.box(1.2), F.pinInHole()]) for (const [mode, r] of await both(shape)) expect(of(r, "void"), mode).toHaveLength(0);
+  });
+});
+
+describe("direction analyses (B-rep mesh and STL)", () => {
+  const arm = { L: 12, b: 8, t: 1.5, H: 1.2, leadDeg: 30, returnDeg: 90 };
+
+  it("draft: a drafted block lists its sides at the drafted angle; a square block at 0", async () => {
+    for (const [mode, r] of await both(F.draftedBlock(1.5))) {
+      expect(r.draft!.pull).toEqual([0, 0, 1]);
+      expect(r.draft!.faces, mode).toHaveLength(4);
+      for (const f of r.draft!.faces) expect(f.draftDeg).toBeCloseTo(1.5, 2);
+    }
+    for (const [mode, r] of await both(F.box(1.2))) {
+      expect(r.draft!.faces, mode).toHaveLength(8); // four outside and four inside walls
+      for (const f of r.draft!.faces) expect(f.draftDeg).toBe(0);
+    }
+    for (const [mode, r] of await both(F.pinPlate())) {
+      const pin = r.draft!.faces.find((f) => f.center[0] === 0 && f.center[1] === 0);
+      expect(pin?.draftDeg, mode).toBe(0); // the pin's cylinder, coaxial with the pull
+    }
+  });
+
+  it("draft follows the pull direction it is given, and null skips it", async () => {
+    const mesh = F.meshOfShape(F.draftedBlock(1.5));
+    const sideways = recognize(mesh, { pullDirection: [2, 0, 0] });
+    expect(sideways.draft!.pull).toEqual([1, 0, 0]);
+    // Pulled along X, the top, bottom and +-Y sides are parallel to the pull (within the 1.5 degree draft).
+    expect(sideways.draft!.faces.length).toBe(4);
+    const none = recognize(mesh, { pullDirection: null, buildDirection: null });
+    expect(none.draft).toBeUndefined();
+    expect(none.undercuts).toBeUndefined();
+    expect(none.overhangs).toBeUndefined();
+    expect(() => recognize(mesh, { pullDirection: [0, 0, 0] })).toThrow(/non-zero/);
+  });
+
+  it("undercut: a hook over its base is trapped; a window under the hook frees it", async () => {
+    for (const [mode, r] of await both(F.hookedArm(arm))) {
+      const u = r.undercuts!;
+      expect(u.faces.length, mode).toBeGreaterThan(0);
+      // The return face of the hook, 8 x 1.2, is among them.
+      expect(u.faces.some((f) => Math.abs(f.area - 9.6) < 0.5 && Math.abs(f.center[2] - 17) < 0.01), mode).toBe(true);
+    }
+    for (const shape of [F.hookedArmWindow(arm), F.draftedBlock(1.5), F.box(1.2), F.plateWithHoles(), F.pinPlate(), F.voidBlock()])
+      for (const [mode, r] of await both(shape)) expect(r.undercuts!.faces, mode).toHaveLength(0);
+  });
+
+  it("overhang: a ledge and a bridge are listed with their span; supported parts are not", async () => {
+    for (const [mode, r] of await both(F.ledge())) {
+      const o = r.overhangs!.faces;
+      expect(o, mode).toHaveLength(1);
+      expect(o[0].angleDeg).toBe(90);
+      rel(o[0].area, 480, 0.001);
+      rel(o[0].span!, 16, 0.001);
+    }
+    for (const [mode, r] of await both(F.bridge())) {
+      const o = r.overhangs!.faces;
+      expect(o, mode).toHaveLength(1);
+      rel(o[0].span!, 8, 0.001);
+    }
+    for (const shape of [F.pinPlate(), F.plateWithHoles(), F.draftedBlock(1.5), F.box(1.2)])
+      for (const [mode, r] of await both(shape)) expect(r.overhangs!.faces, mode).toHaveLength(0);
+    // Printed on its side, the pin plate's base overhangs.
+    const side = recognize(F.meshOfShape(F.pinPlate()), { buildDirection: [1, 0, 0] });
+    expect(side.overhangs!.faces.length).toBeGreaterThan(0);
   });
 });
 

@@ -8,11 +8,19 @@ import { buildModel, type MeshModel, triNormal, vertex } from "./mesh/model";
 import { frameOf, slice, straightEdges, to3, type Edge2 } from "./mesh/slice";
 import { bossesAndPairs, type FeatureInput, insideCorners, ribs, voids } from "./mesh/features";
 import { topology } from "./mesh/topology";
+import { type DirectionInput, draftAnalysis, overhangAnalysis, undercutAnalysis, unitDirection } from "./mesh/direction";
 import { add, canonicalDir, dot, madd, median, norm, rng, round, roundVec, scale, sub } from "./mesh/vec";
 
 export interface RecognizeOptions {
   /** Ray samples for thickness, spread over the surface by area. Default 4000. */
   samples?: number;
+  /**
+   * Mould pull direction for the draft and undercut analyses. Omitted: +Z. null: skip both.
+   * The direction is a line: the two mould halves move along +pull and -pull.
+   */
+  pullDirection?: Vec3 | null;
+  /** Print build direction (up, away from the plate) for the overhang analysis. Omitted: +Z. null: skip it. */
+  buildDirection?: Vec3 | null;
 }
 
 /**
@@ -94,8 +102,9 @@ export function recognize(mesh: ReviewMesh, opts: RecognizeOptions = {}): PartFe
     if (l) l.push(s.dist);
     else byFace.set(s.face, [s.dist]);
   }
+  const topo = topology(m);
   const fin: FeatureInput = {
-    m, fits, tol: ctx.tol, topo: topology(m),
+    m, fits, tol: ctx.tol, topo,
     faceThickness: m.faces.map((f) => (byFace.has(f.index) ? median(byFace.get(f.index)!) : null)),
     pairs,
     holes: roundFeats.filter((f): f is HoleFeature => f.type === "hole"),
@@ -104,11 +113,21 @@ export function recognize(mesh: ReviewMesh, opts: RecognizeOptions = {}): PartFe
   };
   features.push(...bossesAndPairs(fin), ...ribs(fin), ...insideCorners(fin), ...voids(fin));
 
-  return {
+  const out: PartFeatures = {
     bbox: { min: roundVec(m.bbox.min), max: roundVec(m.bbox.max) },
     thickness: { min: r4(dists.length ? min.t : 0), minAt: roundVec(min.at), median: r4(dists.length ? median(dists.map((s) => s.dist)) : 0) },
     features,
   };
+  const din: DirectionInput = { m, bvh, fits, topo, tol: ctx.tol };
+  const pull = opts.pullDirection === undefined ? ([0, 0, 1] as Vec3) : opts.pullDirection;
+  if (pull) {
+    const d = unitDirection(pull, "pullDirection");
+    out.draft = draftAnalysis(din, d);
+    out.undercuts = undercutAnalysis(din, d);
+  }
+  const build = opts.buildDirection === undefined ? ([0, 0, 1] as Vec3) : opts.buildDirection;
+  if (build) out.overhangs = overhangAnalysis(din, unitDirection(build, "buildDirection"));
+  return out;
 }
 
 // ---------------------------------------------------------------------------
