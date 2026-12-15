@@ -20,6 +20,7 @@ applyDomains(CALCS);
 export const EXCLUDED: Record<string, string> = {
   // constants and reviewed data tables
   AVOGADRO: "constant",
+  CHIP_FORMULA_NEGLECTED_LIMIT: "constant: the largest neglected term of the chip formula that cutting.maxChipThickness and cutting.feedPerToothForChipThickness accept (0.25)",
   PREFERRED_FITS: "constant: table of preferred fits (use fits.nearestPreferredFit)",
   MATERIALS: "data table (use the material_list and material_get tools)",
   REPEATED_FACTOR: "constant",
@@ -36,6 +37,7 @@ export const EXCLUDED: Record<string, string> = {
   requireProcess: "loader: looks a process up in the reviewed table",
   screwBySize: "lookup: screw table row by size",
   matchClearanceHole: "lookup: identifies a likely screw from a hole diameter, returns table rows",
+  chipThinningNeglectedTerm: "helper: the `neglected` result of cutting.maxChipThickness and cutting.feedPerToothForChipThickness (first neglected term of the chip formula, relative to the chip thickness)",
   defaultScrewSeries: "helper: returns a series label for a process",
   gradeRequiredForTolerance: "helper: the `required` result of fits.gradeForTolerance (the coarsest IT grade whose tolerance is at most the band)",
   pvMaterials: "helper: lists the materials that have a PV limit",

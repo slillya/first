@@ -142,6 +142,7 @@ add(["m/s"], "velocity", 1000);
 add(["in/s"], "velocity", IN);
 add(["ft/s"], "velocity", FT);
 add(["ft/min"], "velocity", FT / 60);
+add(["in/min"], "velocity", IN / 60);
 add(["mm/min"], "velocity", 1 / 60);
 add(["m/min"], "velocity", 1000 / 60);
 add(["mm/s2"], "acceleration", 1);
@@ -176,6 +177,7 @@ add(["N.m2"], "bendingRigidity", 1e6);
 add(["mm3/s"], "volumeFlow", 1);
 add(["mm3/min"], "volumeFlow", 1 / 60);
 add(["cm3/min"], "volumeFlow", 1000 / 60);
+add(["in3/min"], "volumeFlow", IN ** 3 / 60);
 
 export function unitDimension(unit: string): Dimension {
   const u = U[unit];

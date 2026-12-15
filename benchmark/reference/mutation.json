@@ -1205,6 +1205,31 @@
     "up": []
    }
   },
+  "chipThinningNeglectedTerm": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "cutting",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "cutting.feedPerToothForChipThickness.neglected": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.maxChipThickness.neglected": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
   "columnCriticalLoad": {
    "calledInBenchmark": false,
    "calledInCatalog": true,
@@ -1873,6 +1898,10 @@
    "shape": "number",
    "whole": {
     "catalog": {
+     "cutting.feedPerToothForChipThickness.neglected": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
      "cutting.feedPerToothForChipThickness.value": {
       "down": 0.934579439252,
       "up": 1.07
@@ -3833,6 +3862,26 @@
      "cutting.millingCut.maxChipThickness": {
       "down": 0.934579439252,
       "up": 1.07
+     },
+     "cutting.peakToothForce.axial": {
+      "down": 0.950521985983,
+      "up": 1.05205351875
+     },
+     "cutting.peakToothForce.radial": {
+      "down": 0.950521985983,
+      "up": 1.05205351875
+     },
+     "cutting.peakToothForce.resultant": {
+      "down": 0.950521985983,
+      "up": 1.05205351875
+     },
+     "cutting.peakToothForce.resultantBound": {
+      "down": 0.950521985983,
+      "up": 1.05205351875
+     },
+     "cutting.peakToothForce.tangential": {
+      "down": 0.950521985983,
+      "up": 1.05205351875
      }
     },
     "down": [],
@@ -5021,6 +5070,150 @@
     "up": [
      "2003-ps10-mortar-rail-car"
     ]
+   }
+  },
+  "peakToothForce": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {
+    "axial": {
+     "catalog": {
+      "cutting.peakToothForce.axial": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "maxTeethInCut": {
+     "catalog": {
+      "cutting.peakToothForce.maxTeethInCut": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "radial": {
+     "catalog": {
+      "cutting.peakToothForce.radial": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "resultant": {
+     "catalog": {
+      "cutting.peakToothForce.resultant": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "resultantBound": {
+     "catalog": {
+      "cutting.peakToothForce.resultantBound": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "tangential": {
+     "catalog": {
+      "cutting.peakToothForce.tangential": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "teethInCut": {
+     "catalog": {
+      "cutting.peakToothForce.teethInCut": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    }
+   },
+   "module": "cutting",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "cutting.peakToothForce.axial": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.peakToothForce.maxTeethInCut": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.peakToothForce.radial": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.peakToothForce.resultant": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.peakToothForce.resultantBound": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.peakToothForce.tangential": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.peakToothForce.teethInCut": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
    }
   },
   "permissibleStrain": {
@@ -8191,6 +8384,26 @@
    "shape": "number",
    "whole": {
     "catalog": {
+     "cutting.peakToothForce.axial": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.peakToothForce.radial": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.peakToothForce.resultant": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.peakToothForce.resultantBound": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.peakToothForce.tangential": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
      "cutting.specificCuttingForce.value": {
       "down": 0.934579439252,
       "up": 1.07
@@ -10194,7 +10407,7 @@
    }
   }
  },
- "inputsHash": "f175ecd607d80c65d67dbb9018e65f6ce4d82089cf88dfa7bdfc3ace89d5b9ce",
+ "inputsHash": "cbce6d1f5075135928a98f16c068535fb93b6df81f3dfbcfa9325b21fe77a8a9",
  "method": {
   "candidates": "every exported function of the modules of src/eng except catalog.ts, catalog/ and index.ts",
   "catalog": "ratio by which a catalog result of the entry's example changes under the mutant, when it changes by more than 1e-9 relative; mixed when its numbers do not all change by one ratio",

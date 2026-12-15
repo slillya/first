@@ -86,10 +86,18 @@ describe("inverses undo their forward functions over a seeded sweep", () => {
       const D = between(1, 25);
       const ae = D * between(0.01, 1);
       const fz = between(0.005, 0.3);
+      if (cut.chipThinningNeglectedTerm(fz, ae, D) > cut.CHIP_FORMULA_NEGLECTED_LIMIT) continue; // refused: the formula has broken down there
       const h = cut.maxChipThickness(fz, ae, D);
       expect(Math.abs(cut.feedPerToothForChipThickness(h, ae, D) - fz) / fz).toBeLessThan(1e-12);
       const fz2 = between(0.005, 0.3);
-      expect(Math.abs(cut.maxChipThickness(cut.feedPerToothForChipThickness(fz2, ae, D), ae, D) - fz2) / fz2).toBeLessThan(1e-12);
+      let found: number;
+      try {
+        found = cut.feedPerToothForChipThickness(fz2, ae, D);
+      } catch (e) {
+        expect(String(e)).toMatch(/broken down/); // the only refusal possible here: the feed that gives this chip breaks the formula
+        continue;
+      }
+      expect(Math.abs(cut.maxChipThickness(found, ae, D) - fz2) / fz2).toBeLessThan(1e-12);
     }
   });
 });
@@ -246,7 +254,8 @@ describe("refusals name the argument and the rule", () => {
 describe("catalog entries", () => {
   it("one entry per exported function, every id starts with cutting., and each is grade V1 (hand-derived only)", () => {
     const ids = CALCS.filter((c) => c.id.startsWith("cutting.")).map((c) => c.id);
-    const fns = Object.keys(cut).filter((k) => typeof (cut as Record<string, unknown>)[k] === "function");
+    // chipThinningNeglectedTerm is not an entry of its own: the two chip-thickness entries return it as `neglected`
+    const fns = Object.keys(cut).filter((k) => typeof (cut as Record<string, unknown>)[k] === "function" && k !== "chipThinningNeglectedTerm");
     expect(ids.sort()).toEqual(fns.map((f) => `cutting.${f}`).sort());
     for (const id of ids) expect(findCalc(id)!.keyed).toBe("none");
   });
@@ -255,5 +264,235 @@ describe("catalog entries", () => {
     expect(r.unit).toBe("m/min");
     expect(r.value as number).toBeCloseTo(339.292, 3);
     expect(runCalc("cutting.removalRate", { ae: 6, ap: 2, vf: 1080 }).results.value.unit).toBe("mm3/min");
+  });
+});
+
+describe("round 2: units in/min, ft/min and in3/min", () => {
+  it("1 in/min = 25.4 mm/min, 1 ft/min = 0.3048 m/min, 1 in3/min = 16387.064 mm3/min, and back", () => {
+    expect(convert(1, "in/min", "mm/min")).toBeCloseTo(25.4, 12);
+    expect(convert(25.4, "mm/min", "in/min")).toBeCloseTo(1, 12);
+    expect(convert(1, "ft/min", "m/min")).toBeCloseTo(0.3048, 12);
+    expect(convert(0.3048, "m/min", "ft/min")).toBeCloseTo(1, 12);
+    expect(convert(1, "in3/min", "mm3/min")).toBeCloseTo(16387.064, 8);
+    expect(convert(16387.064, "mm3/min", "in3/min")).toBeCloseTo(1, 12);
+    expect(unitDimension("in/min")).toBe("velocity");
+    expect(unitDimension("ft/min")).toBe("velocity");
+    expect(unitDimension("in3/min")).toBe("volumeFlow");
+  });
+});
+
+describe("peak force on one tooth", () => {
+  it("the aluminium slot of the plan, with a force ratio 0.35 and a 30 degree helix: 60 N, 21 N, 63.56886 N, 34.64102 N", () => {
+    // hmax = fz = 0.03 (full slot), tangential = 1000 x 2 x 0.03 = 60; resultant = 60 sqrt(1.1225) = 63.568860; teeth = 2 x pi / (2 pi) = 1; axial = 60 tan 30 = 34.641016
+    const r = cut.peakToothForce({ fz: 0.03, ae: 6, D: 6, ap: 2, z: 2, kc: 1000, forceRatio: 0.35, helixDeg: 30 });
+    expect(r.tangential).toBeCloseTo(60, 12);
+    expect(r.radial).toBeCloseTo(21, 12);
+    expect(r.resultant).toBeCloseTo(63.56886030125127, 11);
+    expect(r.teethInCut).toBeCloseTo(1, 14);
+    expect(r.maxTeethInCut).toBe(1);
+    expect(r.resultantBound).toBeCloseTo(r.resultant, 11);
+    expect(r.axial as number).toBeCloseTo(34.64101615137754, 11);
+  });
+  it("a side cut with kc1 and mc taken at the largest chip, and the axial force is null without the helix angle", () => {
+    // ae/D = 3/4 (at least 1/2): hmax = fz = 0.08; kc = 700 x 0.08^(-1/4); written independently with Math.sqrt twice
+    const kc = 700 / Math.sqrt(Math.sqrt(0.08));
+    const r = cut.peakToothForce({ fz: 0.08, ae: 6, D: 8, ap: 3, z: 4, kc1: 700, mc: 0.25, forceRatio: 0.45 });
+    expect(Math.abs(r.tangential - kc * 3 * 0.08) / r.tangential).toBeLessThan(1e-12);
+    expect(r.teethInCut).toBeCloseTo(4 / 3, 14); // phi = 2 asin(sqrt(3/4)) = 2 pi / 3
+    expect(r.maxTeethInCut).toBe(2);
+    expect(r.resultantBound).toBeCloseTo(2 * r.resultant, 10);
+    expect(r.axial).toBeNull();
+  });
+  it("kc1 is taken at the largest chip, which is thinner than fz in a narrow cut", () => {
+    // ae/D = 3/16 (D 8, ae 1.5): hmax = 0.0125 sqrt(39) x ... for fz 0.1 = 0.078062475; kc = 800 hmax^(-0.3)
+    const h = 2 * 0.1 * Math.sqrt((3 / 16) * (13 / 16));
+    const r = cut.peakToothForce({ fz: 0.1, ae: 1.5, D: 8, ap: 4, z: 2, kc1: 800, mc: 0.3, forceRatio: 0.5 });
+    expect(Math.abs(r.tangential - 800 * h ** -0.3 * 4 * h) / r.tangential).toBeLessThan(1e-12);
+    expect(r.maxTeethInCut).toBe(1); // 2 x phi / (2 pi) with phi = 2 asin(sqrt(3/16)) = 0.8957: 0.285
+  });
+  it("ties to millingCut over random cuts: mean tangential force = kc ap hMean teethInCut; a two-flute slot: peak x 2/pi = mean", () => {
+    const r = rng(2051);
+    for (let i = 0; i < 200; i++) {
+      const D = 4 + 16 * r();
+      const ae = D * (0.05 + 0.95 * r());
+      const fz = 0.02 + 0.08 * r();
+      const ap = 0.5 + 10 * r();
+      const z = 1 + Math.floor(4 * r());
+      const kc = 300 + 2700 * r();
+      const m = cut.millingCut({ D, z, n: 12000, fz, ae, ap, kc, efficiency: 0.8 });
+      const p = cut.peakToothForce({ fz, ae, D, ap, z, kc, forceRatio: 0.4 });
+      const want = kc * ap * cut.meanChipThickness(fz, ae, D) * p.teethInCut;
+      expect(Math.abs(m.tangentialForce - want) / want).toBeLessThan(1e-12);
+      const slot = cut.peakToothForce({ fz, ae: D, D, ap, z: 2, kc, forceRatio: 0.4 });
+      const ms = cut.millingCut({ D, z: 2, n: 12000, fz, ae: D, ap, kc, efficiency: 0.8 });
+      expect(Math.abs((slot.tangential * 2) / Math.PI - ms.tangentialForce) / ms.tangentialForce).toBeLessThan(1e-12);
+    }
+  });
+  it("whole teeth in the cut: 1.5 gives 2, exactly 2 gives 2, just above 2 gives 3", () => {
+    expect(cut.peakToothForce({ fz: 0.05, ae: 8, D: 8, ap: 2, z: 4, kc: 800, forceRatio: 0.3 }).maxTeethInCut).toBe(2); // 4 x pi / (2 pi) = 2
+    expect(cut.peakToothForce({ fz: 0.05, ae: 8, D: 8, ap: 2, z: 5, kc: 800, forceRatio: 0.3 }).maxTeethInCut).toBe(3); // 2.5
+  });
+  it("refusals: forceRatio is required, helix below 90, one way to give kc, whole flutes", () => {
+    const a = { fz: 0.05, ae: 4, D: 8, ap: 2, z: 2, kc: 800, forceRatio: 0.3 };
+    expect(() => cut.peakToothForce({ ...a, forceRatio: undefined as unknown as number })).toThrow(/forceRatio.*must be given/);
+    expect(() => cut.peakToothForce({ ...a, forceRatio: -0.1 })).toThrow(/force ratio/);
+    for (const h of [90, -1, NaN]) expect(() => cut.peakToothForce({ ...a, helixDeg: h })).toThrow(/helix angle/);
+    expect(() => cut.peakToothForce({ ...a, kc1: 700, mc: 0.2 })).toThrow(/exactly one of kc/);
+    expect(() => cut.peakToothForce({ ...a, z: 1.5 })).toThrow(/flute count z/);
+    expect(() => cut.peakToothForce({ ...a, ae: 9 })).toThrow(/ae must not exceed/);
+  });
+  it("the catalog entry returns the same numbers, with the helix angle and without it", () => {
+    const a = { fz: 0.08, ae: 6, D: 8, ap: 3, z: 4, kc1: 700, mc: 0.25, forceRatio: 0.45, helixDeg: 35 };
+    const r = runCalc("cutting.peakToothForce", a).results;
+    for (const [k, v] of Object.entries(cut.peakToothForce(a))) expect(r[k].value, k).toBe(v);
+    const { helixDeg: _h, ...b } = a;
+    expect(runCalc("cutting.peakToothForce", b).results.axial.value).toBeNull();
+  });
+});
+
+describe("tool deflection as a stepped cantilever", () => {
+  /** Independent: midpoint integration of M m / (E I) along the tool, x from the collet, shank (Ls) then fluted part (Lf), M = m = L - x. */
+  function integrated(F: number, E: number, Lf: number, Ls: number, dFlute: number, dShank: number): number {
+    const L = Ls + Lf;
+    const N = 100000;
+    let sum = 0;
+    for (const [a, b, d] of [[0, Ls, dShank], [Ls, L, dFlute]] as const) {
+      const I = (Math.PI * d ** 4) / 64;
+      for (let i = 0; i < N; i++) {
+        const x = a + ((i + 0.5) * (b - a)) / N;
+        sum += (((F * (L - x) * (L - x)) / (E * I)) * (b - a)) / N;
+      }
+    }
+    return sum;
+  }
+  it("uniform limit: core ratio 1, shank = D, any flute length: F L^3 / (3 E I)", () => {
+    const want = (40 * 30 ** 3) / (3 * 600000 * ((Math.PI * 6 ** 4) / 64));
+    for (const Lf of [30, 20, 7.5]) expect(Math.abs(cut.toolDeflection(40, 30, 600000, 6, 1, Lf, 6) - want) / want).toBeLessThan(1e-12);
+    expect(Math.abs(cut.toolDeflection(40, 30, 600000, 6, 1) - want) / want).toBeLessThan(1e-12);
+  });
+  it("hand case: F 40 N, L 30, E 600000, D 6, core 0.8, flutes 20 mm, shank 6: 0.01346 mm against 0.02303 mm fluted all the way", () => {
+    // Ls = 10; I_s = pi 6^4 / 64 = 63.6173; I_f = pi 4.8^4 / 64 = 26.0576
+    // shank part 40 (1000/3 + 20 x 100 + 400 x 10) / (600000 x 63.6173) = 253333.3 / 38170351 = 0.0066369
+    // fluted part 40 x 8000 / (3 x 600000 x 26.0576) = 320000 / 46903680 = 0.0068225; sum 0.0134594; all fluted: 40 x 27000 / 46903680 = 0.0230259
+    const y = cut.toolDeflection(40, 30, 600000, 6, 0.8, 20, 6);
+    expect(y).toBeCloseTo(0.0134594, 7);
+    expect(cut.toolDeflection(40, 30, 600000, 6, 0.8)).toBeCloseTo(0.0230259, 7);
+    expect(Math.abs(y - integrated(40, 600000, 20, 10, 4.8, 6)) / y).toBeLessThan(1e-8);
+  });
+  it("a thicker shank and a clamp allowance, against the numerical integration", () => {
+    // flutes 12 mm at core 0.75 x 8 = 6 mm, shank 10 mm over 23 mm, clamp allowance 3 mm: Ls = 35 - 12 + 3 = 26
+    const y = cut.toolDeflection(55, 35, 210000, 8, 0.75, 12, 10, 3);
+    expect(Math.abs(y - integrated(55, 210000, 12, 26, 6, 10)) / y).toBeLessThan(1e-8);
+    expect(y).toBeGreaterThan(cut.toolDeflection(55, 35, 210000, 8, 0.75, 12, 10, 0));
+  });
+  it("the defaults are the old formula: every earlier call gives the same number", () => {
+    const I = (Math.PI * (0.8 * 6) ** 4) / 64;
+    expect(cut.toolDeflection(38.1971863421, 25, 600000, 6)).toBe((38.1971863421 * 25 ** 3) / (3 * 600000 * I));
+  });
+  it("refusals: flute length beyond the overhang, shank, clamp allowance", () => {
+    expect(() => cut.toolDeflection(10, 25, 6e5, 6, 0.8, 26)).toThrow(/flute length Lf must not exceed the overhang/);
+    expect(() => cut.toolDeflection(10, 25, 6e5, 6, 0.8, 0)).toThrow(/flute length Lf/);
+    expect(() => cut.toolDeflection(10, 25, 6e5, 6, 0.8, 20, 0)).toThrow(/shank diameter/);
+    expect(() => cut.toolDeflection(10, 25, 6e5, 6, 0.8, 20, 6, -1)).toThrow(/clamp allowance/);
+  });
+  it("the catalog refuses a modulus typed in GPa or psi", () => {
+    expect(() => runCalc("cutting.toolDeflection", { force: 40, overhang: 30, elasticModulus: 600, diameter: 6 })).toThrow(/elasticModulus/);
+    expect(() => runCalc("cutting.toolDeflection", { force: 40, overhang: 30, elasticModulus: 87000000, diameter: 6 })).toThrow(/elasticModulus/);
+    expect(runCalc("cutting.toolDeflection", { force: 40, overhang: 30, elasticModulus: 600000, diameter: 6, fluteLength: 20, shankDiameter: 6 }).results.value.value as number).toBeCloseTo(0.0134594, 7);
+  });
+});
+
+describe("spindle minimum speed", () => {
+  it("a speed below the minimum is refused; at it the constant-torque value holds", () => {
+    expect(cut.spindlePowerAvailable(2.2, 6000, 24000, 6000)).toBeCloseTo(0.55, 12); // 2.2 x 6000 / 24000
+    expect(() => cut.spindlePowerAvailable(2.2, 5999, 24000, 6000)).toThrow(/minimum speed.*constant-torque model does not hold/);
+    expect(() => cut.spindlePowerAvailable(2.2, 7000, 24000, 24000)).toThrow(/n_min must be below/);
+    expect(cut.spindlePowerAvailable(2.2, 100, 24000)).toBeCloseTo((2.2 * 100) / 24000, 14); // no minimum given: as before
+  });
+  it("millingCut passes it through, and it needs the rating", () => {
+    const a = { D: 6, z: 2, n: 18000, fz: 0.03, ae: 6, ap: 2, kc: 1000, efficiency: 0.8, ratedPowerKw: 2.2, ratedSpeedRpm: 24000 };
+    expect(() => cut.millingCut({ ...a, minSpeedRpm: 20000 })).toThrow(/minimum speed/);
+    expect(cut.millingCut({ ...a, minSpeedRpm: 6000 }).powerAvailable).toBe(cut.spindlePowerAvailable(2.2, 18000, 24000));
+    const { ratedPowerKw: _p, ratedSpeedRpm: _s, ...norating } = a;
+    expect(() => cut.millingCut({ ...norating, minSpeedRpm: 6000 })).toThrow(/needs the spindle rating/);
+  });
+  it("kc together with mc only: the refusal says what was given", () => {
+    const a = { D: 6, z: 2, n: 18000, fz: 0.03, ae: 6, ap: 2, efficiency: 0.8 };
+    expect(() => cut.millingCut({ ...a, kc: 1000, mc: 0.2 })).toThrow(/exactly one of kc, or kc1 together with mc \(got kc and mc\)/);
+    expect(() => cut.millingCut({ ...a, kc: 1000, kc1: 2000, mc: 0.2 })).toThrow(/got kc, kc1 and mc/);
+  });
+});
+
+describe("hold-down limits", () => {
+  it("vacuum above one atmosphere and friction above 2 are refused by the catalog", () => {
+    expect(() => runCalc("cutting.vacuumSlidingHoldDown", { friction: 0.35, effectiveVacuumKpa: 101.4, sealedAreaMm2: 9e4, safetyFactor: 1.6, lateralForce: 85 })).toThrow(/effectiveVacuumKpa/);
+    expect(() => runCalc("cutting.vacuumLiftingHoldDown", { effectiveVacuumKpa: 150, sealedAreaMm2: 9e4, safetyFactor: 1.6, axialPull: 45 })).toThrow(/effectiveVacuumKpa/);
+    expect(() => runCalc("cutting.vacuumSlidingHoldDown", { friction: 2.1, effectiveVacuumKpa: 60, sealedAreaMm2: 9e4, safetyFactor: 1.6, lateralForce: 85 })).toThrow(/friction/);
+    expect(runCalc("cutting.vacuumSlidingHoldDown", { friction: 2, effectiveVacuumKpa: 101.325, sealedAreaMm2: 9e4, safetyFactor: 1.6, lateralForce: 85 }).results.capacity.value as number).toBeCloseTo((2 * 101.325 * 9e4 * 1e-3) / 1.6, 9);
+  });
+});
+
+describe("chip thickness: where the cut lies, the neglected term, no absurd answers", () => {
+  it("fz 0.11, D 8, ae/D = 0.1: the neglected term is 0.0147 (1.0667 fz/D); the value is unchanged", () => {
+    // sin(phi) = 2 sqrt(0.1 x 0.9) = 0.6, cos(phi) = 0.8, cos^2/sin = 0.64 / 0.6 = 1.06667; x 0.11 / 8 = 0.0146667
+    expect(cut.chipThinningNeglectedTerm(0.11, 0.8, 8)).toBeCloseTo(0.0146667, 7);
+    expect(cut.maxChipThickness(0.11, 0.8, 8)).toBe(2 * 0.11 * Math.sqrt(0.1 * 0.9));
+    const r = runCalc("cutting.maxChipThickness", { fz: 0.11, ae: 0.8, D: 8 }).results;
+    expect(r.neglected.value as number).toBeCloseTo(0.0146667, 7);
+    expect(r.value.value).toBe(cut.maxChipThickness(0.11, 0.8, 8));
+  });
+  it("zero from half engagement up", () => {
+    expect(cut.chipThinningNeglectedTerm(0.1, 4, 8)).toBe(0);
+    expect(cut.chipThinningNeglectedTerm(0.1, 8, 8)).toBe(0);
+  });
+  it("a very narrow cut is refused with the feed per tooth and the diameter, in the inverse as well", () => {
+    expect(() => cut.feedPerToothForChipThickness(0.05, 8e-6, 8)).toThrow(/broken down.*fz = .*D = 8/);
+    expect(() => cut.maxChipThickness(1, 0.2, 2)).toThrow(/broken down/); // fz/D = 0.5, x = 0.1: 0.533
+    expect(() => runCalc("cutting.feedPerToothForChipThickness", { h: 0.05, ae: 8e-6, D: 8 })).toThrow(/broken down/);
+    expect(cut.CHIP_FORMULA_NEGLECTED_LIMIT).toBe(0.25);
+  });
+  it("the inverse entry returns the neglected term at the feed it found", () => {
+    const r = runCalc("cutting.feedPerToothForChipThickness", { h: 0.05, ae: 1.5, D: 8 }).results;
+    expect(r.neglected.value as number).toBeCloseTo((0.4 / Math.sqrt(39) / 8) * (25 / 64) / (Math.sqrt(39) / 8), 12);
+  });
+  it("a radial engagement a rounding error above the diameter is taken as the diameter, in every function that takes ae and D", () => {
+    const ae = 0.1 * 3 * 20; // 6.000000000000001
+    expect(ae).toBeGreaterThan(6);
+    expect(cut.maxChipThickness(0.03, ae, 6)).toBe(0.03);
+    expect(cut.meanChipThickness(0.03, ae, 6)).toBe(cut.meanChipThickness(0.03, 6, 6));
+    expect(cut.feedPerToothForChipThickness(0.03, ae, 6)).toBe(0.03);
+    expect(cut.chipThinningNeglectedTerm(0.03, ae, 6)).toBe(0);
+    const a = { D: 6, z: 2, n: 18000, fz: 0.03, ap: 2, kc: 1000, efficiency: 0.8 };
+    expect(cut.millingCut({ ...a, ae })).toEqual(cut.millingCut({ ...a, ae: 6 }));
+    expect(cut.peakToothForce({ fz: 0.03, ae, D: 6, ap: 2, z: 2, kc: 1000, forceRatio: 0.3 })).toEqual(cut.peakToothForce({ fz: 0.03, ae: 6, D: 6, ap: 2, z: 2, kc: 1000, forceRatio: 0.3 }));
+    expect(() => cut.maxChipThickness(0.03, 6 * (1 + 1e-6), 6)).toThrow(/ae must not exceed/);
+  });
+  it("the mean chip thickness is not monotonic in ae: largest, about 0.72 fz, near ae = 0.85 D", () => {
+    let best = 0;
+    let at = 0;
+    for (let i = 1; i <= 2000; i++) {
+      const x = i / 2000;
+      const h = cut.meanChipThickness(1, x, 1);
+      if (h > best) { best = h; at = x; }
+    }
+    expect(best).toBeGreaterThan(0.72);
+    expect(best).toBeLessThan(0.73);
+    expect(at).toBeGreaterThan(0.84);
+    expect(at).toBeLessThan(0.86);
+    expect(cut.meanChipThickness(1, 1, 1)).toBeLessThan(best); // a full slot, 2/pi = 0.6366
+  });
+});
+
+describe("the summaries state what the numbers assume", () => {
+  const cutting = CALCS.filter((c) => c.id.startsWith("cutting."));
+  it("every summary of the cutting entries is under 700 characters, and the estimates say so", () => {
+    for (const c of cutting) expect(c.summary.length, c.id).toBeLessThan(700);
+    for (const id of ["cuttingPower", "tangentialForce", "peakToothForce", "toolDeflection", "millingCut"])
+      expect(findCalc(`cutting.${id}`)!.summary, id).toMatch(/An estimate/);
+  });
+  it("the mean force is named a mean and points to the peak tooth force", () => {
+    expect(findCalc("cutting.tangentialForce")!.title).toBe("Mean tangential cutting force");
+    expect(findCalc("cutting.tangentialForce")!.summary).toMatch(/cutting\.peakToothForce/);
+    expect(findCalc("cutting.millingCut")!.summary).toMatch(/cutting\.peakToothForce/);
   });
 });
