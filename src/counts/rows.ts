@@ -58,6 +58,9 @@ export interface StatRow {
   /** JSON of the source mix. */
   mix: string;
   wording: string;
+  /** Only on a proportion row computed with the chance option: f and the widened lower end (null when not estimable). */
+  chanceF?: number | null;
+  loWidened?: number;
 }
 
 export const stratumCode = (f: StratumFilter): string => STRATUM_FIELDS.map((k) => f[k] ?? "*").join("|");
@@ -86,7 +89,8 @@ export function statRows(stat: ProportionStat | PercentileStat): StatRow[] {
   });
   if (stat.kind === "proportion") {
     const f = stat.figure;
-    return [{ ...base, statistic: "proportion", q: 0, ...(f.verdict === "estimate" ? fig(stat.essUsed, f.estimate, f.interval, f.intervalAllOrigins, f.mostInfluential) : none) }];
+    const ch = stat.chance ? { chanceF: stat.chance.estimable ? stat.chance.f : null, loWidened: stat.chance.lower } : {};
+    return [{ ...base, statistic: "proportion", q: 0, ...(f.verdict === "estimate" ? fig(stat.essUsed, f.estimate, f.interval, f.intervalAllOrigins, f.mostInfluential) : none), ...ch }];
   }
   const f = stat.figure;
   if (f.verdict !== "estimate") return stat.qs.map((q) => ({ ...base, statistic: stat.of, q, ...none }));

@@ -207,6 +207,15 @@ interface StatCommon {
   wording: string;
 }
 
+/** Per design, the chance f_j (in [0, 1)) that it shows the key by chance (chance.ts designChance), for every design of
+ * the figure's sample; or the reason the chance could not be estimated (the lower end is then 0). */
+export type ChanceInput = { perDesign: ReadonlyMap<string, number> } | { notEstimable: string };
+/** The chance-match allowance of a figure: f, the figure's own origin-weighted average of f_j; the reported lower end
+ * before and after (max(0, (lo - f) / (1 - f)), or 0 when not estimable). The estimate and the upper end are unchanged. */
+export type ChanceAllowance =
+  | { estimable: true; f: number; lowerBefore: number; lower: number }
+  | { estimable: false; reason: string; lowerBefore: number; lower: 0 };
+
 /** Origin-weighted share of designs that contain the key. */
 export interface ProportionStat extends StatCommon {
   kind: "proportion";
@@ -217,6 +226,8 @@ export interface ProportionStat extends StatCommon {
   figure: Figure<{ estimate: number; interval: [number, number]; intervalAllOrigins: [number, number]; mostInfluential?: Influence }>;
   /** Catalogue designs listing the key: it exists as a standard size. Not use. */
   listedInCatalogues: number;
+  /** Present only when proportion was given the chance option and the figure is an estimate. */
+  chance?: ChanceAllowance;
 }
 
 /** Origin-weighted percentiles across designs of a per-design summary: the median of the values measured on the

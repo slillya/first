@@ -49,7 +49,7 @@ import {
   STRATUM_FIELDS, TOO_FEW,
   type CollectedDesign, type CollectedOrigin, type Collection, type Counts, type EstimatorOptions, type Excluded, type Exclusions,
   type FramedCount, type Influence, type OwnerCount, type PercentileMethod, type PercentilePoint, type PercentileStat, type PossibleLink,
-  type ProportionStat, type RateResult, type RepostCandidate, type SearchSplit, type Route, type Sighting, type SourceMix, type StatSettings, type Stratum, type StratumField,
+  type ProportionStat, type ChanceAllowance, type ChanceInput, type RateResult, type RepostCandidate, type SearchSplit, type Route, type Sighting, type SourceMix, type StatSettings, type Stratum, type StratumField,
   type StratumFilter, type Thresholds,
 } from "./types";
 
@@ -402,7 +402,12 @@ function pickInfluence(cands: { name: string; size: number; est: number; iv: [nu
 }
 
 /** Average over origins of their share of designs that contain the key, of what has been collected. */
-export function proportion(index: CountIndex, key: string, filter: StratumFilter = {}): ProportionStat {
+export interface ProportionOptions {
+  /** Chance-match allowance (chance.ts): widens the reported lower end only, using this figure's own sample and weights. */
+  chance?: ChanceInput;
+}
+
+export function proportion(index: CountIndex, key: string, filter: StratumFilter = {}, options: ProportionOptions = {}): ProportionStat {
   const { thresholds: t, level } = index.options;
   const { sample, excluded, listedInCatalogues, searchSplit } = split(index, key, filter);
   const counts = keyCounts(sample, key);
@@ -461,10 +466,31 @@ export function proportion(index: CountIndex, key: string, filter: StratumFilter
     cands.push({ name: names[j], size: sizes[j], est: r.p, iv: r.iv });
   }
   const mostInfluential = pickInfluence(cands, p, all.iv);
+  let chance: ChanceAllowance | undefined;
+  if (options.chance) {
+    const c = options.chance;
+    if ("notEstimable" in c) chance = { estimable: false, reason: c.notEstimable, lowerBefore: interval[0], lower: 0 };
+    else {
+      // f = (1/m) sum_u (1/n_u) sum_{j in u} f_j over exactly this sample: the estimate's own weights.
+      let f = 0;
+      for (const g of groups.values()) {
+        let su = 0;
+        for (const i of g) {
+          const fj = c.perDesign.get(sample[i].design);
+          if (fj === undefined || !(fj >= 0 && fj < 1)) throw new Error(`chance for design ${sample[i].design} is missing or not in [0, 1)`);
+          su += fj;
+        }
+        f += su / g.length;
+      }
+      f /= m;
+      chance = { estimable: true, f, lowerBefore: interval[0], lower: Math.max(0, (interval[0] - f) / (1 - f)) };
+    }
+  }
   const moves = mostInfluential ? ` The most influential origin (${nDesigns(mostInfluential.designs)}) moves the average from ${share(p)} to ${share(mostInfluential.estimateWithout)}.` : "";
   return {
     ...common, essUsed: all.n,
     figure: { verdict: "estimate", level, estimate: p, interval, intervalAllOrigins: all.iv, ...(mostInfluential ? { mostInfluential } : {}) },
+    ...(chance ? { chance } : {}),
     wording:
       `${key}, of what has been collected (${where}): on average an origin has it in ${share(p)} of its designs, each origin weighted equally ` +
       `(${pct(level)} interval ${share(interval[0])} to ${share(interval[1])}); ${counts.origins} of ${originWords(have)} use it at all, ` +
