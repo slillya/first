@@ -31,7 +31,7 @@ const LANCZOS = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 77
   12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
 export function lnGamma(x: number): number {
   if (!(x > 0)) throw new Error(`lnGamma needs x > 0, got ${x}`);
-  if (x <= 400 && Math.abs(2 * x - Math.round(2 * x)) < 1e-12) return lnGammaHalf(Math.round(2 * x) / 2);
+  if (x >= 0.5 && x <= 400 && Math.abs(2 * x - Math.round(2 * x)) < 1e-12) return lnGammaHalf(Math.round(2 * x) / 2);
   if (x < 0.5) return lnGamma(x + 1) - Math.log(x);
   const y = x - 1;
   let a = LANCZOS[0];

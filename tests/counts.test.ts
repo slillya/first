@@ -91,6 +91,10 @@ describe("numerical pieces", () => {
     const [c, d] = kornGraubard(0, 30, Infinity, 0.95);
     expect(c).toBe(0);
     near(d, 1 - 0.025 ** (1 / 30), 1e-10);
+    // A share a rounding error away from 0 or 1 (x or nStar - x near 1e-16) gives the edge limits, not an error.
+    near(kornGraubard(1e-17, 30, 29, 0.95)[0], 0, 1e-12);
+    near(kornGraubard(1 - 1e-16, 30, 29, 0.95)[1], 1, 1e-12);
+    expect(counts.lnGamma(1e-13)).toBeCloseTo(-Math.log(1e-13), 9);
     for (const [p, n, df, lv] of [[0.2, 12.5, 9, 0.95], [0.03, 40, 29, 0.95], [0.97, 7.3, 4, 0.9], [0.5, 3, 2, 0.95]] as const) {
       const got = kornGraubard(p, n, df, lv);
       const want = kgOracle(p, n, df, lv);
