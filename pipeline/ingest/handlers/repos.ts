@@ -8,6 +8,7 @@ import { lstat, readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { safeJoin } from "../../collect/store";
 import type { ManifestEntry } from "../../collect/types";
+import { addForkFile, forkMetaOf, gitBlobId, repoOfEntry } from "../../counts/forks";
 import { addHolding, holdingOf, storedFile } from "../../counts/ingest";
 import { recordProvenance } from "../provenance";
 import type { Counts, IngestContext, IngestHandler } from "../types";
@@ -59,6 +60,8 @@ export function createReposHandler(analyzer: ModelAnalyzer): IngestHandler {
       const dir = await cloneDir(ctx.root, e);
       const files = await cadFiles(dir);
       const counts: Counts = { repositories: 1 };
+      // a fork's files are recorded with their path and blob id, so the build can say who made each (section 10)
+      const forkRepo = forkMetaOf(e.meta) ? repoOfEntry(e) : null;
       const full = e.url.replace(/\.git$/, "").split("/").slice(-2).join("/") || e.url;
       const add = (r: { counts: Counts }) => {
         for (const [k, v] of Object.entries(r.counts)) counts[k] = (counts[k] ?? 0) + v;
@@ -87,9 +90,14 @@ export function createReposHandler(analyzer: ModelAnalyzer): IngestHandler {
           // The same bytes found again, here or in another repository: the file is not read again, the holding is added.
           const have = holding ? await storedFile(ctx.kb.db, sha) : null;
           if (holding && have) await addHolding(ctx.kb.db, have.fileId, holding);
+          if (holding && have && forkRepo) await addForkFile(ctx.kb.db, have.fileId, holding.origin, holding.route, forkRepo, rel, gitBlobId(bytes));
           continue;
         }
         add(await analyzer.analyze(ctx, { ...input, id, bytes, sha256: sha }));
+        if (holding && forkRepo) {
+          const have = await storedFile(ctx.kb.db, sha);
+          if (have) await addForkFile(ctx.kb.db, have.fileId, holding.origin, holding.route, forkRepo, rel, gitBlobId(bytes));
+        }
       }
       await walkFileHistory(ctx, dir, files);
       return { counts, detail: files.length > MAX_FILES ? `only the first ${MAX_FILES} of ${files.length} CAD files were analysed` : `${files.length} CAD files in the working tree` };

@@ -10,6 +10,7 @@ import {
 } from "../../src/counts";
 import type { ManifestEntry } from "../collect/types";
 import type { BodyLoader } from "./bodies";
+import { applyForks, type ForkReport } from "./forks";
 import { addHolding, holdingOf } from "./ingest";
 import { rebuildShapeClasses, shapesSignature } from "./classes";
 import { CK_AMBIGUOUS, CK_OFFSIZE, CK_SIZE, type Geometry } from "./holes";
@@ -36,6 +37,8 @@ export interface BuildOptions {
   bodyOf?: BodyLoader;
   /** Compute the shape classes again even when the stored shapes have not changed since the last build. */
   forceClasses?: boolean;
+  /** Case 3 of the fork rule: whether a changed file of a fork is the same part as the parent's file at that path. Without it case 3 never applies (the build fetches nothing). */
+  samePartAsParent?: (repo: string, path: string, fileId: number) => boolean;
   now?: () => string;
   log?: (line: string) => void;
 }
@@ -51,6 +54,8 @@ export interface BuildReport {
   repostCandidates: RepostCandidate[];
   classesChanged: number | null;
   geometriesWithoutRows: Geometry[];
+  /** What the fork rule did (section 10). */
+  forks: ForkReport;
 }
 
 interface HoldingRow { file_id: number; origin: string; route: string; item_url: string; source_class: string; process: string; domain: string }
@@ -139,7 +144,10 @@ export async function buildCounts(db: SqlDriver, opts: BuildOptions = {}): Promi
   const refused: Record<Geometry, number> = { solid: 0, mesh: 0 };
   for (const f of files) if (f.status !== "analysed") refused[f.geometry]++;
   const shapes = new Map((await db.all<{ file_id: number; shape_class: number; family: string | null }>("SELECT file_id, shape_class, family FROM count_shapes")).map((s) => [s.file_id, s]));
-  const holdings = await db.all<HoldingRow>("SELECT file_id, origin, route, item_url, source_class, process, domain FROM count_holdings ORDER BY file_id, origin, route");
+  const storedHoldings = await db.all<HoldingRow>("SELECT file_id, origin, route, item_url, source_class, process, domain FROM count_holdings ORDER BY file_id, origin, route");
+  // a file of a fork counts under whoever made it (section 10)
+  const forked = await applyForks(db, storedHoldings, new Set(analysed.keys()), (fid) => (shapes.has(fid) ? `c${shapes.get(fid)!.shape_class}` : `f${fid}`), opts.samePartAsParent);
+  const holdings = forked.holdings as HoldingRow[];
   const holes = await db.all<{ file_id: number; d: number; depth: number; through: number; ck: number; key: string | null; nominal: number | null; window: number | null }>(
     "SELECT h.file_id, h.d, h.depth, h.through, h.ck, k.key, k.nominal, k.window FROM count_holes h LEFT JOIN count_keys k ON k.key_id = h.key_id ORDER BY h.file_id, h.hole",
   );
@@ -153,12 +161,17 @@ export async function buildCounts(db: SqlDriver, opts: BuildOptions = {}): Promi
   const groups = groupsOf(await db.all<{ origin: string; grp: string }>("SELECT origin, grp FROM count_groups"), linkReviews);
 
   const kindOf = new Map(originRows.map((o) => [o.origin, o.kind]));
+  for (const o of forked.created) if (!kindOf.has(o)) kindOf.set(o, "author");
   const entriesOf = new Map<string, string[]>();
   for (const e of entryRows) (entriesOf.get(e.origin) ?? entriesOf.set(e.origin, []).get(e.origin)!).push(e.route);
+  for (const [origin, routes] of forked.entries) {
+    const list = entriesOf.get(origin) ?? entriesOf.set(origin, []).get(origin)!;
+    for (const r of [...routes].sort(byText)) if (!list.includes(r)) list.push(r);
+  }
   const holdingsOf = new Map<string, HoldingRow[]>(); // by origin
   for (const h of holdings) if (analysed.has(h.file_id)) (holdingsOf.get(h.origin) ?? holdingsOf.set(h.origin, []).get(h.origin)!).push(h);
 
-  const report: BuildReport = { buildId: 0, rows: 0, strata: [], refused, openPairs: [], repostCandidates: [], classesChanged, geometriesWithoutRows: [] };
+  const report: BuildReport = { buildId: 0, rows: 0, strata: [], refused, openPairs: [], repostCandidates: [], classesChanged, geometriesWithoutRows: [], forks: forked.report };
   const statRowsOut: { row: StatRow; geometry: Geometry; chance: ChanceNote | null; gate: string }[] = [];
   const newReviews: { a: string; b: string }[] = [];
 

@@ -91,7 +91,7 @@ export function createOpenHardware(cfg: OpenHardwareConfig = {}): Connector {
       }
 
       async function collectRepo(ctx: CollectContext, seed: Seed, owner: string, repo: string) {
-        const { meta } = await fetchRepoMeta(ctx, api, owner, repo, headers, seed.license);
+        const { meta, out: repoOut } = await fetchRepoMeta(ctx, api, owner, repo, headers, seed.license);
         if (!meta) return; // dry run, failure or limit
         const spdx = meta.license;
         const license = licenseKnown(spdx) ? spdx : "none-declared";
@@ -101,7 +101,8 @@ export function createOpenHardware(cfg: OpenHardwareConfig = {}): Connector {
         const files = cadFilesFromTree(parseJson(tree));
         ctx.log.info(`${owner}/${repo}: ${files.length} CAD files, license ${license}`);
 
-        if (ctx.options["clone-depth"]) await cloneRepo(ctx, owner, repo, Number(ctx.options["clone-depth"]), license, note, countsMeta(seed, owner));
+        const fork = await collectFork(ctx, api, owner, repo, meta.defaultBranch, parseJson(repoOut), base);
+        if (ctx.options["clone-depth"]) await cloneRepo(ctx, owner, repo, Number(ctx.options["clone-depth"]), license, note, { ...countsMeta(seed, owner), ...(fork ? { fork } : {}) });
 
         // Commits touching the first few CAD files, then their details (message, date, files).
         const shas = new Set<string>();
@@ -128,6 +129,32 @@ export function createOpenHardware(cfg: OpenHardwareConfig = {}): Connector {
       }
     },
   };
+}
+
+/**
+ * A repository the host marks as a fork (section 10): who its parent and the root of its fork network are, the tree of each of those
+ * (one listing, no file downloads), and one three-dot comparison of the parent's default branch with the fork's. Returns what goes into
+ * meta.fork of the clone entry, or null for a repository that is not a fork.
+ */
+async function collectFork(ctx: CollectContext, api: string, owner: string, repo: string, branch: string, repoJson: unknown, base: Record<string, unknown>) {
+  const j = repoJson as { fork?: boolean; created_at?: string; parent?: { full_name?: string; default_branch?: string }; source?: { full_name?: string; default_branch?: string } } | null;
+  if (!j || j.fork !== true || typeof j.parent?.full_name !== "string") return null;
+  const parent = j.parent.full_name;
+  const source = typeof j.source?.full_name === "string" ? j.source.full_name : parent;
+  const listing = async (full: string, defaultBranch: string | undefined) => {
+    const [o, r] = full.split("/");
+    await ctx.fetch(`${api}/repos/${o}/${r}/git/trees/${encodeURIComponent(defaultBranch || "main")}?recursive=1`, { ...(base as object), meta: { kind: "tree", owner: o, repo: r, forkNetwork: `${owner}/${repo}` } } as never);
+  };
+  await listing(parent, j.parent.default_branch);
+  if (source.toLowerCase() !== parent.toLowerCase()) await listing(source, j.source?.default_branch);
+  const [po] = parent.split("/");
+  const cmp = await ctx.fetch(`${api}/repos/${owner}/${repo}/compare/${encodeURIComponent(`${po}:${j.parent.default_branch || "main"}`)}...${encodeURIComponent(`${owner}:${branch}`)}`, { ...(base as object), meta: { kind: "fork-compare", owner, repo } } as never);
+  const c = parseJson(cmp) as { ahead_by?: number; files?: { filename?: string }[] } | null;
+  const aheadBy = typeof c?.ahead_by === "number" ? c.ahead_by : null;
+  // the host cuts its file list off at 300 files: then the paths are unknown, the commits ahead are not
+  const listed = Array.isArray(c?.files) ? c!.files!.map((f) => f.filename).filter((x): x is string => typeof x === "string") : null;
+  const changedPaths = listed && (c?.files?.length ?? 0) < 300 ? listed : aheadBy === 0 ? [] : null;
+  return { parent, source, created: j.created_at ?? "", aheadBy, changedPaths };
 }
 
 async function cloneRepo(ctx: CollectContext, owner: string, repo: string, depth: number, license: string, licenseNote: string, counts: Record<string, unknown> = {}) {

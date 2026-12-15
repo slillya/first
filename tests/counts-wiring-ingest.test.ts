@@ -1,12 +1,13 @@
 // Seen-before counts wiring, specification 2 and 3.3: the real models handler counts what a connector declared, through the ingestion
 // run, and a file seen again from another entry adds a holding only. Fixtures are generated here; nothing touches the network.
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { Store } from "../pipeline/collect/store";
 import { countsMeta } from "../pipeline/collect/sources/open-hardware";
 import { syncHoldings } from "../pipeline/counts/build";
+import { gitBlobId } from "../pipeline/counts/forks";
 import { boxStl } from "../pipeline/counts/testkit";
 import { openBundleStore } from "../pipeline/ingest/db";
 import { InProcessEngine } from "../pipeline/ingest/engine";
@@ -59,4 +60,23 @@ describe("counts through the ingestion run", () => {
     expect(m).toMatchObject({ owner: "Dana", originKind: "author", route: "browse", sourceClass: "x", process: "cnc", domain: "unknown" });
     expect(countsMeta({ url: "u", title: "t", license: "CC-BY-4.0", verified: false, route: "bogus" }, "E").route).toBe("browse");
   });
+
+  it("records the path and blob id of every counted file of a clone that is a fork", async () => {
+    const dir = await mkdtemp(path.join(process.env.TMPDIR || os.tmpdir(), "counts-ingest-fork-"));
+    dirs.push(dir);
+    const clone = path.join(dir, "raw", "open-hardware", "clones", "Fork__proj");
+    await mkdir(path.join(clone, "cad"), { recursive: true });
+    const bytes = boxStl(13, 23, 33);
+    await writeFile(path.join(clone, "cad", "a.stl"), bytes);
+    const store = new Store(dir);
+    await store.append({
+      source: "open-hardware", url: "https://github.com/Fork/proj.git", fetchedAt: new Date().toISOString(), sha256: "0".repeat(64), bytes: 0, contentType: "application/x-git-repository",
+      path: "raw/open-hardware/clones/Fork__proj", license: "MIT", licenseNote: "n", robots: "unknown", status: 200,
+      meta: { kind: "clone", repo: "proj", head: "h", depth: 1, ...countsMeta({ url: "u", title: "t", license: "MIT", verified: false }, "Fork"), fork: { parent: "Maker/Proj", source: "Maker/Proj", created: "2020-01-01T00:00:00Z", aheadBy: 0, changedPaths: [] } },
+    });
+    const kb = await openBundleStore(":memory:");
+    await runIngest({ root: dir, kb, handlers: defaultHandlers(new ModelAnalyzer(new InProcessEngine())) });
+    expect(await kb.db.all("SELECT origin, repo, path, blob FROM count_fork_files")).toEqual([{ origin: "fork", repo: "fork/proj", path: "cad/a.stl", blob: gitBlobId(bytes) }]);
+    await kb.db.close();
+  }, 60_000);
 });

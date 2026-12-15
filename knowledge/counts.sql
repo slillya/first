@@ -173,3 +173,34 @@ CREATE TABLE IF NOT EXISTS count_builds (
   shapes_signature TEXT NOT NULL DEFAULT '',
   detail TEXT NOT NULL DEFAULT '{}'
 );
+
+-- Forks (specification section 10). One row per repository the host marks as a fork: its parent and the root of its fork network,
+-- when it was made, the commits it has that the parent's default branch does not, and the paths its own commits changed (null when unknown)
+CREATE TABLE IF NOT EXISTS count_forks (
+  repo TEXT PRIMARY KEY,
+  origin TEXT NOT NULL,
+  parent TEXT NOT NULL,
+  source TEXT NOT NULL,
+  created TEXT NOT NULL DEFAULT '',
+  ahead_by INTEGER,
+  changed_paths TEXT
+);
+
+-- The tree of a repository's default branch as the collector listed it: path and blob id of every file, recorded for the parent and the root of a fork network whether or not they are in the collection
+CREATE TABLE IF NOT EXISTS count_trees (
+  repo TEXT NOT NULL,
+  path TEXT NOT NULL,
+  blob TEXT NOT NULL,
+  PRIMARY KEY (repo, path)
+) WITHOUT ROWID;
+
+-- The path and blob id of every counted file a fork holds
+CREATE TABLE IF NOT EXISTS count_fork_files (
+  file_id INTEGER NOT NULL,
+  origin TEXT NOT NULL,
+  route TEXT NOT NULL,
+  repo TEXT NOT NULL,
+  path TEXT NOT NULL,
+  blob TEXT NOT NULL,
+  PRIMARY KEY (file_id, repo, path)
+);

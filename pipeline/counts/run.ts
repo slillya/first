@@ -5,6 +5,7 @@ import { Store } from "../collect/store";
 import type { ManifestEntry } from "../collect/types";
 import { openBundleStore } from "../ingest/db";
 import { bodyLoader, rawResolver } from "./bodies";
+import { syncForks } from "./forks";
 import { buildCounts, syncHoldings, type BuildOptions, type BuildReport } from "./build";
 
 export interface CountsStepResult { ran: boolean; report?: BuildReport }
@@ -22,6 +23,8 @@ export async function runCountsStep(dataDir: string, dbFile: string, log: (s: st
     } catch {
       /* no manifest in this data folder: holdings written at ingestion stand, and shape classes keep what ingestion gave them */
     }
+    const forks = await syncForks(kb.db, dataDir, manifest);
+    if (forks) log(`forks recorded from the manifest: ${forks}`);
     const added = await syncHoldings(kb.db, manifest);
     if (added) log(`holdings completed from the manifest: ${added} entr${added === 1 ? "y" : "ies"} checked`);
     const addresses = async (_id: number | undefined, sha: string): Promise<string[]> =>
