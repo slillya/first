@@ -8,7 +8,7 @@
     "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
     "locator": "Problem set 10, problem 2 (solution mit2_003scf11_pset10sol)"
   },
-  "statement": "An optical table on soft supports is modelled as a one-degree-of-freedom system with negligible damping. The floor vibrates vertically at 30 Hz. Find the table's natural frequency so its motion is 12 dB below the floor's (x/y = 10^(-12/20) = 0.25 exactly in the source). Then, with 10 percent damping and the frequency ratio 2.24, find the transmissibility |x/y|.",
+  "statement": "An optical table on soft supports is modelled as a one-degree-of-freedom system with negligible damping. The floor vibrates vertically at 30 Hz. Find the table's natural frequency so its motion is 12 dB below the floor's (x/y = 10^(-12/20) = 0.25 exactly in the source). Then, with 10 percent damping at that same design, find the transmissibility |x/y|.",
   "givens": {
     "floor_frequency": {
       "value": 30,
@@ -20,10 +20,6 @@
     },
     "damping_ratio": {
       "value": 0.1,
-      "unit": "1"
-    },
-    "frequency_ratio": {
-      "value": 2.24,
       "unit": "1"
     }
   },
@@ -52,7 +48,6 @@
     "args": {
       "driveFrequencyHz": "floor_frequency",
       "attenuationDb": "attenuation",
-      "frequencyRatio": "frequency_ratio",
       "dampingRatio": "damping_ratio"
     },
     "pick": {
@@ -61,5 +56,5 @@
       "transmissibility with 10 percent damping": "dampedTransmissibility"
     }
   },
-  "notes": "The source takes 12 dB as x/y = 0.25 and solves 1/(r^2-1) = 0.25, r = sqrt5. Solver converts 12 dB exactly (10^(-12/20) = 0.2512, r = 2.2318, 13.44 Hz); the key's 13.39 Hz and 84.15 rad/s come from r rounded to 2.24, and its 0.274 is the transmissibility at r = 2.24 rounded (exact 0.2711). Differences 0.4 and 1.1 percent, inside the 2 percent tolerance."
+  "notes": "The source takes 12 dB as x/y = 0.25 and solves 1/(r^2-1) = 0.25, r = sqrt5. Solver converts 12 dB exactly (10^(-12/20) = 0.2512, r = 2.2318, 13.44 Hz) and evaluates the damped transmissibility at the ratio it designed; the key's 13.39 Hz and 84.15 rad/s come from r rounded to 2.24 in the published solution."
 }

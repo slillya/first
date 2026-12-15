@@ -29,6 +29,10 @@
     "pressure_angle": {
       "value": 20,
       "unit": "deg"
+    },
+    "teeth_large": {
+      "value": 48,
+      "unit": "1"
     }
   },
   "asks": [
@@ -43,12 +47,14 @@
     "fn": "spurGearPairAnalysis",
     "args": {
       "pitchDiameter1": "pitch_diameter",
-      "pitchDiameter2": "pitch_diameter",
       "torque": "torque",
-      "pressureAngleDeg": "pressure_angle"
+      "pressureAngleDeg": "pressure_angle",
+      "teethDriver": "teeth",
+      "teethDriven": "teeth_large"
     },
     "pick": {
       "separation force": "separatingForce"
     }
-  }
+  },
+  "notes": "The 48-tooth gear's pitch diameter (2.0 in) is derived from the tooth counts at equal pitch, not given."
 }

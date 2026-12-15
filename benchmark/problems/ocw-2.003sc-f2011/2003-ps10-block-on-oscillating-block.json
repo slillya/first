@@ -8,7 +8,7 @@
     "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
     "locator": "Problem set 10, problem 5 (solution mit2_003scf11_pset10sol)"
   },
-  "statement": "A 1 kg block rests on a 10 kg block that is on rollers, tied to a wall by a spring of 250 N/m, with 5 percent damping ratio overall. The friction coefficient between the blocks is 0.35. A harmonic force drives the large block. Find the largest acceleration (in g) before the small block slips, and the largest force amplitude when driven at the natural frequency of the combined system.",
+  "statement": "A 1 kg block rests on a 10 kg block that is on rollers, tied to a wall by a spring of 250 N/m, with 5 percent damping ratio overall. The friction coefficient between the blocks is 0.35. A harmonic force drives the large block. Find the largest acceleration (in g) before the small block slips, and the largest force amplitude when driven at the natural frequency of the combined system. Take g = 9.81 m/s^2.",
   "givens": {
     "m_small": {
       "value": 1,

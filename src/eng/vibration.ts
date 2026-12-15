@@ -201,6 +201,7 @@ export function slipLimitedResonantDrive(upperMass: number, lowerMass: number, s
 
 /** Logarithmic decrement from the damping ratio: delta = 2 pi zeta / sqrt(1 - zeta^2), zeta < 1. */
 export function logarithmicDecrementFromDampingRatio(dampingRatio: number): number {
+  if (!(dampingRatio >= 0 && dampingRatio < 1)) throw new Error("dampingRatio must satisfy 0 <= zeta < 1");
   return (2 * Math.PI * dampingRatio) / Math.sqrt(1 - dampingRatio * dampingRatio);
 }
 

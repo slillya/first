@@ -2,7 +2,7 @@
 // with a separate scratch calculation) from the stated formula; none is copied from a benchmark answer key.
 import { describe, expect, it } from "vitest";
 import {
-  spurGearCentreDistance, spurGearNormalToothForce, spurGearOutputTorque, spurGearPitchDiameterFromModule, spurGearRatio,
+  spurGearCentreDistance, spurGearMatingPitchDiameter, spurGearNormalToothForce, spurGearOutputTorque, spurGearPitchDiameterFromModule, spurGearRatio,
   spurGearSeparatingForce, spurGearTangentialForce,
 } from "../src/eng/gears";
 import { beltDriveTorque, capstanTensionRatio, chainTightSideTension, powerFromTorqueAndSpeed, torqueFromPowerAndSpeed } from "../src/eng/drives";
@@ -22,6 +22,7 @@ import * as el from "../src/eng/machineelements";
 import * as gearsMod from "../src/eng/gears";
 import * as drivesMod from "../src/eng/drives";
 import * as motorsMod from "../src/eng/motors";
+import * as mechMod from "../src/eng/mechanisms";
 import { MACHINES_SOLVERS, NOT_EXTERNALLY_VERIFIED } from "../benchmark/solvers-machines";
 
 const near = (a: number, b: number, rel = 1e-6) => expect(Math.abs(a - b)).toBeLessThanOrEqual(rel * Math.max(1, Math.abs(b)));
@@ -31,6 +32,9 @@ describe("gears", () => {
     expect(spurGearCentreDistance(30, 90)).toBe(60);
     expect(spurGearRatio(20, 40)).toBe(2);
     expect(spurGearPitchDiameterFromModule(2, 25)).toBe(50);
+  });
+  it("mating diameter (derived here: 0.5 in on 12 teeth, mate of 48 teeth at the same pitch: 0.5*48/12 = 2.0 in)", () => {
+    near(spurGearMatingPitchDiameter(0.5, 12, 48), 2);
   });
   it("tooth forces (derived here: d = 50 mm, T = 10 N.m = 10000 N.mm: Wt = 2*10000/50 = 400 N; Wr = 400 tan20 = 145.588 N; Wn = 400/cos20 = 425.671 N)", () => {
     const wt = spurGearTangentialForce(10000, 50);
@@ -246,6 +250,11 @@ describe("vibration: SDOF", () => {
     for (const z of [0.001, 0.05, 0.3, 0.7, 0.95]) near(vib.dampingRatioFromLogarithmicDecrement(vib.logarithmicDecrementFromDampingRatio(z)), z, 1e-12);
     for (const d of [0.01, 0.5, 2, 6]) near(vib.logarithmicDecrementFromDampingRatio(vib.dampingRatioFromLogarithmicDecrement(d)), d, 1e-12);
   });
+  it("log decrement rejects damping ratios outside 0 <= zeta < 1", () => {
+    expect(() => vib.logarithmicDecrementFromDampingRatio(1)).toThrow(/dampingRatio/);
+    expect(() => vib.logarithmicDecrementFromDampingRatio(-0.1)).toThrow(/dampingRatio/);
+    expect(vib.logarithmicDecrementFromDampingRatio(0)).toBe(0);
+  });
   it("peak ratio (derived here: zeta 0.05 over 2 periods: exp(-2*0.3145527) = 0.533068); consecutive peaks multiply", () => {
     near(vib.peakRatioAfterCycles(0.05, 2), 0.5330685, 1e-6);
     near(vib.peakRatioAfterCycles(0.05, 5), vib.peakRatioAfterCycles(0.05, 2) * vib.peakRatioAfterCycles(0.05, 3), 1e-12);
@@ -343,6 +352,10 @@ describe("machine elements (hand values only, no published key)", () => {
     near(el.helicalSpringRate(79000, 2, 16, 10), 3.857421875, 1e-9);
     near(el.helicalSpringWahlStress(50, 2, 16), 301.50767, 1e-7);
   });
+  it("Wahl factor rejects a spring index of 1 or less", () => {
+    expect(() => el.wahlFactor(1)).toThrow(/springIndex/);
+    expect(() => el.wahlFactor(0.5)).toThrow(/springIndex/);
+  });
   it("Wahl factor decreases towards 1 as the spring index grows", () => {
     expect(el.wahlFactor(4)).toBeGreaterThan(el.wahlFactor(10));
     expect(el.wahlFactor(30)).toBeGreaterThan(1);
@@ -355,7 +368,7 @@ describe("solver registry", () => {
       expect(Object.keys(s.args).length, name).toBeGreaterThan(0);
       expect(Object.keys(s.result).length, name).toBeGreaterThan(0);
     }
-    const all: Record<string, unknown> = { ...el, ...vib, ...gearsMod, ...drivesMod, ...motorsMod };
+    const all: Record<string, unknown> = { ...el, ...vib, ...gearsMod, ...drivesMod, ...motorsMod, ...mechMod };
     const seen = new Set(NOT_EXTERNALLY_VERIFIED);
     expect(seen.size).toBe(NOT_EXTERNALLY_VERIFIED.length);
     for (const n of NOT_EXTERNALLY_VERIFIED) expect(typeof all[n], n).toBe("function");

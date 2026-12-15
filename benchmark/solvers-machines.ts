@@ -29,10 +29,11 @@ export const MACHINES_SOLVERS: Record<string, SolverDef> = {
   spurGearPairAnalysis: {
     run: (a) => {
       const d1 = num(a, "pitchDiameter1");
-      const d2 = num(a, "pitchDiameter2");
-      const wt = gears.spurGearTangentialForce(num(a, "torque"), d1);
       const n1 = opt(a, "teethDriver");
       const n2 = opt(a, "teethDriven");
+      // the second diameter is given, or derived from the tooth counts at equal pitch
+      const d2 = opt(a, "pitchDiameter2") ?? gears.spurGearMatingPitchDiameter(d1, num(a, "teethDriver"), num(a, "teethDriven"));
+      const wt = gears.spurGearTangentialForce(num(a, "torque"), d1);
       return {
         centreDistance: gears.spurGearCentreDistance(d1, d2),
         tangentialForce: wt,
@@ -138,11 +139,14 @@ export const MACHINES_SOLVERS: Record<string, SolverDef> = {
   },
   // Isolator sized for a decibel attenuation (undamped), then the transmissibility with damping at a stated frequency ratio.
   isolationTableDesign: {
-    run: (a) => ({
-      ...vib.undampedIsolatorFrequency(num(a, "driveFrequencyHz"), num(a, "attenuationDb")),
-      dampedTransmissibility: vib.transmissibility(num(a, "frequencyRatio"), num(a, "dampingRatio")),
-    }),
-    args: { driveFrequencyHz: "Hz", attenuationDb: "1", frequencyRatio: "1", dampingRatio: "1" },
+    run: (a) => {
+      const design = vib.undampedIsolatorFrequency(num(a, "driveFrequencyHz"), num(a, "attenuationDb"));
+      return {
+      ...design,
+      dampedTransmissibility: vib.transmissibility(design.frequencyRatio, num(a, "dampingRatio")),
+      };
+    },
+    args: { driveFrequencyHz: "Hz", attenuationDb: "1", dampingRatio: "1" },
     result: { naturalFrequencyHz: "Hz", naturalAngularFrequency: "rad/s", frequencyRatio: "1", dampedTransmissibility: "1" },
   },
   // Two decoupled modes: natural frequencies and the first modal damping ratio.
@@ -246,7 +250,7 @@ export const MACHINES_SOLVERS: Record<string, SolverDef> = {
 export const NOT_EXTERNALLY_VERIFIED: string[] = [
   "bearingL10Life", "bearingL10Hours", "beltTightTension", "powerScrewRaiseTorque", "powerScrewLowerTorque", "powerScrewEfficiency",
   "shaftCriticalSpeedRayleigh", "shaftCriticalSpeedSingleMass", "keyShearStress", "keyBearingStress", "wahlFactor", "helicalSpringRate", "helicalSpringWahlStress",
-  "capstanTensionRatio", "beltDriveTorque", "powerFromTorqueAndSpeed", "torqueFromPowerAndSpeed",
+  "vehicleRampWheelLoads", "minimumFrictionCoefficient", "radPerSecToHertz", "capstanTensionRatio", "beltDriveTorque", "powerFromTorqueAndSpeed", "torqueFromPowerAndSpeed",
   "spurGearNormalToothForce", "spurGearPitchDiameterFromModule", "dcMotorStallTorque", "dcMotorNoLoadSpeed", "dcMotorMaximumPower", "dcMotorTorqueConstantFromGeometry",
-  "linearServoSpeedAtTorque", "logarithmicDecrementFromDampingRatio", "dampingRatioFromLogarithmicDecrement", "resonantAmplitude", "twoDofUndampedModes",
+  "linearServoSpeedAtTorque", "dampingRatioFromLogarithmicDecrement", "resonantAmplitude",
 ];

@@ -47,3 +47,8 @@ export function spurGearSeparatingForce(tangentialForce: number, pressureAngleDe
 export function spurGearNormalToothForce(tangentialForce: number, pressureAngleDeg: number): number {
   return tangentialForce / Math.cos(spurRad(pressureAngleDeg));
 }
+
+/** Pitch diameter of a mating gear of the same pitch or module: d2 = d1 * N2 / N1. Same length unit as d1. */
+export function spurGearMatingPitchDiameter(pitchDiameter1: number, teeth1: number, teeth2: number): number {
+  return (pitchDiameter1 * teeth2) / teeth1;
+}

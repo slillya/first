@@ -81,6 +81,7 @@ export function keyBearingStress(torque: number, shaftDiameter: number, keyHeigh
 
 /** Wahl curvature factor of a round-wire helical spring: Kw = (4C - 1) / (4C - 4) + 0.615 / C, C = D / d the spring index. */
 export function wahlFactor(springIndex: number): number {
+  if (!(springIndex > 1)) throw new Error("springIndex must be greater than 1");
   return (4 * springIndex - 1) / (4 * springIndex - 4) + 0.615 / springIndex;
 }
 
