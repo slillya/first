@@ -25,9 +25,10 @@ export const REBASELINED: Record<string, string> = {
   "gen-a-mechanical-tol0.01.stl": ARM_ON_THIN_BASE,
   "gen-a-mechanical-tol0.02.stl": ARM_ON_THIN_BASE,
   "gen-a-mechanical-tol0.05.stl": ARM_ON_THIN_BASE,
-  "gen-c-triangles-200.stl": "a soup of lone triangles is not a solid: the old code reported every facet as a void; the mesh gate now refuses it as not closed (MeshDefectError: open edges, loops, longest loop, largest gap and the healing tolerance, RC12)",
-  "gen-c-triangles-600.stl": "a soup of lone triangles is not a solid: the old code reported every facet as a void; the mesh gate now refuses it as not closed (MeshDefectError: open edges, loops, longest loop, largest gap and the healing tolerance, RC12)",
-  "gen-c-triangles-1200.stl": "a soup of lone triangles is not a solid: the old code reported every facet as a void; the mesh gate now refuses it as not closed (MeshDefectError: open edges, loops, longest loop, largest gap and the healing tolerance, RC12)",
+  "gen-c-triangles-200.stl": "a soup of lone triangles is not a solid: the old code reported every facet as a void; the mesh gate now refuses it as not closed (MeshDefectError: open edges, loops, longest loop, largest gap and the healing tolerance, RC12; RC16: the largest gap measured as each open corner's distance to the open boundary across, 0 where a boundary folds back on itself)",
+  "gen-c-triangles-600.stl": "a soup of lone triangles is not a solid: the old code reported every facet as a void; the mesh gate now refuses it as not closed (MeshDefectError: open edges, loops, longest loop, largest gap and the healing tolerance, RC12; RC16: the largest gap measured as each open corner's distance to the open boundary across, 0 where a boundary folds back on itself)",
+  "gen-c-triangles-1200.stl": "a soup of lone triangles is not a solid: the old code reported every facet as a void; the mesh gate now refuses it as not closed (MeshDefectError: open edges, loops, longest loop, largest gap and the healing tolerance, RC12; RC16: the largest gap measured as each open corner's distance to the open boundary across, 0 where a boundary folds back on itself)",
+  "perforated-plate-14.brep.fine": "RC14: four triangles of the kernel's fine tessellation are thinner than the healing limit (1.7e-3 mm) and are now repaired, with a note; the large wall's centre moves from x 0.2382 to 0.2384 (its area-weighted centroid over the repaired triangles)",
   "rotated-arm.brep": "the old code reported a void made of an open sliver shell left by the kernel's tessellation; a void now needs a closed, consistently wound shell (commit fc01783)",
 };
 

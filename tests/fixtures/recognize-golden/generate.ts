@@ -3,7 +3,8 @@
 // test holds the present code to them. Rerun only on purpose, and say why in the commit. Rewritten since, on
 // purpose: the six gen-a-mechanical entries, whose snap arm on the 3 mm plate is now found as a cantilever
 // (it was a rib and a thin wall); gen-c-triangles-*, whose lone facets are no longer voids (and, since the mesh gate, are refused as not closed, the refusal describing what is open after healing); and rotated-arm.brep,
-// where a two-triangle open shell (volume -0.000) was taken for a void and its faces left out of the undercuts.
+// where a two-triangle open shell (volume -0.000) was taken for a void and its faces left out of the undercuts;
+// perforated-plate-14.brep.fine, whose four triangles thinner than the healing limit are now repaired (RC14).
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

@@ -342,6 +342,26 @@ export class BVH {
     return out.sort((a, b) => a - b);
   }
 
+  /** Every triangle whose bounding box comes within r of p (on each axis), in no particular order. */
+  forEachNear(p: Vec3, r: number, visit: (tri: number) => void): void {
+    if (!this.nodes) return;
+    const { bmin, bmax, left, right, start, count, order } = this;
+    const stack = [0];
+    let visited = 0;
+    while (stack.length) {
+      const node = stack.pop()!;
+      visited++;
+      const n3 = 3 * node;
+      if (p[0] < bmin[n3] - r || p[0] > bmax[n3] + r || p[1] < bmin[n3 + 1] - r || p[1] > bmax[n3 + 1] + r || p[2] < bmin[n3 + 2] - r || p[2] > bmax[n3 + 2] + r) continue;
+      if (left[node] >= 0) {
+        stack.push(left[node], right[node]);
+        continue;
+      }
+      for (let i = start[node]; i < start[node] + count[node]; i++) visit(order[i]);
+    }
+    this.budget?.tick(visited);
+  }
+
   /** Every hit t > tMin along the ray (unsorted), under the same node and triangle tests as raycast. */
   private allHits(o: Vec3, d: Vec3, tMin: number): number[] {
     const out: number[] = [];

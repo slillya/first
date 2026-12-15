@@ -6,6 +6,7 @@ import { Budget, type BudgetOptions } from "../budget";
 import type { ReviewMesh } from "../types";
 import { fitFace } from "./fit";
 import { buildModel, type MeshFace, type MeshModel } from "./model";
+import type { Vec3 } from "../types";
 
 export { RecognizeTimeoutError } from "../budget";
 
@@ -34,6 +35,8 @@ export function parseSTL(data: ArrayBuffer | Uint8Array): { positions: Float32Ar
 }
 
 export interface SegmentOptions extends BudgetOptions {
+  /** Positions are relative to this point (kept in double precision); the output mesh carries it on. */
+  origin?: Vec3;
   /** Neighbouring triangles join a region below this dihedral angle. Default 20 degrees. */
   smoothDeg?: number;
   /** Normals within this angle make one planar face when peeling planes. Default 0.5 degree. */
@@ -86,7 +89,7 @@ export function segmentMesh(positions: Float32Array, indices: Uint32Array, opts:
 function segmentWithin(positions0: Float32Array, indices0: Uint32Array, opts: SegmentOptions, budget: Budget): ReviewMesh {
   budget.stage = "segment: welding and checking the mesh";
   budget.check();
-  const all = buildModel({ positions: positions0, indices: indices0, faceGroups: [{ start: 0, count: indices0.length, faceId: 0 }] }, budget);
+  const all = buildModel({ positions: positions0, indices: indices0, faceGroups: [{ start: 0, count: indices0.length, faceId: 0 }], ...(opts.origin ? { origin: opts.origin } : {}) }, budget);
   // The mesh the model was built from: the input, or the input with its cracks healed (heal.ts).
   const { positions, indices } = all.source;
   const nTri = indices.length / 3;
@@ -244,7 +247,7 @@ function segmentWithin(positions0: Float32Array, indices0: Uint32Array, opts: Se
       outIdx[k++] = indices[3 * t + 2 - r];
     }
   });
-  return { positions, indices: outIdx, faceGroups, ...(all.notes.length ? { notes: all.notes } : {}) };
+  return { positions, indices: outIdx, faceGroups, ...(all.notes.length ? { notes: all.notes } : {}), ...(all.source.origin ? { origin: all.source.origin } : {}) };
 }
 
 /** STL bytes straight to recognizer input. */

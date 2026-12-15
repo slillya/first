@@ -13,6 +13,8 @@ export interface ReviewMesh {
   faceKinds?: Record<number, FaceKind>; // absent for STL: infer by fitting
   /** Repairs made to the mesh before it was segmented (winding made consistent, inside-out turned), in words */
   notes?: string[];
+  /** When given, positions are relative to this point (kept in double precision): part coordinates far from the origin lose nothing to single precision */
+  origin?: Vec3;
 }
 
 export interface HoleFeature { type: "hole"; id: string; diameter: number; depth: number; through: boolean; axis: Vec3; center: Vec3; faceIds: number[] }

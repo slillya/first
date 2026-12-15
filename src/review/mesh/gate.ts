@@ -9,15 +9,17 @@
 //   like a Moebius band) is an error.
 // - Orientation: an outermost shell must enclose positive volume; one wound inside out is turned over, with a note.
 //   A shell inside another is a void when it is wound against its container; wound the same way it is a second
-//   body inside the first: error. Nesting is decided by one ray per shell (from its lexicographically smallest
-//   vertex), so two bodies that overlap are caught only when that vertex lies inside the other one.
+//   body inside the first: error. Two shells that share a corner, or where a corner of one lies on the other's
+//   surface (within the healing limit), touch with no wall between them: error ("touching"). Nesting is decided
+//   by ray parity from eleven points of each shell; rays that disagree mean the shells
+//   overlap: error. Two or more separate bodies are accepted, with a note.
 // - Open edges are first healed (heal.ts, called by buildModel); the gate refuses only what healing leaves open.
 import type { Budget } from "../budget";
 import type { Vec3 } from "../types";
 import { BVH } from "./bvh";
 import type { MeshModel } from "./model";
 
-export type MeshDefect = "non-finite" | "open" | "non-manifold" | "non-orientable" | "nested-body";
+export type MeshDefect = "non-finite" | "open" | "non-manifold" | "non-orientable" | "nested-body" | "sliver" | "touching";
 
 /** The mesh cannot be analysed as a solid. `count` is the number of offending items (coordinates, edges, shells). */
 export class MeshDefectError extends Error {
@@ -50,7 +52,7 @@ export interface GateResult {
  * Check and orient the welded triangles T (vertex indices into P) in place: reversed triangles get their last two
  * indices swapped and their normals N negated. `eps` is the weld tolerance.
  */
-export function gateMesh(P: Float64Array, T: Uint32Array, N: Float64Array, triArea: Float64Array, eps: number, budget?: Budget): GateResult {
+export function gateMesh(P: Float64Array, T: Uint32Array, N: Float64Array, triArea: Float64Array, eps: number, budget?: Budget, touch = eps): GateResult {
   const nTri = T.length / 3;
   const nV = P.length / 3;
   const notes: string[] = [];
@@ -180,16 +182,48 @@ export function gateMesh(P: Float64Array, T: Uint32Array, N: Float64Array, triAr
     vol[s] = v;
   });
 
-  // Nesting, bounding boxes first: only shells whose boxes meet can hold one another (a sweep along x finds those
-  // pairs). Then one ray per shell that has such a neighbour, from its lexicographically smallest vertex along a
-  // fixed skew direction, through a BVH of all the triangles: the shells it crosses an odd number of times hold it.
-  // Cost: the BVH (n log n in the triangles, built only when a pair of boxes meets) plus one ray per such shell.
+  // Touching at a corner: a vertex used by two shells (after welding) joins them at a point or along an edge, with
+  // no wall between them.
+  if (S > 1) {
+    const vShell = new Int32Array(nV).fill(-1);
+    const twice = new Uint8Array(nV);
+    let shared = 0;
+    for (let t = 0; t < nTri; t++) {
+      if (!live[t]) continue;
+      if ((t & 1023) === 0) budget?.tick(1024);
+      for (let k = 0; k < 3; k++) {
+        const v = T[3 * t + k];
+        if (vShell[v] < 0) vShell[v] = shell[t];
+        else if (vShell[v] !== shell[t] && !twice[v]) {
+          twice[v] = 1;
+          shared++;
+        }
+      }
+    }
+    if (shared)
+      throw new MeshDefectError(
+        "touching",
+        shared,
+        `two closed shells touch: ${shared} corner${shared === 1 ? " belongs" : "s belong"} to both (two bodies, or a body and a void, meet at a point or along an edge with no wall between them); the part cannot be analysed as one solid`,
+      );
+  }
+
+  // Nesting, bounding boxes first: only shells whose boxes meet can touch or hold one another (a sweep along x finds
+  // those pairs). For those, through a BVH of all the triangles:
+  // - contact over a face: a corner of one shell within `touch` of a triangle of the other (no wall between them);
+  // - containment by ray parity, from eleven points of each shell (five centroids of triangles spread over it and
+  //   its six extreme corners) along skew directions, against every shell whose box meets its own: it lies in
+  //   another when all the rays but one at most cross that one an odd number of times, and outside it when one at
+  //   most does; anything between means their surfaces cross (they overlap). An overlap that leaves all eleven
+  //   points outside the other shell, both ways, is not seen.
+  // Cost: the BVH (n log n, built only when a pair of boxes meets), one box query per corner of those shells, and
+  // eleven rays per shell.
   const containers: number[][] = shells.map(() => []);
   if (S > 1) {
     const candidates: number[][] = shells.map(() => []);
     const boxVol = (s: number) => (hi[3 * s] - lo[3 * s]) * (hi[3 * s + 1] - lo[3 * s + 1]) * (hi[3 * s + 2] - lo[3 * s + 2]);
     const meets = (b: number, a: number) => {
-      for (let k = 0; k < 3; k++) if (lo[3 * a + k] > hi[3 * b + k] + eps || hi[3 * a + k] < lo[3 * b + k] - eps) return false;
+      for (let k = 0; k < 3; k++) if (lo[3 * a + k] > hi[3 * b + k] + touch || hi[3 * a + k] < lo[3 * b + k] - touch) return false;
       return true;
     };
     const byX = Array.from({ length: S }, (_, s) => s).sort((x, y) => lo[3 * x] - lo[3 * y] || x - y);
@@ -198,11 +232,10 @@ export function gateMesh(P: Float64Array, T: Uint32Array, N: Float64Array, triAr
     for (const a of byX) {
       budget?.tick(1 + active.length);
       let w = 0;
-      for (const b of active) if (hi[3 * b] >= lo[3 * a] - eps) active[w++] = b;
+      for (const b of active) if (hi[3 * b] >= lo[3 * a] - touch) active[w++] = b;
       active.length = w;
       for (const b of active)
         if (meets(a, b)) {
-          // Either may hold the other, unless one box is the larger in every direction.
           candidates[a].push(b);
           candidates[b].push(a);
           any = true;
@@ -213,30 +246,100 @@ export function gateMesh(P: Float64Array, T: Uint32Array, N: Float64Array, triAr
       const liveTris: number[] = [];
       for (let t = 0; t < nTri; t++) if (live[t]) liveTris.push(t);
       const LT = new Uint32Array(3 * liveTris.length);
-      liveTris.forEach((t, i) => LT.set(T.subarray(3 * t, 3 * t + 3), 3 * i));
+      for (let i = 0; i < liveTris.length; i++) {
+        const t = liveTris[i];
+        LT[3 * i] = T[3 * t];
+        LT[3 * i + 1] = T[3 * t + 1];
+        LT[3 * i + 2] = T[3 * t + 2];
+      }
       const bvh = new BVH({ P, T: LT } as unknown as MeshModel, budget);
-      const dir: Vec3 = [0.5773, 0.5774, 0.57735];
-      const hits = new Int32Array(S);
-      for (let a = 0; a < S; a++) {
+      const isCand = new Uint8Array(S);
+      // Contact over a face.
+      const seen = new Uint8Array(nV);
+      let contact = 0;
+      for (let a = 0; a < S && !contact; a++) {
         if (!candidates[a].length) continue;
-        // A shell can only lie in a shell whose box holds its own; by volume, a larger box first.
-        const cand = candidates[a].filter((b) => boxVol(b) >= boxVol(a) && (boxVol(b) > boxVol(a) || b < a));
-        if (!cand.length) continue;
-        let v0 = T[3 * shells[a][0]];
-        for (const t of shells[a])
+        for (const b of candidates[a]) isCand[b] = 1;
+        for (const t of shells[a]) {
           for (let k = 0; k < 3; k++) {
             const v = T[3 * t + k];
-            for (let c = 0; c < 3; c++) {
-              if (P[3 * v + c] === P[3 * v0 + c]) continue;
-              if (P[3 * v + c] < P[3 * v0 + c]) v0 = v;
-              break;
+            if (seen[v]) continue;
+            seen[v] = 1;
+            const px = P[3 * v], py = P[3 * v + 1], pz = P[3 * v + 2];
+            bvh.forEachNear([px, py, pz], touch, (i) => {
+              const u = liveTris[i];
+              if (!isCand[shell[u]]) return;
+              const ia = 3 * T[3 * u], ib = 3 * T[3 * u + 1], ic = 3 * T[3 * u + 2];
+              // The triangle's own box, then its plane, before the exact distance.
+              if (px < Math.min(P[ia], P[ib], P[ic]) - touch || px > Math.max(P[ia], P[ib], P[ic]) + touch) return;
+              if (py < Math.min(P[ia + 1], P[ib + 1], P[ic + 1]) - touch || py > Math.max(P[ia + 1], P[ib + 1], P[ic + 1]) + touch) return;
+              if (pz < Math.min(P[ia + 2], P[ib + 2], P[ic + 2]) - touch || pz > Math.max(P[ia + 2], P[ib + 2], P[ic + 2]) + touch) return;
+              const nx = N[3 * u], ny = N[3 * u + 1], nz = N[3 * u + 2];
+              if ((nx || ny || nz) && Math.abs((px - P[ia]) * nx + (py - P[ia + 1]) * ny + (pz - P[ia + 2]) * nz) > touch) return;
+              if (pointTriangleDistance(P, [px, py, pz], ia / 3, ib / 3, ic / 3) <= touch) contact++;
+            });
+          }
+          if (contact) break;
+        }
+        for (const b of candidates[a]) isCand[b] = 0;
+      }
+      if (contact)
+        throw new MeshDefectError(
+          "touching",
+          1,
+          `two closed shells touch over a face: a corner of one lies on the surface of the other (within ${fmtMm(touch)} mm), so two bodies, or a void and the surface around it, meet with no wall between them (a wall of 0 mm); the part cannot be analysed as one solid`,
+        );
+      // Containment.
+      const dirs: Vec3[] = [
+        [0.5773, 0.5774, 0.57735],
+        [-0.6231, 0.2187, 0.7509],
+        [0.3127, -0.8436, 0.4365],
+        [-0.4519, -0.5288, -0.7184],
+        [0.8121, 0.1932, -0.5505],
+      ];
+      const hits = new Int32Array(S);
+      const votes = new Int32Array(S);
+      for (let a = 0; a < S; a++) {
+        const cand = candidates[a];
+        if (!cand.length) continue;
+        for (const b of cand) votes[b] = 0;
+        // Origins: five centroids spread over the shell and its six extreme corners (least and greatest x, y, z),
+        // so a shell that pokes out of another, or into it, has origins on both sides.
+        const n = shells[a].length;
+        const origins: Vec3[] = [];
+        for (let r = 0; r < 5; r++) {
+          const t = shells[a][Math.floor((r * n) / 5)];
+          origins.push([0, 1, 2].map((k) => (P[3 * T[3 * t] + k] + P[3 * T[3 * t + 1] + k] + P[3 * T[3 * t + 2] + k]) / 3) as Vec3);
+        }
+        const ext = [-1, -1, -1, -1, -1, -1];
+        for (const t of shells[a])
+          for (let c = 0; c < 3; c++) {
+            const v = T[3 * t + c];
+            for (let k = 0; k < 3; k++) {
+              if (ext[2 * k] < 0 || P[3 * v + k] < P[3 * ext[2 * k] + k]) ext[2 * k] = v;
+              if (ext[2 * k + 1] < 0 || P[3 * v + k] > P[3 * ext[2 * k + 1] + k]) ext[2 * k + 1] = v;
             }
           }
-        for (const b of cand) hits[b] = 0;
-        bvh.forEachHit([P[3 * v0], P[3 * v0 + 1], P[3 * v0 + 2]], dir, (i) => {
-          hits[shell[liveTris[i]]]++;
-        }, 1e-12 * (1 + Math.abs(P[3 * v0]) + Math.abs(P[3 * v0 + 1]) + Math.abs(P[3 * v0 + 2])));
-        for (const b of cand) if (hits[b] % 2 === 1) containers[a].push(b);
+        for (const v of ext) origins.push([P[3 * v], P[3 * v + 1], P[3 * v + 2]]);
+        origins.forEach((o, r) => {
+          for (const b of cand) hits[b] = 0;
+          bvh.forEachHit(o, dirs[r % dirs.length], (i) => {
+            hits[shell[liveTris[i]]]++;
+          }, 1e-12 * (1 + Math.abs(o[0]) + Math.abs(o[1]) + Math.abs(o[2])));
+          for (const b of cand) if (hits[b] % 2 === 1) votes[b]++;
+        });
+        for (const b of cand) {
+          // Inside: all the rays but one at most; a shell can lie only in one whose box is the larger (by volume;
+          // equal boxes cannot hold one another). Outside: one ray at most. Anything between: they overlap.
+          const inside = votes[b] >= origins.length - 1;
+          if (inside && boxVol(b) > boxVol(a)) containers[a].push(b);
+          else if (votes[b] > 1)
+            throw new MeshDefectError(
+              "nested-body",
+              1,
+              `two closed shells overlap: of ${origins.length} rays from points on one, ${votes[b]} start inside the other, so their surfaces cross; the part cannot be analysed as one solid`,
+            );
+        }
       }
     }
   }
@@ -258,10 +361,12 @@ export function gateMesh(P: Float64Array, T: Uint32Array, N: Float64Array, triAr
       throw new MeshDefectError(
         "nested-body",
         1,
-        "a body lies inside another body (or two bodies overlap): a closed shell inside another is wound the same way, so it is not a void; the part cannot be analysed as one solid",
+        "a body lies inside another body: a closed shell inside another is wound the same way, so it is not a void; the part cannot be analysed as one solid",
       );
     turned[s] = turned[parent];
   }
+  const outer = byDepth.filter((x) => !depth[x]).length;
+  if (outer > 1) notes.push(`The mesh holds ${outer} separate bodies (closed shells, none inside another); they are analysed together as one part.`);
   if (insideOut) notes.push(`The mesh was inside out (${insideOut === S ? "every shell" : `${insideOut} of ${S} shells`}): its normals pointed inward. It was turned outward before the analysis.`);
   for (let s = 0; s < S; s++) if (turned[s]) for (const t of shells[s]) flip[t] = 1 - flip[t];
 
@@ -278,4 +383,41 @@ export function gateMesh(P: Float64Array, T: Uint32Array, N: Float64Array, triAr
     N[3 * t + 2] = -N[3 * t + 2];
   }
   return { notes, flipped: any ? flip : null };
+}
+
+const fmtMm = (v: number) => (v >= 0.01 ? Number(v.toPrecision(3)).toString() : v.toExponential(2));
+
+/** Distance from p to the triangle (a, b, c) (vertex indices into P): closest point by region (Ericson 5.1.5). */
+function pointTriangleDistance(P: Float64Array, p: Vec3, ia: number, ib: number, ic: number): number {
+  const a = [P[3 * ia], P[3 * ia + 1], P[3 * ia + 2]], b = [P[3 * ib], P[3 * ib + 1], P[3 * ib + 2]], c = [P[3 * ic], P[3 * ic + 1], P[3 * ic + 2]];
+  const sub = (x: number[], y: number[]) => [x[0] - y[0], x[1] - y[1], x[2] - y[2]];
+  const dot = (x: number[], y: number[]) => x[0] * y[0] + x[1] * y[1] + x[2] * y[2];
+  const at = (q: number[]) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+  const ab = sub(b, a), ac = sub(c, a), ap = sub(p, a);
+  const d1 = dot(ab, ap), d2 = dot(ac, ap);
+  if (d1 <= 0 && d2 <= 0) return at(a);
+  const bp = sub(p, b);
+  const d3 = dot(ab, bp), d4 = dot(ac, bp);
+  if (d3 >= 0 && d4 <= d3) return at(b);
+  const vc = d1 * d4 - d3 * d2;
+  if (vc <= 0 && d1 >= 0 && d3 <= 0) {
+    const v = d1 / (d1 - d3);
+    return at([a[0] + v * ab[0], a[1] + v * ab[1], a[2] + v * ab[2]]);
+  }
+  const cp = sub(p, c);
+  const d5 = dot(ab, cp), d6 = dot(ac, cp);
+  if (d6 >= 0 && d5 <= d6) return at(c);
+  const vb = d5 * d2 - d1 * d6;
+  if (vb <= 0 && d2 >= 0 && d6 <= 0) {
+    const w = d2 / (d2 - d6);
+    return at([a[0] + w * ac[0], a[1] + w * ac[1], a[2] + w * ac[2]]);
+  }
+  const va = d3 * d6 - d5 * d4;
+  if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {
+    const w = (d4 - d3) / (d4 - d3 + (d5 - d6));
+    return at([b[0] + w * (c[0] - b[0]), b[1] + w * (c[1] - b[1]), b[2] + w * (c[2] - b[2])]);
+  }
+  const den = 1 / (va + vb + vc);
+  const v = vb * den, w = vc * den;
+  return at([a[0] + ab[0] * v + ac[0] * w, a[1] + ab[1] * v + ac[1] * w, a[2] + ab[2] * v + ac[2] * w]);
 }

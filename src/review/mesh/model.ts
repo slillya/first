@@ -3,7 +3,7 @@
 // vertices are merged by position before anything uses adjacency.
 import type { Budget } from "../budget";
 import { checkFinite, gateMesh, MeshDefectError } from "./gate";
-import { HEAL_EPS_FRACTION, healMesh } from "./heal";
+import { healLimit, healMesh, repairSlivers, type HealLimit } from "./heal";
 import type { FaceKind, ReviewMesh, Vec3 } from "../types";
 
 export interface MeshFace {
@@ -39,6 +39,10 @@ export interface MeshModel {
   flipped: Uint8Array | null;
   /** The mesh the model was built from: the input, or the input with its cracks healed (heal.ts); triangle t of the model is triangle t here */
   source: ReviewMesh;
+  /** The healing limit (heal.ts) */
+  limit: HealLimit;
+  /** Largest stored coordinate (relative to mesh.origin when given), mm: the single-precision resolution is set by it */
+  maxAbs: number;
 }
 
 export function vertex(m: MeshModel, i: number): Vec3 {
@@ -175,9 +179,13 @@ function weldByString(positions: ArrayLike<number>, eps: number): { P: Float64Ar
  * Weld, label and check the mesh. Throws MeshDefectError (see gate.ts) for a mesh that is not a closed, orientable
  * solid, and turns its triangles to a consistent outward winding when it can.
  */
-export function buildModel(mesh: ReviewMesh, budget?: Budget, opts: { heal?: boolean } = {}): MeshModel {
-  const pos = mesh.positions;
-  checkFinite(pos);
+export function buildModel(mesh: ReviewMesh, budget?: Budget, opts: { heal?: boolean; slivers?: boolean } = {}): MeshModel {
+  checkFinite(mesh.positions);
+  // Stored coordinates may be relative to mesh.origin (kept in double precision): work in part coordinates.
+  const o = mesh.origin;
+  let maxAbs = 0;
+  for (let i = 0; i < mesh.positions.length; i++) maxAbs = Math.max(maxAbs, Math.abs(mesh.positions[i]));
+  const pos: ArrayLike<number> = o ? Float64Array.from(mesh.positions, (v, i) => v + o[i % 3]) : mesh.positions;
   const min: Vec3 = [Infinity, Infinity, Infinity];
   const max: Vec3 = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < pos.length; i += 3)
@@ -189,6 +197,7 @@ export function buildModel(mesh: ReviewMesh, budget?: Budget, opts: { heal?: boo
   // Float32 positions carry about 1e-7 relative error; weld well above that.
   const eps = Math.max(1e-6, diag * 2e-6);
   const { P, remap } = weld(pos, eps, budget);
+  const limit = healLimit(diag, maxAbs);
 
   const triCount = mesh.indices.length / 3;
   const T = new Uint32Array(mesh.indices.length);
@@ -231,28 +240,44 @@ export function buildModel(mesh: ReviewMesh, budget?: Budget, opts: { heal?: boo
       N[3 * t + 2] = nz / l;
     }
   }
-  let gate: ReturnType<typeof gateMesh>;
-  try {
-    gate = gateMesh(P, T, N, triArea, eps, budget);
-  } catch (e) {
-    // Open edges: heal the cracks (heal.ts) and build again from the healed mesh, or refuse with what is still open.
-    if (!(e instanceof MeshDefectError) || e.defect !== "open" || opts.heal === false) throw e;
-    const h = healMesh(P, T, eps, HEAL_EPS_FRACTION * diag, budget);
+  /** The mesh again, from repaired triangles (P, T2; parent: the input triangle each comes from), in the input's faces. */
+  const remesh = (P2: Float64Array, T2: Uint32Array, parent: Uint32Array): ReviewMesh => {
     const byFace: number[][] = faces.map(() => []);
-    for (let i = 0; i < h.parent.length; i++) byFace[triFace[h.parent[i]]].push(i);
-    const indices = new Uint32Array(h.T.length);
+    for (let i = 0; i < parent.length; i++) byFace[triFace[parent[i]]].push(i);
+    const indices = new Uint32Array(T2.length);
     const faceGroups: ReviewMesh["faceGroups"] = [];
     let k = 0;
     byFace.forEach((tris, gi) => {
       faceGroups.push({ start: k, count: tris.length * 3, faceId: faces[gi].faceId });
-      for (const t of tris) for (let c = 0; c < 3; c++) indices[k++] = h.T[3 * t + c];
+      for (const t of tris) for (let c = 0; c < 3; c++) indices[k++] = T2[3 * t + c];
     });
-    const healed: ReviewMesh = { positions: Float32Array.from(h.P), indices, faceGroups, ...(mesh.faceKinds ? { faceKinds: mesh.faceKinds } : {}) };
-    const m = buildModel(healed, budget, { heal: false });
+    const positions = o ? Float32Array.from(P2, (v, i) => v - o[i % 3]) : Float32Array.from(P2);
+    return { positions, indices, faceGroups, ...(mesh.faceKinds ? { faceKinds: mesh.faceKinds } : {}), ...(o ? { origin: o } : {}) };
+  };
+  // Slivers first (heal.ts): a closed mesh can hold them, and they would split faces.
+  const sliverNotes: string[] = [];
+  if (opts.slivers !== false) {
+    const sv = repairSlivers(P, T, limit, budget);
+    if (sv?.repaired) {
+      const m = buildModel(remesh(sv.P, sv.T, sv.parent), budget, { ...opts, slivers: false });
+      m.notes.unshift(...sv.notes);
+      return m;
+    }
+    if (sv) sliverNotes.push(...sv.notes);
+  }
+  let gate: ReturnType<typeof gateMesh>;
+  try {
+    gate = gateMesh(P, T, N, triArea, eps, budget, limit.mm);
+  } catch (e) {
+    // Open edges: heal the cracks (heal.ts) and build again from the healed mesh, or refuse with what is still open.
+    if (!(e instanceof MeshDefectError) || e.defect !== "open" || opts.heal === false) throw e;
+    const h = healMesh(P, T, limit, budget);
+    const m = buildModel(remesh(h.P, h.T, h.parent), budget, { heal: false });
     m.notes.unshift(h.note);
     return m;
   }
-  const { notes, flipped } = gate;
+  const { flipped } = gate;
+  const notes = [...sliverNotes, ...gate.notes];
   // Vertices of each face in order of first use (a stamp per vertex instead of a Set, same order).
   const stamp = new Int32Array(P.length / 3).fill(-1);
   for (const f of faces) {
@@ -270,5 +295,5 @@ export function buildModel(mesh: ReviewMesh, budget?: Budget, opts: { heal?: boo
     }
     f.verts = vs;
   }
-  return { P, T, triFace, N, triArea, faces, bbox: { min, max }, diag, eps, notes, flipped, source: mesh };
+  return { P, T, triFace, N, triArea, faces, bbox: { min, max }, diag, eps, notes, flipped, source: mesh, limit, maxAbs };
 }

@@ -4136,7 +4136,7 @@
    {
     "area": 11938.6114,
     "center": [
-     0.2382,
+     0.2384,
      -1.2581,
      1.5
     ],
@@ -4153,6 +4153,9 @@
     "thickness": 3,
     "type": "thin-wall"
    }
+  ],
+  "notes": [
+   "4 triangles thinner than the healing limit of 1.70e-3 mm (1e-5 of its size) were repaired (an exporter leaves such slivers to close T-junctions): each was dropped and the triangle it closed joined again, its tip merged into the corner it lay within the limit of, or the triangle across its longest edge split at its tip, moving the surface by no more than the limit."
   ],
   "thickness": {
    "median": 4.474,

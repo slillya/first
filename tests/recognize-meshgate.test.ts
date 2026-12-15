@@ -166,7 +166,15 @@ describe("the golden mechanical part", () => {
     for (const tol of [0.05, 0.02, 0.01, 0.005, 0.0002]) {
       const s = (await mechanicalSoup(tol)) as { positions: Float32Array; indices: Uint32Array };
       const seg = segmentMesh(s.positions, s.indices);
-      expect(seg.notes ?? [], `chord ${tol}`).toEqual([]);
+      // RC14: every triangle thinner than the healing limit is repaired or, where a repair would only leave another
+      // as thin and it lies in the surface, kept; either is said. The finest chord leaves needles 0.04 mm wide and
+      // 14 mm long on the cylinders (height under 0.002 mm, the limit): it now carries those two notes.
+      if (tol === 0.0002)
+        expect(seg.notes ?? [], `chord ${tol}`).toEqual([
+          expect.stringMatching(/^\d+ triangles thinner than the healing limit of 1\.99e-3 mm \(1e-5 of its size\) were repaired/),
+          expect.stringMatching(/^\d+ triangles are thinner than the healing limit of 1\.99e-3 mm but lie within 20 degrees of the triangle across their longest edge/),
+        ]);
+      else expect(seg.notes ?? [], `chord ${tol}`).toEqual([]);
       agree(recognize(seg), ref, `chord ${tol}`);
     }
   }, 300_000);
@@ -186,7 +194,8 @@ describe("the golden mechanical part", () => {
         for (let k = 0; k < 3; k++) pos[3 * i + k] = s.positions[3 * s.indices[i] + k] + ((0.3 * w) / Math.sqrt(3)) * Math.sin(12.9898 * i + 78.233 * k);
       const idx = Uint32Array.from({ length: s.indices.length }, (_, i) => i);
       const seg = segmentMesh(pos, idx);
-      expect(seg.notes?.[0], `chord ${tol}`).toMatch(/^The mesh had cracks: \d+ open edges closed by welding \d+ vertices/);
+      // RC14: corners moved apart also leave triangles thinner than the limit; their repair is noted first.
+      expect(seg.notes, `chord ${tol}`).toContainEqual(expect.stringMatching(/^The mesh had cracks: \d+ open edges closed by welding \d+ vertices/));
       agree(recognize(seg), recognize(segmentMesh(s.positions, s.indices)), `cracked chord ${tol}`);
     }
   }, 300_000);
