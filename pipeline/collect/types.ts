@@ -81,6 +81,8 @@ export interface Summary {
   failed: number;
   refused: number;
   limitHit: boolean;
+  /** Notices worth showing in the run summary (waits, skipped hosts). */
+  notes: string[];
 }
 
 export interface CollectContext {

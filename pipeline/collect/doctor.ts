@@ -3,7 +3,7 @@
 // robots.txt (and nothing else). It downloads no content.
 import { constants, promises as fs } from "node:fs";
 import path from "node:path";
-import { denyReason, Fetcher } from "./fetcher";
+import { denyReason, Fetcher, userAgentFromEnv } from "./fetcher";
 import { loadSeeds } from "./runner";
 import { connectors } from "./sources";
 import type { Logger } from "./types";
@@ -69,7 +69,21 @@ export async function runDoctor(opts: { root: string; online?: boolean; env?: No
       }
     } else add("warn", "proxy CA", "NODE_EXTRA_CA_CERTS is not set; a TLS-inspecting proxy will fail verification");
   } else add("ok", "proxy", "no proxy configured; direct connections");
-  add(env.DEZEIGNER_CONTACT ? "ok" : "ok", "contact", env.DEZEIGNER_CONTACT ? "DEZEIGNER_CONTACT is set (appended to the User-Agent)" : "DEZEIGNER_CONTACT is not set (generic User-Agent)");
+  if (env.DEZEIGNER_CONTACT) {
+    try {
+      userAgentFromEnv(env);
+      add("ok", "contact", "DEZEIGNER_CONTACT is set (appended to the User-Agent)");
+    } catch (e) {
+      add("fail", "contact", (e as Error).message);
+    }
+  } else add("ok", "contact", "DEZEIGNER_CONTACT is not set (generic User-Agent)");
+  add(
+    "ok",
+    "private addresses",
+    proxy
+      ? "behind a proxy the proxy resolves names, so the local check only refuses literal private addresses and internal names, not names that resolve to private addresses"
+      : "literal private addresses, internal names and names that resolve to private addresses are refused (DNS answers are checked before connecting, not pinned)",
+  );
 
   // Seed lists
   const firstHosts: Array<{ id: string; url: string }> = [];
@@ -96,7 +110,7 @@ export async function runDoctor(opts: { root: string; online?: boolean; env?: No
   }
 
   if (opts.online) {
-    const fetcher = opts.fetcher ?? new Fetcher();
+    const fetcher = opts.fetcher ?? new Fetcher({ env });
     for (const h of firstHosts) {
       const host = new URL(h.url).host;
       try {

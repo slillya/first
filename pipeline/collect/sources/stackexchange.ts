@@ -23,7 +23,7 @@ export function parseQuestionPage(json: unknown): SEPage {
   return {
     ids: items.map((i: any) => Number(i.question_id)).filter((n: number) => Number.isFinite(n)),
     hasMore: j?.has_more === true,
-    backoff: Number(j?.backoff ?? 0) || 0,
+    backoff: Math.min(Math.max(Number(j?.backoff ?? 0) || 0, 0), 120), // a hostile value must not stall the run
   };
 }
 

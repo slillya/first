@@ -11,7 +11,7 @@ import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { runDoctor, printChecks } from "./doctor";
 import { Fetcher } from "./fetcher";
-import { consoleLogger, loadSeeds, runConnector, summariseManifest } from "./runner";
+import { consoleLogger, FatalRunError, loadSeeds, runConnector, summariseManifest } from "./runner";
 import { dataRoot, Store } from "./store";
 import { connectors, findConnector } from "./sources";
 import type { Logger, Summary } from "./types";
@@ -75,7 +75,7 @@ export async function main(argv: string[], log: Logger = consoleLogger, env: Nod
 
   if (cmd === "doctor") return printChecks(await runDoctor({ root, online: !!args.online, env }), log);
 
-  if (cmd === "all") return runAll(args, root, log);
+  if (cmd === "all") return runAll(args, root, log, env);
 
   const connector = findConnector(cmd);
   if (!connector) {
@@ -90,9 +90,25 @@ export async function main(argv: string[], log: Logger = consoleLogger, env: Nod
   const options = optionsOf(args);
 
   const store = new Store(root);
-  const fetcher = new Fetcher();
+  let fetcher: Fetcher;
+  try {
+    fetcher = new Fetcher({ env });
+  } catch (e) {
+    log.error((e as Error).message);
+    return 1;
+  }
   log.info(`${connector.id} (${connector.liveTested ? "live-tested" : "NOT live-tested"}) -> ${root}${args["dry-run"] ? " [dry run]" : ""}`);
-  const s = await runConnector(connector, { fetcher, store, limit, dryRun: !!args["dry-run"], log, options });
+  let s: Summary;
+  try {
+    s = await runConnector(connector, { fetcher, store, limit, dryRun: !!args["dry-run"], log, options });
+  } catch (e) {
+    if (e instanceof FatalRunError) {
+      log.error(e.message);
+      return 1;
+    }
+    throw e;
+  }
+  for (const n of s.notes) log.info(`note: ${n}`);
   log.info(`done: fetched ${s.fetched}, skipped ${s.skipped}, planned ${s.planned}, failed ${s.failed}, refused ${s.refused}${s.limitHit ? " (limit reached)" : ""}`);
   return 0;
 }
@@ -104,14 +120,20 @@ function optionsOf(args: Args): Record<string, string | boolean> {
 }
 
 /** Run every source that is not opt-in, one after another; a failing source does not stop the rest. */
-async function runAll(args: Args, root: string, log: Logger): Promise<number> {
+async function runAll(args: Args, root: string, log: Logger, env: NodeJS.ProcessEnv): Promise<number> {
   const limit = args.limit === undefined ? Infinity : Number(args.limit);
   if (!(limit >= 0)) {
     log.error("--limit needs a non-negative number");
     return 1;
   }
   const store = new Store(root);
-  const fetcher = new Fetcher();
+  let fetcher: Fetcher;
+  try {
+    fetcher = new Fetcher({ env });
+  } catch (e) {
+    log.error((e as Error).message);
+    return 1;
+  }
   const rows: Array<{ id: string; result: string; s?: Summary }> = [];
   for (const c of connectors) {
     if (c.optIn) {
@@ -125,6 +147,10 @@ async function runAll(args: Args, root: string, log: Logger): Promise<number> {
     } catch (e) {
       log.error(`${c.id} failed: ${(e as Error).message}`);
       rows.push({ id: c.id, result: `error: ${(e as Error).message}` });
+      if (e instanceof FatalRunError) {
+        rows.push({ id: "(rest)", result: "not run: stopped by a fatal error" });
+        break;
+      }
     }
   }
   log.info("");
@@ -132,6 +158,11 @@ async function runAll(args: Args, root: string, log: Logger): Promise<number> {
   for (const r of rows) {
     const s = r.s;
     log.info(`${r.id.padEnd(16)} ${String(s?.fetched ?? "-").padStart(7)} ${String(s?.skipped ?? "-").padStart(7)} ${String(s?.planned ?? "-").padStart(7)} ${String(s?.failed ?? "-").padStart(6)} ${String(s?.refused ?? "-").padStart(7)}  ${r.result}${s?.limitHit ? " (limit reached)" : ""}`);
+  }
+  const notes = [...new Set(rows.flatMap((r) => r.s?.notes ?? []))];
+  if (notes.length) {
+    log.info("notes:");
+    for (const n of notes) log.info(`  ${n}`);
   }
   return rows.some((r) => r.result.startsWith("error")) ? 1 : 0;
 }

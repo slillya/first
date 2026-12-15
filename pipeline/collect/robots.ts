@@ -50,16 +50,11 @@ export function productToken(userAgent: string): string {
   return userAgent.split(/[\s/]/)[0].toLowerCase();
 }
 
-/** Merge the groups that apply to this agent: the longest matching agent name wins, else "*". */
+/** Groups for this agent: those naming our product token exactly (case-insensitive), else "*". */
 export function groupFor(groups: RobotsGroup[], userAgent: string): RobotsGroup {
   const token = productToken(userAgent);
-  let best = -1;
-  for (const g of groups) {
-    for (const a of g.agents) {
-      if (a !== "*" && a && token.includes(a)) best = Math.max(best, a.length);
-    }
-  }
-  const wanted = (a: string) => (best >= 0 ? a !== "*" && a.length === best && token.includes(a) : a === "*");
+  const named = groups.some((g) => g.agents.includes(token));
+  const wanted = (a: string) => (named ? a === token : a === "*");
   const merged: RobotsGroup = { agents: [], rules: [] };
   for (const g of groups) {
     if (!g.agents.some(wanted)) continue;
