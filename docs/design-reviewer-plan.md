@@ -195,6 +195,8 @@ Order matters where noted. "Sonnet" marks standard programming to delegate; "Opu
 | 9 | `pipeline/eval/`: golden parts with expected findings, scorer reporting precision and recall per rule, `npm run eval` | Sonnet | 4 | Runs in CI time; baseline recorded in the README |
 | 10 | README section: what the reviewer does, how to run the pipeline, limits | Sonnet | all | Matches what was built |
 
+| 25 | Recognizer and rule extensions, so more of the seed rules are checked automatically (14 of 33 have no check yet). Recognizer, additive to the contract: bosses (pin with a coaxial hole), coaxial hole and pin pairs within one part with their diametral clearance, ribs (thickness, height, length, adjoining wall, spacing), inside corners with their radius, enclosed voids, and three direction-dependent analyses taken as options: draft against a mould pull direction, moulding undercuts (surface hidden from both pull directions), and overhangs against a print build direction. Rules: `im.boss`, `print.clearance` for same-part pairs, `im.rib`, `im.corner`, `im.draft`, `snap.im-undercut`, `fdm.overhang`, `print.escape`. Pull and build directions become review inputs with +Z as the default | Opus | 2, 4 | Fixtures with known answers for each new feature, both B-rep mesh and STL, plus negative cases; the base recognition still meets the 2 s budget; rules still unchecked afterwards are listed with the reason (assembly-level, or needs a user input such as load and speed) |
+
 Packages 1, 2, 3 and 5 can run in parallel (only package 3 and 5 touch `package.json`; coordinate). Stop after each of 4, 6 and 9 for a checkpoint.
 
 ## PE benchmark: checking the maths against published answer keys
@@ -364,6 +366,7 @@ Kept current by the lead. "Reviewed" means a second agent read the diff and test
 | 22 | Collectors | In progress | |
 | 23 | Ingestion from the manifest | Not started | |
 | 24 | Bundle step | Not started | |
+| 25 | Recognizer and rule extensions | In progress | |
 
 Known gaps carried forward: STL files above 5000 triangles cannot be imported as a solid yet (a mesh-only body is needed); every catalog value is unverified; collectors other than the open-courseware one are untested against live services; no data has been collected.
 
