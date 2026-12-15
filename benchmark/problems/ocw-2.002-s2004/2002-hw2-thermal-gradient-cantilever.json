@@ -1,0 +1,53 @@
+{
+  "id": "2002-hw2-thermal-gradient-cantilever",
+  "topic": "II.I",
+  "source": {
+    "id": "ocw-2.002-s2004",
+    "title": "MIT OpenCourseWare 2.002 Mechanics and Materials II, Spring 2004, homework with solutions",
+    "url": "https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/resources/hw2_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Homework 2, problem 2 (solution hw2_sol)"
+  },
+  "statement": "A steel cantilever (E = 210 GPa, expansion coefficient 12e-6 per K, yield strength 350 MPa) is 100 mm long, 15 mm wide and 3 mm thick. The temperature varies linearly through the thickness, the bottom face being hotter than the mid-plane by dT and the top face cooler by dT, and the tip is held so it cannot move sideways. Find the largest dT for which the steel stays below yield, and the corresponding top-to-bottom temperature difference.",
+  "givens": {
+    "E": {
+      "value": 210,
+      "unit": "GPa"
+    },
+    "alpha": {
+      "value": 1.2e-05,
+      "unit": "1/K"
+    },
+    "sigma_y": {
+      "value": 350,
+      "unit": "MPa"
+    },
+    "L": {
+      "value": 100,
+      "unit": "mm"
+    },
+    "b": {
+      "value": 15,
+      "unit": "mm"
+    },
+    "h": {
+      "value": 3,
+      "unit": "mm"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "max dT (half the face difference)",
+      "unit": "delta_K",
+      "answer": 92.6,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "max top-bottom difference",
+      "unit": "delta_K",
+      "answer": 185.2,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Hand check: restraint stress at the root face is 1.5*E*alpha*dT."
+}

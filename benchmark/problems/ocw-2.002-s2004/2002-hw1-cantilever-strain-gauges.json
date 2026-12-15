@@ -1,0 +1,62 @@
+{
+  "id": "2002-hw1-cantilever-strain-gauges",
+  "topic": "II.C",
+  "source": {
+    "id": "ocw-2.002-s2004",
+    "title": "MIT OpenCourseWare 2.002 Mechanics and Materials II, Spring 2004, homework with solutions",
+    "url": "https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/resources/hw1_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Homework 1, problem 1 (solution hw1_sol)"
+  },
+  "statement": "A steel cantilever 1 m long is 30 mm wide and 5 mm thick (E = 208 GPa). A transverse tip load acts on it. Two axial strain gauges on the top face, 200 mm apart along the length, read 1200e-6 (nearer the root) and 900e-6 (nearer the tip). Find the tip load and the distances of both gauges from the root.",
+  "givens": {
+    "L": {
+      "value": 1,
+      "unit": "m"
+    },
+    "b": {
+      "value": 30,
+      "unit": "mm"
+    },
+    "h": {
+      "value": 5,
+      "unit": "mm"
+    },
+    "E": {
+      "value": 208,
+      "unit": "GPa"
+    },
+    "gauge_spacing": {
+      "value": 200,
+      "unit": "mm"
+    },
+    "strain_1": {
+      "value": 0.0012,
+      "unit": "1"
+    },
+    "strain_2": {
+      "value": 0.0009,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "tip load",
+      "unit": "N",
+      "answer": 39,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "gauge 1 position",
+      "unit": "m",
+      "answer": 0.2,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "gauge 2 position",
+      "unit": "m",
+      "answer": 0.4,
+      "tolerance": 0.02
+    }
+  ]
+}

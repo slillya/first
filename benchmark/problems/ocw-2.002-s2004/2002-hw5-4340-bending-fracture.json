@@ -1,0 +1,59 @@
+{
+  "id": "2002-hw5-4340-bending-fracture",
+  "topic": "II.G",
+  "source": {
+    "id": "ocw-2.002-s2004",
+    "title": "MIT OpenCourseWare 2.002 Mechanics and Materials II, Spring 2004, homework with solutions",
+    "url": "https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/resources/hw5_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Homework 5, problem 4 (solution hw5_sol)"
+  },
+  "statement": "A 4340 steel bar 12 mm thick and 60 mm wide (yield 1255 MPa) fractures under a cyclic bending moment peaking at 4 kN.m, with an edge crack 14 mm long on the tension side. With geometry factor 1.12, find the peak bending stress, the fracture toughness it implies, and the quantity (1/2pi)*(K/sigma_y)^2.",
+  "givens": {
+    "t": {
+      "value": 12,
+      "unit": "mm"
+    },
+    "w": {
+      "value": 60,
+      "unit": "mm"
+    },
+    "M_max": {
+      "value": 4,
+      "unit": "kN.m"
+    },
+    "a_f": {
+      "value": 14,
+      "unit": "mm"
+    },
+    "sigma_y": {
+      "value": 1255,
+      "unit": "MPa"
+    },
+    "geometry_factor": {
+      "value": 1.12,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "peak bending stress",
+      "unit": "MPa",
+      "answer": 555,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "fracture toughness",
+      "unit": "MPa",
+      "answer": 130,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "plastic zone size",
+      "unit": "mm",
+      "answer": 1.7,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Toughness unit MPa*sqrt(m) not in the unit table; the toughness answer is carried as a number noted in the label."
+}

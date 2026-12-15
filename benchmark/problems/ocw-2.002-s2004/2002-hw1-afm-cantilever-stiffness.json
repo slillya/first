@@ -1,0 +1,39 @@
+{
+  "id": "2002-hw1-afm-cantilever-stiffness",
+  "topic": "II.C",
+  "source": {
+    "id": "ocw-2.002-s2004",
+    "title": "MIT OpenCourseWare 2.002 Mechanics and Materials II, Spring 2004, homework with solutions",
+    "url": "https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/resources/hw1_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Homework 1, problem 3 (solution hw1_sol)"
+  },
+  "statement": "A rectangular silicon cantilever for an atomic force microscope is 460 micrometres long, 50 micrometres wide and 2.0 micrometres thick (E = 107 GPa). Find its tip stiffness.",
+  "givens": {
+    "L": {
+      "value": 460,
+      "unit": "um"
+    },
+    "w": {
+      "value": 50,
+      "unit": "um"
+    },
+    "t": {
+      "value": 2,
+      "unit": "um"
+    },
+    "E": {
+      "value": 107,
+      "unit": "GPa"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "stiffness",
+      "unit": "N/m",
+      "answer": 0.11,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Published to two significant figures (0.11 N/m)."
+}

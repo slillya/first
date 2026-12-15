@@ -1,0 +1,39 @@
+{
+  "id": "2002-hw4-compression-specimen-diameter",
+  "topic": "II.G",
+  "source": {
+    "id": "ocw-2.002-s2004",
+    "title": "MIT OpenCourseWare 2.002 Mechanics and Materials II, Spring 2004, homework with solutions",
+    "url": "https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/resources/hw4_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Homework 4, problem 3 (solution hw4_sol)"
+  },
+  "statement": "A cylindrical compression specimen of height twice its diameter is squashed to half its height. The material is rigid-plastic with flow strength 500 MPa plus 2000 MPa times equivalent plastic strain (linear hardening). The test machine can supply 100 kN. Find the largest starting diameter that can be tested, assuming constant volume.",
+  "givens": {
+    "s0": {
+      "value": 500,
+      "unit": "MPa"
+    },
+    "hardening": {
+      "value": 2000,
+      "unit": "MPa"
+    },
+    "height_ratio_final": {
+      "value": 0.5,
+      "unit": "1"
+    },
+    "load_limit": {
+      "value": 100,
+      "unit": "kN"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "max initial diameter",
+      "unit": "mm",
+      "answer": 5.8,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Published solution uses true strain -0.69."
+}

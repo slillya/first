@@ -1,0 +1,63 @@
+{
+  "id": "2002-hw6-fatigue-life-stress",
+  "topic": "II.H",
+  "source": {
+    "id": "ocw-2.002-s2004",
+    "title": "MIT OpenCourseWare 2.002 Mechanics and Materials II, Spring 2004, homework with solutions",
+    "url": "https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/resources/hw6_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Homework 6, problem 2 (solution hw6_sol)"
+  },
+  "statement": "A large plate has a 3 mm edge crack (geometry factor 1.12, fracture toughness 115 MPa*sqrt(m)) under cyclic stress from zero to sigma_max. Crack growth follows da/dN = 1e-5 mm/cycle * (dK/20)^4 with dK in MPa*sqrt(m). Find the largest sigma_max giving a predicted life to fracture of at least 100000 cycles, then the crack length and stress-intensity factor after 50000 cycles at that stress.",
+  "givens": {
+    "a_i": {
+      "value": 3,
+      "unit": "mm"
+    },
+    "K_Ic": {
+      "value": 115,
+      "unit": "1"
+    },
+    "geometry_factor": {
+      "value": 1.12,
+      "unit": "1"
+    },
+    "m": {
+      "value": 4,
+      "unit": "1"
+    },
+    "da0": {
+      "value": 1e-05,
+      "unit": "1"
+    },
+    "dK0": {
+      "value": 20,
+      "unit": "1"
+    },
+    "life": {
+      "value": 100000,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "sigma_max",
+      "unit": "MPa",
+      "answer": 238.93,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "crack length at 50000 cycles",
+      "unit": "mm",
+      "answer": 5.7,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "K at 50000 cycles",
+      "unit": "1",
+      "answer": 35.8,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Crack growth constants and toughness are dimensionless numbers in MPa, mm and MPa*sqrt(m)."
+}

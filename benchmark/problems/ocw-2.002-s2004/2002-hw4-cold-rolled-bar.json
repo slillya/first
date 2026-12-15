@@ -1,0 +1,52 @@
+{
+  "id": "2002-hw4-cold-rolled-bar",
+  "topic": "II.G",
+  "source": {
+    "id": "ocw-2.002-s2004",
+    "title": "MIT OpenCourseWare 2.002 Mechanics and Materials II, Spring 2004, homework with solutions",
+    "url": "https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/resources/hw4_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Homework 4, problem 4 (solution hw4_sol)"
+  },
+  "statement": "A steel bar 25 mm thick and 100 mm wide has initial yield strength 350 MPa. Find the largest tensile load it carries without yielding. Then, if it is cold-rolled in plane strain to a lower thickness t at constant width, its flow strength becomes 350*(1 + e/0.01)^0.14 MPa where e = (2/sqrt3)*ln(25/t) is the equivalent plastic strain. Find the greatest t for which the rolled bar carries 1.1 MN without yielding.",
+  "givens": {
+    "t0": {
+      "value": 25,
+      "unit": "mm"
+    },
+    "w": {
+      "value": 100,
+      "unit": "mm"
+    },
+    "sigma_y": {
+      "value": 350,
+      "unit": "MPa"
+    },
+    "N": {
+      "value": 0.14,
+      "unit": "1"
+    },
+    "c": {
+      "value": 0.01,
+      "unit": "1"
+    },
+    "P_required": {
+      "value": 1.1,
+      "unit": "MN"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "elastic load capacity",
+      "unit": "MN",
+      "answer": 0.875,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "max rolled thickness",
+      "unit": "mm",
+      "answer": 23.57,
+      "tolerance": 0.02
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "id": "2002-pquiz1-al-pc-laminate-heating",
+  "topic": "II.I",
+  "source": {
+    "id": "ocw-2.002-s2004",
+    "title": "MIT OpenCourseWare 2.002 Mechanics and Materials II, Spring 2004, homework with solutions",
+    "url": "https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/resources/practice_q1_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Practice quiz 1, problem 3 (solution practice_q1_sol)"
+  },
+  "statement": "A large plate has aluminium skins 0.25 mm thick (E = 72 GPa, nu = 0.3, alpha = 23e-6 per K) bonded on each side of a 4 mm polycarbonate core (E = 2.5 GPa, nu = 0.4, alpha = 65e-6 per K). It is stress-free at room temperature, then heated uniformly by 50 K with no external load. Each layer is in plane stress, equal in-plane strain in all layers, zero net in-plane force. Find the common in-plane strain, the in-plane stress in the aluminium and in the polycarbonate, and the change in total thickness.",
+  "givens": {
+    "t_Al": {
+      "value": 0.25,
+      "unit": "mm"
+    },
+    "t_PC": {
+      "value": 4,
+      "unit": "mm"
+    },
+    "E_Al": {
+      "value": 72,
+      "unit": "GPa"
+    },
+    "nu_Al": {
+      "value": 0.3,
+      "unit": "1"
+    },
+    "alpha_Al": {
+      "value": 2.3e-05,
+      "unit": "1/K"
+    },
+    "E_PC": {
+      "value": 2.5,
+      "unit": "GPa"
+    },
+    "nu_PC": {
+      "value": 0.4,
+      "unit": "1"
+    },
+    "alpha_PC": {
+      "value": 6.5e-05,
+      "unit": "1/K"
+    },
+    "dT": {
+      "value": 50,
+      "unit": "delta_K"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "in-plane strain",
+      "unit": "1",
+      "answer": 0.00635,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "sigma Al",
+      "unit": "MPa",
+      "answer": 104,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "sigma PC",
+      "unit": "MPa",
+      "answer": -12.9,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "thickness change",
+      "unit": "mm",
+      "answer": 0.0297,
+      "tolerance": 0.02
+    }
+  ],
+  "keySuspect": {
+    "reason": "Published values are inconsistent with the stated equations: in-plane strain 6.35e-3 lies outside the range between the free thermal strains of the two layers (1.15e-3 to 3.25e-3); my solution gives strain 1.664e-3, stresses 52.9 and -6.61 MPa, thickness change 0.0218 mm."
+  },
+  "notes": "My calculation from the stated equations (equal in-plane strain, plane stress, zero net force) gives in-plane strain 1.664e-3, sigma_Al 52.9 MPa, sigma_PC -6.61 MPa, thickness change 0.0218 mm. The published in-plane strain 6.35e-3 exceeds the free expansion of both layers (1.15e-3 and 3.25e-3), which a constrained laminate cannot show; stresses are about double mine."
+}

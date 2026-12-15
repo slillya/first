@@ -1,0 +1,56 @@
+{
+  "id": "2002-hw1-bacteria-cantilever",
+  "topic": "V.E",
+  "source": {
+    "id": "ocw-2.002-s2004",
+    "title": "MIT OpenCourseWare 2.002 Mechanics and Materials II, Spring 2004, homework with solutions",
+    "url": "https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/resources/hw1_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Homework 1, problem 2 (solution hw1_sol)"
+  },
+  "statement": "A silicon nitride microcantilever (density 3100 kg/m^3, E = 100 GPa) is 100 micrometres long, 15 micrometres wide and 320 nm thick. Treat it as a spring of stiffness 3EI/L^3 with an effective vibrating mass of 0.24 times its actual mass. Find its first natural frequency, then the frequency shift when 100 bacteria, each 5.24e-16 kg, are spread uniformly over it (use the small-mass first-order estimate).",
+  "givens": {
+    "E": {
+      "value": 100,
+      "unit": "GPa"
+    },
+    "rho": {
+      "value": 3100,
+      "unit": "kg/m3"
+    },
+    "L": {
+      "value": 100,
+      "unit": "um"
+    },
+    "b": {
+      "value": 15,
+      "unit": "um"
+    },
+    "h": {
+      "value": 0.32,
+      "unit": "um"
+    },
+    "effective_mass_factor": {
+      "value": 0.24,
+      "unit": "1"
+    },
+    "added_mass_total": {
+      "value": 5.24e-14,
+      "unit": "kg"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "natural frequency",
+      "unit": "rad/s",
+      "answer": 185000.0,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "frequency shift",
+      "unit": "rad/s",
+      "answer": -3250.0,
+      "tolerance": 0.02
+    }
+  ]
+}

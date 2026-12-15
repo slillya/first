@@ -1,0 +1,35 @@
+{
+  "id": "2002-hw2-bcc-iron-density",
+  "topic": "I.D",
+  "source": {
+    "id": "ocw-2.002-s2004",
+    "title": "MIT OpenCourseWare 2.002 Mechanics and Materials II, Spring 2004, homework with solutions",
+    "url": "https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/resources/hw2_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Homework 2, problem 3 (solution hw2_sol)"
+  },
+  "statement": "Iron has a body-centred cubic lattice with cube edge 0.2866 nm, two atoms per cell net, atomic mass 55.847 g/mol and Avogadro's number 6.02e23. Predict its density.",
+  "givens": {
+    "edge": {
+      "value": 2.866e-10,
+      "unit": "m"
+    },
+    "atomic_mass": {
+      "value": 55.847,
+      "unit": "g"
+    },
+    "atoms_per_cell": {
+      "value": 2,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "density",
+      "unit": "kg/m3",
+      "answer": 7880,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Published as 7.88 Mg/m3."
+}

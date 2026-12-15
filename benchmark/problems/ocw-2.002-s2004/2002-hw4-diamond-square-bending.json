@@ -1,0 +1,38 @@
+{
+  "id": "2002-hw4-diamond-square-bending",
+  "topic": "II.C",
+  "source": {
+    "id": "ocw-2.002-s2004",
+    "title": "MIT OpenCourseWare 2.002 Mechanics and Materials II, Spring 2004, homework with solutions",
+    "url": "https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/resources/hw4_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Homework 4, problem 1 (solution hw4_sol)"
+  },
+  "statement": "A square beam of side h, made of elastic-perfectly-plastic material, is bent about a diagonal ('diamond' orientation). Find the ratio of the fully plastic limit moment to the first-yield moment, the same ratio for the usual orientation with a side parallel to the neutral axis, and the ratio of first-yield moments diamond to usual.",
+  "givens": {
+    "section": {
+      "value": "square",
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "shape factor, diamond",
+      "unit": "1",
+      "answer": 2.0,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "shape factor, usual",
+      "unit": "1",
+      "answer": 1.5,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "first-yield moment ratio diamond/usual",
+      "unit": "1",
+      "answer": 0.7071,
+      "tolerance": 0.02
+    }
+  ]
+}

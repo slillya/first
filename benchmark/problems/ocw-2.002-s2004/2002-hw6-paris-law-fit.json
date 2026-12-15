@@ -1,0 +1,45 @@
+{
+  "id": "2002-hw6-paris-law-fit",
+  "topic": "II.H",
+  "source": {
+    "id": "ocw-2.002-s2004",
+    "title": "MIT OpenCourseWare 2.002 Mechanics and Materials II, Spring 2004, homework with solutions",
+    "url": "https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/resources/hw6_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Homework 6, problem 1 (solution hw6_sol)"
+  },
+  "statement": "Fatigue crack growth data for a hard tool steel: da/dN = 4.26e-6, 9.12e-6, 1.75e-5, 3.51e-5 mm/cycle at stress-intensity ranges 6.84, 8.76, 10.35, 13.3 MPa*sqrt(m). Fit the Paris law da/dN = A*(dK)^m by least squares on log-log axes (da/dN in m/cycle).",
+  "givens": {
+    "dK_1": {
+      "value": 6.84,
+      "unit": "1"
+    },
+    "dK_2": {
+      "value": 8.76,
+      "unit": "1"
+    },
+    "dK_3": {
+      "value": 10.35,
+      "unit": "1"
+    },
+    "dK_4": {
+      "value": 13.3,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "exponent m",
+      "unit": "1",
+      "answer": 3.21473,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "coefficient A",
+      "unit": "1",
+      "answer": 8.8497e-12,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Dimensionless numbers: dK in MPa*sqrt(m), da/dN in m/cycle."
+}

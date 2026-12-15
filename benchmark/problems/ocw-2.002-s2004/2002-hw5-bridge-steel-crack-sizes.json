@@ -1,0 +1,65 @@
+{
+  "id": "2002-hw5-bridge-steel-crack-sizes",
+  "topic": "II.G",
+  "source": {
+    "id": "ocw-2.002-s2004",
+    "title": "MIT OpenCourseWare 2.002 Mechanics and Materials II, Spring 2004, homework with solutions",
+    "url": "https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/resources/hw5_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Homework 5, problem 1 (solution hw5_sol)"
+  },
+  "statement": "Four steels have minimum yield strengths of 36, 50, 50 and 100 ksi and low-temperature fracture toughness of 60, 53, 100 and 60 ksi*sqrt(in) respectively. The design stress is 0.6 of minimum yield, and the flaw is an edge crack in a large plate with geometry factor 1.12. Find the critical crack length for each.",
+  "givens": {
+    "sy_A36": {
+      "value": 36,
+      "unit": "ksi"
+    },
+    "sy_A441": {
+      "value": 50,
+      "unit": "ksi"
+    },
+    "sy_A572": {
+      "value": 50,
+      "unit": "ksi"
+    },
+    "sy_A514": {
+      "value": 100,
+      "unit": "ksi"
+    },
+    "design_fraction": {
+      "value": 0.6,
+      "unit": "1"
+    },
+    "geometry_factor": {
+      "value": 1.12,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "critical crack length A36",
+      "unit": "in",
+      "answer": 1.958,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "critical crack length A441",
+      "unit": "in",
+      "answer": 0.792,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "critical crack length A572",
+      "unit": "in",
+      "answer": 2.82,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "critical crack length A514",
+      "unit": "in",
+      "answer": 0.254,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Toughness unit ksi*sqrt(in) has no entry in the unit table; values are carried as numbers in the problem statement only. Answers in inches."
+}

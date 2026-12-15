@@ -1,0 +1,58 @@
+{
+  "id": "2002-quiz1-tube-axial-load-pressure",
+  "topic": "V.A",
+  "source": {
+    "id": "ocw-2.002-s2004",
+    "title": "MIT OpenCourseWare 2.002 Mechanics and Materials II, Spring 2004, homework with solutions",
+    "url": "https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/resources/quiz1_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Quiz 1, problem 4 (solution quiz1_sol)"
+  },
+  "statement": "A closed thin-walled tube has wall 5 mm and mean radius 50 mm (E = 208 GPa, Poisson ratio 0.30, yield 500 MPa). With no pressure, an axial pull makes a gauge on its outside read 0.0010 axial strain. Find the pull. Holding that pull, internal pressure is raised until the von Mises stress reaches yield (neglecting radial stress): find the pressure and then the axial strain the gauge reads.",
+  "givens": {
+    "t": {
+      "value": 5,
+      "unit": "mm"
+    },
+    "R_mean": {
+      "value": 50,
+      "unit": "mm"
+    },
+    "E": {
+      "value": 208,
+      "unit": "GPa"
+    },
+    "nu": {
+      "value": 0.3,
+      "unit": "1"
+    },
+    "sigma_y": {
+      "value": 500,
+      "unit": "MPa"
+    },
+    "strain_no_pressure": {
+      "value": 0.001,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "axial force",
+      "unit": "kN",
+      "answer": 326.7,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "yield pressure",
+      "unit": "MPa",
+      "answer": 52.5,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "axial strain at yield pressure",
+      "unit": "1",
+      "answer": 0.0015,
+      "tolerance": 0.02
+    }
+  ]
+}

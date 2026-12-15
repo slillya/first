@@ -1,0 +1,35 @@
+{
+  "id": "2002-hw5-7075-edge-crack-stress",
+  "topic": "II.G",
+  "source": {
+    "id": "ocw-2.002-s2004",
+    "title": "MIT OpenCourseWare 2.002 Mechanics and Materials II, Spring 2004, homework with solutions",
+    "url": "https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/resources/hw5_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Homework 5, problem 2 (solution hw5_sol)"
+  },
+  "statement": "A large 7075-T651 aluminium plate (yield 503 MPa, fracture toughness 27 MPa*sqrt(m)) carries a 5 mm edge crack, the smallest reliably detectable. With geometry factor 1.12, find the far-field stress at which it fractures.",
+  "givens": {
+    "sigma_y": {
+      "value": 503,
+      "unit": "MPa"
+    },
+    "a": {
+      "value": 5,
+      "unit": "mm"
+    },
+    "geometry_factor": {
+      "value": 1.12,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "fracture stress",
+      "unit": "MPa",
+      "answer": 192,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Toughness 27 MPa*sqrt(m) is given in the statement text."
+}
