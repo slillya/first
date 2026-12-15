@@ -163,7 +163,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     },
     run: (a: Args) => ({ ...polygonSection(pointList(a.vertices, "vertices")) }),
     example: { args: { vertices: [[0, 0], [20, 0], [20, 30], [0, 30]] }, expect: { area: 600, I: 45000, S: 3000, Z: 4500, shapeFactor: 1.5 }, tolerance: 1e-9, origin: T("polygon rectangle 20 x 30 gives shape factor 1.5", MECH, "polygon rectangle gives shape factor 1.5") },
-    keyed: "none",
+    keyed: "published",
     keyedNote: 'Only the shape factor Z/S and one S ratio (square on its corner against flat) are keyed.',
   },
   {
@@ -434,7 +434,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("N.mm", "Torque") },
     run: scalar(solidShaftYieldTorque, ["R", "tauY"]),
     example: { args: { R: 10, tauY: 100 }, expect: { value: 157079.63 }, tolerance: 1e-6, origin: T("T_y = pi R^3 tau/2 = 157079.6 for R = 10, tau = 100", MECH, "fully plastic over yield torque is 4/3") },
-    keyed: "none",
+    keyed: "published",
     keyedNote: 'Only the ratio Tp/Ty = 4/3 is keyed; the absolute torque is not.',
   },
   {
@@ -446,7 +446,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("N.mm", "Torque") },
     run: scalar(solidShaftFullyPlasticTorque, ["R", "tauY"]),
     example: { args: { R: 10, tauY: 100 }, expect: { value: 209439.51 }, tolerance: 1e-6, origin: T("T_p = 2 pi R^3 tau/3 = 209439.5 for R = 10, tau = 100", MECH, "fully plastic over yield torque is 4/3") },
-    keyed: "none",
+    keyed: "published",
     keyedNote: 'Only the ratio Tp/Ty = 4/3 is keyed; the absolute torque is not.',
   },
   {
@@ -888,7 +888,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { freeTipDeflection: res("mm", "Tip deflection the free cantilever would show"), tipForce: res("N", "Tip force that brings the tip back to zero"), rootStress: res("MPa", "Bending stress at the root face") },
     run: options(thermalGradientCantileverTipHeld),
     example: { args: { E: 2e5, alpha: 1e-5, dTFace: 50, L: 100, b: 10, h: 2 }, expect: { freeTipDeflection: 2.5, tipForce: 10, rootStress: 150 }, tolerance: 1e-9, origin: T("tip-held gradient cantilever: 2.5 mm, 10 N, 150 MPa", MECH, "tip-held thermal gradient cantilever") },
-    keyed: "none",
+    keyed: "published",
     keyedNote: 'Only rootStress is keyed; tipForce and freeTipDeflection are not.',
   },
   {
@@ -967,7 +967,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("1", "Equivalent plastic strain") },
     run: scalar(planeStrainRollingEquivalentStrain, ["t0", "t"]),
     example: { args: { t0: Math.E, t: 1 }, expect: { value: 2 / Math.sqrt(3) }, tolerance: 1e-9, origin: T("thickness ratio e gives 2/sqrt3", MECH, "capacity and flow-strength laws") },
-    keyed: "published",
+    keyed: "none",
   },
   {
     id: "plasticity.powerLawFlowStrength",

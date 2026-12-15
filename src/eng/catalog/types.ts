@@ -98,9 +98,9 @@ export interface CalcDef {
   results: Record<string, CalcResult>;
   run(args: Record<string, unknown>): Record<string, unknown>;
   example: CalcExample;
-  /** "published": a published-key benchmark problem that passes exercises it; "plan-reference": tested only against the plan's reference values; "none": hand-derived tests only. */
+  /** Derived from the mutation evidence (benchmark/reference/mutation.json): "published" when at least one result is a direct image of a function field that published-key problems check in both directions; "plan-reference" when only problems with a plan-reference or original key do; "none": hand-derived tests only. */
   keyed: "published" | "plan-reference" | "none";
-  /** For a function a published key checks only in part (benchmark PARTLY_VERIFIED): what is and is not keyed. Such a function is "none" as a whole. */
+  /** For an entry a published key checks only in part: what is and is not keyed. The grade of each result is in the evidence; this is the explanation in words. */
   keyedNote?: string;
   /** Statements that need no answer key (monotonic, proportional, symmetric), checked by benchmark/properties.ts. */
   properties?: CalcProperty[];

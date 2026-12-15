@@ -4,8 +4,6 @@ import * as eng from "../src/eng";
 import { CALCS, EXCLUDED, findCalc, runCalc, searchCalcs, suggestCalcIds, CalcError } from "../src/eng/catalog";
 import { convert, knownUnits } from "../benchmark/units";
 import { SOLVERS } from "../benchmark/solvers";
-import { NOT_EXTERNALLY_VERIFIED as MECH_UNVERIFIED, PARTLY_VERIFIED } from "../benchmark/solvers-mechanics";
-import { NOT_EXTERNALLY_VERIFIED as MACH_UNVERIFIED } from "../benchmark/solvers-machines";
 
 const functionNames = Object.entries(eng).filter(([, v]) => typeof v === "function").map(([k]) => k);
 const exportNames = Object.keys(eng);
@@ -95,19 +93,10 @@ describe("units", () => {
 });
 
 describe("keyed", () => {
-  it("never marks a function published when the benchmark lists it as not externally verified", () => {
-    const unverified = new Set([...MECH_UNVERIFIED, ...MACH_UNVERIFIED]);
-    for (const c of CALCS) if (unverified.has(nameOf(c.id))) expect(c.keyed, c.id).toBe("none");
+  it("is derived from the mutation evidence (tests/grades.test.ts compares it); both published and plan-reference entries exist", () => {
     expect(CALCS.some((c) => c.keyed === "published")).toBe(true);
     expect(CALCS.some((c) => c.keyed === "plan-reference")).toBe(true);
-  });
-
-  it("never marks a partly verified function published, and says what is keyed", () => {
-    for (const c of CALCS)
-      if (nameOf(c.id) in PARTLY_VERIFIED) {
-        expect(c.keyed, c.id).toBe("none");
-        expect(c.keyedNote, c.id).toBe(PARTLY_VERIFIED[nameOf(c.id)]);
-      }
+    for (const c of CALCS) if (c.keyedNote) expect(c.keyedNote.length, c.id).toBeGreaterThan(10);
   });
 });
 

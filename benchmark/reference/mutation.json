@@ -1,0 +1,8551 @@
+{
+ "functions": {
+  "IT": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "fits",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "fits.IT.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fit.holeUpper": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fit.maxClearance": {
+      "down": 0.945748803282,
+      "up": 1.05804878049
+     },
+     "fits.fit.shaftLower": {
+      "down": 0.957476635514,
+      "up": 1.0455
+     },
+     "fits.fitFromString.holeUpper": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fitFromString.maxClearance": {
+      "down": 2.3738317757,
+      "up": -0.47
+     },
+     "fits.fitFromString.maxInterference": {
+      "down": 0.975700934579,
+      "up": 1.026
+     },
+     "fits.fitFromString.minClearance": {
+      "down": 0.975700934579,
+      "up": 1.026
+     },
+     "fits.fitFromString.minInterference": {
+      "down": 2.3738317757,
+      "up": 0
+     },
+     "fits.fitFromString.shaftUpper": {
+      "down": 0.975700934579,
+      "up": 1.026
+     },
+     "fits.gradeForTolerance.value": {
+      "down": 1.14285714286,
+      "up": "changed"
+     },
+     "fits.holeDeviations.upper": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.nearestPreferredFit.maxClearance": {
+      "down": 0.945748803282,
+      "up": 1.05804878049
+     },
+     "fits.shaftDeviations.upper": {
+      "down": 0.986057913283,
+      "up": 1.01491803279
+     }
+    },
+    "down": [],
+    "refDown": [
+     "fit-10-h8-f7",
+     "fit-25-h7-g6",
+     "fit-25-h7-k6-transition",
+     "fit-25-h7-p6",
+     "fit-40-h7-s6",
+     "fit-50-h11-c11"
+    ],
+    "refUp": [
+     "fit-10-h8-f7",
+     "fit-25-h7-g6",
+     "fit-25-h7-k6-transition",
+     "fit-25-h7-p6",
+     "fit-40-h7-s6",
+     "fit-50-h11-c11"
+    ],
+    "up": [],
+    "weak": "never"
+   }
+  },
+  "absoluteToGaugePressure": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "pneumatics",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "pneumatics.absoluteToGaugePressure.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2007-exam2a-pneumatic-end-of-stroke-pressure"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2007-exam2a-pneumatic-end-of-stroke-pressure"
+    ]
+   }
+  },
+  "accelerationFromGMultiple": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "vibration",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "vibration.accelerationFromGMultiple.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2003-ps10-light-station-resonance"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-ps10-light-station-resonance"
+    ]
+   }
+  },
+  "adiabaticFillTemperature": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "pneumatics",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "pneumatics.adiabaticFillTemperature.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2007-hw3-pneumatic-tank"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2007-hw3-pneumatic-tank"
+    ]
+   }
+  },
+  "adiabaticPressureAfterVolumeChange": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "pneumatics",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "pneumatics.adiabaticPressureAfterVolumeChange.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2007-exam2a-pneumatic-end-of-stroke-pressure"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2007-exam2a-pneumatic-end-of-stroke-pressure"
+    ]
+   }
+  },
+  "adiabaticReleaseNetEnergy": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "pneumatics",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "pneumatics.adiabaticReleaseNetEnergy.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2007-hw3-pneumatic-tank"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2007-hw3-pneumatic-tank"
+    ]
+   }
+  },
+  "analyzeSnap": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {
+    "C": {
+     "catalog": {
+      "snapfit.analyzeSnap.C": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "P": {
+     "catalog": {
+      "snapfit.analyzeSnap.P": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "Q": {
+     "catalog": {
+      "snapfit.analyzeSnap.Q": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "maxThickness": {
+     "catalog": {
+      "snapfit.analyzeSnap.maxThickness": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "minLength": {
+     "catalog": {
+      "snapfit.analyzeSnap.minLength": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "permissibleStrain": {
+     "catalog": {
+      "snapfit.analyzeSnap.permissibleStrain": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "retention": {
+     "catalog": {
+      "snapfit.analyzeSnap.retention": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "strain": {
+     "catalog": {
+      "snapfit.analyzeSnap.strain": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "strainRatio": {
+     "catalog": {
+      "snapfit.analyzeSnap.strainRatio": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    }
+   },
+   "module": "snapfit",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "snapfit.analyzeSnap.C": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "snapfit.analyzeSnap.P": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "snapfit.analyzeSnap.Q": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "snapfit.analyzeSnap.maxThickness": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "snapfit.analyzeSnap.minLength": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "snapfit.analyzeSnap.permissibleStrain": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "snapfit.analyzeSnap.retention": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "snapfit.analyzeSnap.strain": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "snapfit.analyzeSnap.strainRatio": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "archardDepth": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "wear",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "wear.archardDepth.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "axialForce": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "snapfit",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "snapfit.analyzeSnap.retention": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "snapfit.axialForce.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [
+     "snapfit-bayer-pc"
+    ],
+    "refUp": [
+     "snapfit-bayer-pc"
+    ],
+    "up": [],
+    "weak": "never"
+   }
+  },
+  "baseMotionIsolation": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "frequencyRatio": {
+     "catalog": {
+      "vibration.baseMotionIsolation.frequencyRatio": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    },
+    "responseFrequency": {
+     "catalog": {
+      "vibration.baseMotionIsolation.responseFrequency": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2003-final-isolation-bearings"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2003-final-isolation-bearings"
+     ]
+    },
+    "transmissibility": {
+     "catalog": {
+      "vibration.baseMotionIsolation.transmissibility": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2003-final-isolation-bearings"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2003-final-isolation-bearings"
+     ]
+    }
+   },
+   "module": "vibration",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "vibration.baseMotionIsolation.frequencyRatio": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.baseMotionIsolation.responseFrequency": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.baseMotionIsolation.transmissibility": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2003-final-isolation-bearings"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-final-isolation-bearings"
+    ]
+   }
+  },
+  "bearingL10Hours": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "machineelements",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "machineelements.bearingL10Hours.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "bearingL10Life": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "machineelements",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "machineelements.bearingL10Life.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "bearingPressure": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "wear",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "wear.bearingPressure.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "beltDriveTorque": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "drives",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "drives.beltDriveTorque.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "beltTightTension": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "machineelements",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "machineelements.beltTightTension.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "bendingStress": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "beams",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "beams.bendingStress.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "beams.bendingStressSymmetric.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps9-w10x60-bending-stress",
+     "2002-hw5-4340-bending-fracture"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps9-w10x60-bending-stress",
+     "2002-hw5-4340-bending-fracture"
+    ]
+   }
+  },
+  "bendingStressFromCurvature": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "beams",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "beams.bendingStressFromCurvature.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "beams.wireOnDrumStress.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps10-wire-on-drum"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps10-wire-on-drum"
+    ]
+   }
+  },
+  "bendingStressRatioSameMoment": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "beams",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "beams.bendingStressRatioSameMoment.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps9-wood-chip-i-beam"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps9-wood-chip-i-beam"
+    ]
+   }
+  },
+  "bendingStressSymmetric": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "beams",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "beams.bendingStressSymmetric.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps9-w10x60-bending-stress"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps9-w10x60-bending-stress"
+    ]
+   }
+  },
+  "biaxiallyConstrainedThermalStress": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "thermalstress",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "thermalstress.biaxiallyConstrainedThermalStress.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "cantileverLoadFromTwoGauges": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "P": {
+     "catalog": {
+      "beams.cantileverLoadFromTwoGauges.P": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2002-hw1-cantilever-strain-gauges"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2002-hw1-cantilever-strain-gauges"
+     ]
+    },
+    "x1": {
+     "catalog": {
+      "beams.cantileverLoadFromTwoGauges.x1": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2002-hw1-cantilever-strain-gauges"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2002-hw1-cantilever-strain-gauges"
+     ]
+    },
+    "x2": {
+     "catalog": {
+      "beams.cantileverLoadFromTwoGauges.x2": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2002-hw1-cantilever-strain-gauges"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2002-hw1-cantilever-strain-gauges"
+     ]
+    }
+   },
+   "module": "beams",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "beams.cantileverLoadFromTwoGauges.P": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "beams.cantileverLoadFromTwoGauges.x1": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "beams.cantileverLoadFromTwoGauges.x2": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-hw1-cantilever-strain-gauges"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-hw1-cantilever-strain-gauges"
+    ]
+   }
+  },
+  "cantileverSurfaceStrain": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "beams",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "beams.cantileverSurfaceStrain.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "cantileverTipDeflection": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "beams",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "beams.cantileverTipDeflection.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "cantileverTipStiffness": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "beams",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "beams.cantileverTipStiffness.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "beams.microcantileverResonance.deltaOmega": {
+      "down": 0.966736489046,
+      "up": 1.03440804328
+     },
+     "beams.microcantileverResonance.omega": {
+      "down": 0.966736489046,
+      "up": 1.03440804328
+     },
+     "beams.microcantileverResonance.stiffness": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "beams.rectangularCantileverTipStiffness.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-hw1-afm-cantilever-stiffness",
+     "2002-hw1-bacteria-cantilever"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-hw1-afm-cantilever-stiffness",
+     "2002-hw1-bacteria-cantilever"
+    ]
+   }
+  },
+  "cantileverUniformTipDeflection": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "beams",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "beams.cantileverUniformTipDeflection.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "capstanTensionRatio": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "drives",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "drives.capstanTensionRatio.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "cartWithHingedRodModes": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "omega1": {
+     "catalog": {
+      "vibration.cartWithHingedRodModes.omega1": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2003-ps10-cart-rod-two-dof"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2003-ps10-cart-rod-two-dof"
+     ]
+    },
+    "omega2": {
+     "catalog": {
+      "vibration.cartWithHingedRodModes.omega2": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2003-ps10-cart-rod-two-dof"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2003-ps10-cart-rod-two-dof"
+     ]
+    },
+    "shapeRatio1": {
+     "catalog": {},
+     "down": [
+      "2003-ps10-cart-rod-two-dof"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2003-ps10-cart-rod-two-dof"
+     ]
+    },
+    "shapeRatio2": {
+     "catalog": {},
+     "down": [
+      "2003-ps10-cart-rod-two-dof"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2003-ps10-cart-rod-two-dof"
+     ]
+    }
+   },
+   "module": "vibration",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "vibration.cartWithHingedRodModes.omega1": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.cartWithHingedRodModes.omega2": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2003-ps10-cart-rod-two-dof"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-ps10-cart-rod-two-dof"
+    ]
+   }
+  },
+  "chainTightSideTension": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "drives",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "drives.chainTightSideTension.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2007-exam1-bike-chain-tension"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2007-exam1-bike-chain-tension"
+    ]
+   }
+  },
+  "checkPV": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {
+    "limit": {
+     "catalog": {
+      "wear.checkPV.limit": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "pv": {
+     "catalog": {
+      "wear.checkPV.pv": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "ratio": {
+     "catalog": {
+      "wear.checkPV.ratio": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    }
+   },
+   "module": "wear",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "wear.checkPV.limit": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "wear.checkPV.pv": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "wear.checkPV.ratio": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "columnCriticalLoad": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {
+    "load": {
+     "catalog": {
+      "buckling.columnCriticalLoad.load": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "stress": {
+     "catalog": {
+      "buckling.columnCriticalLoad.stress": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    }
+   },
+   "module": "buckling",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "buckling.columnCriticalLoad.load": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "buckling.columnCriticalLoad.stress": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "constrainedBarThermalStress": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "thermalstress",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "thermalstress.constrainedBarThermalStress.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "crackLengthAfterCycles": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "fatigue",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "fatigue.crackLengthAfterCycles.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-hw6-fatigue-life-stress"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-hw6-fatigue-life-stress"
+    ]
+   }
+  },
+  "criticalCrackLength": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "fracture",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "fracture.criticalCrackLength.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fracture.criticalCrackLengthAtFractionOfYield.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-hw5-bridge-steel-crack-sizes"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-hw5-bridge-steel-crack-sizes"
+    ]
+   }
+  },
+  "criticalCrackLengthAtFractionOfYield": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "fracture",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "fracture.criticalCrackLengthAtFractionOfYield.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-hw5-bridge-steel-crack-sizes"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-hw5-bridge-steel-crack-sizes"
+    ]
+   }
+  },
+  "cyclesToGrowCrack": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "fatigue",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "fatigue.cyclesToGrowCrack.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fatigue.fatigueLifeToFracture.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fatigue.maxStressForLife.value": {
+      "down": 0.981883050573,
+      "up": 1.01818264224
+     }
+    },
+    "down": [
+     "2002-hw6-fatigue-life-stress",
+     "2002-quiz2-fatigue-life-actual-range"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-hw6-fatigue-life-stress",
+     "2002-quiz2-fatigue-life-actual-range"
+    ]
+   }
+  },
+  "dampedToUndampedFrequencyRatio": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "vibration",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "vibration.dampedToUndampedFrequencyRatio.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2003-ps9-sdof-initial-conditions"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-ps9-sdof-initial-conditions"
+    ]
+   }
+  },
+  "dampingRatioFromLogarithmicDecrement": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "vibration",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "vibration.dampingRatioFromLogarithmicDecrement.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "dcMotorMaximumPower": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "motors",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "motors.dcMotorMaximumPower.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "dcMotorNoLoadSpeed": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "motors",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "motors.dcMotorNoLoadSpeed.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "dcMotorScalingRatios": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "maxPowerRatio": {
+     "catalog": {
+      "motors.dcMotorScalingRatios.maxPowerRatio": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2007-exam1a-motor-double-windings"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2007-exam1a-motor-double-windings"
+     ]
+    },
+    "noLoadSpeedRatio": {
+     "catalog": {
+      "motors.dcMotorScalingRatios.noLoadSpeedRatio": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2007-exam1-motor-larger-armature",
+      "2007-exam1a-motor-double-windings"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2007-exam1-motor-larger-armature",
+      "2007-exam1a-motor-double-windings"
+     ]
+    },
+    "stallTorqueRatio": {
+     "catalog": {
+      "motors.dcMotorScalingRatios.stallTorqueRatio": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2007-exam1-motor-larger-armature",
+      "2007-exam1a-motor-double-windings"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2007-exam1-motor-larger-armature",
+      "2007-exam1a-motor-double-windings"
+     ]
+    }
+   },
+   "module": "motors",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "motors.dcMotorScalingRatios.maxPowerRatio": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "motors.dcMotorScalingRatios.noLoadSpeedRatio": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "motors.dcMotorScalingRatios.stallTorqueRatio": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2007-exam1-motor-larger-armature",
+     "2007-exam1a-motor-double-windings"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2007-exam1-motor-larger-armature",
+     "2007-exam1a-motor-double-windings"
+    ]
+   }
+  },
+  "dcMotorStallTorque": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "motors",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "motors.dcMotorStallTorque.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "dcMotorTorqueConstantFromGeometry": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "motors",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "motors.dcMotorTorqueConstantFromGeometry.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "defaultScrewSeries": {
+   "calledInBenchmark": false,
+   "calledInCatalog": false,
+   "fields": {},
+   "module": "processes",
+   "shape": "none",
+   "whole": {
+    "catalog": {},
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "deflectionForce": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "snapfit",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "snapfit.analyzeSnap.P": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "snapfit.analyzeSnap.retention": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "snapfit.deflectionForce.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [
+     "snapfit-bayer-pc"
+    ],
+    "refUp": [
+     "snapfit-bayer-pc"
+    ],
+    "up": [],
+    "weak": "never"
+   }
+  },
+  "dynamicMagnification": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "vibration",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "vibration.dynamicMagnification.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.sdofForcedResponse.amplitude": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.sdofForcedResponse.magnification": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2003-final-propeller-torsion",
+     "2003-ps9-sdof-forced-response"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-final-propeller-torsion",
+     "2003-ps9-sdof-forced-response"
+    ]
+   }
+  },
+  "elasticTensionCapacity": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "plasticity",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "plasticity.elasticTensionCapacity.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "eulerCriticalLoad": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "buckling",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "buckling.eulerCriticalLoad.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "eulerCriticalStress": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "buckling",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "buckling.eulerCriticalStress.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "fatigueLifeToFracture": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "fatigue",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "fatigue.fatigueLifeToFracture.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fatigue.maxStressForLife.value": {
+      "down": 0.981883050573,
+      "up": 1.01818264224
+     }
+    },
+    "down": [
+     "2002-hw6-fatigue-life-stress"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-hw6-fatigue-life-stress"
+    ]
+   }
+  },
+  "fit": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "hole": {
+     "catalog": {
+      "fits.fit.holeUpper": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "fits.fitFromString.holeUpper": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    },
+    "maxClearance": {
+     "catalog": {
+      "fits.fit.maxClearance": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "fits.fitFromString.maxClearance": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "fits.nearestPreferredFit.maxClearance": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [
+      "fit-10-h8-f7",
+      "fit-25-h7-g6",
+      "fit-25-h7-k6-transition",
+      "fit-50-h11-c11"
+     ],
+     "refUp": [
+      "fit-10-h8-f7",
+      "fit-25-h7-g6",
+      "fit-25-h7-k6-transition",
+      "fit-50-h11-c11"
+     ],
+     "up": [],
+     "weak": "never"
+    },
+    "maxInterference": {
+     "catalog": {
+      "fits.fitFromString.maxInterference": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [
+      "fit-25-h7-k6-transition",
+      "fit-25-h7-p6",
+      "fit-40-h7-s6"
+     ],
+     "refUp": [
+      "fit-25-h7-k6-transition",
+      "fit-25-h7-p6",
+      "fit-40-h7-s6"
+     ],
+     "up": [],
+     "weak": "never"
+    },
+    "minClearance": {
+     "catalog": {
+      "fits.fit.minClearance": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "fits.fitFromString.minClearance": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "fits.nearestPreferredFit.minClearance": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [
+      "fit-10-h8-f7",
+      "fit-25-h7-g6",
+      "fit-50-h11-c11"
+     ],
+     "refUp": [
+      "fit-10-h8-f7",
+      "fit-25-h7-g6",
+      "fit-50-h11-c11"
+     ],
+     "up": [],
+     "weak": "never"
+    },
+    "minInterference": {
+     "catalog": {
+      "fits.fitFromString.minInterference": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [
+      "fit-25-h7-p6",
+      "fit-40-h7-s6"
+     ],
+     "refUp": [
+      "fit-25-h7-p6",
+      "fit-40-h7-s6"
+     ],
+     "up": [],
+     "weak": "never"
+    },
+    "shaft": {
+     "catalog": {
+      "fits.fit.shaftLower": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "fits.fit.shaftUpper": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "fits.fitFromString.shaftLower": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "fits.fitFromString.shaftUpper": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    },
+    "size": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    }
+   },
+   "module": "fits",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "fits.fit.holeUpper": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fit.maxClearance": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fit.minClearance": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fit.shaftLower": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fit.shaftUpper": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fitFromString.holeUpper": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fitFromString.maxClearance": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fitFromString.maxInterference": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fitFromString.minClearance": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fitFromString.minInterference": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fitFromString.shaftLower": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fitFromString.shaftUpper": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.nearestPreferredFit.maxClearance": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.nearestPreferredFit.minClearance": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [
+     "fit-10-h8-f7",
+     "fit-25-h7-g6",
+     "fit-25-h7-k6-transition",
+     "fit-25-h7-p6",
+     "fit-40-h7-s6",
+     "fit-50-h11-c11"
+    ],
+    "refUp": [
+     "fit-10-h8-f7",
+     "fit-25-h7-g6",
+     "fit-25-h7-k6-transition",
+     "fit-25-h7-p6",
+     "fit-40-h7-s6",
+     "fit-50-h11-c11"
+    ],
+    "up": [],
+    "weak": "never"
+   }
+  },
+  "fitFromString": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {
+    "hole": {
+     "catalog": {
+      "fits.fitFromString.holeUpper": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "maxClearance": {
+     "catalog": {
+      "fits.fitFromString.maxClearance": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "maxInterference": {
+     "catalog": {
+      "fits.fitFromString.maxInterference": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "minClearance": {
+     "catalog": {
+      "fits.fitFromString.minClearance": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "minInterference": {
+     "catalog": {
+      "fits.fitFromString.minInterference": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "shaft": {
+     "catalog": {
+      "fits.fitFromString.shaftLower": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "fits.fitFromString.shaftUpper": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "size": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    }
+   },
+   "module": "fits",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "fits.fitFromString.holeUpper": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fitFromString.maxClearance": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fitFromString.maxInterference": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fitFromString.minClearance": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fitFromString.minInterference": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fitFromString.shaftLower": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fitFromString.shaftUpper": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "fitParisLaw": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "C": {
+     "catalog": {
+      "fatigue.fitParisLaw.C": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2002-hw6-paris-law-fit"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2002-hw6-paris-law-fit"
+     ]
+    },
+    "m": {
+     "catalog": {
+      "fatigue.fitParisLaw.m": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2002-hw6-paris-law-fit"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2002-hw6-paris-law-fit"
+     ]
+    }
+   },
+   "module": "fatigue",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "fatigue.fitParisLaw.C": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fatigue.fitParisLaw.m": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-hw6-paris-law-fit"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-hw6-paris-law-fit"
+    ]
+   }
+  },
+  "fixedFixedCentreLoadDeflection": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "beams",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "beams.fixedFixedCentreLoadDeflection.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "forcedResponsePhaseLag": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "vibration",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "vibration.forcedResponsePhaseLag.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.sdofForcedResponse.phaseLag": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2003-ps9-sdof-forced-response"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-ps9-sdof-forced-response"
+    ]
+   }
+  },
+  "fractureStress": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "fracture",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "fracture.fractureStress.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-hw5-7075-edge-crack-stress"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-hw5-7075-edge-crack-stress"
+    ]
+   }
+  },
+  "friction": {
+   "calledInBenchmark": false,
+   "calledInCatalog": false,
+   "fields": {},
+   "module": "materials",
+   "shape": "none",
+   "whole": {
+    "catalog": {},
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "gaugeToAbsolutePressure": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "pneumatics",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "pneumatics.gaugeToAbsolutePressure.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2007-exam2a-pneumatic-end-of-stroke-pressure",
+     "2007-hw3-pneumatic-tank"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2007-exam2a-pneumatic-end-of-stroke-pressure",
+     "2007-hw3-pneumatic-tank"
+    ]
+   }
+  },
+  "gerberSafetyFactor": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "endurance",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "endurance.gerberSafetyFactor.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "getMaterial": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {
+    "E": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "cte": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "density": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "elongBreak": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "elongYield": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "friction": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "maxServiceC": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "poisson": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "snapStrain": {
+     "catalog": {
+      "materials.permissibleStrain.value": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "uts": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "yield": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    }
+   },
+   "module": "materials",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "materials.permissibleStrain.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "getProcess": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {
+    "anisotropy": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "clearance": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "maxBridge": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "maxOverhangDeg": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "minFeature": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "minHole": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "minWall": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "recommendedWall": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "tolerance": {
+     "catalog": {
+      "processes.processTolerance.value": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    }
+   },
+   "module": "processes",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "processes.processTolerance.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "goodmanSafetyFactor": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "endurance",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "endurance.goodmanSafetyFactor.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "gradeForTolerance": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "fits",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "fits.gradeForTolerance.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "helicalSpringRate": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "machineelements",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "machineelements.helicalSpringRate.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "helicalSpringWahlStress": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "machineelements",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "machineelements.helicalSpringWahlStress.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "hertzToRadPerSec": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "vibration",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "vibration.hertzToRadPerSec.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.undampedIsolatorFrequency.naturalAngularFrequency": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2003-ps10-hinged-body-inertia",
+     "2003-ps10-light-station-resonance",
+     "2003-ps10-vibration-isolation-table"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-ps10-hinged-body-inertia",
+     "2003-ps10-light-station-resonance",
+     "2003-ps10-vibration-isolation-table"
+    ]
+   }
+  },
+  "holeDeviations": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "lower": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    },
+    "upper": {
+     "catalog": {
+      "fits.fit.holeUpper": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "fits.fit.maxClearance": {
+       "down": 0.96649190791,
+       "up": 1.03585365854
+      },
+      "fits.fitFromString.holeUpper": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "fits.fitFromString.maxClearance": {
+       "down": 2.3738317757,
+       "up": -0.47
+      },
+      "fits.fitFromString.minInterference": {
+       "down": 2.3738317757,
+       "up": 0
+      },
+      "fits.holeDeviations.upper": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "fits.nearestPreferredFit.maxClearance": {
+       "down": 0.96649190791,
+       "up": 1.03585365854
+      }
+     },
+     "down": [],
+     "refDown": [
+      "fit-10-h8-f7",
+      "fit-25-h7-g6",
+      "fit-25-h7-k6-transition",
+      "fit-25-h7-p6",
+      "fit-40-h7-s6",
+      "fit-50-h11-c11"
+     ],
+     "refUp": [
+      "fit-10-h8-f7",
+      "fit-25-h7-g6",
+      "fit-25-h7-k6-transition",
+      "fit-25-h7-p6",
+      "fit-40-h7-s6",
+      "fit-50-h11-c11"
+     ],
+     "up": [],
+     "weak": "never"
+    }
+   },
+   "module": "fits",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "fits.fit.holeUpper": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fit.maxClearance": {
+      "down": 0.96649190791,
+      "up": 1.03585365854
+     },
+     "fits.fitFromString.holeUpper": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fitFromString.maxClearance": {
+      "down": 2.3738317757,
+      "up": -0.47
+     },
+     "fits.fitFromString.minInterference": {
+      "down": 2.3738317757,
+      "up": 0
+     },
+     "fits.holeDeviations.upper": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.nearestPreferredFit.maxClearance": {
+      "down": 0.96649190791,
+      "up": 1.03585365854
+     }
+    },
+    "down": [],
+    "refDown": [
+     "fit-10-h8-f7",
+     "fit-25-h7-g6",
+     "fit-25-h7-k6-transition",
+     "fit-25-h7-p6",
+     "fit-40-h7-s6",
+     "fit-50-h11-c11"
+    ],
+    "refUp": [
+     "fit-10-h8-f7",
+     "fit-25-h7-g6",
+     "fit-25-h7-k6-transition",
+     "fit-25-h7-p6",
+     "fit-40-h7-s6",
+     "fit-50-h11-c11"
+    ],
+    "up": [],
+    "weak": "never"
+   }
+  },
+  "hollowShaftPolarMoment": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "torsion",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "torsion.hollowShaftPolarMoment.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "iSectionFirstMoments": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "neutralAxis": {
+     "catalog": {
+      "sections.iSectionFirstMoments.neutralAxis": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps9-w10x60-shear-stress"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps9-w10x60-shear-stress"
+     ]
+    },
+    "webFlangeJunction": {
+     "catalog": {
+      "sections.iSectionFirstMoments.webFlangeJunction": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps9-w10x60-shear-stress"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps9-w10x60-shear-stress"
+     ]
+    }
+   },
+   "module": "sections",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "sections.iSectionFirstMoments.neutralAxis": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "sections.iSectionFirstMoments.webFlangeJunction": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps9-w10x60-shear-stress"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps9-w10x60-shear-stress"
+    ]
+   }
+  },
+  "iSectionProperties": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "Ixx": {
+     "catalog": {
+      "sections.iSectionProperties.Ixx": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps10-w18x50-properties"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps10-w18x50-properties"
+     ]
+    },
+    "Iyy": {
+     "catalog": {
+      "sections.iSectionProperties.Iyy": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps10-w18x50-properties"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps10-w18x50-properties"
+     ]
+    },
+    "area": {
+     "catalog": {
+      "sections.iSectionProperties.area": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps10-w18x50-properties"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps10-w18x50-properties"
+     ]
+    }
+   },
+   "module": "sections",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "sections.iSectionProperties.Ixx": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "sections.iSectionProperties.Iyy": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "sections.iSectionProperties.area": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps10-w18x50-properties"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps10-w18x50-properties"
+    ]
+   }
+  },
+  "inclineHorizontalForceRatio": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "holdDown": {
+     "catalog": {
+      "statics.inclineHorizontalForceRatio.holdDown": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps1-block-on-incline"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps1-block-on-incline"
+     ]
+    },
+    "startUp": {
+     "catalog": {
+      "statics.inclineHorizontalForceRatio.startUp": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps1-block-on-incline"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps1-block-on-incline"
+     ]
+    }
+   },
+   "module": "statics",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "statics.inclineHorizontalForceRatio.holdDown": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "statics.inclineHorizontalForceRatio.startUp": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps1-block-on-incline"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps1-block-on-incline"
+    ]
+   }
+  },
+  "inertiaFromNaturalFrequency": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "vibration",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "vibration.inertiaFromNaturalFrequency.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2003-ps10-hinged-body-inertia"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-ps10-hinged-body-inertia"
+    ]
+   }
+  },
+  "isSelfLocking": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "snapfit",
+   "shape": "other",
+   "whole": {
+    "catalog": {},
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "iso2768": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "processes",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "processes.iso2768.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "isothermalFillNetEnergy": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "pneumatics",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "pneumatics.isothermalFillNetEnergy.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2007-hw3-pneumatic-tank"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2007-hw3-pneumatic-tank"
+    ]
+   }
+  },
+  "isothermalPressureAfterVolumeChange": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "pneumatics",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "pneumatics.isothermalPressureAfterVolumeChange.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2007-exam2a-pneumatic-end-of-stroke-pressure"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2007-exam2a-pneumatic-end-of-stroke-pressure"
+    ]
+   }
+  },
+  "johnsonCriticalStress": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "buckling",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "buckling.columnCriticalLoad.load": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "buckling.columnCriticalLoad.stress": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "buckling.johnsonCriticalStress.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "johnsonTransitionSlenderness": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "buckling",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "buckling.johnsonTransitionSlenderness.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "keyBearingStress": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "machineelements",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "machineelements.keyBearingStress.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "keyShearStress": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "machineelements",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "machineelements.keyShearStress.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "laminateUniformHeating": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "strain": {
+     "catalog": {
+      "thermalstress.laminateUniformHeating.strain": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    },
+    "stresses": {
+     "catalog": {
+      "thermalstress.laminateUniformHeating.stresses": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    },
+    "thicknessChange": {
+     "catalog": {
+      "thermalstress.laminateUniformHeating.thicknessChange": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    }
+   },
+   "module": "thermalstress",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "thermalstress.laminateUniformHeating.strain": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "thermalstress.laminateUniformHeating.stresses": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "thermalstress.laminateUniformHeating.thicknessChange": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": [],
+    "weak": "never"
+   }
+  },
+  "latticeDensityCubic": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "basic",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "basic.latticeDensityCubic.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-hw2-bcc-iron-density"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-hw2-bcc-iron-density"
+    ]
+   }
+  },
+  "linearHardeningFlowStrength": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "plasticity",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "plasticity.linearHardeningFlowStrength.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "plasticity.maxCompressionSpecimenDiameter.value": {
+      "down": 1.03440804328,
+      "up": 0.966736489046
+     }
+    },
+    "down": [
+     "2002-hw4-compression-specimen-diameter"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-hw4-compression-specimen-diameter"
+    ]
+   }
+  },
+  "linearServoSpeedAtTorque": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "motors",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "mechanisms.servoVehicleClimb.shaftSpeed": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "mechanisms.servoVehicleClimb.vehicleSpeed": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "motors.linearServoSpeedAtTorque.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2007-hw2-servo-vehicle-ramp"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2007-hw2-servo-vehicle-ramp"
+    ]
+   }
+  },
+  "loadFactor": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "endurance",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "endurance.loadFactor.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "logarithmicDecrementFromDampingRatio": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "vibration",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "vibration.logarithmicDecrementFromDampingRatio.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.peakRatioAfterCycles.value": {
+      "down": 1.04201509349,
+      "up": 0.95691818881
+     }
+    },
+    "down": [
+     "2003-ps10-mortar-rail-car"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-ps10-mortar-rail-car"
+    ]
+   }
+  },
+  "marinEnduranceLimit": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "endurance",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "endurance.marinEnduranceLimit.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "matchClearanceHole": {
+   "calledInBenchmark": false,
+   "calledInCatalog": false,
+   "fields": {},
+   "module": "processes",
+   "shape": "none",
+   "whole": {
+    "catalog": {},
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "maxAccelerationBeforeSlip": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "vibration",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "vibration.maxAccelerationBeforeSlip.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.slipLimitedResonantDrive.accelerationAmplitude": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.slipLimitedResonantDrive.forceAmplitude": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.slipLimitedResonantDrive.maxAccelerationInG": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2003-ps10-block-on-oscillating-block"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-ps10-block-on-oscillating-block"
+    ]
+   }
+  },
+  "maxCompressionSpecimenDiameter": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "plasticity",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "plasticity.maxCompressionSpecimenDiameter.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-hw4-compression-specimen-diameter"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-hw4-compression-specimen-diameter"
+    ]
+   }
+  },
+  "maxGradientForYieldTipHeld": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "dTFace": {
+     "catalog": {
+      "thermalstress.maxGradientForYieldTipHeld.dTFace": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2002-hw2-thermal-gradient-cantilever"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2002-hw2-thermal-gradient-cantilever"
+     ]
+    },
+    "dTFaceToFace": {
+     "catalog": {
+      "thermalstress.maxGradientForYieldTipHeld.dTFaceToFace": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2002-hw2-thermal-gradient-cantilever"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2002-hw2-thermal-gradient-cantilever"
+     ]
+    }
+   },
+   "module": "thermalstress",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "thermalstress.maxGradientForYieldTipHeld.dTFace": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "thermalstress.maxGradientForYieldTipHeld.dTFaceToFace": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-hw2-thermal-gradient-cantilever"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-hw2-thermal-gradient-cantilever"
+    ]
+   }
+  },
+  "maxRolledThicknessForLoad": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "plasticity",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "plasticity.maxRolledThicknessForLoad.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-hw4-cold-rolled-bar"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-hw4-cold-rolled-bar"
+    ]
+   }
+  },
+  "maxStressForLife": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "fatigue",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "fatigue.maxStressForLife.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-hw6-fatigue-life-stress"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-hw6-fatigue-life-stress"
+    ]
+   }
+  },
+  "microcantileverResonance": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "deltaOmega": {
+     "catalog": {
+      "beams.microcantileverResonance.deltaOmega": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2002-hw1-bacteria-cantilever"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2002-hw1-bacteria-cantilever"
+     ]
+    },
+    "mass": {
+     "catalog": {
+      "beams.microcantileverResonance.mass": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    },
+    "omega": {
+     "catalog": {
+      "beams.microcantileverResonance.omega": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2002-hw1-bacteria-cantilever"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2002-hw1-bacteria-cantilever"
+     ]
+    },
+    "stiffness": {
+     "catalog": {
+      "beams.microcantileverResonance.stiffness": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    }
+   },
+   "module": "beams",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "beams.microcantileverResonance.deltaOmega": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "beams.microcantileverResonance.mass": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "beams.microcantileverResonance.omega": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "beams.microcantileverResonance.stiffness": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-hw1-bacteria-cantilever"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-hw1-bacteria-cantilever"
+    ]
+   }
+  },
+  "minLengthForStrain": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "snapfit",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "snapfit.analyzeSnap.minLength": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "snapfit.minLengthForStrain.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [
+     "snapfit-abs-min-length"
+    ],
+    "refUp": [
+     "snapfit-abs-min-length"
+    ],
+    "up": [],
+    "weak": "never"
+   }
+  },
+  "minSpecimenDimension": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "fracture",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "fracture.minSpecimenDimension.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-quiz2-plastic-zone-specimen-size"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-quiz2-plastic-zone-specimen-size"
+    ]
+   }
+  },
+  "minerDamage": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "endurance",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "endurance.minerDamage.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "minimumFrictionCoefficient": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "mechanisms",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "mechanisms.minimumFrictionCoefficient.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": [],
+    "weak": "never"
+   }
+  },
+  "modalFrequencyAndDamping": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "dampingRatio": {
+     "catalog": {
+      "vibration.modalFrequencyAndDamping.dampingRatio": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2003-final-modal-two-dof"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2003-final-modal-two-dof"
+     ]
+    },
+    "naturalFrequency": {
+     "catalog": {
+      "vibration.modalFrequencyAndDamping.naturalFrequency": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2003-final-modal-two-dof"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2003-final-modal-two-dof"
+     ]
+    }
+   },
+   "module": "vibration",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "vibration.modalFrequencyAndDamping.dampingRatio": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.modalFrequencyAndDamping.naturalFrequency": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2003-final-modal-two-dof"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-final-modal-two-dof"
+    ]
+   }
+  },
+  "nearestPreferredFit": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {
+    "hole": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "maxClearance": {
+     "catalog": {
+      "fits.nearestPreferredFit.maxClearance": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "maxInterference": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "minClearance": {
+     "catalog": {
+      "fits.nearestPreferredFit.minClearance": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "minInterference": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "shaft": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "size": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    }
+   },
+   "module": "fits",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "fits.nearestPreferredFit.maxClearance": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.nearestPreferredFit.minClearance": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "noncircularMaxShear": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "torsion",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "torsion.noncircularMaxShear.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "torsion.squareVersusCircleShaft.stressRatio": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps8-square-around-circle-shaft",
+     "1050-ps8-square-in-circle-shaft"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps8-square-around-circle-shaft",
+     "1050-ps8-square-in-circle-shaft"
+    ]
+   }
+  },
+  "noncircularTorsionalStiffness": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "torsion",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "torsion.noncircularTorsionalStiffness.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "torsion.squareVersusCircleShaft.stiffnessRatio": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps8-square-around-circle-shaft",
+     "1050-ps8-square-in-circle-shaft"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps8-square-around-circle-shaft",
+     "1050-ps8-square-in-circle-shaft"
+    ]
+   }
+  },
+  "parisCoefficientFromReference": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "fatigue",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "fatigue.parisCoefficientFromReference.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-quiz2-fatigue-life-actual-range"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-quiz2-fatigue-life-actual-range"
+    ]
+   }
+  },
+  "parisConstantsFromTwoPoints": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {
+    "C": {
+     "catalog": {
+      "fatigue.parisConstantsFromTwoPoints.C": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "m": {
+     "catalog": {
+      "fatigue.parisConstantsFromTwoPoints.m": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    }
+   },
+   "module": "fatigue",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "fatigue.parisConstantsFromTwoPoints.C": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fatigue.parisConstantsFromTwoPoints.m": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "parseClass": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "grade": {
+     "catalog": {
+      "fits.fit.holeLower": {
+       "down": "error",
+       "up": "error"
+      },
+      "fits.fit.holeUpper": {
+       "down": "error",
+       "up": "error"
+      },
+      "fits.fit.kind": {
+       "down": "error",
+       "up": "error"
+      },
+      "fits.fit.maxClearance": {
+       "down": "error",
+       "up": "error"
+      },
+      "fits.fit.maxInterference": {
+       "down": "error",
+       "up": "error"
+      },
+      "fits.fit.minClearance": {
+       "down": "error",
+       "up": "error"
+      },
+      "fits.fit.minInterference": {
+       "down": "error",
+       "up": "error"
+      },
+      "fits.fit.shaftLower": {
+       "down": "error",
+       "up": "error"
+      },
+      "fits.fit.shaftUpper": {
+       "down": "error",
+       "up": "error"
+      },
+      "fits.fitFromString.holeLower": {
+       "down": "error",
+       "up": "error"
+      },
+      "fits.fitFromString.holeUpper": {
+       "down": "error",
+       "up": "error"
+      },
+      "fits.fitFromString.kind": {
+       "down": "error",
+       "up": "error"
+      },
+      "fits.fitFromString.maxClearance": {
+       "down": "error",
+       "up": "error"
+      },
+      "fits.fitFromString.maxInterference": {
+       "down": "error",
+       "up": "error"
+      },
+      "fits.fitFromString.minClearance": {
+       "down": "error",
+       "up": "error"
+      },
+      "fits.fitFromString.minInterference": {
+       "down": "error",
+       "up": "error"
+      },
+      "fits.fitFromString.shaftLower": {
+       "down": "error",
+       "up": "error"
+      },
+      "fits.fitFromString.shaftUpper": {
+       "down": "error",
+       "up": "error"
+      },
+      "fits.nearestPreferredFit.holeClass": {
+       "down": "error",
+       "up": "error"
+      },
+      "fits.nearestPreferredFit.maxClearance": {
+       "down": "error",
+       "up": "error"
+      },
+      "fits.nearestPreferredFit.minClearance": {
+       "down": "error",
+       "up": "error"
+      },
+      "fits.nearestPreferredFit.name": {
+       "down": "error",
+       "up": "error"
+      },
+      "fits.nearestPreferredFit.shaftClass": {
+       "down": "error",
+       "up": "error"
+      },
+      "fits.nearestPreferredFit.use": {
+       "down": "error",
+       "up": "error"
+      }
+     },
+     "down": [],
+     "refDown": [
+      "fit-10-h8-f7",
+      "fit-25-h7-g6",
+      "fit-25-h7-k6-transition",
+      "fit-25-h7-p6",
+      "fit-40-h7-s6",
+      "fit-50-h11-c11"
+     ],
+     "refUp": [
+      "fit-10-h8-f7",
+      "fit-25-h7-g6",
+      "fit-25-h7-k6-transition",
+      "fit-25-h7-p6",
+      "fit-40-h7-s6",
+      "fit-50-h11-c11"
+     ],
+     "up": [],
+     "weak": "never"
+    }
+   },
+   "module": "fits",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "fits.fit.holeLower": {
+      "down": "error",
+      "up": "error"
+     },
+     "fits.fit.holeUpper": {
+      "down": "error",
+      "up": "error"
+     },
+     "fits.fit.kind": {
+      "down": "error",
+      "up": "error"
+     },
+     "fits.fit.maxClearance": {
+      "down": "error",
+      "up": "error"
+     },
+     "fits.fit.maxInterference": {
+      "down": "error",
+      "up": "error"
+     },
+     "fits.fit.minClearance": {
+      "down": "error",
+      "up": "error"
+     },
+     "fits.fit.minInterference": {
+      "down": "error",
+      "up": "error"
+     },
+     "fits.fit.shaftLower": {
+      "down": "error",
+      "up": "error"
+     },
+     "fits.fit.shaftUpper": {
+      "down": "error",
+      "up": "error"
+     },
+     "fits.fitFromString.holeLower": {
+      "down": "error",
+      "up": "error"
+     },
+     "fits.fitFromString.holeUpper": {
+      "down": "error",
+      "up": "error"
+     },
+     "fits.fitFromString.kind": {
+      "down": "error",
+      "up": "error"
+     },
+     "fits.fitFromString.maxClearance": {
+      "down": "error",
+      "up": "error"
+     },
+     "fits.fitFromString.maxInterference": {
+      "down": "error",
+      "up": "error"
+     },
+     "fits.fitFromString.minClearance": {
+      "down": "error",
+      "up": "error"
+     },
+     "fits.fitFromString.minInterference": {
+      "down": "error",
+      "up": "error"
+     },
+     "fits.fitFromString.shaftLower": {
+      "down": "error",
+      "up": "error"
+     },
+     "fits.fitFromString.shaftUpper": {
+      "down": "error",
+      "up": "error"
+     },
+     "fits.nearestPreferredFit.holeClass": {
+      "down": "error",
+      "up": "error"
+     },
+     "fits.nearestPreferredFit.maxClearance": {
+      "down": "error",
+      "up": "error"
+     },
+     "fits.nearestPreferredFit.minClearance": {
+      "down": "error",
+      "up": "error"
+     },
+     "fits.nearestPreferredFit.name": {
+      "down": "error",
+      "up": "error"
+     },
+     "fits.nearestPreferredFit.shaftClass": {
+      "down": "error",
+      "up": "error"
+     },
+     "fits.nearestPreferredFit.use": {
+      "down": "error",
+      "up": "error"
+     }
+    },
+    "down": [],
+    "refDown": [
+     "fit-10-h8-f7",
+     "fit-25-h7-g6",
+     "fit-25-h7-k6-transition",
+     "fit-25-h7-p6",
+     "fit-40-h7-s6",
+     "fit-50-h11-c11"
+    ],
+    "refUp": [
+     "fit-10-h8-f7",
+     "fit-25-h7-g6",
+     "fit-25-h7-k6-transition",
+     "fit-25-h7-p6",
+     "fit-40-h7-s6",
+     "fit-50-h11-c11"
+    ],
+    "up": [],
+    "weak": "never"
+   }
+  },
+  "partMassFromVolume": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "basic",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "basic.partMassFromVolume.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-quiz2-part-mass"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-quiz2-part-mass"
+    ]
+   }
+  },
+  "peakRatioAfterCycles": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "vibration",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "vibration.peakRatioAfterCycles.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2003-ps10-mortar-rail-car"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-ps10-mortar-rail-car"
+    ]
+   }
+  },
+  "permissibleStrain": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "materials",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "materials.permissibleStrain.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "planeStrainRollingEquivalentStrain": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "plasticity",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "plasticity.planeStrainRollingEquivalentStrain.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": [],
+    "weak": "never"
+   }
+  },
+  "planeStressNormalStrains": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "ex": {
+     "catalog": {
+      "stress.planeStressNormalStrains.ex": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2002-quiz1-tube-axial-load-pressure"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2002-quiz1-tube-axial-load-pressure"
+     ]
+    },
+    "ey": {
+     "catalog": {
+      "stress.planeStressNormalStrains.ey": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    }
+   },
+   "module": "stress",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "stress.planeStressNormalStrains.ex": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "stress.planeStressNormalStrains.ey": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-quiz1-tube-axial-load-pressure"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-quiz1-tube-axial-load-pressure"
+    ]
+   }
+  },
+  "planeStressTransform": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "sx": {
+     "catalog": {
+      "stress.planeStressTransform.sx": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps4-stress-transform-30deg"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps4-stress-transform-30deg"
+     ]
+    },
+    "sy": {
+     "catalog": {
+      "stress.planeStressTransform.sy": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps4-stress-transform-30deg"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps4-stress-transform-30deg"
+     ]
+    },
+    "txy": {
+     "catalog": {
+      "stress.planeStressTransform.txy": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps4-stress-transform-30deg"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps4-stress-transform-30deg"
+     ]
+    }
+   },
+   "module": "stress",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "stress.planeStressTransform.sx": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "stress.planeStressTransform.sy": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "stress.planeStressTransform.txy": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps4-stress-transform-30deg"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps4-stress-transform-30deg"
+    ]
+   }
+  },
+  "plasticZoneSize": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "fracture",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "fracture.minSpecimenDimension.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fracture.plasticZoneSize.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-hw5-4340-bending-fracture",
+     "2002-quiz2-plastic-zone-specimen-size"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-hw5-4340-bending-fracture",
+     "2002-quiz2-plastic-zone-specimen-size"
+    ]
+   }
+  },
+  "pneumaticPistonForce": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "pneumatics",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "pneumatics.pneumaticPistonForce.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2007-exam2-pneumatic-piston-force",
+     "2007-hw3-pneumatic-tank"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2007-exam2-pneumatic-piston-force",
+     "2007-hw3-pneumatic-tank"
+    ]
+   }
+  },
+  "polygonSection": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "I": {
+     "catalog": {
+      "sections.polygonSection.I": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    },
+    "S": {
+     "catalog": {
+      "sections.polygonSection.S": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    },
+    "Z": {
+     "catalog": {
+      "sections.polygonSection.Z": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    },
+    "area": {
+     "catalog": {
+      "sections.polygonSection.area": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    },
+    "c": {
+     "catalog": {
+      "sections.polygonSection.c": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    },
+    "shapeFactor": {
+     "catalog": {
+      "sections.polygonSection.shapeFactor": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "sections.squareBendingShapeFactors.shapeFactorDiamond": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "sections.squareBendingShapeFactors.shapeFactorUsual": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2002-hw4-diamond-square-bending"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2002-hw4-diamond-square-bending"
+     ]
+    },
+    "yCentroid": {
+     "catalog": {
+      "sections.polygonSection.yCentroid": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    }
+   },
+   "module": "sections",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "sections.polygonSection.I": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "sections.polygonSection.S": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "sections.polygonSection.Z": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "sections.polygonSection.area": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "sections.polygonSection.c": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "sections.polygonSection.shapeFactor": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "sections.polygonSection.yCentroid": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "sections.squareBendingShapeFactors.shapeFactorDiamond": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "sections.squareBendingShapeFactors.shapeFactorUsual": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-hw4-diamond-square-bending"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-hw4-diamond-square-bending"
+    ]
+   }
+  },
+  "powerFromTorqueAndSpeed": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "drives",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "drives.powerFromTorqueAndSpeed.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "powerLawFlowStrength": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "plasticity",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "plasticity.powerLawFlowStrength.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-hw4-cold-rolled-bar"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-hw4-cold-rolled-bar"
+    ]
+   }
+  },
+  "powerScrewEfficiency": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "machineelements",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "machineelements.powerScrewEfficiency.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "powerScrewLowerTorque": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "machineelements",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "machineelements.powerScrewLowerTorque.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "powerScrewRaiseTorque": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "machineelements",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "machineelements.powerScrewEfficiency.value": {
+      "down": 1.07,
+      "up": 0.934579439252
+     },
+     "machineelements.powerScrewRaiseTorque.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "pressFit": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "hubHoop": {
+     "catalog": {
+      "pressfit.pressFit.hubHoop": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [
+      "pressfit-lame-steel"
+     ],
+     "refUp": [
+      "pressfit-lame-steel"
+     ],
+     "up": [],
+     "weak": "never"
+    },
+    "hubRadial": {
+     "catalog": {
+      "pressfit.pressFit.hubRadial": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    },
+    "hubVonMises": {
+     "catalog": {
+      "pressfit.pressFit.hubVonMises": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    },
+    "p": {
+     "catalog": {
+      "pressfit.pressFit.p": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [
+      "pressfit-lame-steel"
+     ],
+     "refUp": [
+      "pressfit-lame-steel"
+     ],
+     "up": [],
+     "weak": "never"
+    }
+   },
+   "module": "pressfit",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "pressfit.pressFit.hubHoop": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "pressfit.pressFit.hubRadial": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "pressfit.pressFit.hubVonMises": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "pressfit.pressFit.p": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [
+     "pressfit-lame-steel"
+    ],
+    "refUp": [
+     "pressfit-lame-steel"
+    ],
+    "up": [],
+    "weak": "never"
+   }
+  },
+  "pressureToReachVonMisesYield": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "stress",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "stress.pressureToReachVonMisesYield.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-quiz1-tube-axial-load-pressure"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-quiz1-tube-axial-load-pressure"
+    ]
+   }
+  },
+  "principalStressesPlane": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "angle1": {
+     "catalog": {
+      "stress.principalStressesPlane.angle1": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps4-stress-transform-30deg"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps4-stress-transform-30deg"
+     ]
+    },
+    "angle2": {
+     "catalog": {
+      "stress.principalStressesPlane.angle2": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps4-tube-pressure-torque"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps4-tube-pressure-torque"
+     ]
+    },
+    "s1": {
+     "catalog": {
+      "stress.principalStressesPlane.s1": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "stress.trescaStressPlane.value": {
+       "down": 0.967289719626,
+       "up": 1.035
+      }
+     },
+     "down": [
+      "1050-ps4-tube-pressure-torque"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps4-tube-pressure-torque"
+     ]
+    },
+    "s2": {
+     "catalog": {
+      "stress.principalStressesPlane.s2": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "stress.trescaStressPlane.value": {
+       "down": 0.967289719626,
+       "up": 1.035
+      }
+     },
+     "down": [
+      "1050-ps4-tube-pressure-torque"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps4-tube-pressure-torque"
+     ]
+    },
+    "tauMaxInPlane": {
+     "catalog": {
+      "stress.principalStressesPlane.tauMaxInPlane": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    }
+   },
+   "module": "stress",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "stress.principalStressesPlane.angle1": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "stress.principalStressesPlane.angle2": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "stress.principalStressesPlane.s1": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "stress.principalStressesPlane.s2": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "stress.principalStressesPlane.tauMaxInPlane": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "stress.trescaStressPlane.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps4-stress-transform-30deg",
+     "1050-ps4-tube-pressure-torque"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps4-stress-transform-30deg",
+     "1050-ps4-tube-pressure-torque"
+    ]
+   }
+  },
+  "processITGrades": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "fits",
+   "shape": "other",
+   "whole": {
+    "catalog": {
+     "fits.processITGrades.best": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.processITGrades.routine": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "processTolerance": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "processes",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "processes.processTolerance.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "pvLimit": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "wear",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "wear.checkPV.limit": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "wear.checkPV.ratio": {
+      "down": 1.07,
+      "up": 0.934579439252
+     },
+     "wear.pvLimit.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "pvMaterials": {
+   "calledInBenchmark": false,
+   "calledInCatalog": false,
+   "fields": {},
+   "module": "wear",
+   "shape": "none",
+   "whole": {
+    "catalog": {},
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "radPerSecToHertz": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "vibration",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "vibration.radPerSecToHertz.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "radiusOfGyration": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "buckling",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "buckling.columnCriticalLoad.load": {
+      "down": 0.981358504911,
+      "up": 1.01628220376
+     },
+     "buckling.columnCriticalLoad.stress": {
+      "down": 0.981358504911,
+      "up": 1.01628220376
+     },
+     "buckling.radiusOfGyration.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "recoilSpeed": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "vibration",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "vibration.recoilSpeed.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2003-ps10-mortar-rail-car"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-ps10-mortar-rail-car"
+    ]
+   }
+  },
+  "rectangleSection": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "I": {
+     "catalog": {
+      "sections.rectangleSection.I": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps9-wood-chip-i-beam",
+      "2002-hw5-4340-bending-fracture"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps9-wood-chip-i-beam",
+      "2002-hw5-4340-bending-fracture"
+     ]
+    },
+    "S": {
+     "catalog": {
+      "sections.rectangleSection.S": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    },
+    "Z": {
+     "catalog": {
+      "sections.rectangleSection.Z": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    },
+    "area": {
+     "catalog": {
+      "sections.rectangleSection.area": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    },
+    "c": {
+     "catalog": {
+      "sections.rectangleSection.c": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps9-wood-chip-i-beam",
+      "2002-hw5-4340-bending-fracture"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps9-wood-chip-i-beam",
+      "2002-hw5-4340-bending-fracture"
+     ]
+    }
+   },
+   "module": "sections",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "sections.rectangleSection.I": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "sections.rectangleSection.S": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "sections.rectangleSection.Z": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "sections.rectangleSection.area": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "sections.rectangleSection.c": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": [],
+    "weak": "never"
+   }
+  },
+  "rectangleTorsion": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {
+    "J": {
+     "catalog": {
+      "torsion.rectangleTorsion.J": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "tauPerTorque": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    }
+   },
+   "module": "torsion",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "torsion.rectangleTorsion.J": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "rectangularBarElasticCapacity": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "plasticity",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "plasticity.rectangularBarElasticCapacity.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-hw4-cold-rolled-bar"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-hw4-cold-rolled-bar"
+    ]
+   }
+  },
+  "rectangularCantileverTipStiffness": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "beams",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "beams.microcantileverResonance.deltaOmega": {
+      "down": 0.966736489046,
+      "up": 1.03440804328
+     },
+     "beams.microcantileverResonance.omega": {
+      "down": 0.966736489046,
+      "up": 1.03440804328
+     },
+     "beams.microcantileverResonance.stiffness": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "beams.rectangularCantileverTipStiffness.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-hw1-afm-cantilever-stiffness",
+     "2002-hw1-bacteria-cantilever"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-hw1-afm-cantilever-stiffness",
+     "2002-hw1-bacteria-cantilever"
+    ]
+   }
+  },
+  "reliabilityFactor": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "endurance",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "endurance.reliabilityFactor.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "requireMaterial": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {
+    "E": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "cte": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "density": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "elongBreak": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "elongYield": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "friction": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "maxServiceC": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "poisson": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "snapStrain": {
+     "catalog": {
+      "materials.permissibleStrain.value": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "uts": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "yield": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    }
+   },
+   "module": "materials",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "materials.permissibleStrain.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "requireProcess": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {
+    "anisotropy": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "clearance": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "maxBridge": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "maxOverhangDeg": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "minFeature": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "minHole": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "minWall": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "recommendedWall": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "tolerance": {
+     "catalog": {
+      "processes.processTolerance.value": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    }
+   },
+   "module": "processes",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "processes.processTolerance.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "resonantAmplitude": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "vibration",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "vibration.resonantAmplitude.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "resonantDriveForAcceleration": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "displacement": {
+     "catalog": {
+      "vibration.resonantDriveForAcceleration.displacement": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2003-ps10-light-station-resonance"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2003-ps10-light-station-resonance"
+     ]
+    },
+    "force": {
+     "catalog": {
+      "vibration.resonantDriveForAcceleration.force": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2003-ps10-light-station-resonance"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2003-ps10-light-station-resonance"
+     ]
+    }
+   },
+   "module": "vibration",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "vibration.resonantDriveForAcceleration.displacement": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.resonantDriveForAcceleration.force": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2003-ps10-light-station-resonance"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-ps10-light-station-resonance"
+    ]
+   }
+  },
+  "rigidBeamPinnedOnSprings": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "maxMoment": {
+     "catalog": {
+      "statics.rigidBeamPinnedOnSprings.maxMoment": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "statics.rigidBeamPinnedOnSpringsAtFractions.maxMoment": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps5-rigid-beam-two-springs"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps5-rigid-beam-two-springs"
+     ]
+    },
+    "pinReaction": {
+     "catalog": {
+      "statics.rigidBeamPinnedOnSprings.pinReaction": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "statics.rigidBeamPinnedOnSpringsAtFractions.pinReaction": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps5-rigid-beam-two-springs"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps5-rigid-beam-two-springs"
+     ]
+    },
+    "rotation": {
+     "catalog": {
+      "statics.rigidBeamPinnedOnSprings.rotation": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "statics.rigidBeamPinnedOnSpringsAtFractions.rotation": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps5-rigid-beam-two-springs"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps5-rigid-beam-two-springs"
+     ]
+    },
+    "springForces": {
+     "catalog": {
+      "statics.rigidBeamPinnedOnSprings.springForces": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "statics.rigidBeamPinnedOnSpringsAtFractions.springForces": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps5-rigid-beam-two-springs"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps5-rigid-beam-two-springs"
+     ]
+    }
+   },
+   "module": "statics",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "statics.rigidBeamPinnedOnSprings.maxMoment": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "statics.rigidBeamPinnedOnSprings.pinReaction": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "statics.rigidBeamPinnedOnSprings.rotation": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "statics.rigidBeamPinnedOnSprings.springForces": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "statics.rigidBeamPinnedOnSpringsAtFractions.maxMoment": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "statics.rigidBeamPinnedOnSpringsAtFractions.pinReaction": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "statics.rigidBeamPinnedOnSpringsAtFractions.rotation": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "statics.rigidBeamPinnedOnSpringsAtFractions.springForces": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps5-rigid-beam-two-springs"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps5-rigid-beam-two-springs"
+    ]
+   }
+  },
+  "rigidBeamPinnedOnSpringsAtFractions": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "maxMoment": {
+     "catalog": {
+      "statics.rigidBeamPinnedOnSpringsAtFractions.maxMoment": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps5-rigid-beam-two-springs"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps5-rigid-beam-two-springs"
+     ]
+    },
+    "pinReaction": {
+     "catalog": {
+      "statics.rigidBeamPinnedOnSpringsAtFractions.pinReaction": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps5-rigid-beam-two-springs"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps5-rigid-beam-two-springs"
+     ]
+    },
+    "rotation": {
+     "catalog": {
+      "statics.rigidBeamPinnedOnSpringsAtFractions.rotation": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps5-rigid-beam-two-springs"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps5-rigid-beam-two-springs"
+     ]
+    },
+    "springForces": {
+     "catalog": {
+      "statics.rigidBeamPinnedOnSpringsAtFractions.springForces": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps5-rigid-beam-two-springs"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps5-rigid-beam-two-springs"
+     ]
+    }
+   },
+   "module": "statics",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "statics.rigidBeamPinnedOnSpringsAtFractions.maxMoment": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "statics.rigidBeamPinnedOnSpringsAtFractions.pinReaction": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "statics.rigidBeamPinnedOnSpringsAtFractions.rotation": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "statics.rigidBeamPinnedOnSpringsAtFractions.springForces": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps5-rigid-beam-two-springs"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps5-rigid-beam-two-springs"
+    ]
+   }
+  },
+  "rootCompliance": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "snapfit",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "snapfit.rootCompliance.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "rootKt": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "snapfit",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "snapfit.rootKt.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "rosetteStrains": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "ex": {
+     "catalog": {
+      "stress.rosetteStrains.ex": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps7-strain-rosette"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps7-strain-rosette"
+     ]
+    },
+    "ey": {
+     "catalog": {
+      "stress.rosetteStrains.ey": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps7-strain-rosette"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps7-strain-rosette"
+     ]
+    },
+    "gxy": {
+     "catalog": {
+      "stress.rosetteStrains.gxy": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps7-strain-rosette"
+     ],
+     "weak": "never"
+    }
+   },
+   "module": "stress",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "stress.rosetteStrains.ex": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "stress.rosetteStrains.ey": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "stress.rosetteStrains.gxy": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps7-strain-rosette"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps7-strain-rosette"
+    ]
+   }
+  },
+  "screwBySize": {
+   "calledInBenchmark": false,
+   "calledInCatalog": false,
+   "fields": {},
+   "module": "processes",
+   "shape": "none",
+   "whole": {
+    "catalog": {},
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "sdofDampedFrequency": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "vibration",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "vibration.dampedToUndampedFrequencyRatio.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.sdofDampedFrequency.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.sdofFreeResponseFromInitialConditions.amplitude": {
+      "down": 1.03559161835,
+      "up": 0.967842633973
+     },
+     "vibration.sdofFreeResponseFromInitialConditions.dampedFrequency": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.sdofFreeResponseFromInitialConditions.phase": {
+      "down": 1.04304000858,
+      "up": 0.956959991417
+     }
+    },
+    "down": [
+     "2003-ps9-sdof-initial-conditions"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-ps9-sdof-initial-conditions"
+    ]
+   }
+  },
+  "sdofDampingRatio": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "vibration",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "vibration.modalFrequencyAndDamping.dampingRatio": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.sdofDampingRatio.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2003-final-modal-two-dof",
+     "2003-final-propeller-torsion",
+     "2003-ps10-mortar-rail-car"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-final-modal-two-dof",
+     "2003-final-propeller-torsion",
+     "2003-ps10-mortar-rail-car"
+    ]
+   }
+  },
+  "sdofForcedResponse": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "amplitude": {
+     "catalog": {
+      "vibration.sdofForcedResponse.amplitude": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2003-final-propeller-torsion",
+      "2003-ps9-sdof-forced-response"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2003-final-propeller-torsion",
+      "2003-ps9-sdof-forced-response"
+     ]
+    },
+    "magnification": {
+     "catalog": {
+      "vibration.sdofForcedResponse.magnification": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    },
+    "phaseLag": {
+     "catalog": {
+      "vibration.sdofForcedResponse.phaseLag": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2003-ps9-sdof-forced-response"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2003-ps9-sdof-forced-response"
+     ]
+    }
+   },
+   "module": "vibration",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "vibration.sdofForcedResponse.amplitude": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.sdofForcedResponse.magnification": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.sdofForcedResponse.phaseLag": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2003-final-propeller-torsion",
+     "2003-ps9-sdof-forced-response"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-final-propeller-torsion",
+     "2003-ps9-sdof-forced-response"
+    ]
+   }
+  },
+  "sdofFreeResponseFromInitialConditions": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "amplitude": {
+     "catalog": {
+      "vibration.sdofFreeResponseFromInitialConditions.amplitude": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2003-ps9-sdof-initial-conditions"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2003-ps9-sdof-initial-conditions"
+     ]
+    },
+    "dampedFrequency": {
+     "catalog": {
+      "vibration.sdofFreeResponseFromInitialConditions.dampedFrequency": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    },
+    "naturalFrequency": {
+     "catalog": {
+      "vibration.sdofFreeResponseFromInitialConditions.naturalFrequency": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2003-ps9-sdof-initial-conditions"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2003-ps9-sdof-initial-conditions"
+     ]
+    },
+    "phase": {
+     "catalog": {
+      "vibration.sdofFreeResponseFromInitialConditions.phase": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2003-ps9-sdof-initial-conditions"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2003-ps9-sdof-initial-conditions"
+     ]
+    }
+   },
+   "module": "vibration",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "vibration.sdofFreeResponseFromInitialConditions.amplitude": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.sdofFreeResponseFromInitialConditions.dampedFrequency": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.sdofFreeResponseFromInitialConditions.naturalFrequency": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.sdofFreeResponseFromInitialConditions.phase": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2003-ps9-sdof-initial-conditions"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-ps9-sdof-initial-conditions"
+    ]
+   }
+  },
+  "sdofNaturalFrequency": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "vibration",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "vibration.modalFrequencyAndDamping.naturalFrequency": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.sdofFreeResponseFromInitialConditions.amplitude": {
+      "down": 1.03559161835,
+      "up": 0.967842633973
+     },
+     "vibration.sdofFreeResponseFromInitialConditions.dampedFrequency": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.sdofFreeResponseFromInitialConditions.naturalFrequency": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.sdofFreeResponseFromInitialConditions.phase": {
+      "down": 1.04304000858,
+      "up": 0.956959991417
+     },
+     "vibration.sdofNaturalFrequency.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.slipLimitedResonantDrive.forceAmplitude": {
+      "down": 1.1449,
+      "up": 0.873438728273
+     }
+    },
+    "down": [
+     "2003-final-modal-two-dof",
+     "2003-final-propeller-torsion",
+     "2003-ps10-block-on-oscillating-block",
+     "2003-ps10-mortar-rail-car",
+     "2003-ps9-sdof-initial-conditions"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-final-modal-two-dof",
+     "2003-final-propeller-torsion",
+     "2003-ps10-block-on-oscillating-block",
+     "2003-ps10-mortar-rail-car",
+     "2003-ps9-sdof-initial-conditions"
+    ]
+   }
+  },
+  "servoVehicleClimb": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "shaftSpeed": {
+     "catalog": {
+      "mechanisms.servoVehicleClimb.shaftSpeed": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2007-hw2-servo-vehicle-ramp"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2007-hw2-servo-vehicle-ramp"
+     ]
+    },
+    "torquePerServo": {
+     "catalog": {
+      "mechanisms.servoVehicleClimb.torquePerServo": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    },
+    "vehicleSpeed": {
+     "catalog": {
+      "mechanisms.servoVehicleClimb.vehicleSpeed": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2007-hw2-servo-vehicle-ramp"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2007-hw2-servo-vehicle-ramp"
+     ]
+    }
+   },
+   "module": "mechanisms",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "mechanisms.servoVehicleClimb.shaftSpeed": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "mechanisms.servoVehicleClimb.torquePerServo": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "mechanisms.servoVehicleClimb.vehicleSpeed": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2007-hw2-servo-vehicle-ramp"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2007-hw2-servo-vehicle-ramp"
+    ]
+   }
+  },
+  "servoVehicleMaxRampAngle": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "mechanisms",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "mechanisms.servoVehicleMaxRampAngle.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2007-hw2-servo-vehicle-ramp"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2007-hw2-servo-vehicle-ramp"
+    ]
+   }
+  },
+  "shaftCriticalSpeedRayleigh": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "machineelements",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "machineelements.shaftCriticalSpeedRayleigh.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "shaftCriticalSpeedSingleMass": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "machineelements",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "machineelements.shaftCriticalSpeedSingleMass.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "shaftDeviations": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "lower": {
+     "catalog": {
+      "fits.fit.maxClearance": {
+       "down": 0.968087531343,
+       "up": 1.03414634146
+      },
+      "fits.fit.shaftLower": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "fits.fitFromString.maxClearance": {
+       "down": -0.439252336449,
+       "up": 2.54
+      },
+      "fits.fitFromString.minInterference": {
+       "down": 0,
+       "up": 2.54
+      },
+      "fits.fitFromString.shaftLower": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "fits.nearestPreferredFit.maxClearance": {
+       "down": 0.968087531343,
+       "up": 1.03414634146
+      },
+      "fits.shaftDeviations.lower": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [
+      "fit-10-h8-f7",
+      "fit-25-h7-g6",
+      "fit-25-h7-p6",
+      "fit-25-u6-shaft",
+      "fit-40-h7-s6",
+      "fit-50-h11-c11"
+     ],
+     "refUp": [
+      "fit-10-h8-f7",
+      "fit-25-h7-g6",
+      "fit-25-h7-p6",
+      "fit-25-u6-shaft",
+      "fit-40-h7-s6",
+      "fit-50-h11-c11"
+     ],
+     "up": [],
+     "weak": "never"
+    },
+    "upper": {
+     "catalog": {
+      "fits.fit.minClearance": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "fits.fit.shaftUpper": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "fits.fitFromString.maxInterference": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "fits.fitFromString.minClearance": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "fits.fitFromString.shaftUpper": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "fits.nearestPreferredFit.minClearance": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "fits.shaftDeviations.upper": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [
+      "fit-10-h8-f7",
+      "fit-25-h7-g6",
+      "fit-25-h7-k6-transition",
+      "fit-25-h7-p6",
+      "fit-25-u6-shaft",
+      "fit-40-h7-s6",
+      "fit-50-h11-c11"
+     ],
+     "refUp": [
+      "fit-10-h8-f7",
+      "fit-25-h7-g6",
+      "fit-25-h7-k6-transition",
+      "fit-25-h7-p6",
+      "fit-25-u6-shaft",
+      "fit-40-h7-s6",
+      "fit-50-h11-c11"
+     ],
+     "up": [],
+     "weak": "never"
+    }
+   },
+   "module": "fits",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "fits.fit.maxClearance": {
+      "down": 0.968087531343,
+      "up": 1.03414634146
+     },
+     "fits.fit.minClearance": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fit.shaftLower": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fit.shaftUpper": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fitFromString.maxClearance": {
+      "down": -0.439252336449,
+      "up": 2.54
+     },
+     "fits.fitFromString.maxInterference": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fitFromString.minClearance": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fitFromString.minInterference": {
+      "down": 0,
+      "up": 2.54
+     },
+     "fits.fitFromString.shaftLower": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.fitFromString.shaftUpper": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.nearestPreferredFit.maxClearance": {
+      "down": 0.968087531343,
+      "up": 1.03414634146
+     },
+     "fits.nearestPreferredFit.minClearance": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.shaftDeviations.lower": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "fits.shaftDeviations.upper": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [
+     "fit-10-h8-f7",
+     "fit-25-h7-g6",
+     "fit-25-h7-k6-transition",
+     "fit-25-h7-p6",
+     "fit-25-u6-shaft",
+     "fit-40-h7-s6",
+     "fit-50-h11-c11"
+    ],
+    "refUp": [
+     "fit-10-h8-f7",
+     "fit-25-h7-g6",
+     "fit-25-h7-k6-transition",
+     "fit-25-h7-p6",
+     "fit-25-u6-shaft",
+     "fit-40-h7-s6",
+     "fit-50-h11-c11"
+    ],
+    "up": [],
+    "weak": "never"
+   }
+  },
+  "shaftShearStress": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "torsion",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "torsion.shaftShearStress.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "torsion.solidShaftMaxShearStress.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "torsion.squareVersusCircleShaft.stressRatio": {
+      "down": 1.07,
+      "up": 0.934579439252
+     }
+    },
+    "down": [
+     "1050-ps8-aluminium-shaft-twist",
+     "1050-ps8-square-around-circle-shaft",
+     "1050-ps8-square-in-circle-shaft"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps8-aluminium-shaft-twist",
+     "1050-ps8-square-around-circle-shaft",
+     "1050-ps8-square-in-circle-shaft"
+    ]
+   }
+  },
+  "shaftTwistAngle": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "torsion",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "torsion.shaftTwistAngle.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps8-aluminium-shaft-twist"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps8-aluminium-shaft-twist"
+    ]
+   }
+  },
+  "shearModulusFromYoungs": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "torsion",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "torsion.shearModulusFromYoungs.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps8-aluminium-shaft-twist"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps8-aluminium-shaft-twist"
+    ]
+   }
+  },
+  "simplySupportedCentreLoadDeflection": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "beams",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "beams.simplySupportedCentreLoadDeflection.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "simplySupportedUniformDeflection": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "beams",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "beams.simplySupportedUniformDeflection.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "simplySupportedUniformMaxMoment": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "beams",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "beams.simplySupportedUniformMaxMoment.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps9-w10x60-bending-stress"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps9-w10x60-bending-stress"
+    ]
+   }
+  },
+  "simplySupportedUniformMaxShear": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "beams",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "beams.simplySupportedUniformMaxShear.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps9-w10x60-shear-stress"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps9-w10x60-shear-stress"
+    ]
+   }
+  },
+  "sizeFactor": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "endurance",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "endurance.sizeFactor.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "slendernessRatio": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "buckling",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "buckling.columnCriticalLoad.load": {
+      "down": 1.01628220376,
+      "up": 0.981358504911
+     },
+     "buckling.columnCriticalLoad.stress": {
+      "down": 1.01628220376,
+      "up": 0.981358504911
+     },
+     "buckling.slendernessRatio.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "slipLimitedResonantDrive": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "accelerationAmplitude": {
+     "catalog": {
+      "vibration.slipLimitedResonantDrive.accelerationAmplitude": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    },
+    "forceAmplitude": {
+     "catalog": {
+      "vibration.slipLimitedResonantDrive.forceAmplitude": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2003-ps10-block-on-oscillating-block"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2003-ps10-block-on-oscillating-block"
+     ]
+    },
+    "maxAccelerationInG": {
+     "catalog": {
+      "vibration.slipLimitedResonantDrive.maxAccelerationInG": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2003-ps10-block-on-oscillating-block"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2003-ps10-block-on-oscillating-block"
+     ]
+    }
+   },
+   "module": "vibration",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "vibration.slipLimitedResonantDrive.accelerationAmplitude": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.slipLimitedResonantDrive.forceAmplitude": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.slipLimitedResonantDrive.maxAccelerationInG": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2003-ps10-block-on-oscillating-block"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-ps10-block-on-oscillating-block"
+    ]
+   }
+  },
+  "soderbergSafetyFactor": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "endurance",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "endurance.soderbergSafetyFactor.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "solidShaftFullyPlasticTorque": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "torsion",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "torsion.solidShaftFullyPlasticTorque.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "torsion.solidShaftLimitToYieldTorqueRatio.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps8-plastic-torque-ratio"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps8-plastic-torque-ratio"
+    ]
+   }
+  },
+  "solidShaftLimitToYieldTorqueRatio": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "torsion",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "torsion.solidShaftLimitToYieldTorqueRatio.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps8-plastic-torque-ratio"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps8-plastic-torque-ratio"
+    ]
+   }
+  },
+  "solidShaftMaxShearStress": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "torsion",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "torsion.solidShaftMaxShearStress.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps8-aluminium-shaft-twist"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps8-aluminium-shaft-twist"
+    ]
+   }
+  },
+  "solidShaftPolarMoment": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "torsion",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "torsion.solidShaftMaxShearStress.value": {
+      "down": 1.07,
+      "up": 0.934579439252
+     },
+     "torsion.solidShaftPolarMoment.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "torsion.squareVersusCircleShaft.stiffnessRatio": {
+      "down": 1.07,
+      "up": 0.934579439252
+     },
+     "torsion.squareVersusCircleShaft.stressRatio": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps8-aluminium-shaft-twist",
+     "1050-ps8-square-around-circle-shaft",
+     "1050-ps8-square-in-circle-shaft"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps8-aluminium-shaft-twist",
+     "1050-ps8-square-around-circle-shaft",
+     "1050-ps8-square-in-circle-shaft"
+    ]
+   }
+  },
+  "solidShaftYieldTorque": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "torsion",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "torsion.solidShaftLimitToYieldTorqueRatio.value": {
+      "down": 1.07,
+      "up": 0.934579439252
+     },
+     "torsion.solidShaftYieldTorque.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps8-plastic-torque-ratio"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps8-plastic-torque-ratio"
+    ]
+   }
+  },
+  "spurGearCentreDistance": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "gears",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "gears.spurGearCentreDistance.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2007-exam2-gear-pair-px24",
+     "2007-exam2a-gear-pair-px32"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2007-exam2-gear-pair-px24",
+     "2007-exam2a-gear-pair-px32"
+    ]
+   }
+  },
+  "spurGearMatingPitchDiameter": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "gears",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "gears.spurGearMatingPitchDiameter.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": [],
+    "weak": "never"
+   }
+  },
+  "spurGearNormalToothForce": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "gears",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "gears.spurGearNormalToothForce.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "spurGearOutputTorque": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "gears",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "gears.spurGearOutputTorque.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2007-exam2a-gear-pair-px32"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2007-exam2a-gear-pair-px32"
+    ]
+   }
+  },
+  "spurGearPitchDiameterFromModule": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "gears",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "gears.spurGearPitchDiameterFromModule.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "spurGearRatio": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "gears",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "gears.spurGearOutputTorque.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "gears.spurGearRatio.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2007-exam2a-gear-pair-px32"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2007-exam2a-gear-pair-px32"
+    ]
+   }
+  },
+  "spurGearSeparatingForce": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "gears",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "gears.spurGearSeparatingForce.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2007-exam2-gear-pair-px24",
+     "2007-exam2a-gear-pair-px32",
+     "2007-hw3-gear-separation-force"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2007-exam2-gear-pair-px24",
+     "2007-exam2a-gear-pair-px32",
+     "2007-hw3-gear-separation-force"
+    ]
+   }
+  },
+  "spurGearTangentialForce": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "gears",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "gears.spurGearTangentialForce.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2007-exam2-gear-pair-px24",
+     "2007-exam2a-gear-pair-px32",
+     "2007-hw3-gear-separation-force"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2007-exam2-gear-pair-px24",
+     "2007-exam2a-gear-pair-px32",
+     "2007-hw3-gear-separation-force"
+    ]
+   }
+  },
+  "squareBendingShapeFactors": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "firstYieldMomentRatio": {
+     "catalog": {
+      "sections.squareBendingShapeFactors.firstYieldMomentRatio": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2002-hw4-diamond-square-bending"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2002-hw4-diamond-square-bending"
+     ]
+    },
+    "shapeFactorDiamond": {
+     "catalog": {
+      "sections.squareBendingShapeFactors.shapeFactorDiamond": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2002-hw4-diamond-square-bending"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2002-hw4-diamond-square-bending"
+     ]
+    },
+    "shapeFactorUsual": {
+     "catalog": {
+      "sections.squareBendingShapeFactors.shapeFactorUsual": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2002-hw4-diamond-square-bending"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2002-hw4-diamond-square-bending"
+     ]
+    }
+   },
+   "module": "sections",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "sections.squareBendingShapeFactors.firstYieldMomentRatio": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "sections.squareBendingShapeFactors.shapeFactorDiamond": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "sections.squareBendingShapeFactors.shapeFactorUsual": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-hw4-diamond-square-bending"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-hw4-diamond-square-bending"
+    ]
+   }
+  },
+  "squareVersusCircleShaft": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "stiffnessRatio": {
+     "catalog": {
+      "torsion.squareVersusCircleShaft.stiffnessRatio": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps8-square-around-circle-shaft",
+      "1050-ps8-square-in-circle-shaft"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps8-square-around-circle-shaft",
+      "1050-ps8-square-in-circle-shaft"
+     ]
+    },
+    "stressRatio": {
+     "catalog": {
+      "torsion.squareVersusCircleShaft.stressRatio": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps8-square-around-circle-shaft",
+      "1050-ps8-square-in-circle-shaft"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps8-square-around-circle-shaft",
+      "1050-ps8-square-in-circle-shaft"
+     ]
+    }
+   },
+   "module": "torsion",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "torsion.squareVersusCircleShaft.stiffnessRatio": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "torsion.squareVersusCircleShaft.stressRatio": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps8-square-around-circle-shaft",
+     "1050-ps8-square-in-circle-shaft"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps8-square-around-circle-shaft",
+     "1050-ps8-square-in-circle-shaft"
+    ]
+   }
+  },
+  "squareVertices": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "sections",
+   "shape": "other",
+   "whole": {
+    "catalog": {},
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": [],
+    "weak": "never"
+   }
+  },
+  "staticDeflection": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "vibration",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "vibration.staticDeflection.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2003-ps9-sdof-forced-response"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-ps9-sdof-forced-response"
+    ]
+   }
+  },
+  "stiffnessForNaturalFrequency": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "vibration",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "vibration.resonantDriveForAcceleration.force": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.stiffnessForNaturalFrequency.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2003-ps10-light-station-resonance"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-ps10-light-station-resonance"
+    ]
+   }
+  },
+  "strainAlongDirection": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "stress",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "stress.strainAlongDirection.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps7-strain-rosette"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps7-strain-rosette"
+    ]
+   }
+  },
+  "strainAtRoot": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "snapfit",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "snapfit.analyzeSnap.P": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "snapfit.analyzeSnap.retention": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "snapfit.analyzeSnap.strain": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "snapfit.analyzeSnap.strainRatio": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "snapfit.strainAtRoot.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "strainVerdict": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "snapfit",
+   "shape": "other",
+   "whole": {
+    "catalog": {},
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "stressIntensityFactor": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "fracture",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "fracture.stressIntensityFactor.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-hw5-4340-bending-fracture",
+     "2002-hw6-fatigue-life-stress",
+     "2002-quiz2-tank-fracture-toughness"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-hw5-4340-bending-fracture",
+     "2002-hw6-fatigue-life-stress",
+     "2002-quiz2-tank-fracture-toughness"
+    ]
+   }
+  },
+  "stressRangeFromLifeScaling": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "fatigue",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "fatigue.stressRangeFromLifeScaling.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-quiz2-fatigue-life-actual-range"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-quiz2-fatigue-life-actual-range"
+    ]
+   }
+  },
+  "surfaceFactor": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "endurance",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "endurance.surfaceFactor.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "surfaceSpeed": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "wear",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "wear.surfaceSpeed.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "thermalClearanceChange": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "wear",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "wear.thermalClearanceChange.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "thermalGradientCantileverTipHeld": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "freeCurvature": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    },
+    "freeTipDeflection": {
+     "catalog": {
+      "thermalstress.thermalGradientCantileverTipHeld.freeTipDeflection": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    },
+    "rootStress": {
+     "catalog": {
+      "thermalstress.maxGradientForYieldTipHeld.dTFace": {
+       "down": 1.07,
+       "up": 0.934579439252
+      },
+      "thermalstress.maxGradientForYieldTipHeld.dTFaceToFace": {
+       "down": 1.07,
+       "up": 0.934579439252
+      },
+      "thermalstress.thermalGradientCantileverTipHeld.rootStress": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2002-hw2-thermal-gradient-cantilever"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2002-hw2-thermal-gradient-cantilever"
+     ]
+    },
+    "tipForce": {
+     "catalog": {
+      "thermalstress.thermalGradientCantileverTipHeld.tipForce": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    }
+   },
+   "module": "thermalstress",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "thermalstress.maxGradientForYieldTipHeld.dTFace": {
+      "down": 1.07,
+      "up": 0.934579439252
+     },
+     "thermalstress.maxGradientForYieldTipHeld.dTFaceToFace": {
+      "down": 1.07,
+      "up": 0.934579439252
+     },
+     "thermalstress.thermalGradientCantileverTipHeld.freeTipDeflection": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "thermalstress.thermalGradientCantileverTipHeld.rootStress": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "thermalstress.thermalGradientCantileverTipHeld.tipForce": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-hw2-thermal-gradient-cantilever"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-hw2-thermal-gradient-cantilever"
+    ]
+   }
+  },
+  "thermoelasticStress": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "s11": {
+     "catalog": {
+      "thermalstress.thermoelasticStress.s11": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2002-hw3-thermoelastic-stress-tensor"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2002-hw3-thermoelastic-stress-tensor"
+     ]
+    },
+    "s12": {
+     "catalog": {},
+     "down": [
+      "2002-hw3-thermoelastic-stress-tensor"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2002-hw3-thermoelastic-stress-tensor"
+     ]
+    },
+    "s13": {
+     "catalog": {},
+     "down": [
+      "2002-hw3-thermoelastic-stress-tensor"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2002-hw3-thermoelastic-stress-tensor"
+     ]
+    },
+    "s22": {
+     "catalog": {
+      "thermalstress.thermoelasticStress.s22": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2002-hw3-thermoelastic-stress-tensor"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2002-hw3-thermoelastic-stress-tensor"
+     ]
+    },
+    "s23": {
+     "catalog": {},
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    },
+    "s33": {
+     "catalog": {
+      "thermalstress.thermoelasticStress.s33": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2002-hw3-thermoelastic-stress-tensor"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2002-hw3-thermoelastic-stress-tensor"
+     ]
+    }
+   },
+   "module": "thermalstress",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "thermalstress.thermoelasticStress.s11": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "thermalstress.thermoelasticStress.s22": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "thermalstress.thermoelasticStress.s33": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-hw3-thermoelastic-stress-tensor"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-hw3-thermoelastic-stress-tensor"
+    ]
+   }
+  },
+  "thicknessForStrain": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "snapfit",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "snapfit.analyzeSnap.maxThickness": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "snapfit.thicknessForStrain.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [
+     "snapfit-bayer-pc"
+    ],
+    "refUp": [
+     "snapfit-bayer-pc"
+    ],
+    "up": [],
+    "weak": "never"
+   }
+  },
+  "thinCylinderStresses": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "axial": {
+     "catalog": {
+      "stress.pressureToReachVonMisesYield.value": {
+       "down": 0.999287454012,
+       "up": 0.99918433239
+      },
+      "stress.thinCylinderStresses.axial": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps4-thin-can-stresses",
+      "1050-ps4-tube-pressure-torque",
+      "2002-quiz1-tube-axial-load-pressure"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps4-thin-can-stresses",
+      "1050-ps4-tube-pressure-torque",
+      "2002-quiz1-tube-axial-load-pressure"
+     ]
+    },
+    "hoop": {
+     "catalog": {
+      "stress.pressureToReachVonMisesYield.value": {
+       "down": 1.06912723566,
+       "up": 0.933913508423
+      },
+      "stress.thinCylinderStresses.hoop": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps4-thin-can-stresses",
+      "1050-ps4-tube-pressure-torque",
+      "2002-quiz1-tube-axial-load-pressure"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps4-thin-can-stresses",
+      "1050-ps4-tube-pressure-torque",
+      "2002-quiz1-tube-axial-load-pressure"
+     ]
+    },
+    "shear": {
+     "catalog": {
+      "stress.thinCylinderStresses.shear": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "1050-ps4-tube-pressure-torque"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "1050-ps4-tube-pressure-torque"
+     ]
+    }
+   },
+   "module": "stress",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "stress.pressureToReachVonMisesYield.value": {
+      "down": 1.07,
+      "up": 0.934579439252
+     },
+     "stress.thinCylinderStresses.axial": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "stress.thinCylinderStresses.hoop": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "stress.thinCylinderStresses.shear": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps4-thin-can-stresses",
+     "1050-ps4-tube-pressure-torque",
+     "2002-quiz1-tube-axial-load-pressure"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps4-thin-can-stresses",
+     "1050-ps4-tube-pressure-torque",
+     "2002-quiz1-tube-axial-load-pressure"
+    ]
+   }
+  },
+  "thinTubeAxialForceFromStrain": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "stress",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "stress.thinTubeAxialForceFromStrain.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-quiz1-tube-axial-load-pressure"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-quiz1-tube-axial-load-pressure"
+    ]
+   }
+  },
+  "torqueConstantRatioForArmatureRadius": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "motors",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "motors.torqueConstantRatioForArmatureRadius.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2007-exam1-motor-larger-armature"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2007-exam1-motor-larger-armature"
+    ]
+   }
+  },
+  "torqueConstantRatioForWindings": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "motors",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "motors.torqueConstantRatioForWindings.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2007-exam1a-motor-double-windings"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2007-exam1a-motor-double-windings"
+    ]
+   }
+  },
+  "torqueFromPowerAndSpeed": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "drives",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "drives.torqueFromPowerAndSpeed.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "torsionalStiffnessFromStaticLoad": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "vibration",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "vibration.torsionalStiffnessFromStaticLoad.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2003-ps10-hinged-body-inertia"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-ps10-hinged-body-inertia"
+    ]
+   }
+  },
+  "transmissibility": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "vibration",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "vibration.baseMotionIsolation.transmissibility": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.transmissibility.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2003-final-isolation-bearings",
+     "2003-ps10-vibration-isolation-table"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-final-isolation-bearings",
+     "2003-ps10-vibration-isolation-table"
+    ]
+   }
+  },
+  "transverseShearStress": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "beams",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "beams.transverseShearStress.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps9-w10x60-shear-stress"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps9-w10x60-shear-stress"
+    ]
+   }
+  },
+  "trescaStressPlane": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "stress",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "stress.trescaStressPlane.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "trescaStressPrincipal": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "stress",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "stress.trescaStressPlane.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "stress.trescaStressPrincipal.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "twoDofUndampedModes": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "omega1": {
+     "catalog": {
+      "vibration.cartWithHingedRodModes.omega1": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "vibration.twoDofUndampedModes.omega1": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2003-ps10-cart-rod-two-dof"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2003-ps10-cart-rod-two-dof"
+     ]
+    },
+    "omega2": {
+     "catalog": {
+      "vibration.cartWithHingedRodModes.omega2": {
+       "down": 0.934579439252,
+       "up": 1.07
+      },
+      "vibration.twoDofUndampedModes.omega2": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2003-ps10-cart-rod-two-dof"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2003-ps10-cart-rod-two-dof"
+     ]
+    },
+    "shapeRatio1": {
+     "catalog": {
+      "vibration.twoDofUndampedModes.shapeRatio1": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2003-ps10-cart-rod-two-dof"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2003-ps10-cart-rod-two-dof"
+     ]
+    },
+    "shapeRatio2": {
+     "catalog": {
+      "vibration.twoDofUndampedModes.shapeRatio2": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2003-ps10-cart-rod-two-dof"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2003-ps10-cart-rod-two-dof"
+     ]
+    }
+   },
+   "module": "vibration",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "vibration.cartWithHingedRodModes.omega1": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.cartWithHingedRodModes.omega2": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.twoDofUndampedModes.omega1": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.twoDofUndampedModes.omega2": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.twoDofUndampedModes.shapeRatio1": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.twoDofUndampedModes.shapeRatio2": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2003-ps10-cart-rod-two-dof"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-ps10-cart-rod-two-dof"
+    ]
+   }
+  },
+  "undampedIsolatorFrequency": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "frequencyRatio": {
+     "catalog": {
+      "vibration.undampedIsolatorFrequency.frequencyRatio": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2003-ps10-vibration-isolation-table"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2003-ps10-vibration-isolation-table"
+     ]
+    },
+    "naturalAngularFrequency": {
+     "catalog": {
+      "vibration.undampedIsolatorFrequency.naturalAngularFrequency": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2003-ps10-vibration-isolation-table"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2003-ps10-vibration-isolation-table"
+     ]
+    },
+    "naturalFrequencyHz": {
+     "catalog": {
+      "vibration.undampedIsolatorFrequency.naturalFrequencyHz": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [
+      "2003-ps10-vibration-isolation-table"
+     ],
+     "refDown": [],
+     "refUp": [],
+     "up": [
+      "2003-ps10-vibration-isolation-table"
+     ]
+    }
+   },
+   "module": "vibration",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "vibration.undampedIsolatorFrequency.frequencyRatio": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.undampedIsolatorFrequency.naturalAngularFrequency": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "vibration.undampedIsolatorFrequency.naturalFrequencyHz": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2003-ps10-vibration-isolation-table"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-ps10-vibration-isolation-table"
+    ]
+   }
+  },
+  "unmodifiedEnduranceLimit": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "endurance",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "endurance.unmodifiedEnduranceLimit.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "vehicleRampWheelLoads": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {
+    "frontNormal": {
+     "catalog": {
+      "mechanisms.vehicleRampWheelLoads.frontNormal": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    },
+    "rearNormal": {
+     "catalog": {
+      "mechanisms.vehicleRampWheelLoads.rearNormal": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    },
+    "tangential": {
+     "catalog": {
+      "mechanisms.vehicleRampWheelLoads.tangential": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "refDown": [],
+     "refUp": [],
+     "up": [],
+     "weak": "never"
+    }
+   },
+   "module": "mechanisms",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "mechanisms.vehicleRampWheelLoads.frontNormal": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "mechanisms.vehicleRampWheelLoads.rearNormal": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "mechanisms.vehicleRampWheelLoads.tangential": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": [],
+    "weak": "never"
+   }
+  },
+  "vibrationFrequencyRatio": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "vibration",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "vibration.vibrationFrequencyRatio.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2003-final-propeller-torsion"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2003-final-propeller-torsion"
+    ]
+   }
+  },
+  "vonMisesStressPlane": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "stress",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "stress.pressureToReachVonMisesYield.value": {
+      "down": 1.07,
+      "up": 0.934579439252
+     },
+     "stress.vonMisesStressPlane.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2002-quiz1-tube-axial-load-pressure"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2002-quiz1-tube-axial-load-pressure"
+    ]
+   }
+  },
+  "vonMisesStressPrincipal": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "stress",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "stress.vonMisesStressPrincipal.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "wahlFactor": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "machineelements",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "machineelements.helicalSpringWahlStress.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "machineelements.wahlFactor.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "weightComponentAlongSlope": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "mechanisms",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "mechanisms.servoVehicleClimb.shaftSpeed": {
+      "down": 1.06542056075,
+      "up": 0.93
+     },
+     "mechanisms.servoVehicleClimb.torquePerServo": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "mechanisms.servoVehicleClimb.vehicleSpeed": {
+      "down": 1.06542056075,
+      "up": 0.93
+     },
+     "mechanisms.weightComponentAlongSlope.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "2007-exam1-bike-chain-tension",
+     "2007-hw2-servo-vehicle-ramp"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "2007-exam1-bike-chain-tension",
+     "2007-hw2-servo-vehicle-ramp"
+    ]
+   }
+  },
+  "weightPerLength": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "sections",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "sections.weightPerLength.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps10-w18x50-properties"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps10-w18x50-properties"
+    ]
+   }
+  },
+  "wireOnDrumStress": {
+   "calledInBenchmark": true,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "beams",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "beams.wireOnDrumStress.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [
+     "1050-ps10-wire-on-drum"
+    ],
+    "refDown": [],
+    "refUp": [],
+    "up": [
+     "1050-ps10-wire-on-drum"
+    ]
+   }
+  }
+ },
+ "inputsHash": "1bae4f37279033fb093ad5a8d74d7e3a6bc507b77b1e867e80552ca00f40d082",
+ "method": {
+  "candidates": "every exported function of the modules of src/eng except catalog.ts, catalog/ and index.ts",
+  "catalog": "ratio by which a catalog result of the entry's example changes under the mutant, when it changes by more than 1e-9 relative; mixed when its numbers do not all change by one ratio",
+  "directions": "every number a function returns (whole function) or the numbers under one top-level field (field mutant), times 1.07 (up) and 1/1.07 (down)",
+  "extraFactors": [
+   1.3,
+   2
+  ],
+  "factor": 1.07,
+  "kill": "a problem with a published key that is not suspect passes in the baseline and does not pass under the mutant; problems of other key origins are listed apart (refUp, refDown)",
+  "weak": "smallest of 1.3 and 2 killed in both directions, for a unit the benchmark runs that 1.07 does not kill both ways"
+ }
+}

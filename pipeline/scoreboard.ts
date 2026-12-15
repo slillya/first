@@ -50,7 +50,9 @@ export interface Scoreboard {
     seedRules: { total: number; byGrade: Record<Grade, number> };
     reviewRules: { total: number; byGrade: Record<Grade, number> };
     checks: { total: number; byGrade: Record<string, number> };
-    functions: { total: number; derivedV2: number; notExternallyVerified: number; partlyVerified: number; excluded: number };
+    functions: { total: number; excluded: number; wholeChecked: number; wholeTotal: number; recordsChecked: number; recordsTotal: number; fieldsChecked: number; fieldsTotal: number };
+    entries: { allV2: number; someV2: number; noneV2: number; partial: { id: string; unchecked: string[] }[]; lost: string[] };
+    evidenceProblem: string | null;
     inconsistencies: string[];
   };
   properties: {
@@ -72,7 +74,12 @@ export async function collect(): Promise<Scoreboard> {
   const p4 = checkToolBoundary();
   const count = (xs: { grade: Grade }[]) => ({ total: xs.length, byGrade: countByGrade(xs) });
   const cf = g.closedForm;
-  const classes = (c: string) => g.functions.filter((f) => f.classes.includes(c as never)).length;
+  const fns = g.functions.filter((f) => !f.excluded && f.shape !== "none");
+  const whole = fns.filter((f) => f.shape !== "record");
+  const recs = fns.filter((f) => f.shape === "record");
+  const allFields = recs.flatMap((f) => f.fields);
+  const v2Count = (c: (typeof g.calculations)[number]) => Object.values(c.results).filter((x) => x.grade === "V2").length;
+  const graded = (c: (typeof g.calculations)[number]) => Object.keys(c.results).length;
   const sb: Scoreboard = {
     benchmark: {
       sections: r.sections.map((s) => ({ id: s.id, name: s.name, problems: s.problems, passed: s.passed, failed: s.failed, keySuspect: s.keySuspect, notCovered: s.notCovered, publishedPassed: s.publishedPassed })),
@@ -88,7 +95,24 @@ export async function collect(): Promise<Scoreboard> {
       seedRules: count(g.seedRules),
       reviewRules: count(g.reviewRules),
       checks: { total: g.checks.total, byGrade: g.checks.byGrade },
-      functions: { total: g.functions.length, derivedV2: classes("derived-V2"), notExternallyVerified: classes("NOT_EXTERNALLY_VERIFIED"), partlyVerified: classes("PARTLY_VERIFIED"), excluded: classes("EXCLUDED") },
+      functions: {
+        total: g.functions.length,
+        excluded: g.functions.filter((f) => f.excluded).length,
+        wholeChecked: whole.filter((f) => f.keyChecked).length,
+        wholeTotal: whole.length,
+        recordsChecked: recs.filter((f) => f.keyChecked).length,
+        recordsTotal: recs.length,
+        fieldsChecked: allFields.filter((f) => f.keyChecked).length,
+        fieldsTotal: allFields.length,
+      },
+      entries: {
+        allV2: g.calculations.filter((c) => graded(c) > 0 && v2Count(c) === graded(c)).length,
+        someV2: g.calculations.filter((c) => v2Count(c) > 0 && v2Count(c) < graded(c)).length,
+        noneV2: g.calculations.filter((c) => v2Count(c) === 0).length,
+        partial: g.calculations.filter((c) => v2Count(c) > 0 && v2Count(c) < graded(c)).map((c) => ({ id: c.id, unchecked: Object.entries(c.results).filter(([, r]) => r.grade !== "V2").map(([n]) => n) })),
+        lost: [],
+      },
+      evidenceProblem: g.evidenceProblem ?? null,
       inconsistencies: g.inconsistencies,
     },
     properties: {
@@ -108,6 +132,7 @@ export async function collect(): Promise<Scoreboard> {
   if (cf.crossChecksAgreeing !== cf.crossChecksDone || cf.crossChecksDone !== cf.cases) red.push(`closed-form: ${cf.cases - cf.crossChecksAgreeing} case(s) without an agreeing cross-check`);
   if (cf.agreeing !== cf.covered) red.push(`closed-form: ${cf.covered - cf.agreeing} covered case(s) disagree with their function`);
   for (const k of ["P1", "P2", "P3", "P4"] as const) if (sb.properties[k].failing) red.push(`properties ${k}: ${sb.properties[k].failing} failure(s)`);
+  if (g.evidenceProblem) red.push(g.evidenceProblem);
   if (g.inconsistencies.length) red.push(`grades: ${g.inconsistencies.length} inconsistenc${g.inconsistencies.length === 1 ? "y" : "ies"}`);
   return sb;
 }
@@ -131,15 +156,23 @@ export function render(sb: Scoreboard): string {
   L.push(`cases ${c.cases}   schema ${c.schemaValid ? "valid" : "INVALID"}   cross-checks agreeing ${c.crossChecksAgreeing}/${c.cases}   covered by a function ${c.covered}   function agrees ${c.agreeing}/${c.covered}   not covered ${c.cases - c.covered}`);
   L.push("");
   const g = sb.grades;
-  L.push("3. Grades (V0 entered, V1 self-consistent, V2 agrees with a published key)");
+  L.push("3. Grades (V0 entered, V1 self-consistent, V2 from mutation evidence against a published key)");
   L.push(`calculations (${g.calculations.total})   ${grades(g.calculations.byGrade)}`);
   L.push(`solvers (${g.solvers.total})   ${grades(g.solvers.byGrade)}`);
   L.push(`seed rules (${g.seedRules.total})   ${grades(g.seedRules.byGrade)}`);
   L.push(`review rules (${g.reviewRules.total})   ${grades(g.reviewRules.byGrade)}`);
   L.push(`checks: manufacturing capability values (${g.checks.total})   ${grades(g.checks.byGrade)}`);
   L.push("No rule is above V0 until its threshold is confirmed against two sources; V1 on a review rule only means a test exercises its code against a fixture.");
-  L.push(`exported functions of src/eng ${g.functions.total}: derived V2 ${g.functions.derivedV2}, not externally verified ${g.functions.notExternallyVerified}, partly verified ${g.functions.partlyVerified}, excluded (not calculations) ${g.functions.excluded}`);
-  L.push(g.inconsistencies.length ? `grade inconsistencies: ${g.inconsistencies.length}` : "grade inconsistencies: none (catalog keyed, verification lists and call map agree)");
+  const f = g.functions;
+  const e = g.entries;
+  if (g.evidenceProblem) L.push(`No grade above V1 is printed: ${g.evidenceProblem}`);
+  else {
+    L.push(`calculation entries (a grade per result, the entry takes the lowest): every result V2 ${e.allV2}, some results V2 ${e.someV2}, none V2 ${e.noneV2}`);
+    L.push(`exported functions of src/eng ${f.total} (${f.excluded} excluded as not calculations): functions returning a plain number or list, key-checked as a whole ${f.wholeChecked} of ${f.wholeTotal}; functions returning a record, with a key-checked field ${f.recordsChecked} of ${f.recordsTotal} (fields ${f.fieldsChecked} of ${f.fieldsTotal})`);
+    L.push("V2 legend: a 7% error in the function result behind this number makes at least one published-key problem fail, in both directions. It does not cover the entry's argument mapping, which rests on the entry's example and the unit-label line.");
+    for (const x of e.partial) L.push(`   some results V2, not checked by a published key: ${x.id}: ${x.unchecked.join(", ")}`);
+  }
+  L.push(g.inconsistencies.length ? `grade inconsistencies: ${g.inconsistencies.length}` : "grade inconsistencies: none (the catalog's keyed field agrees with the mutation evidence)");
   L.push("");
   const p = sb.properties;
   L.push("4. Property checks (no answer key)");

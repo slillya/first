@@ -53,7 +53,7 @@ export const DESIGN_CALCS: CalcDef[] = [
       { kind: "power", arg: "y", exponent: 1, statement: "strain is proportional to the deflection" },
       { kind: "power", arg: "L", exponent: -2, statement: "strain falls with the square of the length" },
     ],
-    keyed: "plan-reference",
+    keyed: "none",
   },
   {
     id: "snapfit.thicknessForStrain",
@@ -288,7 +288,7 @@ export const DESIGN_CALCS: CalcDef[] = [
       origin: "tests/eng.test.ts 'nearest preferred fit' (25 mm, 24 um gives the sliding fit H7/g6, centre 24 um); H7/g6 limits 7 to 41 um from the plan",
     },
     scaling: { kind: "exempt", why: "table", reason: "ISO 286-1 table of fundamental deviations and tolerance grades, in micrometres by size band: a look-up with fixed units, not a formula" },
-    keyed: "none",
+    keyed: "plan-reference",
   },
   {
     id: "fits.processITGrades",

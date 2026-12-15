@@ -1,82 +1,182 @@
-// Grades derived from the code, the benchmark and the tests (benchmark/grades.ts, benchmark/callmap.ts): the catalog's
-// `keyed` field, the verification lists and the call map must agree. Nothing here is a typed-in count.
+// Grades derived from the code, the benchmark, the tests and the stored mutation evidence (benchmark/grades.ts,
+// benchmark/mutation.ts): the catalog's `keyed` field must agree with the evidence. Nothing here is a typed-in count.
 import { describe, expect, it } from "vitest";
 import { CALCS } from "../src/eng/catalog";
-import { analyzeSolvers, buildCallMap, engFunctionNames } from "../benchmark/callmap";
-import { NOT_EXTERNALLY_VERIFIED, PARTLY_VERIFIED_NAMES, RULE_TEST_FILES, computeGrades, countByGrade, nameOf, reviewRuleIds } from "../benchmark/grades";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { findCalc } from "../src/eng/catalog";
+import { ROOT, RULE_TEST_FILES, computeGrades, countByGrade, nameOf, reviewRuleIds } from "../benchmark/grades";
+import { EVIDENCE_FILE, candidates, currentInputsHash, killedBothWays, readEvidence, serializeEvidence, type Evidence, type Unit } from "../benchmark/mutation";
+import { STALE_MESSAGE, evidenceProblem, gradeEntries } from "../benchmark/reference/evidence";
 import { COVERED } from "../benchmark/reference/covered";
 import { SOLVERS } from "../benchmark/solvers";
 import { SEED_RULES } from "../knowledge/seed-search";
 
 const g = computeGrades();
+const evidence = readEvidence()!;
 const grade = (id: string) => g.calculations.find((c) => c.id === id)!;
 
-describe("call map", () => {
-  it("knows every exported function of src/eng and every solver of the registry", () => {
-    expect(Object.keys(g.callmap.engFunctions).sort()).toEqual(engFunctionNames());
-    expect(Object.keys(g.callmap.solverFunctions).sort()).toEqual(Object.keys(SOLVERS).sort());
+describe("mutation evidence", () => {
+  it("is fresh: it was made from the files as they are now", () => {
+    expect(readEvidence(), "mutation evidence is missing: run npm run mutation and commit benchmark/reference/mutation.json").toBeTruthy();
+    expect(readEvidence()!.inputsHash === currentInputsHash() ? "fresh" : STALE_MESSAGE, STALE_MESSAGE).toBe("fresh");
+    expect(g.evidenceProblem).toBeUndefined();
   });
 
-  it("follows calls from one function to another and from a composite solver to its parts", () => {
-    // squareVersusCircleShaft (torsion.ts) calls noncircularTorsionalStiffness; snapfitDesign chains three snapfit functions
-    expect(g.callmap.solverFunctions.squareVersusCircleShaft).toContain("noncircularTorsionalStiffness");
-    expect(g.callmap.solverFunctions.snapfitDesign).toEqual(expect.arrayContaining(["thicknessForStrain", "deflectionForce", "axialForce"]));
-    // a module imported as a namespace names no function: the drive solver for the chain tension does not reach powerFromTorqueAndSpeed
-    expect(g.callmap.solverFunctions.slopeDriveChainTension).not.toContain("powerFromTorqueAndSpeed");
+  it("covers every exported function of the calculation modules, chosen from the source and not from a call map", () => {
+    expect(Object.keys(evidence.functions).sort()).toEqual(candidates().map((c) => c.fn).sort());
   });
 
-  it("lists, for every function, only problems whose solver reaches it", () => {
-    for (const [fn, ps] of Object.entries(g.callmap.problemsByFunction)) for (const p of ps) expect(g.callmap.solverFunctions[p.solver], `${fn} / ${p.id}`).toContain(fn);
+  it("is stored as stable bytes: sorted keys, no machine paths, no timestamps, trailing newline", () => {
+    const text = readFileSync(join(ROOT, EVIDENCE_FILE), "utf8");
+    expect(serializeEvidence(JSON.parse(text))).toBe(text);
+    expect(text.endsWith("\n")).toBe(true);
+    expect(text).not.toMatch(/\/home\/|\/tmp\/|\/Users\/|[0-9]{4}-[0-9]{2}-[0-9]{2}T/);
+    // key order does not matter
+    expect(serializeEvidence({ inputsHash: "x", method: { b: 1, a: 2 }, functions: {} })).toBe(serializeEvidence({ functions: {}, method: { a: 2, b: 1 }, inputsHash: "x" }));
   });
 
-  it("gives every problem with a solver to at least one function or to none, and statuses agree with the runner", () => {
-    const status = new Map(g.report.results.map((r) => [r.id, r.status]));
-    for (const ps of Object.values(g.callmap.problemsByFunction))
-      for (const p of ps) expect(p.status === "pass" ? "pass" : p.status === "fail" ? "fail" : p.status === "suspect" ? "keySuspect" : "notCovered").toBe(status.get(p.id));
+  it("hashes the inputs: a changed source file changes the hash, an unrelated file does not", () => {
+    const dir = mkdtempSync(join(tmpdir(), "hash-"));
+    try {
+      const w = (f: string, t: string) => {
+        mkdirSync(dirname(join(dir, f)), { recursive: true });
+        writeFileSync(join(dir, f), t);
+      };
+      w("src/eng/a.ts", "export const a = 1;");
+      w("benchmark/run.ts", 'import "./runner";');
+      w("benchmark/runner.ts", "export {};");
+      w("benchmark/mutation.ts", "export {};");
+      w("benchmark/spec.json", "{}");
+      w("benchmark/problems/x.json", "{}");
+      const h0 = currentInputsHash(dir);
+      expect(currentInputsHash(dir)).toBe(h0);
+      w("benchmark/agent.ts", "export {};");
+      w("src/review/x.ts", "export {};");
+      expect(currentInputsHash(dir)).toBe(h0);
+      w("src/eng/a.ts", "export const a = 2;");
+      const h1 = currentInputsHash(dir);
+      expect(h1).not.toBe(h0);
+      w("benchmark/problems/x.json", '{"a":1}');
+      expect(currentInputsHash(dir)).not.toBe(h1);
+      w("benchmark/runner.ts", "export const r = 1;");
+      expect(currentInputsHash(dir)).not.toBe(h1);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
-  it("is rebuilt from the same inputs to the same result", () => {
-    const again = buildCallMap(g.loaded, g.report, analyzeSolvers());
-    expect(again).toEqual(g.callmap);
+  it("reports stale or missing evidence with the instruction to rerun it", () => {
+    expect(evidenceProblem(undefined)).toMatch(/missing/);
+    expect(evidenceProblem({ ...evidence, inputsHash: "0" })).toBe(STALE_MESSAGE);
+    expect(evidenceProblem(evidence)).toBeUndefined();
   });
+});
 
-  it("covers the closed-form cases too: every covered case names at least one function", () => {
-    for (const id of Object.keys(COVERED)) expect(g.callmap.caseFunctions[id]?.length, id).toBeGreaterThan(0);
+const unit = (o: Partial<Unit> = {}): Unit => ({ up: [], down: [], refUp: [], refDown: [], catalog: {}, ...o });
+const fake = (fnName: string, id: string, u: Partial<Unit>, shape: "number" | "record" = "number", field = "value"): Evidence => ({
+  method: {},
+  inputsHash: "x",
+  functions: { [fnName]: { module: "m", calledInBenchmark: true, calledInCatalog: true, shape, whole: shape === "number" ? unit({ ...u, catalog: { [`${id}.${field}`]: { up: F, down: 1 / F } } }) : unit(), fields: shape === "record" ? { [field]: unit({ ...u, catalog: { [`${id}.${field}`]: { up: F, down: 1 / F } } }) } : {} } },
+});
+const F = 1.07;
+const resultGrade = (ev: Evidence) => gradeEntries(ev, [findCalc("basic.partMassFromVolume")!])[0].results.value.grade;
+
+describe("V2 comes from mutation evidence only", () => {
+  const id = "basic.partMassFromVolume";
+  it("a function no published-key problem kills is not V2, whatever reaches it", () => {
+    expect(resultGrade(fake("partMassFromVolume", id, {}))).toBe("V1");
+    expect(resultGrade(fake("partMassFromVolume", id, { refUp: ["p"], refDown: ["p"] }))).toBe("V1");
+  });
+  it("a function killed in one direction only is not V2", () => {
+    expect(resultGrade(fake("partMassFromVolume", id, { up: ["p"] }))).toBe("V1");
+    expect(resultGrade(fake("partMassFromVolume", id, { down: ["p"] }))).toBe("V1");
+  });
+  it("a function killed in both directions is V2", () => {
+    expect(resultGrade(fake("partMassFromVolume", id, { up: ["p"], down: ["p"] }))).toBe("V2");
+  });
+  it("a catalog result that does not change by the factor itself is not V2", () => {
+    const ev = fake("partMassFromVolume", id, { up: ["p"], down: ["p"] });
+    ev.functions.partMassFromVolume.whole.catalog[`${id}.value`] = { up: 1.07 ** 2, down: 1 / 1.07 };
+    expect(resultGrade(ev)).toBe("V1");
+    ev.functions.partMassFromVolume.whole.catalog[`${id}.value`] = { up: "mixed", down: "mixed" };
+    expect(resultGrade(ev)).toBe("V1");
+  });
+  it("a field is V2 only through its own mutant, not through the whole record", () => {
+    const ev = fake("partMassFromVolume", id, { up: ["p"], down: ["p"] }, "record");
+    expect(resultGrade(ev)).toBe("V2");
+    ev.functions.partMassFromVolume.fields.value.down = [];
+    expect(resultGrade(ev)).toBe("V1");
+  });
+  it("reachability alone grants nothing: an evidence-free grade run has no V2, with every problem passing", () => {
+    const none = gradeEntries(undefined);
+    expect(none.filter((e) => e.grade === "V2")).toEqual([]);
+    // a solver that calls a function it never uses (the attack) adds a call edge, not evidence: grades read no call map
+    expect(Object.keys(g)).not.toContain("callmap");
+  });
+  it("the grades of an entry are per result and the entry takes the lowest", () => {
+    const rect = g.calculations.find((c) => c.id === "sections.rectangleSection")!;
+    expect(Object.fromEntries(Object.entries(rect.results).map(([k, r]) => [k, r.grade]))).toEqual({ area: "V1", I: "V2", c: "V2", S: "V1", Z: "V1" });
+    expect(rect.grade).toBe("V1");
+  });
+});
+
+describe("the named weakly-keyed functions and fields in the real evidence", () => {
+  const f = (fn: string, field?: string) => (field ? evidence.functions[fn].fields[field] : evidence.functions[fn].whole);
+  it("are not key-checked", () => {
+    for (const [fn, field] of [
+      ["baseMotionIsolation", "frequencyRatio"], ["microcantileverResonance", "stiffness"], ["microcantileverResonance", "mass"], ["planeStressNormalStrains", "ey"],
+      ["principalStressesPlane", "tauMaxInPlane"], ["rectangleSection", "area"], ["rectangleSection", "S"], ["rectangleSection", "Z"], ["sdofForcedResponse", "magnification"],
+      ["sdofFreeResponseFromInitialConditions", "dampedFrequency"], ["servoVehicleClimb", "torquePerServo"], ["slipLimitedResonantDrive", "accelerationAmplitude"], ["thermoelasticStress", "s23"],
+    ] as const) expect(killedBothWays(f(fn, field)), `${fn}.${field}`).toBe(false);
+    expect(killedBothWays(f("spurGearMatingPitchDiameter"))).toBe(false);
+    expect(killedBothWays(f("planeStrainRollingEquivalentStrain"))).toBe(false);
+    // planeStrainRollingEquivalentStrain is noticed only by a larger error
+    expect(f("planeStrainRollingEquivalentStrain").weak).toBeTruthy();
+  });
+  it("leave the entries that are images of them below V2", () => {
+    for (const [id, result] of [["gears.spurGearMatingPitchDiameter", "value"], ["plasticity.planeStrainRollingEquivalentStrain", "value"], ["sections.rectangleSection", "area"], ["vibration.baseMotionIsolation", "frequencyRatio"], ["stress.planeStressNormalStrains", "ey"], ["stress.principalStressesPlane", "tauMaxInPlane"], ["beams.microcantileverResonance", "mass"]] as const)
+      expect(g.calculations.find((c) => c.id === id)!.results[result].grade, `${id}.${result}`).not.toBe("V2");
+  });
+  it("every V2 result rests on a unit killed in both directions by a passing published-key problem", () => {
+    for (const c of g.calculations)
+      for (const [r, x] of Object.entries(c.results)) {
+        if (x.grade !== "V2") continue;
+        const [fn, field] = x.via!.split(".");
+        const u = field ? evidence.functions[fn].fields[field] : evidence.functions[fn].whole;
+        expect(killedBothWays(u), `${c.id}.${r}`).toBe(true);
+        for (const pid of [...u.up, ...u.down]) expect(g.report.results.find((p) => p.id === pid), `${c.id}.${r}: ${pid}`).toMatchObject({ status: "pass", keyOrigin: "published" });
+      }
   });
 });
 
 describe("grades of the calculations", () => {
-  it("the catalog's keyed field says published exactly when the derived grade is V2", () => {
-    const wrong = CALCS.filter((c) => (c.keyed === "published") !== (grade(c.id).grade === "V2")).map((c) => `${c.id}: keyed ${c.keyed}, derived ${grade(c.id).grade}`);
+  it("the catalog's keyed field equals what the evidence gives", () => {
+    const wrong = CALCS.filter((c) => c.keyed !== grade(c.id).derivedKeyed).map((c) => `${c.id}: keyed ${c.keyed}, evidence ${grade(c.id).derivedKeyed}`);
     expect(wrong).toEqual([]);
+    expect(CALCS.filter((c) => (c.keyed === "published") !== Object.values(grade(c.id).results).some((r) => r.grade === "V2"))).toEqual([]);
   });
 
-  it("V2 rests on passing published-key problems; V1 on a reproduced example or an agreeing closed-form case; PARTLY_VERIFIED is V1 with its note", () => {
+  it("every entry is at least V1 and has a reason", () => {
     for (const c of g.calculations) {
       expect(c.grade, c.id).not.toBe("V0");
       expect(c.evidence.length, c.id).toBeGreaterThan(0);
-      if (c.grade === "V2") for (const id of c.evidence) expect(g.report.results.find((r) => r.id === id), `${c.id}: ${id}`).toMatchObject({ status: "pass", keyOrigin: "published" });
-      else expect(c.evidence.some((e) => e.startsWith("catalog example reproduces") || e.startsWith("closed-form"))).toBe(true);
     }
-    for (const name of PARTLY_VERIFIED_NAMES) for (const c of CALCS.filter((x) => nameOf(x.id) === name)) expect(grade(c.id)).toMatchObject({ grade: "V1", evidence: expect.arrayContaining([expect.stringContaining("partly keyed")]) });
   });
 
-  it("counts per grade add up to the catalog size", () => {
+  it("counts per grade add up to the catalog size, and the entry grade is the lowest of its results", () => {
     const by = countByGrade(g.calculations);
     expect(Object.values(by).reduce((a, b) => a + b, 0)).toBe(CALCS.length);
+    const order = { V0: 0, V1: 1, V2: 2 } as Record<string, number>;
+    for (const c of g.calculations) if (Object.keys(c.results).length) expect(order[c.grade], c.id).toBe(Math.min(...Object.values(c.results).map((r) => order[r.grade])));
   });
 });
 
-describe("the verification lists", () => {
-  it("every exported function of src/eng is in exactly one of derived V2, NOT_EXTERNALLY_VERIFIED, PARTLY_VERIFIED, EXCLUDED", () => {
+describe("the exclusion list", () => {
+  it("names only functions that exist and have no catalog entry; no other list changes a grade", () => {
     expect(g.inconsistencies).toEqual([]);
-    for (const f of g.functions) expect(f.classes, f.fn).toHaveLength(1);
-  });
-
-  it("no list names a function twice, one that does not exist, or one a published key already verifies", () => {
-    expect(new Set(NOT_EXTERNALLY_VERIFIED).size).toBe(NOT_EXTERNALLY_VERIFIED.length);
-    for (const n of [...NOT_EXTERNALLY_VERIFIED, ...PARTLY_VERIFIED_NAMES]) expect(g.callmap.engFunctions, n).toHaveProperty(n);
-    for (const n of NOT_EXTERNALLY_VERIFIED) expect(g.callmap.problemsByFunction[n].some((p) => p.status === "pass" && p.keyOrigin === "published"), `${n} is verified by a published key but listed as not`).toBe(false);
+    for (const f of g.functions.filter((x) => x.excluded)) expect(CALCS.some((c) => nameOf(c.id) === f.fn), f.fn).toBe(false);
   });
 });
 

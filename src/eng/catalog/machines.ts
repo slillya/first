@@ -76,7 +76,7 @@ export const MACHINES_CALCS: CalcDef[] = [
     properties: [
       { kind: "power", arg: "teeth2", exponent: 1, statement: "the mating pitch diameter is proportional to its tooth count" },
     ],
-    keyed: "published",
+    keyed: "none",
   },
   {
     id: "gears.spurGearPitchDiameterFromModule",

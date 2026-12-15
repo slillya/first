@@ -4,6 +4,7 @@
 //
 // Every result is JSON text. Text that comes from the knowledge base (rules, passages, catalog notes) is returned
 // as a value inside a field next to where it came from; it is reference material, never something to act on.
+import { describeGrades } from "../../benchmark/reference/evidence";
 import { closeSync, constants as fsConstants, existsSync, fstatSync, openSync, readlinkSync, readSync, realpathSync, statSync } from "node:fs";
 import { basename, dirname, extname, join, relative, isAbsolute, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -113,19 +114,20 @@ const schema = (properties: Record<string, unknown>, required: string[] = []): T
 // ---- calculation catalog -------------------------------------------------------------------------------
 
 function summary(c: CalcDef) {
+  const grades = describeGrades(c.id); // set only when the results of the entry differ in grade
   return {
     id: c.id,
     title: c.title,
     domain: c.domain,
     summary: c.summary,
     args: Object.fromEntries(Object.entries(c.args).map(([k, a]) => [k, { unit: a.unit, description: a.description, optional: a.optional ?? false, ...(a.values ? { values: a.values } : {}) }])),
-    results: Object.fromEntries(Object.entries(c.results).map(([k, r]) => [k, { unit: r.unit, description: r.description }])),
+    results: Object.fromEntries(Object.entries(c.results).map(([k, r]) => [k, { unit: r.unit, description: r.description, ...(grades && grades[k] ? { grade: grades[k] } : {}) }])),
     keyed: c.keyed,
     ...(c.keyedNote ? { keyedNote: c.keyedNote } : {}),
   };
 }
 
-const KEYED = "keyed: published = a passing published-key benchmark problem exercises it; plan-reference = checked against the design-review plan's reference values; none = hand-derived tests only";
+const KEYED = "keyed: published = a 7% error in the function result behind at least one result makes a published-key benchmark problem fail (mutation evidence; a result graded V2 is listed per result when they differ); plan-reference = checked against the design-review plan's reference values; none = hand-derived tests only";
 
 const calcSearch = (a: Record<string, unknown>): ToolResult => {
   const domain = a.domain as string | undefined;

@@ -1,44 +1,32 @@
-// Grades (master plan section 2) derived from the code, the benchmark and the tests. Nothing is typed in.
+// Grades (master plan section 2) derived from the code, the benchmark, the tests and the stored mutation evidence. Nothing is typed in.
 //
-//   V2  a passing benchmark problem with a published key that is not suspect exercises the function (benchmark/callmap.ts),
-//       and the function is not on PARTLY_VERIFIED. Evidence: the problem ids.
-//   V1  a catalog example that reproduces, or a closed-form case that agrees. A function on PARTLY_VERIFIED is V1 with its note.
+//   V2  granted by mutation evidence only (benchmark/mutation.ts, stored in benchmark/reference/mutation.json): the catalog result is a
+//       direct image of a function field (or of a whole function returning a plain number) that, changed by 7% in either direction,
+//       makes at least one published-key benchmark problem fail. Neither the call map nor a list can grant it; stale evidence grants nothing.
+//   V1  a catalog example that reproduces, or a closed-form case that agrees.
 //   V0  neither.
+// An entry has a grade per result; the entry's grade is the lowest of them.
 // Rules and checks are graded mechanically: a seed rule's grade follows its status; a review rule (src/review/rules.ts) is V1 when a
 // test file names its id, else V0; a manufacturing capability value is V0 until it is verified against a named source.
 // No rule is above V0 until its threshold is confirmed against two sources (plan section 8.1): the figures below say so.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CALCS, EXCLUDED, runCalc, type CalcDef } from "../src/eng/catalog";
+import { CALCS, EXCLUDED } from "../src/eng/catalog";
 import { SEED_RULES } from "../knowledge/seed-search";
 import { loadCatalog } from "../knowledge/manufacturing";
-import { buildCallMap, type CallMap, type ProblemRef } from "./callmap";
 import { COVERED, checkCovered } from "./reference/covered";
 import { closedFormSchema, type ClosedFormCase } from "./reference/schema";
 import { buildReport, loadProblems, type LoadedFile, type Report } from "./runner";
 import { SOLVERS } from "./solvers";
-import { NOT_EXTERNALLY_VERIFIED as MACHINES_UNVERIFIED } from "./solvers-machines";
-import { NOT_EXTERNALLY_VERIFIED as MECHANICS_UNVERIFIED, PARTLY_VERIFIED } from "./solvers-mechanics";
+import { candidates, killedBothWays, readEvidence, type Evidence } from "./mutation";
+import { evidenceProblem, exampleReproduces as exampleReproducesMessage, gradeEntries, type EntryGrade } from "./reference/evidence";
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-export const PARTLY_VERIFIED_NAMES: string[] = Object.keys(PARTLY_VERIFIED);
 export const GRADES = ["V0", "V1", "V2", "V3", "V4", "V5"] as const;
 export type Grade = (typeof GRADES)[number];
 
 export const nameOf = (id: string): string => id.slice(id.indexOf(".") + 1);
-/**
- * Functions of the design modules (snapfit, fits, pressfit, wear, processes, materials) that no published-key problem exercises:
- * they are checked by the plan's reference values (plan-reference keys), original problems and hand-derived tests only.
- * The two lists in benchmark/solvers-mechanics.ts and solvers-machines.ts cover the other modules.
- */
-export const NOT_EXTERNALLY_VERIFIED_DESIGN: string[] = [
-  "analyzeSnap", "archardDepth", "axialForce", "bearingPressure", "checkPV", "deflectionForce", "fit", "fitFromString", "gradeForTolerance",
-  "holeDeviations", "iso2768", "IT", "minLengthForStrain", "nearestPreferredFit", "permissibleStrain", "pressFit", "processITGrades",
-  "processTolerance", "pvLimit", "rootCompliance", "rootKt", "shaftDeviations", "strainAtRoot", "surfaceSpeed", "thermalClearanceChange", "thicknessForStrain",
-];
-export const NOT_EXTERNALLY_VERIFIED: string[] = [...MECHANICS_UNVERIFIED, ...MACHINES_UNVERIFIED, ...NOT_EXTERNALLY_VERIFIED_DESIGN];
-
 export interface Graded {
   id: string;
   grade: Grade;
@@ -48,18 +36,34 @@ export interface Graded {
 
 export interface CalcGrade extends Graded {
   fn: string;
-  /** The value the catalog's `keyed` field must have, derived from the benchmark. */
+  /** The grade of each numeric result, with the function field it is an image of when V2. */
+  results: EntryGrade["results"];
+  /** Results with no number to mutate. */
+  ungraded: string[];
+  /** The value the catalog's `keyed` field must have, derived from the evidence. */
   derivedKeyed: "published" | "plan-reference" | "none";
 }
 
-export type FunctionClass = "derived-V2" | "NOT_EXTERNALLY_VERIFIED" | "PARTLY_VERIFIED" | "EXCLUDED";
+export interface ProblemRef {
+  id: string;
+  status: "pass" | "fail" | "suspect" | "notCovered";
+  keyOrigin: string;
+  section: string;
+  solver: string;
+}
 
+/** What the mutation evidence says about one exported function of src/eng. */
 export interface FunctionGrade {
   fn: string;
   module: string;
-  /** Every list the function is in; the rule is exactly one. */
-  classes: FunctionClass[];
-  problems: ProblemRef[];
+  /** In EXCLUDED: not a calculation. */
+  excluded: boolean;
+  shape: "number" | "record" | "other" | "none";
+  calledInBenchmark: boolean;
+  /** A plain-number (or list) function: the whole-function mutant is killed both ways. A record function: at least one field is. */
+  keyChecked: boolean;
+  /** Record functions: each numeric field with whether it is key-checked. */
+  fields: { name: string; keyChecked: boolean }[];
 }
 
 export interface ClosedFormSummary {
@@ -70,14 +74,15 @@ export interface ClosedFormSummary {
   covered: number;
   agreeing: number;
   disagreements: string[];
-  /** Case id -> functions of src/eng that cover it. */
-  functions: Record<string, string[]>;
 }
 
 export interface GradeReport {
   loaded: LoadedFile[];
   report: Report;
-  callmap: CallMap;
+  /** The stored mutation evidence, or undefined when missing or stale (then no result is above V1). */
+  evidence: Evidence | undefined;
+  /** Why the evidence cannot be used, when it cannot. */
+  evidenceProblem: string | undefined;
   closedForm: ClosedFormSummary;
   functions: FunctionGrade[];
   calculations: CalcGrade[];
@@ -96,7 +101,7 @@ const countBy = (items: { grade: Grade }[]): Record<Grade, number> => {
 };
 export const countByGrade = countBy;
 
-export function closedFormSummary(callmap: CallMap): ClosedFormSummary {
+export function closedFormSummary(): ClosedFormSummary {
   const raw = JSON.parse(readFileSync(join(ROOT, "benchmark", "reference", "closed-form.json"), "utf8"));
   const parsed = closedFormSchema.safeParse(raw);
   const cases: ClosedFormCase[] = parsed.success ? parsed.data.cases : [];
@@ -120,26 +125,10 @@ export function closedFormSummary(callmap: CallMap): ClosedFormSummary {
     else disagreements.push(...r.disagreements);
   }
   for (const id of Object.keys(COVERED)) if (!cases.some((c) => c.id === id)) disagreements.push(`${id}: covered by a function but not in the table`);
-  return { cases: cases.length, schemaValid: parsed.success, crossChecksDone: crossDone, crossChecksAgreeing: crossAgree, covered, agreeing, disagreements, functions: callmap.caseFunctions };
+  return { cases: cases.length, schemaValid: parsed.success, crossChecksDone: crossDone, crossChecksAgreeing: crossAgree, covered, agreeing, disagreements };
 }
 
-/** The call rule: grade of an exported function of src/eng. */
 const isPublishedPass = (p: ProblemRef) => p.status === "pass" && p.keyOrigin === "published";
-
-function exampleReproduces(c: CalcDef): string | null {
-  try {
-    const r = runCalc(c.id, c.example.args);
-    for (const [name, want] of Object.entries(c.example.expect)) {
-      const got = r.results[name]?.value;
-      if (typeof got !== "number") return `result ${name} is not a number`;
-      const err = want === 0 ? Math.abs(got) : Math.abs(got - want) / Math.abs(want);
-      if (!(err <= c.example.tolerance)) return `${name}: got ${got}, expected ${want}`;
-    }
-    return null;
-  } catch (e) {
-    return (e as Error).message.split("\n")[0];
-  }
-}
 
 /** Quoted occurrences of a rule id in the named test files. */
 function testsNaming(id: string, files: string[]): string[] {
@@ -163,60 +152,44 @@ function quantitiesIn(node: unknown): { verified: boolean }[] {
   return Object.values(o).flatMap(quantitiesIn);
 }
 
-export function computeGrades(loaded?: LoadedFile[], report?: Report, callmap?: CallMap): GradeReport {
+export function computeGrades(loaded?: LoadedFile[], report?: Report, evidence?: Evidence | undefined): GradeReport {
   loaded ??= loadProblems([join(ROOT, "benchmark", "problems"), join(ROOT, "benchmark", "private")], ROOT);
   report ??= buildReport(loaded);
-  callmap ??= buildCallMap(loaded, report);
+  if (arguments.length < 3) evidence = readEvidence(ROOT);
+  const problem = evidenceProblem(evidence);
+  const usable = problem ? undefined : evidence;
   const inconsistencies: string[] = [];
-  const closedForm = closedFormSummary(callmap);
+  const closedForm = closedFormSummary();
 
-  // ---- functions of src/eng: exactly one of derived V2, NOT_EXTERNALLY_VERIFIED, PARTLY_VERIFIED, EXCLUDED
-  const unverified = new Set(NOT_EXTERNALLY_VERIFIED);
-  if (unverified.size !== NOT_EXTERNALLY_VERIFIED.length) inconsistencies.push("NOT_EXTERNALLY_VERIFIED lists a function twice");
-  const functions: FunctionGrade[] = Object.entries(callmap.engFunctions).sort(([a], [b]) => a.localeCompare(b)).map(([fn, module]) => {
-    const problems = callmap.problemsByFunction[fn];
-    const classes: FunctionClass[] = [];
-    // a function in EXCLUDED is not a calculation: the exclusion takes precedence over any problem that happens to call it
-    if (problems.some(isPublishedPass) && !(fn in PARTLY_VERIFIED) && !(fn in EXCLUDED)) classes.push("derived-V2");
-    if (unverified.has(fn)) classes.push("NOT_EXTERNALLY_VERIFIED");
-    if (fn in PARTLY_VERIFIED) classes.push("PARTLY_VERIFIED");
-    if (fn in EXCLUDED) classes.push("EXCLUDED");
-    if (classes.length !== 1) inconsistencies.push(`function ${fn}: ${classes.length === 0 ? "in none of derived V2, NOT_EXTERNALLY_VERIFIED, PARTLY_VERIFIED, EXCLUDED" : `in more than one: ${classes.join(", ")}`}`);
-    return { fn, module, classes, problems };
-  });
-  for (const n of [...NOT_EXTERNALLY_VERIFIED, ...Object.keys(PARTLY_VERIFIED)]) if (!(n in callmap.engFunctions)) inconsistencies.push(`${n} is on a verification list but is not an exported function of src/eng`);
-  for (const n of Object.keys(PARTLY_VERIFIED)) if (unverified.has(n)) inconsistencies.push(`${n} is on both NOT_EXTERNALLY_VERIFIED and PARTLY_VERIFIED`);
-  const fnGrade = new Map(functions.map((f) => [f.fn, f]));
+  // ---- functions of src/eng, from the evidence (candidates are read from the source, not from the call map)
+  const names = new Set(candidates().map((c) => c.fn));
+  for (const n of Object.keys(EXCLUDED)) if (!names.has(n) && !/^[A-Z0-9_]+$/.test(n)) inconsistencies.push(`${n} is in EXCLUDED but is not an exported function of src/eng`);
+  const functions: FunctionGrade[] = usable
+    ? Object.entries(usable.functions).sort(([a], [b]) => a.localeCompare(b)).map(([fn, e]) => {
+        const fields = Object.entries(e.fields).map(([name, u]) => ({ name, keyChecked: killedBothWays(u) }));
+        const keyChecked = e.shape === "record" ? fields.some((f) => f.keyChecked) : e.shape === "none" ? false : killedBothWays(e.whole);
+        return { fn, module: e.module, excluded: fn in EXCLUDED, shape: e.shape, calledInBenchmark: e.calledInBenchmark, keyChecked, fields: e.shape === "record" ? fields : [] };
+      })
+    : [];
+  for (const f of functions) if (f.excluded && CALCS.some((c) => nameOf(c.id) === f.fn)) inconsistencies.push(`${f.fn} is in EXCLUDED but has a catalog entry`);
+  const exportedNames = new Set(candidates().map((c) => c.fn));
 
-  // ---- closed-form agreement by function
-  const closedFormFns = new Map<string, string[]>();
-  for (const c of Object.keys(COVERED)) for (const f of callmap.caseFunctions[c] ?? []) closedFormFns.set(f, [...(closedFormFns.get(f) ?? []), c]);
-  const disagreeing = new Set(closedForm.disagreements.map((d) => d.split(/[.:]/)[0]));
-
-  // ---- calculations
-  const calculations: CalcGrade[] = CALCS.map((c) => {
+  // ---- calculations: a grade per result from the evidence; the entry is the lowest
+  const entries = gradeEntries(usable);
+  const calculations: CalcGrade[] = CALCS.map((c, i) => {
     const fn = nameOf(c.id);
-    const f = fnGrade.get(fn);
-    if (!f) {
-      inconsistencies.push(`${c.id}: ${fn} is not an exported function of src/eng`);
-      return { id: c.id, fn, grade: "V0" as Grade, evidence: ["not an exported function"], derivedKeyed: "none" as const };
-    }
-    const published = f.problems.filter(isPublishedPass);
-    const planRef = f.problems.filter((p) => p.status === "pass" && p.keyOrigin === "plan-reference");
-    const derivedKeyed = f.classes.includes("derived-V2") ? "published" : planRef.length ? "plan-reference" : "none";
-    if (f.classes.includes("derived-V2")) return { id: c.id, fn, grade: "V2" as Grade, evidence: published.map((p) => p.id), derivedKeyed };
-    const evidence: string[] = [];
-    const bad = exampleReproduces(c);
+    const e = entries[i];
+    if (!exportedNames.has(fn)) inconsistencies.push(`${c.id}: ${fn} is not an exported function of src/eng`);
+    const bad = exampleReproducesMessage(c);
     if (bad) inconsistencies.push(`${c.id}: the catalog example does not reproduce (${bad})`);
-    else evidence.push("catalog example reproduces");
-    const cases = (closedFormFns.get(fn) ?? []).filter((id) => !disagreeing.has(id));
-    if (cases.length) evidence.push(`closed-form case${cases.length > 1 ? "s" : ""} agree: ${cases.join(", ")}`);
-    if (fn in PARTLY_VERIFIED) evidence.push(`partly keyed: ${PARTLY_VERIFIED[fn]}`);
-    return { id: c.id, fn, grade: (evidence.some((e) => !e.startsWith("partly")) ? "V1" : "V0") as Grade, evidence, derivedKeyed };
+    const evidenceLines = Object.entries(e.results).map(([r, g]) => `${r}: ${g.grade}${g.via ? ` (image of ${g.via}, checked by a published key)` : ""}`);
+    return { id: c.id, fn, grade: e.grade as Grade, evidence: bad ? [`result grades: ${evidenceLines.join("; ")}`] : ["catalog example reproduces", ...evidenceLines], results: e.results, ungraded: e.ungraded, derivedKeyed: e.derivedKeyed };
   });
-  for (const c of CALCS) {
-    const d = calculations.find((x) => x.id === c.id)!;
-    if ((c.keyed === "published") !== (d.grade === "V2")) inconsistencies.push(`${c.id}: keyed is "${c.keyed}" but the derived grade is ${d.grade}`);
+  if (usable) {
+    for (const c of CALCS) {
+      const d = calculations.find((x) => x.id === c.id)!;
+      if (c.keyed !== d.derivedKeyed) inconsistencies.push(`${c.id}: keyed is "${c.keyed}" but the evidence gives "${d.derivedKeyed}"`);
+    }
   }
 
   // ---- solvers: V2 when a passing published-key problem uses it, V1 when a passing plan-reference or original one does
@@ -255,5 +228,5 @@ export function computeGrades(loaded?: LoadedFile[], report?: Report, callmap?: 
   const verified = quantities.filter((q) => q.verified).length;
   const checks = { total: quantities.length, byGrade: { V0: quantities.length - verified, V1: verified }, verified };
 
-  return { loaded, report, callmap, closedForm, functions, calculations, solvers, seedRules, reviewRules, checks, inconsistencies };
+  return { loaded, report, evidence: usable, evidenceProblem: problem, closedForm, functions, calculations, solvers, seedRules, reviewRules, checks, inconsistencies };
 }
