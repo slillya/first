@@ -35,6 +35,19 @@ the tolerance, the solver block, the notes or the source.
 Tools offered in every client: `calc_search`, `calc_describe`, `calc_run`, `unit_convert`, `material_list`,
 `material_get`, `process_search`, `process_get`. Never `bench_run`, `part_review` or the `kb_*` tools.
 
+### Claude Code flags
+
+Checked against the `--help` text of Claude Code 2.1.347 (saved as `tests/fixtures/claude-help-2.1.347.txt`); no prompt has been sent to it.
+Required, or the run stops naming the flag: `--print`, `--output-format`, `--json-schema`, `--mcp-config`, `--strict-mcp-config`,
+`--disallowedTools` (plus `--allowedTools` with tools, `--model` when given). Used when `--help` lists them: `--max-turns` (2.1.347 does
+not list it, so the run has no turn cap and the per-problem `--timeout` is the bound; each result line records `meta.turnCap`),
+`--tools ""` (no built-in tool at all; the name denylist stays as a second layer), `--permission-prompts none`,
+`--no-session-persistence`, and `--system-prompt` (the exam's system prompt goes in that argument as `--system-prompt=<text>` and only the problem on stdin;
+`--default-system-prompt` prefixes it on stdin instead; `meta.systemPrompt` records which). No shell is involved. `--bare` is never used (its help says the
+subscription login is not read in that mode) and `--fallback-model` is never passed; a result that reports another model than the one asked for is a client error, not graded.
+`--isolate-settings` passes `--setting-sources project,local`. It is off by default because what it does to the login has not been checked;
+without it the owner's user-level instructions, hooks and plugins apply to exam runs.
+
 ## Keys are unreachable
 
 The problem files with their keys are in this repository. For `claude-code` the model runs in a new empty
@@ -56,9 +69,7 @@ and size-capped, never evaluated, never put in a shell command.
 
 ## What is not verified
 
-- The Claude Code command-line flags (`-p`, `--output-format json`, `--json-schema`, `--max-turns`, `--model`, `--mcp-config`,
-  `--strict-mcp-config`, `--allowedTools`, `--disallowedTools`) come from documentation and have not been run against a real
-  installation. The shape of its JSON result (`result`, `structured_output`, `num_turns`, `total_cost_usd`, `usage`, `is_error`)
+- The Claude Code flags are checked against its help text only; nothing has been run through a real login. The shape of its JSON result (`result`, `structured_output`, `num_turns`, `total_cost_usd`, `usage`, `is_error`)
   is likewise assumed; the stub in the tests follows that assumption. The JSON output does not list tool calls, so for `claude-code` the tool-call
   list is recorded as null and only the turn count is known.
 - None of the three clients has been run against a real service; all are tested against stubs.

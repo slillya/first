@@ -1,7 +1,9 @@
 // Claude Code in print mode, once per problem. Signed in with a subscription, no API key.
 // The model gets only the eight project tools through a temporary MCP configuration, and runs in a new empty
 // folder outside the repository, with the built-in file, shell, search and web tools disallowed by name,
-// so the answer keys in the repository are unreachable. The prompt goes in on stdin, never on a command line.
+// so the answer keys in the repository are unreachable. The problem goes in on stdin, never on a command line.
+// Never use --bare: its help says the subscription login is not read in that mode. Never pass --fallback-model:
+// the exam must measure the model asked for.
 import { spawn } from "node:child_process";
 import { mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -29,14 +31,46 @@ export interface CommandLine {
   cwd: string;
 }
 
-/** The flags the client depends on, as they must appear in `--help`. */
+/** Flags without which the client refuses to start. Others are used when `--help` lists them (see OPTIONAL_FLAGS). */
 export function requiredFlags(tools: boolean, model: boolean): string[] {
-  return ["--print", "--output-format", "--json-schema", "--max-turns", "--disallowedTools", "--mcp-config", "--strict-mcp-config", ...(tools ? ["--allowedTools"] : []), ...(model ? ["--model"] : [])];
+  return ["--print", "--output-format", "--json-schema", "--disallowedTools", "--mcp-config", "--strict-mcp-config", ...(tools ? ["--allowedTools"] : []), ...(model ? ["--model"] : [])];
 }
 
-export function buildCommand(o: { bin: string; cwd: string; mcpConfigPath: string; tools: boolean; model?: string; maxTurns: number }): CommandLine {
-  const args = ["-p", "--output-format", "json", "--json-schema", JSON.stringify(ANSWER_JSON_SCHEMA), "--max-turns", String(o.maxTurns)];
+export const OPTIONAL_FLAGS = ["--max-turns", "--tools", "--permission-prompts", "--system-prompt", "--no-session-persistence"] as const;
+
+/** Every `--flag` that the help text lists. */
+export function parseHelpFlags(help: string): Set<string> {
+  const out = new Set<string>();
+  for (const m of help.matchAll(/(?:^|[\s,|\[<(])(--[A-Za-z][A-Za-z0-9-]*)/g)) out.add(m[1]);
+  return out;
+}
+
+export interface BuildOptions {
+  bin: string;
+  cwd: string;
+  mcpConfigPath: string;
+  tools: boolean;
+  model?: string;
+  maxTurns: number;
+  /** Flags the installed command lists. Optional flags are passed only when present. */
+  listed: ReadonlySet<string>;
+  /** Pass the exam's system prompt as an argument (needs --system-prompt). */
+  systemPrompt?: string;
+  isolateSettings?: boolean;
+}
+
+export function buildCommand(o: BuildOptions): CommandLine {
+  const has = (f: string) => o.listed.has(f);
+  const args = ["-p", "--output-format", "json", "--json-schema", JSON.stringify(ANSWER_JSON_SCHEMA)];
+  if (has("--max-turns")) args.push("--max-turns", String(o.maxTurns));
   if (o.model) args.push("--model", o.model);
+  // No built-in tool at all: "" as a separate, empty argument (no shell is involved, so it arrives as given).
+  if (has("--tools")) args.push("--tools", "");
+  if (has("--permission-prompts")) args.push("--permission-prompts", "none");
+  if (has("--no-session-persistence")) args.push("--no-session-persistence");
+  // --flag=value so that a prompt starting with "-" cannot be read as a flag.
+  if (o.systemPrompt !== undefined && has("--system-prompt")) args.push(`--system-prompt=${o.systemPrompt}`);
+  if (o.isolateSettings) args.push("--setting-sources", "project,local");
   // Always strict, so servers configured at user level on the owner's machine are never loaded.
   args.push("--mcp-config", o.mcpConfigPath, "--strict-mcp-config");
   if (o.tools) args.push("--allowedTools", ALLOWED_TOOLS.join(","));
@@ -134,6 +168,10 @@ export interface ClaudeCodeOptions {
   say?: (line: string) => void;
   repoRoot?: string;
   dataDir?: string;
+  /** Send the system text on stdin with the problem, not with --system-prompt. */
+  defaultSystemPrompt?: boolean;
+  /** Pass --setting-sources project,local so user-level settings, hooks and plugins do not apply. */
+  isolateSettings?: boolean;
 }
 
 export function claudeCodeExamClient(o: ClaudeCodeOptions): ExamClient & { dispose(): void } {
@@ -152,6 +190,7 @@ export function claudeCodeExamClient(o: ClaudeCodeOptions): ExamClient & { dispo
     writeFileSync(path, JSON.stringify(mcpConfig(repo, o.dataDir, tools), null, 2));
     return path;
   };
+  let listed: Set<string> | undefined;
   const announce = () => {
     if (!said && stripped.length) {
       said = true;
@@ -175,14 +214,23 @@ export function claudeCodeExamClient(o: ClaudeCodeOptions): ExamClient & { dispo
       };
       const help = await run("--help");
       await run("--version");
-      const missing = requiredFlags(tools, !!o.model).filter((f) => !new RegExp(`(^|[\\s,|\\[<(])${f}(?![A-Za-z-])`).test(help));
+      const flags = parseHelpFlags(help);
+      listed = flags;
+      const need = [...requiredFlags(tools, !!o.model), ...(o.isolateSettings ? ["--setting-sources"] : [])];
+      const missing = need.filter((f) => !flags.has(f));
       if (missing.length) throw new ClientError("client", `the installed command does not list ${missing.length > 1 ? "these flags" : "this flag"} in --help: ${missing.join(", ")}. Update Claude Code or adjust benchmark/exam/clients/claude-code.ts.`);
+      const inUse = OPTIONAL_FLAGS.filter((f) => flags.has(f) && !(f === "--system-prompt" && o.defaultSystemPrompt));
+      const absent = OPTIONAL_FLAGS.filter((f) => !flags.has(f));
+      o.say?.(`claude-code: optional flags in use: ${inUse.join(" ") || "none"}; not listed by this version: ${absent.join(" ") || "none"}${o.isolateSettings ? "; --setting-sources project,local (isolate settings)" : ""}.`);
     },
     async run(system, user, opts: RunOptions): Promise<ClientRun> {
       announce();
+      if (!listed) await this.preflight!({ tools: opts.tools });
+      const set = listed!;
       if (readdirSync(cwd).length) throw new ClientError("client", "the working folder is not empty; refusing to run");
-      const cmd = buildCommand({ bin: o.bin, cwd, mcpConfigPath: ensureConfig(opts.tools), tools: opts.tools, model: o.model, maxTurns: opts.maxTurns });
-      const r = await exec(cmd.bin, cmd.args, { cwd: cmd.cwd, env, input: `${system}\n\n${user}\n`, timeoutMs: opts.timeoutMs });
+      const viaFlag = set.has("--system-prompt") && !o.defaultSystemPrompt;
+      const cmd = buildCommand({ bin: o.bin, cwd, mcpConfigPath: ensureConfig(opts.tools), tools: opts.tools, model: o.model, maxTurns: opts.maxTurns, listed: set, systemPrompt: viaFlag ? system : undefined, isolateSettings: o.isolateSettings });
+      const r = await exec(cmd.bin, cmd.args, { cwd: cmd.cwd, env, input: viaFlag ? `${user}\n` : `${system}\n\n${user}\n`, timeoutMs: opts.timeoutMs });
       // Anything the model's session left in the folder is removed before the next problem.
       for (const f of readdirSync(cwd)) rmSync(join(cwd, f), { recursive: true, force: true });
       if (r.timedOut) throw new ClientError("timeout", "the problem ran out of time");
@@ -203,7 +251,12 @@ export function claudeCodeExamClient(o: ClaudeCodeOptions): ExamClient & { dispo
       const usage: Record<string, number> = {};
       for (const k of ["input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"]) if (typeof u[k] === "number") usage[k] = u[k];
       const structured = doc.structured_output && typeof doc.structured_output === "object" ? doc.structured_output : null;
+      // The model that answered, if the result says. A different one than asked for is not graded.
+      const reported = typeof doc.model === "string" ? doc.model : doc.modelUsage && typeof doc.modelUsage === "object" ? Object.keys(doc.modelUsage).join(",") : undefined;
+      if (o.model && reported && !reported.toLowerCase().includes(o.model.toLowerCase().replace(/\[.*\]$/, "")))
+        throw new ClientError("client", `the result reports model "${reported.slice(0, 80)}", not the requested "${o.model}"; not graded`);
       return {
+        meta: { turnCap: set.has("--max-turns"), systemPrompt: viaFlag ? "flag" : "stdin", ...(reported ? { modelReported: reported.slice(0, 120) } : {}) },
         reply: structured ?? (resultText || null),
         turns: typeof doc.num_turns === "number" ? doc.num_turns : 0,
         toolCalls: null,

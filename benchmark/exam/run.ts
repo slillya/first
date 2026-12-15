@@ -50,7 +50,7 @@ export async function runExam(o: RunExamOptions): Promise<RunExamOutcome> {
         id: item.id, section: item.section, mode: o.mode, client: o.client.name, model: o.client.model,
         answers: reply ? reply.answers : null, ...(reply?.note ? { note: reply.note } : {}),
         grades, pass: grades.every((g) => g.label === "pass"), turns: run.turns, toolCalls: run.toolCalls, ms: now() - t0,
-        ...(run.usage ? { usage: run.usage } : {}), ...(run.costUsd !== undefined ? { costUsd: run.costUsd } : {}), at: new Date().toISOString(),
+        ...(run.usage ? { usage: run.usage } : {}), ...(run.costUsd !== undefined ? { costUsd: run.costUsd } : {}), ...(run.meta ? { meta: run.meta } : {}), at: new Date().toISOString(),
       };
     } catch (e) {
       if (!(e instanceof ClientError)) throw e;

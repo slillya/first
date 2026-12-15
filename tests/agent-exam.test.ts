@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { main, parseArgs } from "../benchmark/agent";
 import { anthropicExamClient } from "../benchmark/exam/clients/anthropic";
-import { ALLOWED_TOOLS, BUILTIN_DISALLOWED, DISALLOWED_TOOLS, buildCommand, childEnv, claudeCodeExamClient, insideRepo, mcpConfig } from "../benchmark/exam/clients/claude-code";
+import { OPTIONAL_FLAGS, parseHelpFlags, requiredFlags, ALLOWED_TOOLS, BUILTIN_DISALLOWED, DISALLOWED_TOOLS, buildCommand, childEnv, claudeCodeExamClient, insideRepo, mcpConfig } from "../benchmark/exam/clients/claude-code";
 import { openaiExamClient } from "../benchmark/exam/clients/openai";
 import { ClientError } from "../benchmark/exam/clients/types";
 import { REPO_ROOT, buildExam, drift, freeze, readFrozen, type ExamItem } from "../benchmark/exam/exam";
@@ -43,6 +43,7 @@ const a = process.argv.slice(2);
 const mode = process.env.STUB_MODE || "ok";
 if (a.includes("--version")) { console.log("9.9.9 (stub)"); process.exit(0); }
 if (a.includes("--help")) {
+  if (process.env.STUB_HELP_FILE) { process.stdout.write(readFileSync(process.env.STUB_HELP_FILE, "utf8")); process.exit(0); }
   const flags = ${JSON.stringify(FLAGS)}.filter((f) => f !== process.env.STUB_MISSING);
   console.log("Usage: claude [options]\\nOptions:\\n" + flags.map((f) => "  " + f + " <value>  stub").join("\\n"));
   process.exit(0);
@@ -51,7 +52,7 @@ const prompt = readFileSync(0, "utf8");
 const id = STATEMENTS.find(([, st]) => prompt.includes(st))?.[0];
 appendFileSync(process.env.STUB_LOG, JSON.stringify({ id, args: a, cwd: process.cwd(), entries: readdirSync(process.cwd()), hasKey: "ANTHROPIC_API_KEY" in process.env, hasToken: "ANTHROPIC_AUTH_TOKEN" in process.env }) + "\\n");
 const answers = JSON.parse(readFileSync(process.env.STUB_ANSWERS, "utf8"))[id] || [];
-const out = (o) => console.log(JSON.stringify({ type: "result", subtype: "success", is_error: false, num_turns: 3, total_cost_usd: 0.01, usage: { input_tokens: 10, output_tokens: 5 }, ...o }));
+const out = (o) => console.log(JSON.stringify({ type: "result", ...(process.env.STUB_MODEL ? { model: process.env.STUB_MODEL } : {}), subtype: "success", is_error: false, num_turns: 3, total_cost_usd: 0.01, usage: { input_tokens: 10, output_tokens: 5 }, ...o }));
 if (mode === "hang") { setTimeout(() => {}, 20000); }
 else if (mode === "malformed") console.log("{not json");
 else if (mode === "limit") out({ is_error: true, subtype: "error_during_execution", result: "5-hour usage limit reached. Resets at 3pm." });
@@ -107,7 +108,7 @@ describe("the frozen exam", () => {
 });
 
 describe("keys are unreachable for claude-code", () => {
-  const cmd = buildCommand({ bin: "claude", cwd: join(tmpdir(), "x"), mcpConfigPath: "/tmp/mcp.json", tools: true, model: "sonnet", maxTurns: 7 });
+  const cmd = buildCommand({ bin: "claude", cwd: join(tmpdir(), "x"), mcpConfigPath: "/tmp/mcp.json", tools: true, model: "sonnet", maxTurns: 7, listed: new Set(["--max-turns"]) });
   const arg = (flag: string) => cmd.args[cmd.args.indexOf(flag) + 1];
   it("allows exactly the eight tools, in the project server's namespace", () => {
     const allowed = arg("--allowedTools").split(",");
@@ -142,7 +143,7 @@ describe("keys are unreachable for claude-code", () => {
     expect(s.args.some((x: string) => x.endsWith("server/mcp/server.ts"))).toBe(true);
   });
   it("a no-tools command has no MCP configuration and still disallows the built-ins", () => {
-    const c = buildCommand({ bin: "claude", cwd: "/x", mcpConfigPath: "/tmp/empty.json", tools: false, maxTurns: 3 });
+    const c = buildCommand({ bin: "claude", cwd: "/x", mcpConfigPath: "/tmp/empty.json", tools: false, maxTurns: 3, listed: new Set() });
     expect(c.args).toContain("--mcp-config");
     expect(c.args).toContain("--strict-mcp-config");
     expect(mcpConfig(REPO_ROOT, undefined, false)).toEqual({ mcpServers: {} });
@@ -167,6 +168,85 @@ describe("keys are unreachable for claude-code", () => {
     expect(l.args).toContain("--strict-mcp-config");
     expect(lines.filter((x) => x.includes("subscription login")).length).toBe(1);
     expect(childEnv({ ANTHROPIC_API_KEY: "k", A: "b" }).env).toEqual({ A: "b" });
+  });
+});
+
+describe("claude-code against the help text of version 2.1.347", () => {
+  const HELP = join(__dirname, "fixtures", "claude-help-2.1.347.txt");
+  const OLD_HELP = join(root, "help-old.txt");
+  writeFileSync(OLD_HELP, "Options:\n" + [...FLAGS, "--max-turns"].map((f) => `  ${f} <v>  x`).join("\n") + "\n");
+  const first = exam[0];
+  async function runOnce(helpFile: string, opts: Record<string, unknown> = {}, tools = true) {
+    resetLog();
+    const lines: string[] = [];
+    const client = claudeCodeExamClient({ bin: stubPath, env: stubEnv("ok", { STUB_HELP_FILE: helpFile }), say: say(lines), ...opts });
+    try {
+      await client.preflight!({ tools });
+      const r = await client.run("SYSTEM TEXT", userPrompt(first.shown), { tools, maxTurns: 5, timeoutMs: 30_000 });
+      return { lines, r, log: stubLines()[0] };
+    } finally {
+      client.dispose();
+    }
+  }
+  it("lists the flags the client needs, and --max-turns is not among them", () => {
+    const listed = parseHelpFlags(readFileSync(HELP, "utf8"));
+    for (const f of requiredFlags(true, true)) expect(listed.has(f), f).toBe(true);
+    expect(listed.has("--max-turns")).toBe(false);
+    for (const f of OPTIONAL_FLAGS.filter((x) => x !== "--max-turns")) expect(listed.has(f), f).toBe(true);
+    expect(requiredFlags(true, true)).not.toContain("--max-turns");
+  });
+  it("passes the preflight, omits --max-turns and uses --tools \"\", --permission-prompts none, --system-prompt and --no-session-persistence", async () => {
+    const { log, lines, r } = await runOnce(HELP);
+    const a: string[] = log.args;
+    expect(a).not.toContain("--max-turns");
+    expect(a[a.indexOf("--tools") + 1]).toBe("");
+    expect(a[a.indexOf("--permission-prompts") + 1]).toBe("none");
+    expect(a).toContain("--no-session-persistence");
+    expect(a.some((x) => x.startsWith("--system-prompt=SYSTEM TEXT"))).toBe(true);
+    expect(a).not.toContain("--bare");
+    expect(a).not.toContain("--fallback-model");
+    expect(a).not.toContain("--setting-sources");
+    expect(lines.join("\n")).toMatch(/optional flags in use: .*--tools.*not listed by this version: --max-turns/);
+    expect(r.meta).toMatchObject({ turnCap: false, systemPrompt: "flag" });
+  });
+  it("sends only the problem on stdin with --system-prompt, and the system text on stdin with --default-system-prompt", async () => {
+    const dflt = await runOnce(HELP, { defaultSystemPrompt: true });
+    expect(dflt.log.args.some((x: string) => x.startsWith("--system-prompt"))).toBe(false);
+    expect(dflt.r.meta?.systemPrompt).toBe("stdin");
+    const iso = await runOnce(HELP, { isolateSettings: true });
+    const a: string[] = iso.log.args;
+    expect(a[a.indexOf("--setting-sources") + 1]).toBe("project,local");
+  });
+  it("a system prompt that starts with a dash stays one --system-prompt= argument", () => {
+    const c = buildCommand({ bin: "c", cwd: "/x", mcpConfigPath: "/m", tools: false, maxTurns: 1, listed: new Set(["--system-prompt"]), systemPrompt: "--print --bare" });
+    expect(c.args).toContain("--system-prompt=--print --bare");
+    expect(c.args).not.toContain("--bare");
+  });
+  it("without --tools and with --max-turns listed it passes the turn cap and the name denylist only", async () => {
+    const { log, r } = await runOnce(OLD_HELP);
+    const a: string[] = log.args;
+    expect(a[a.indexOf("--max-turns") + 1]).toBe("5");
+    for (const f of ["--tools", "--permission-prompts", "--no-session-persistence"]) expect(a).not.toContain(f);
+    expect(a.some((x) => x.startsWith("--system-prompt"))).toBe(false);
+    expect(a).toContain("--disallowedTools");
+    expect(r.meta).toMatchObject({ turnCap: true, systemPrompt: "stdin" });
+  });
+  it("refuses a result from another model than the one asked for", async () => {
+    resetLog();
+    const client = claudeCodeExamClient({ bin: stubPath, model: "opus", env: stubEnv("ok", { STUB_HELP_FILE: HELP, STUB_MODEL: "claude-haiku-5-5" }) });
+    try {
+      await expect(client.run("s", userPrompt(first.shown), { tools: true, maxTurns: 3, timeoutMs: 30_000 })).rejects.toMatchObject({ kind: "client", message: expect.stringMatching(/not graded/) });
+    } finally {
+      client.dispose();
+    }
+  });
+  it("--isolate-settings is refused when --setting-sources is not listed", async () => {
+    const client = claudeCodeExamClient({ bin: stubPath, isolateSettings: true, env: stubEnv("ok", { STUB_HELP_FILE: OLD_HELP }) });
+    try {
+      await expect(client.preflight!({ tools: true })).rejects.toThrow(/--setting-sources/);
+    } finally {
+      client.dispose();
+    }
   });
 });
 

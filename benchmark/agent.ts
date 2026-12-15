@@ -1,6 +1,6 @@
 // npm run bench:agent -- --client claude-code|anthropic|openai [--model m] [--no-tools] [--limit N] [--section II]
 //   [--problem id[,id]] [--max-turns N] [--out benchmark/results] [--resume] [--timeout seconds]
-//   [--claude-bin path] [--base-url url] [--api-key-env NAME] [--freeze-exam]
+//   [--claude-bin path] [--default-system-prompt] [--isolate-settings] [--base-url url] [--api-key-env NAME] [--freeze-exam]
 // Lets a model sit the project's exam, with or without the calculation tools, and scores it against the published keys.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -28,13 +28,15 @@ export interface Args {
   baseUrl?: string;
   apiKeyEnv?: string;
   freezeExam: boolean;
+  defaultSystemPrompt: boolean;
+  isolateSettings: boolean;
 }
 
 const VALUE_FLAGS = new Set(["--client", "--model", "--limit", "--section", "--problem", "--max-turns", "--out", "--timeout", "--claude-bin", "--base-url", "--api-key-env"]);
-const BOOL_FLAGS = new Set(["--no-tools", "--resume", "--freeze-exam"]);
+const BOOL_FLAGS = new Set(["--no-tools", "--resume", "--freeze-exam", "--default-system-prompt", "--isolate-settings"]);
 
 export function parseArgs(argv: string[]): Args {
-  const a: Args = { noTools: false, maxTurns: 12, out: "benchmark/results", resume: false, freezeExam: false };
+  const a: Args = { noTools: false, maxTurns: 12, out: "benchmark/results", resume: false, freezeExam: false, defaultSystemPrompt: false, isolateSettings: false };
   const posInt = (flag: string, v: string) => {
     const n = Number(v);
     if (!Number.isInteger(n) || n < 1) throw new Error(`${flag} needs a whole number of at least 1`);
@@ -45,6 +47,8 @@ export function parseArgs(argv: string[]): Args {
     if (BOOL_FLAGS.has(f)) {
       if (f === "--no-tools") a.noTools = true;
       else if (f === "--resume") a.resume = true;
+      else if (f === "--default-system-prompt") a.defaultSystemPrompt = true;
+      else if (f === "--isolate-settings") a.isolateSettings = true;
       else a.freezeExam = true;
     } else if (VALUE_FLAGS.has(f)) {
       const v = argv[++i];
@@ -141,7 +145,7 @@ export async function main(argv: string[], io: MainIo): Promise<number> {
 }
 
 function makeClient(a: Args, io: MainIo): ExamClient & { dispose?: () => void } {
-  if (a.client === "claude-code") return claudeCodeExamClient({ bin: a.claudeBin ?? io.env.DEZEIGNER_CLAUDE_BIN ?? "claude", model: a.model, env: io.env, say: io.say });
+  if (a.client === "claude-code") return claudeCodeExamClient({ bin: a.claudeBin ?? io.env.DEZEIGNER_CLAUDE_BIN ?? "claude", model: a.model, env: io.env, say: io.say, defaultSystemPrompt: a.defaultSystemPrompt, isolateSettings: a.isolateSettings });
   const runner = new ToolRunner();
   if (a.client === "anthropic") return anthropicExamClient({ model: a.model, baseUrl: a.baseUrl, env: io.env, runner });
   return openaiExamClient({ baseUrl: a.baseUrl ?? "", model: a.model ?? "", apiKeyEnv: a.apiKeyEnv, env: io.env, runner });

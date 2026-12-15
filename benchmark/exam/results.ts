@@ -25,6 +25,8 @@ export interface ResultLine {
   ms: number;
   usage?: Record<string, number>;
   costUsd?: number;
+  /** Claude Code only: was a turn cap applied, how the system prompt was sent, which model the result reported. */
+  meta?: { turnCap?: boolean; systemPrompt?: "flag" | "stdin"; modelReported?: string };
   error?: { kind: "timeout" | "client" | "tool"; message: string };
   at: string;
 }

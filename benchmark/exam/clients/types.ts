@@ -24,6 +24,8 @@ export interface ClientRun {
   toolCalls: string[] | null;
   usage?: Record<string, number>;
   costUsd?: number;
+  /** How the client ran, recorded in the result line. */
+  meta?: { turnCap?: boolean; systemPrompt?: "flag" | "stdin"; modelReported?: string };
 }
 
 export interface ExamClient {
