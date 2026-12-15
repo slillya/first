@@ -73,6 +73,52 @@
      0,
      1
     ],
+    "bendNormal": [
+     0,
+     1,
+     0
+    ],
+    "faceIds": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     10
+    ],
+    "hook": {
+     "height": 1.2,
+     "leadAngleDeg": 30,
+     "returnAngleDeg": 90
+    },
+    "id": "cantilever-1",
+    "inWall": false,
+    "length": 12,
+    "rootCenter": [
+     0,
+     62.75,
+     3
+    ],
+    "rootRadius": null,
+    "thicknessRoot": 1.5,
+    "thicknessTip": 1.5,
+    "tipCenter": [
+     0,
+     62.75,
+     15
+    ],
+    "type": "cantilever",
+    "width": 8
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
     "center": [
      -23.5714,
      -17.1429,
@@ -1673,33 +1719,8 @@
      91
     ],
     "height": 8,
-    "id": "rib-2",
-    "length": 30,
-    "normal": [
-     0,
-     1,
-     0
-    ],
-    "spacing": null,
-    "thickness": 1.5,
-    "type": "rib",
-    "wallThickness": 3
-   },
-   {
-    "center": [
-     0,
-     62.75,
-     10.0392
-    ],
-    "faceIds": [
-     4,
-     5,
-     7,
-     10
-    ],
-    "height": 14.0785,
     "id": "rib-1",
-    "length": 8,
+    "length": 30,
     "normal": [
      0,
      1,
@@ -1724,7 +1745,7 @@
      92
     ],
     "height": 8,
-    "id": "rib-3",
+    "id": "rib-2",
     "length": 30,
     "normal": [
      0,
@@ -1826,26 +1847,6 @@
      84
     ],
     "id": "wall-3",
-    "normal": [
-     0,
-     -1,
-     0
-    ],
-    "thickness": 1.5,
-    "type": "thin-wall"
-   },
-   {
-    "area": 90.1021,
-    "center": [
-     -1.2941,
-     62.75,
-     7.2476
-    ],
-    "faceIds": [
-     7,
-     10
-    ],
-    "id": "wall-4",
     "normal": [
      0,
      -1,

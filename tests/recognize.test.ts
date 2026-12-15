@@ -364,3 +364,58 @@ endsolid t`;
     expect(() => parseSTL(new TextEncoder().encode("hello"))).toThrow();
   });
 });
+
+// A snap arm on a base thinner than the arm is wide: root and tip are told apart by where the arm is
+// attached, not by how thick the body under it is.
+describe("snap arm on a thin base", () => {
+  const spec = (b: number, t = 1.5): F.ArmSpec => ({ L: 12, b, t, H: 1.2, leadDeg: 30, returnDeg: 90 });
+
+  /** One cantilever matching `a`, rooted at height z, whose faces are not also reported as a rib or a thin wall. */
+  function expectOneArm(mode: string, r: PartFeatures, a: F.ArmSpec, z: number) {
+    const cs = of(r, "cantilever");
+    expect(cs, mode).toHaveLength(1);
+    expectArm(cs[0], a, false);
+    expect(cs[0].rootCenter[2], mode).toBeCloseTo(z, 3);
+    const arm = new Set(cs[0].faceIds);
+    const twice = [...of(r, "rib"), ...of(r, "thin-wall")].filter((f) => f.faceIds.every((id) => arm.has(id)));
+    expect(twice.map((f) => f.type), mode).toEqual([]);
+  }
+
+  for (const b of [5, 8, 12])
+    it(`width ${b} on bases 1.5 to 6 thick`, async () => {
+      for (const base of [1.5, 2, 2.5, 3, 4, 4.8, 5, 6])
+        for (const [mode, r] of await both(F.hookedArm(spec(b), base))) expectOneArm(`${mode}, base ${base}`, r, spec(b), base);
+    }, 120_000);
+
+  it("on the floor of an open box with 2 mm walls", async () => {
+    for (const [mode, r] of await both(F.armInBox(spec(8), 2))) expectOneArm(mode, r, spec(8), 2);
+  });
+
+  it("two arms side by side on a 2 mm plate", async () => {
+    for (const [mode, r] of await both(F.twoArms(spec(8), 2))) {
+      const cs = of(r, "cantilever");
+      expect(cs, mode).toHaveLength(2);
+      for (const c of cs) {
+        expectArm(c, spec(8), false);
+        expect(c.rootCenter[2]).toBeCloseTo(2, 3);
+      }
+      expect(cs.map((c) => Math.round(c.rootCenter[0])).sort((x, y) => x - y)).toEqual([-12, 12]);
+    }
+  });
+
+  it("rising from the rim of a 2 mm box wall, outer face flush", async () => {
+    for (const t of [2, 1.2])
+      for (const [mode, r] of await both(F.rimArm(spec(8, t), 2))) expectOneArm(`${mode}, t ${t}`, r, spec(8, t), 20);
+  });
+
+  it("no cantilever on a rib or a pin on a 2 mm plate", async () => {
+    for (const [mode, r] of await both(F.ribOnPlate(2, 1.5, 8, 20))) {
+      expect(of(r, "cantilever"), mode).toHaveLength(0);
+      expect(of(r, "rib"), mode).toHaveLength(1);
+    }
+    for (const [mode, r] of await both(F.pinOnPlate(2))) {
+      expect(of(r, "cantilever"), mode).toHaveLength(0);
+      expect(of(r, "shaft"), mode).toHaveLength(1);
+    }
+  });
+});

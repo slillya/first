@@ -515,11 +515,13 @@ function strips(ctx: Ctx, frame: Strip["frame"], edges: Edge2[], t: number): Str
         const d3 = norm(sub(to3(frame, ax[0], ax[1]), frame.origin));
         const h = bvh.raycast(o3, d3, tol);
         const beyond = (h ? h.t : Infinity) - ds;
-        const tip = beyond <= THRESHOLDS.tipRunout * b + tol;
-        // A root has material on both sides of the strip just past the end of its sides.
+        // A root is where the strip is attached: material on both sides of it just past the end of its sides.
+        // That decides root and tip, not how soon the material behind the end runs out: an arm on a base
+        // thinner than tipRunout x its width has its root end running out that soon too.
         const past = s + dir * Math.min(0.25 * t, 0.1 * b, 0.5) + dir * tol;
         const dw = b / 2 + Math.min(0.25 * t, 0.1 * b, 0.5) + tol;
-        const root = !tip && inside(past, cMid + dw, w2, tau) && inside(past, cMid - dw, w2, tau);
+        const root = inside(past, cMid + dw, w2, tau) && inside(past, cMid - dw, w2, tau);
+        const tip = !root && beyond <= THRESHOLDS.tipRunout * b + tol;
         return { s, dir, tip, root, beyond };
       });
       const tipEnd = ends.find((e) => e.tip);
@@ -713,12 +715,20 @@ function measureCantilever(ctx: Ctx, st: Strip, pair: Pair, fa: PlaneFit, fb: Pl
   const slope = sxx > 1e-12 ? stations.reduce((a, x) => a + (x[0] - ms) * (x[1] - mt), 0) / sxx : 0;
   const tAt = (s: number) => mt + slope * (s - ms);
 
-  // In-wall: material close across the gap on both sides.
+  // In-wall: the wall the arm is cut from lies close across the gap on both sides. The material
+  // found there must be that wall, a sheet in the arm's own plane (both of its faces along n within
+  // about a thickness of the arm's mid-plane); a perpendicular wall nearby, such as the side of a
+  // box the arm stands in, is not.
   const sMid = 0.5 * L;
   const across = (sign: 1 | -1) => {
     const o = madd(add(root3, scale(beamAxis, sMid)), wdir, sign * (b / 2 + tol * 2));
     const h = bvh.raycast(o, scale(wdir, sign), 0);
-    return !!h && h.t <= THRESHOLDS.inWallGap * b;
+    if (!h || h.t > THRESHOLDS.inWallGap * b) return false;
+    const q = madd(o, wdir, sign * (h.t + Math.min(0.25 * t0, 0.5) + tol));
+    const reach = 1.5 * t0 + tol * 2;
+    const up = bvh.raycast(q, n, 0, reach);
+    const dn = bvh.raycast(q, scale(n, -1), 0, reach);
+    return !!up && !!dn;
   };
   const inWall = across(1) && across(-1);
 

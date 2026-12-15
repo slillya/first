@@ -109,18 +109,19 @@ function hookProfile(a: ArmSpec, base: number): { tipS: number; pts: [number, nu
  * Protruding hooked arm on a block 30 x 20 x 5: arm x in [-b/2, b/2], y in [0, t], rising along +Z from z = 5.
  * The hook is on the +Y face; its crest is L above the block.
  */
-export function hookedArm(a: ArmSpec): Shape3D {
-  const { tipS, pts } = hookProfile(a, 5);
+export function hookedArm(a: ArmSpec, base = 5): Shape3D {
+  // `base`: thickness of the block (5 unless given); the arm stands on its top face.
+  const { tipS, pts } = hookProfile(a, base);
   const fs: unknown[] = [
     { id: "s1", type: "sketch", plane: { base: "XY" }, profiles: [{ type: "rect", cx: 0, cy: 0, w: 30, h: 20 }] },
-    { id: "e1", type: "extrude", sketch: "s1", distance: 5, op: "add" },
-    { id: "s2", type: "sketch", plane: { origin: [0, 0, 5], normal: [0, 0, 1], xDir: [1, 0, 0] }, profiles: [{ type: "rect", cx: 0, cy: a.t / 2, w: a.b, h: a.t }] },
-    { id: "e2", type: "extrude", sketch: "s2", distance: tipS - 5, op: "add" },
+    { id: "e1", type: "extrude", sketch: "s1", distance: base, op: "add" },
+    { id: "s2", type: "sketch", plane: { origin: [0, 0, base], normal: [0, 0, 1], xDir: [1, 0, 0] }, profiles: [{ type: "rect", cx: 0, cy: a.t / 2, w: a.b, h: a.t }] },
+    { id: "e2", type: "extrude", sketch: "s2", distance: tipS - base, op: "add" },
     // YZ plane: sketch x = +Y, sketch y = +Z
     { id: "s3", type: "sketch", plane: { base: "YZ" }, profiles: [{ type: "polygon", points: pts.map(([s, h]) => [a.t + h, s]) }] },
     { id: "e3", type: "extrude", sketch: "s3", distance: a.b, op: "add", direction: "symmetric" },
   ];
-  if (a.rootFillet) fs.push({ id: "f1", type: "fillet", radius: a.rootFillet, edges: { parallelTo: "X", near: [[0, 0, 5], [0, a.t, 5]] } });
+  if (a.rootFillet) fs.push({ id: "f1", type: "fillet", radius: a.rootFillet, edges: { parallelTo: "X", near: [[0, 0, base], [0, a.t, base]] } });
   return build(fs);
 }
 
@@ -273,4 +274,76 @@ export function ledge(): Shape3D {
 /** Two posts 4 x 8 x 10 with a slab across them: a ceiling 8 x 8 between supports. */
 export function bridge(): Shape3D {
   return makeBox([-8, -4, 0], [-4, 4, 10]).fuse(makeBox([4, -4, 0], [8, 4, 10])).fuse(makeBox([-8, -4, 10], [8, 4, 13]));
+}
+
+// ---------------------------------------------------------------------------
+// Package 101 fixtures: snap arms on thin bases.
+
+/** Features of a hooked arm standing on the plane z = z0 at y in [y0, y0 + t], centred on x = x0, hook on +Y. */
+function armFeatures(a: ArmSpec, z0: number, y0: number, x0: number, id: string): unknown[] {
+  const { tipS, pts } = hookProfile(a, z0);
+  return [
+    { id: `${id}s`, type: "sketch", plane: { origin: [0, 0, z0], normal: [0, 0, 1], xDir: [1, 0, 0] }, profiles: [{ type: "rect", cx: x0, cy: y0 + a.t / 2, w: a.b, h: a.t }] },
+    { id: `${id}e`, type: "extrude", sketch: `${id}s`, distance: tipS - z0, op: "add" },
+    { id: `${id}hs`, type: "sketch", plane: { origin: [x0, 0, 0], normal: [1, 0, 0], xDir: [0, 1, 0] }, profiles: [{ type: "polygon", points: pts.map(([s, h]) => [y0 + a.t + h, s]) }] },
+    { id: `${id}he`, type: "extrude", sketch: `${id}hs`, distance: a.b, op: "add", direction: "symmetric" },
+  ];
+}
+
+/** Open box 40 x 30 x 20 shelled to `wall`, with a hooked arm standing on its floor (z = wall) at the centre. */
+export function armInBox(a: ArmSpec, wall = 2): Shape3D {
+  return build([
+    { id: "s1", type: "sketch", plane: { base: "XY" }, profiles: [{ type: "rect", cx: 0, cy: 0, w: 40, h: 30 }] },
+    { id: "e1", type: "extrude", sketch: "s1", distance: 20, op: "add" },
+    { id: "sh", type: "shell", thickness: wall, openFaces: { onPlane: { normal: "Z", at: 20 } } },
+    ...armFeatures(a, wall, 0, 0, "a"),
+  ]);
+}
+
+/** Plate 50 x 20 x `base` with two hooked arms side by side, centred on x = -12 and x = 12. */
+export function twoArms(a: ArmSpec, base = 2): Shape3D {
+  return build([
+    { id: "s1", type: "sketch", plane: { base: "XY" }, profiles: [{ type: "rect", cx: 0, cy: 0, w: 50, h: 20 }] },
+    { id: "e1", type: "extrude", sketch: "s1", distance: base, op: "add" },
+    ...armFeatures(a, base, 0, -12, "a"),
+    ...armFeatures(a, base, 0, 12, "b"),
+  ]);
+}
+
+/** Plate 40 x 30 x `base` with a rib `t` thick, `h` high and `len` long along X on its top face. */
+export function ribOnPlate(base = 2, t = 1.5, h = 8, len = 20): Shape3D {
+  return build([
+    { id: "s1", type: "sketch", plane: { base: "XY" }, profiles: [{ type: "rect", cx: 0, cy: 0, w: 40, h: 30 }] },
+    { id: "e1", type: "extrude", sketch: "s1", distance: base, op: "add" },
+    { id: "s2", type: "sketch", plane: { origin: [0, 0, base], normal: [0, 0, 1], xDir: [1, 0, 0] }, profiles: [{ type: "rect", cx: 0, cy: 0, w: len, h: t }] },
+    { id: "e2", type: "extrude", sketch: "s2", distance: h, op: "add" },
+  ]);
+}
+
+/** Plate 30 x 30 x `base` with a pin d 8 standing 12 high. */
+export function pinOnPlate(base = 2): Shape3D {
+  return build([
+    { id: "s1", type: "sketch", plane: { base: "XY" }, profiles: [{ type: "rect", cx: 0, cy: 0, w: 30, h: 30 }] },
+    { id: "e1", type: "extrude", sketch: "s1", distance: base, op: "add" },
+    { id: "s2", type: "sketch", plane: { origin: [0, 0, base], normal: [0, 0, 1], xDir: [1, 0, 0] }, profiles: [{ type: "circle", cx: 0, cy: 0, d: 8 }] },
+    { id: "e2", type: "extrude", sketch: "s2", distance: 12, op: "add" },
+  ]);
+}
+
+/**
+ * Open box 40 x 30 x 20 shelled to `wall`, with a hooked arm rising from the rim of the +Y wall: its outer face
+ * flush with the wall's outer face (y = 15), `a.t` thick, the hook on the inner (-Y) side.
+ */
+export function rimArm(a: ArmSpec, wall = 2): Shape3D {
+  const { tipS, pts } = hookProfile(a, 20);
+  const yIn = 15 - a.t;
+  return build([
+    { id: "s1", type: "sketch", plane: { base: "XY" }, profiles: [{ type: "rect", cx: 0, cy: 0, w: 40, h: 30 }] },
+    { id: "e1", type: "extrude", sketch: "s1", distance: 20, op: "add" },
+    { id: "sh", type: "shell", thickness: wall, openFaces: { onPlane: { normal: "Z", at: 20 } } },
+    { id: "s2", type: "sketch", plane: { origin: [0, 0, 20], normal: [0, 0, 1], xDir: [1, 0, 0] }, profiles: [{ type: "rect", cx: 0, cy: 15 - a.t / 2, w: a.b, h: a.t }] },
+    { id: "e2", type: "extrude", sketch: "s2", distance: tipS - 20, op: "add" },
+    { id: "s3", type: "sketch", plane: { base: "YZ" }, profiles: [{ type: "polygon", points: pts.map(([s, h]) => [yIn - h, s]) }] },
+    { id: "e3", type: "extrude", sketch: "s3", distance: a.b, op: "add", direction: "symmetric" },
+  ]);
 }

@@ -37,9 +37,9 @@ describe("recognizer scale (quick)", () => {
     expect(ms).toBeLessThan(15_000);
     expect(part.features.filter((f) => f.type === "hole").length).toBeGreaterThanOrEqual(64);
     expect(part.features.filter((f) => f.type === "boss")).toHaveLength(2);
-    // The snap arm stands on a 3 mm plate, under 0.6 of its width: the recognizer reports it as a rib, not a
-    // cantilever (a known limit of the root test, reported with package 101 and left as it was).
-    expect(part.features.filter((f) => f.type === "rib")).toHaveLength(3);
+    // Two ribs, and the snap arm on the 3 mm plate as a cantilever (not a third rib).
+    expect(part.features.filter((f) => f.type === "rib")).toHaveLength(2);
+    expect(part.features.filter((f) => f.type === "cantilever")).toHaveLength(1);
   }, 120_000);
 
   it("work grows near-linearly with the triangles (operation counter, not the clock)", async () => {
