@@ -296,7 +296,7 @@ A Markdown or JSON file would have to be parsed whole. The database is read by i
 - **Rules, catalog, materials, fits:** small tables, loaded into memory at start.
 - **Cases and corpus observations:** indexed on feature type, material family and process; percentiles are precomputed into a summary table by the bundle step.
 - **Reference text:** FTS5 full-text index over chunks; only the matching chunks are read.
-- **Embeddings:** int8-quantised vectors in a blob column, scanned by brute force up to about 100k rows, and through an approximate-nearest-neighbour index file beyond that.
+- **Embeddings:** int8-quantised vectors in their own table, with a flat index file beside the database that is loaded once; scanned by brute force up to about 100k rows, and through an inverted-file (clustered) index in the same file beyond that. Embeddings are made on the owner's machine by any OpenAI-compatible embeddings endpoint (for example a local Ollama or LM Studio); with none configured, search is full-text only.
 - **Raw files** are never opened during a review; they exist for provenance and for re-processing when the extractor improves.
 
 `npm run bundle` compacts the database, rebuilds indexes and summaries, and prints row counts and size. A slim export (rules, catalog, top passages) can later be pushed to Cloudflare D1 for the phone build.
@@ -331,8 +331,9 @@ Simulation as a second opinion is not a collection task and stays unscheduled.
 | # | Package | Model | Depends on | Done when |
 | --- | --- | --- | --- | --- |
 | 22 | Collector framework, `pipeline/collect/`: polite fetcher (robots.txt, per-host rate limit, retries, resume), content-addressed raw store, manifest, license capture, `npm run collect -- <source> [--limit N] [--dry-run]`, data root from `DEZEIGNER_DATA` (default `./data`, gitignored). One connector module per row above, each with a small editable seed list where the table says so | Sonnet | none | Framework tested against a local fixture HTTP server, including robots refusal, rate limiting, resume and a 429. Each connector is marked in its header as live-tested or not; connectors whose hosts are unreachable from the build machine are written to the documented API and marked untested |
-| 23 | Ingestion from the manifest (extends package 7): turn raw items into database rows. Text and PDF become chunks with source and license; issues and commits become change and failure records linked to a model where possible; recalls become failure records; Q&A becomes question and accepted-answer pairs; models go through the recognizer into observations; candidate rules are extracted only when a model client is configured | Sonnet | 3, 7, 16, 22 | Tested end to end on fixtures: collect from the fixture server, ingest, search finds the text, observations appear |
+| 23 | Ingestion from the manifest (extends package 7): turn raw items into database rows. Text and PDF become chunks with source and license; recalls and bug reports become external failure records and commits become external change records (kept in their own tables, apart from the owner's PLM records, and linked to a model where possible), each with its narrative stored as searchable text; Q&A becomes question and accepted-answer pairs; models go through the recognizer into observations; an `ingested` ledger makes re-runs skip finished items; candidate rules are extracted only when a model client is configured | Sonnet | 3, 7, 22 | Tested end to end on fixtures: collect from the fixture server, ingest, search finds the text, observations appear, a second run does nothing |
 | 24 | Bundle step, `npm run bundle`: vacuum, rebuild FTS and summary tables, quantise embeddings, build the nearest-neighbour index when above the brute-force threshold, write `bundle-report.json` with counts, sizes and query timings measured on the built file | Sonnet | 23 | Report shows measured lookup, full-text and vector timings on a synthetic bundle of at least 200k chunks |
+| 26 | Design history from git: for cloned open-hardware repositories, walk the history of each CAD file, analyse every version with the recognizer, and store what changed between versions (feature differences such as a wall going from 1.2 to 1.6 mm) with the commit message as the stated reason. These are the public stand-in for engineering change orders | Sonnet, Opus reviews | 23 | Tested on a fixture repository built in the test: three versions of one part, two changes, the feature differences and reasons come out right |
 
 The real crawl runs on the owner's Mac, where the SSD and an open network are. In the cloud build environment only a few hosts are reachable, so collectors are verified there against fixtures.
 
@@ -347,26 +348,27 @@ Kept current by the lead. "Reviewed" means a second agent read the diff and test
 | 3 | Knowledge base | Done, lead-checked (tests) | e1c4bec |
 | 4 | Rule engine | Done, lead-checked (numbers re-derived) | eb69422 |
 | 5 | STEP / STL import | Done, reviewed | a16e4d0, 34b646f, febb32c |
-| 6 | Review in the app | In progress | |
+| 6 | Review in the app | Done; reviewed (analyze, tools, prompt); review fixes in progress | 202e524, d35f2f0, 5dddc03, 0c548a0 |
 | 7 | Document ingestion | Done, reviewed | 5beb88f, 1569556 |
 | 8 | Model ingestion and corpus statistics | Not started (folded into 23) | |
 | 9 | Golden-part evaluation | Not started | |
 | 10 | README | Not started | |
-| 11 | Benchmark bank and runner | Done, reviewed; review fixes in progress | 8de79bf, cbeb333 |
-| 12 | Harvest open problems | In progress | ae2da4c, 155b488 |
-| 13 | Extend the engineering core to the exam topics | Not started | |
-| 14 | Agent exam | Not started | |
-| 15 | Manufacturing catalog | Foundation done; 69 entries in progress | bc8bd8f |
-| 16 | PLM data model | In progress | |
-| 17 | Expert capture | Not started | |
+| 11 | Benchmark bank and runner | Done, reviewed, review fixes in | 8de79bf, cbeb333, 437db38 |
+| 12 | Harvest open problems | Done: 58 problems with published keys (target was 60). No open source found for section III; VI has only plan-reference fits | ae2da4c, 155b488, 4fba7bb, 989510d, 25d9399 |
+| 13 | Extend the engineering core to the exam topics | In progress (two workers, split by source course) | |
+| 14 | Agent exam | In progress | |
+| 15 | Manufacturing catalog | Done: 79 entries. Lead-checked as one table of tolerance, IT grade, roughness, wall, coating and heat-treatment figures (one corrected). Every value is still unverified against a source | bc8bd8f, 1b0eeec, c47ba24, 7b46a8f, dc1ac57 |
+| 16 | PLM data model | Done | afb6c59 |
+| 17 | Expert capture | In progress | |
 | 18 | App integration for PLM and dispositions | Not started | |
 | 19 | Importers | Not started | |
 | 20 | Shop calibration | Not started | |
-| 21 | Perception model | Not started | |
-| 22 | Collectors | In progress | |
-| 23 | Ingestion from the manifest | Not started | |
-| 24 | Bundle step | Not started | |
+| 21 | Perception model | In progress | |
+| 22 | Collectors | Done, lead-checked (tests run; fetcher, robots and runner read). Hardening follow-up in progress | 956e676 |
+| 23 | Ingestion from the manifest | In progress | |
+| 24 | Bundle step | In progress | |
 | 25 | Recognizer and rule extensions | In progress | |
+| 26 | Design history from git | Not started | |
 
 Known gaps carried forward: STL files above 5000 triangles cannot be imported as a solid yet (a mesh-only body is needed); every catalog value is unverified; collectors other than the open-courseware one are untested against live services; no data has been collected.
 
