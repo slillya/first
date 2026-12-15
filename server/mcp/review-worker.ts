@@ -12,10 +12,13 @@ export interface ReviewRequest {
   process?: string;
   pullDirection?: Vec3;
   buildDirection?: Vec3;
+  /** Time allowed to the recognizer, ms; it stops itself and says so (the parent's kill is the backstop). */
+  budgetMs?: number;
 }
 
 export type ReviewReply =
-  | { id: number; ok: true; features: PartFeatures; findings: Finding[] }
+  | { id: number; ok: true; features: PartFeatures; findings: Finding[]; triangles: number }
+  | { id: number; ok: false; tooComplex: true; stage: string; allowedMs: number; elapsedMs: number; triangles: number | null; message: string }
   | { id: number; ok: false; message: string };
 
 let kernel: Promise<void> | null = null;
@@ -41,16 +44,34 @@ async function review(m: ReviewRequest): Promise<ReviewReply> {
   const { analyzeShape } = await import("../../src/review/analyze");
   const { reviewPart } = await import("../../src/review/rules");
   const data = m.bytes.buffer.slice(m.bytes.byteOffset, m.bytes.byteOffset + m.bytes.byteLength) as ArrayBuffer;
+  const { stlTriangles } = await import("../../src/kernel/importer");
+  const { reviewTolerance } = await import("../../src/review/brep");
+  const { RecognizeTimeoutError } = await import("../../src/review/budget");
   const shape = await importAsset(m.format, data);
-  const features = analyzeShape(shape, m.format === "stl", {
-    ...(m.pullDirection ? { pullDirection: m.pullDirection } : {}),
-    ...(m.buildDirection ? { buildDirection: m.buildDirection } : {}),
-  });
+  const triangleCount = (): number | null => {
+    try {
+      return m.format === "stl" ? stlTriangles(data) : shape.mesh(reviewTolerance(shape)).triangles.length / 3;
+    } catch {
+      return null;
+    }
+  };
+  let features: PartFeatures;
+  try {
+    features = analyzeShape(shape, m.format === "stl", {
+      ...(m.pullDirection ? { pullDirection: m.pullDirection } : {}),
+      ...(m.buildDirection ? { buildDirection: m.buildDirection } : {}),
+      ...(m.budgetMs !== undefined ? { budgetMs: m.budgetMs } : {}),
+    });
+  } catch (e) {
+    if (e instanceof RecognizeTimeoutError)
+      return { id: m.id, ok: false, tooComplex: true, stage: e.stage, allowedMs: e.budgetMs, elapsedMs: e.elapsedMs, triangles: triangleCount(), message: e.message };
+    throw e;
+  }
   const findings =
     m.material && m.process
       ? reviewPart(features, { material: m.material, process: m.process, ...(m.pullDirection ? { pullDirection: m.pullDirection } : {}), ...(m.buildDirection ? { buildDirection: m.buildDirection } : {}) })
       : [];
-  return { id: m.id, ok: true, features, findings };
+  return { id: m.id, ok: true, features, findings, triangles: triangleCount() ?? 0 };
 }
 
 if (process.send) {

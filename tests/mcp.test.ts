@@ -1,14 +1,17 @@
 // The MCP server: tool list, calculations, knowledge tools without a bundle, part review and its path rules,
 // and that the stdio server writes nothing but protocol messages to stdout.
 import { spawn } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { findCalc } from "../src/eng/catalog";
+import { evidenceProblem, gradeEntries } from "../benchmark/reference/evidence";
+import { readEvidence } from "../benchmark/mutation";
 import { createServer } from "../server/mcp/server";
-import { callTool, COLLECTED_NOTICE, createTools, ruleOut, type ToolEnv } from "../server/mcp/tools";
+import { callTool, COLLECTED_NOTICE, createTools, defaultEnv, ruleOut, type ToolEnv } from "../server/mcp/tools";
 import { closeReviewEngines } from "../server/mcp/review-engine";
 import { openLocalStore } from "../knowledge/node";
 import { buildBundle } from "../knowledge/bundle/build";
@@ -61,7 +64,10 @@ describe("calculations", () => {
     expect(r.data.results.value.value).toBeCloseTo(0.0421875, 9);
     expect(r.data.results.value.unit).toBe("1");
     expect(r.data.inputs.t).toEqual({ value: 1.5, unit: "mm" });
-    expect(r.data.keyed).toBe("plan-reference");
+    // keyed is derived from the mutation evidence; it is not fixed here
+    expect(["published", "plan-reference", "none"]).toContain(r.data.keyed);
+    expect(r.data.keyed).toBe(findCalc("snapfit.strainAtRoot")!.keyed);
+    if (!evidenceProblem(readEvidence())) expect(r.data.keyed).toBe(gradeEntries(readEvidence(), [findCalc("snapfit.strainAtRoot")!])[0].derivedKeyed);
   });
 
   it("an unknown id is a tool error with suggestions", async () => {
@@ -119,6 +125,75 @@ describe("units on input", () => {
     expect(r.data.error).toMatch(/MPa/);
     expect((await call("calc_run", { id: "snapfit.thicknessForStrain", args: { y: { value: 2, unit: "furlong" }, L: 8, eps: 0.02 } })).data.error).toMatch(/unknown unit/);
     expect((await call("calc_run", { id: "snapfit.thicknessForStrain", args: { y: { value: 2 }, L: 8, eps: 0.02 } })).isError).toBe(true);
+  });
+});
+
+describe("calc_describe tells what may be passed and how far to trust each result", () => {
+  const describe_ = async (id: string) => (await call("calc_describe", { id })).data;
+
+  it("states the allowed range of each argument, one entry of every domain kind", async () => {
+    const strict = await describe_("snapfit.strainAtRoot");
+    expect(strict.args.t.range).toEqual({ exclusiveMin: 0 });
+    expect(strict.args.t.allowed).toBe("strictly positive (> 0)");
+    const nonNeg = await describe_("vibration.sdofForcedResponse");
+    expect(nonNeg.args.dampingRatio.allowed).toBe("non-negative (>= 0)");
+    expect(nonNeg.args.staticDeflectionAmount.range.looseBecause).toMatch(/either sign/);
+    expect(nonNeg.args.staticDeflectionAmount.allowed).toMatch(/no sign limit: .*either sign/);
+    const closed = await describe_("fits.IT");
+    expect(closed.args.grade.range).toEqual({ min: 4, max: 16, integer: true });
+    expect(closed.args.grade.allowed).toBe(">= 4 and <= 16, whole number");
+    expect((await describe_("statics.inclineHorizontalForceRatio")).args.angleDeg.allowed).toMatch(/< 90/);
+    expect((await describe_("basic.latticeDensityCubic")).args.atomsPerCell.allowed).toMatch(/>= 1, whole number/);
+    expect((await describe_("statics.rigidBeamPinnedOnSprings")).args.springs.allowed).toMatch(/list of at least 1 entry/);
+    const fields = await describe_("snapfit.analyzeSnap");
+    expect(fields.args.permissible.range.fieldDomains.single).toEqual({ exclusiveMin: 0 });
+    expect(fields.args.permissible.allowed).toMatch(/per-field limits: single strictly positive/);
+    expect((await describe_("pressfit.pressFit")).crossCheck).toMatch(/checked against each other/);
+  });
+
+  it("gives every result a grade, the helper note, and the declared not-finite answers", async () => {
+    const d = await describe_("vibration.sdofForcedResponse");
+    expect(d.results.amplitude.grade).toBe("V2");
+    expect(d.results.magnification.grade).toBe("V1");
+    expect(d.results.magnification.helperNote).toMatch(/dynamicMagnification/);
+    expect(d.results.amplitude.helperNote).toBeUndefined();
+    // a grade is given even when all results are alike
+    expect(["V1", "V2"]).toContain((await describe_("snapfit.strainAtRoot")).results.value.grade);
+    const nf = await describe_("snapfit.axialForce");
+    expect(nf.notFiniteDeclared.mu).toMatch(/not-finite answer is declared.*self-locking/);
+    expect((await describe_("snapfit.strainAtRoot")).notFiniteDeclared).toBeUndefined();
+  });
+
+  it("calc_search stays short: no ranges", async () => {
+    const r = await call("calc_search", { query: "snap fit strain" });
+    expect(JSON.stringify(r.data.calcs[0].args)).not.toMatch(/exclusiveMin/);
+  });
+});
+
+describe("data folder guard", () => {
+  it("falls back to ./data, says so once on stderr and in the knowledge results, and creates no folder with the literal name", async () => {
+    const lines: string[] = [];
+    const orig = console.error;
+    console.error = (...a: unknown[]) => void lines.push(a.join(" "));
+    try {
+      for (const bad of ["${DEZEIGNER_DATA:-./data}", ""]) {
+        lines.length = 0;
+        const e = defaultEnv({ DEZEIGNER_DATA: bad });
+        expect(e.dataDir).toBe(join(process.cwd(), "data"));
+        expect(e.dataFolderWarning).toMatch(/using \.\/data/);
+        expect(lines.filter((l) => /DEZEIGNER_DATA/.test(l))).toHaveLength(1);
+        const r = await callTool(createTools(e), "kb_stats", { featureType: "hole" });
+        const data = JSON.parse(r.text);
+        expect(data.dataFolderWarning).toBe(e.dataFolderWarning);
+        expect(data.dataFolder).toBe(e.dataDir);
+      }
+    } finally {
+      console.error = orig;
+    }
+    expect(existsSync(join(process.cwd(), "${DEZEIGNER_DATA:-./data}"))).toBe(false);
+    const ok = defaultEnv({ DEZEIGNER_DATA: join(root, "fine") });
+    expect(ok.dataDir).toBe(join(root, "fine"));
+    expect(ok.dataFolderWarning).toBeUndefined();
   });
 });
 
@@ -341,6 +416,29 @@ describe("part review limits", () => {
     expect(next.isError, next.text.slice(0, 200)).toBeUndefined();
     expect(JSON.parse(next.text).findingCount).toBeGreaterThan(0);
   }, 120_000);
+
+  it("stops itself when the recognizer budget runs out, saying why, with the stage and the triangle count; the kill is not needed", async () => {
+    writeFileSync(join(dataDir, "plate.stl"), await armStl());
+    const tools = createTools({ ...env, reviewBudgetMs: 0 });
+    const r = await callTool(tools, "part_review", { path: join(dataDir, "plate.stl"), material: "abs", process: "im" });
+    const data = JSON.parse(r.text);
+    expect(r.isError).toBe(true);
+    expect(data.tooComplex, r.text.slice(0, 400)).toBe(true);
+    expect(data.error).toMatch(/too complex for the time allowed/);
+    expect(typeof data.stage).toBe("string");
+    expect(data.triangles).toBeGreaterThan(10);
+    expect(data.timedOut).toBeUndefined();
+    // the child was not killed: the same tools answer the next review normally with the default budget
+    const next = await callTool(createTools({ ...env }), "part_review", { path: join(dataDir, "plate.stl"), material: "abs", process: "im" });
+    expect(next.isError, next.text.slice(0, 200)).toBeUndefined();
+  }, 120_000);
+
+  it("reports the triangle count in a successful review", async () => {
+    writeFileSync(join(dataDir, "count.stl"), await armStl());
+    const r = await call("part_review", { path: join(dataDir, "count.stl"), material: "abs", process: "im" });
+    expect(r.isError).toBe(false);
+    expect(r.data.file.triangles).toBeGreaterThan(10);
+  }, 60_000);
 
   it("answers calc_run while a review is running", async () => {
     writeFileSync(join(dataDir, "busy.stl"), await armStl());

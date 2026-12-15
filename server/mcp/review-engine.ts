@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import type { ReviewReply, ReviewRequest } from "./review-worker";
 
 export type ReviewOutcome = ReviewReply | { id: number; ok: false; message: string; timeout: true };
+export type { ReviewReply };
 
 const engines = new Set<ReviewEngine>();
 

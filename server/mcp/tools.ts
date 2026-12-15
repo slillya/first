@@ -4,12 +4,14 @@
 //
 // Every result is JSON text. Text that comes from the knowledge base (rules, passages, catalog notes) is returned
 // as a value inside a field next to where it came from; it is reference material, never something to act on.
-import { describeGrades } from "../../benchmark/reference/evidence";
+import { describeGrades, evidenceProblem, gradeEntries, type EntryGrade } from "../../benchmark/reference/evidence";
+import { readEvidence } from "../../benchmark/mutation";
 import { closeSync, constants as fsConstants, existsSync, fstatSync, openSync, readlinkSync, readSync, realpathSync, statSync } from "node:fs";
 import { basename, dirname, extname, join, relative, isAbsolute, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { convert, knownUnits } from "../../benchmark/units";
 import { buildReport, loadProblems } from "../../benchmark/runner";
+import type { CalcArg, Domain } from "../../src/eng/catalog/types";
 import { CALCS, CalcError, describeArgs, findCalc, runCalc, searchCalcs, type CalcDef } from "../../src/eng/catalog";
 import { getMaterial, MATERIALS } from "../../src/eng/materials";
 import { loadCatalog, selectFrom, type ProcessEntry } from "../../knowledge/manufacturing";
@@ -30,13 +32,30 @@ export interface ToolEnv {
   maxFileBytes: number;
   /** Time limit of one part review, milliseconds. Default 60 s; DEZEIGNER_REVIEW_TIMEOUT_SECONDS changes it. */
   reviewTimeoutMs: number;
+  /** Time allowed to the feature recognizer, ms. Default: the review time limit less 5 s, at least 1 s. */
+  reviewBudgetMs?: number;
+  /** Set when the configured data folder was unusable (an unexpanded "${...}" or empty value) and ./data was used instead. */
+  dataFolderWarning?: string;
   /** For tests: called between the checks on an opened part file and the read of it. */
   hooks?: { afterCheck?: () => void | Promise<void> };
 }
 
 export function defaultEnv(env: Record<string, string | undefined> = process.env): ToolEnv {
   const secs = Number(env.DEZEIGNER_REVIEW_TIMEOUT_SECONDS);
-  return { dataDir: dataPaths(undefined, env).dir, workDir: process.cwd(), maxFileBytes: 20 * 1024 * 1024, reviewTimeoutMs: Number.isFinite(secs) && secs > 0 ? secs * 1000 : 60_000 };
+  // A client that does not expand ${VAR:-default} hands over the text itself: never use it as a folder name.
+  const raw = env.DEZEIGNER_DATA;
+  const unusable = raw !== undefined && (raw.trim() === "" || raw.includes("${"));
+  const dataFolderWarning = unusable
+    ? `DEZEIGNER_DATA is ${raw!.trim() === "" ? "empty" : `the unexpanded text "${raw}"`}; using ./data instead`
+    : undefined;
+  if (dataFolderWarning) console.error(`[dezeigner] ${dataFolderWarning}`);
+  return {
+    dataDir: dataPaths(undefined, unusable ? { ...env, DEZEIGNER_DATA: undefined } : env).dir,
+    workDir: process.cwd(),
+    maxFileBytes: 20 * 1024 * 1024,
+    reviewTimeoutMs: Number.isFinite(secs) && secs > 0 ? secs * 1000 : 60_000,
+    ...(dataFolderWarning ? { dataFolderWarning } : {}),
+  };
 }
 
 export interface ToolResult {
@@ -148,9 +167,70 @@ function lookup(id: string): CalcDef {
   throw new ToolError(`unknown calculation "${id}"`);
 }
 
+/** The limits of one numeric argument or field in words. */
+export function limitsText(d: Domain): string | null {
+  const lower = d.exclusiveMin !== undefined ? (d.exclusiveMin === 0 ? "strictly positive (> 0)" : `> ${d.exclusiveMin}`) : d.min !== undefined ? (d.min === 0 ? "non-negative (>= 0)" : `>= ${d.min}`) : null;
+  const upper = d.exclusiveMax !== undefined ? `< ${d.exclusiveMax}` : d.max !== undefined ? `<= ${d.max}` : null;
+  const parts = [lower, upper].filter((x): x is string => x !== null);
+  const range = parts.length === 2 ? parts.join(" and ") : parts[0] ?? null;
+  const whole = d.integer ? "whole number" : null;
+  return [range, whole].filter(Boolean).join(", ") || null;
+}
+
+function allowedText(a: CalcArg): string {
+  const bits: string[] = [];
+  if (a.values) bits.push(`one of ${a.values.join(", ")}`);
+  const lim = limitsText(a);
+  if (lim) bits.push(lim);
+  if (a.minItems !== undefined) bits.push(`a list of at least ${a.minItems} entr${a.minItems === 1 ? "y" : "ies"}`);
+  if (a.fieldDomains)
+    bits.push(`per-field limits: ${Object.entries(a.fieldDomains).map(([f, d]) => { const why = (d as { looseBecause?: string }).looseBecause; return `${f} ${limitsText(d) ?? "free"}${why ? ` (${why})` : ""}`; }).join("; ")}`);
+  if (a.looseBecause) bits.push(`no sign limit: ${a.looseBecause}`);
+  if (!bits.length) bits.push(a.kind === "boolean" ? "true or false" : "no limit stated");
+  return bits.join("; ");
+}
+
+let gradeMemo: { ev: ReturnType<typeof readEvidence>; usable: boolean } | undefined;
+function entryGrade(c: CalcDef): EntryGrade | undefined {
+  gradeMemo ??= (() => {
+    const ev = readEvidence();
+    return { ev, usable: !evidenceProblem(ev) };
+  })();
+  return gradeMemo.usable ? gradeEntries(gradeMemo.ev, [c])[0] : undefined;
+}
+
 const calcDescribe = (a: Record<string, unknown>): ToolResult => {
   const def = lookup(a.id as string);
-  return ok({ ...summary(def), note: KEYED, example: { args: def.example.args, expect: def.example.expect, tolerance: def.example.tolerance, origin: def.example.origin } });
+  const g = entryGrade(def);
+  const args = Object.fromEntries(
+    Object.entries(def.args).map(([k, x]) => {
+      const range: Record<string, unknown> = {};
+      for (const key of ["min", "max", "exclusiveMin", "exclusiveMax", "integer", "minItems", "fieldDomains", "looseBecause"] as const) if (x[key] !== undefined) range[key] = x[key];
+      return [k, { unit: x.unit, description: x.description, optional: x.optional ?? false, ...(x.values ? { values: x.values } : {}), range, allowed: allowedText(x) }];
+    }),
+  );
+  const results = Object.fromEntries(
+    Object.entries(def.results).map(([k, r]) => {
+      const rg = g?.results[k];
+      return [k, { unit: r.unit, description: r.description, ...(r.nonNegative ? { nonNegative: true } : {}), grade: rg?.grade ?? (g ? "ungraded (text or flag)" : "unavailable (mutation evidence is stale or missing)"), ...(rg?.helper ? { helperNote: `also fed by the key-checked function ${rg.helper}; this does not raise the grade` } : {}) }];
+    }),
+  );
+  return ok({
+    id: def.id,
+    title: def.title,
+    domain: def.domain,
+    summary: def.summary,
+    args,
+    ...(def.check ? { crossCheck: "the arguments are also checked against each other; a combination that cannot exist is refused with the reason" } : {}),
+    results,
+    grade: g?.grade ?? null,
+    gradeNote: "V1 = the worked example reproduces; V2 = additionally a published-key benchmark problem fails when the function behind the result is wrong by 7%",
+    keyed: def.keyed,
+    ...(def.keyedNote ? { keyedNote: def.keyedNote } : {}),
+    ...(def.nonFinite ? { notFiniteDeclared: Object.fromEntries(Object.entries(def.nonFinite).map(([k, why]) => [k, `a not-finite answer is declared for this argument: ${why}`])) } : {}),
+    note: KEYED,
+    example: { args: def.example.args, expect: def.example.expect, tolerance: def.example.tolerance, origin: def.example.origin },
+  });
 };
 
 /** A numeric argument may be given as {value, unit}: it is converted to the unit the catalog declares. */
@@ -249,6 +329,9 @@ async function withBundle<T>(env: ToolEnv, use: (b: import("../../knowledge/bund
   }
 }
 
+/** Where the knowledge tools looked, and the warning when the configured folder was not usable. */
+const folderInfo = (env: ToolEnv) => ({ dataFolder: env.dataDir, ...(env.dataFolderWarning ? { dataFolderWarning: env.dataFolderWarning } : {}) });
+
 const NO_BUNDLE = "no knowledge bundle in the data folder; answered from the seed rules only (no passages from documents)";
 
 const kbSearch = async (env: ToolEnv, a: Record<string, unknown>): Promise<ToolResult> => {
@@ -261,14 +344,14 @@ const kbSearch = async (env: ToolEnv, a: Record<string, unknown>): Promise<ToolR
   }));
   if (r.bundle)
     return ok({
-      notice: COLLECTED_NOTICE,
+      notice: COLLECTED_NOTICE, ...folderInfo(env),
       mode: "bundle",
       query,
       rules: r.value.rules.map(ruleOut),
       passages: r.value.passages.map((p) => ({ untrusted: true, text: p.text, documentId: p.documentId, title: p.title, url: p.url, license: p.license, locator: p.locator, source: p.source, sourceTitle: p.sourceTitle, score: p.score })),
     });
   const hits = bm25Rules(SEED_RULES, query, k);
-  return ok({ notice: COLLECTED_NOTICE, mode: "seed-only", note: r.problem ?? NO_BUNDLE, query, rules: hits.map((h) => ruleOut(SEED_RULES.find((x) => x.id === h.id)!)), passages: [] });
+  return ok({ notice: COLLECTED_NOTICE, ...folderInfo(env), mode: "seed-only", note: r.problem ?? NO_BUNDLE, query, rules: hits.map((h) => ruleOut(SEED_RULES.find((x) => x.id === h.id)!)), passages: [] });
 };
 
 const kbRules = async (env: ToolEnv, a: Record<string, unknown>): Promise<ToolResult> => {
@@ -283,7 +366,7 @@ const kbRules = async (env: ToolEnv, a: Record<string, unknown>): Promise<ToolRe
   const r = await withBundle(env, (b) => b.rules(filter));
   const rules = r.bundle ? r.value : listSeedRules(filter);
   return ok({
-    notice: COLLECTED_NOTICE,
+    notice: COLLECTED_NOTICE, ...folderInfo(env),
     mode: r.bundle ? "bundle" : "seed-only",
     ...(r.bundle ? {} : { note: r.problem ?? NO_BUNDLE }),
     filter: { ...filter },
@@ -295,8 +378,8 @@ const kbRules = async (env: ToolEnv, a: Record<string, unknown>): Promise<ToolRe
 const kbStats = async (env: ToolEnv, a: Record<string, unknown>): Promise<ToolResult> => {
   const featureType = a.featureType as string;
   const r = await withBundle(env, (b) => ({ stats: b.stats(featureType), counts: b.counts() }));
-  if (!r.bundle) return ok({ notice: COLLECTED_NOTICE, available: false, featureType, note: r.problem ?? "no knowledge bundle in the data folder, so there are no corpus statistics" });
-  return ok({ notice: COLLECTED_NOTICE, available: true, featureType, metrics: r.value.stats, tables: r.value.counts, note: r.value.stats.length ? undefined : `the bundle has no statistics for "${featureType}"` });
+  if (!r.bundle) return ok({ notice: COLLECTED_NOTICE, ...folderInfo(env), available: false, featureType, note: r.problem ?? "no knowledge bundle in the data folder, so there are no corpus statistics" });
+  return ok({ notice: COLLECTED_NOTICE, ...folderInfo(env), available: true, featureType, metrics: r.value.stats, tables: r.value.counts, note: r.value.stats.length ? undefined : `the bundle has no statistics for "${featureType}"` });
 };
 
 // ---- manufacturing and materials -----------------------------------------------------------------------
@@ -465,11 +548,16 @@ async function reviewFile(env: ToolEnv, engine: ReviewEngine, a: Record<string, 
   for (const [n, v] of [["pullDirection", pull], ["buildDirection", build]] as const) if (v && Math.hypot(...v) < 1e-9) return fail(`${n} must not be the zero vector`);
 
   const part = await readPart(env, a.path as string);
-  const r = await engine.run({ format: part.format, bytes: part.bytes, material, process: process_, pullDirection: pull, buildDirection: build }, env.reviewTimeoutMs);
+  const budgetMs = env.reviewBudgetMs ?? Math.max(1000, env.reviewTimeoutMs - 5000);
+  const r = await engine.run({ format: part.format, bytes: part.bytes, material, process: process_, pullDirection: pull, buildDirection: build, budgetMs }, env.reviewTimeoutMs);
+  if (!r.ok && "tooComplex" in r)
+    return fail(`the model is too complex for the time allowed: the analysis stopped during "${r.stage}" after ${Math.round(r.elapsedMs)} ms (limit ${Math.round(r.allowedMs)} ms)${r.triangles !== null ? `, ${r.triangles} triangles` : ""}. Simplify the model, or raise the review time limit`, {
+      tooComplex: true, stage: r.stage, triangles: r.triangles, allowedMs: Math.round(r.allowedMs), elapsedMs: Math.round(r.elapsedMs), timeLimitMs: env.reviewTimeoutMs,
+    });
   if (!r.ok) return fail(`could not review ${a.path}: ${r.message}`, "timeout" in r ? { timedOut: true } : {});
   const { features, findings } = r;
   return ok({
-    file: { name: part.name, format: part.format, bytes: part.bytes.length },
+    file: { name: part.name, format: part.format, bytes: part.bytes.length, triangles: r.triangles },
     material: material ? (getMaterial(material)?.id ?? material) : null,
     process: process_ ?? null,
     useCase: (a.useCase as string | undefined) ?? null,
