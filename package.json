@@ -21,6 +21,7 @@
     "eval:experts": "tsx pipeline/eval-experts.ts",
     "collect": "tsx pipeline/collect/cli.ts",
     "ingest": "tsx pipeline/ingest.ts",
+    "embed": "tsx pipeline/embed.ts",
     "bundle": "tsx pipeline/bundle.ts"
   },
   "dependencies": {
