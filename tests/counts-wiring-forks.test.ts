@@ -1,7 +1,8 @@
-// Seen-before counts wiring, specification section 10 (forks, with the round 5b amendment): a file of a fork counts under whoever made
-// it. The expected figures are the section's own: 1/10 with no forks, 1/11 with twenty unchanged forks and one that adds a design,
-// 0.692-ish when the forks' files are counted under the fork owners, 1/10 again when the forks carry only a stale revision, 2/11 when
-// their comparisons are unknown and the copies are folded. Collected by the real collector against synthetic responses, no network.
+// Seen-before counts wiring, specification section 10 (forks, amended in rounds 5b and 5c): a file of a fork counts under whoever made
+// it, and a file a fork derived from a maker's file is the maker's. The expected figures are the section's own: 1/10 with no forks,
+// 1/11 with twenty unchanged forks and one that adds a design, 0.692-ish when the forks' files are counted under the fork owners,
+// 1/10 again when the forks carry only a stale revision, with the comparison known or not, and 1/10 for the lead's cases L1 to L4.
+// Collected by the real collector against synthetic responses, no network.
 import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -74,13 +75,15 @@ describe("forks in the counts build", () => {
     expect(f.origins).toBe(1);
   });
 
-  it("forks 0 ahead that carry a stale revision change nothing when the comparison is known, and add one origin when it is not", async () => {
+  it("forks 0 ahead that carry a stale revision change nothing, whether the comparison is known or not (round 5c: path lineage)", async () => {
     const stale = (n: number, known: boolean): ForkSpec[] => Array.from({ length: n }, (_, i) => ({ name: `fork${String(i).padStart(2, "0")}`, created: `2021-01-${String(i + 1).padStart(2, "0")}`, ahead: known ? 0 : null, changed: known ? [] : null, files: [{ part: 40, path: "a1.step", blob: "old1" }] }));
     const base = await figure(await world([]));
     const known = await figure(await world(stale(20, true)));
     expect(known).toEqual(base);
-    const folded = await figure(await world(stale(20, false)));
-    expect(folded.estimate).toBeCloseTo(2 / 11, 12);
+    // Round 5b folded the unknown-comparison copies into one extra origin (2/11). With path lineage the old a1.step is a variant
+    // of the maker's file at that path and counts nothing: the figure is the no-fork figure.
+    const unknown = await figure(await world(stale(20, false)));
+    expect(unknown).toEqual(base);
   });
 
   it("a fork with nothing of its own adds no origin", async () => {
@@ -114,5 +117,108 @@ describe("what the collector records", () => {
     expect(await kb.db.all("SELECT repo, path, blob FROM count_trees")).toEqual([{ repo: "maker/proj", path: "a.step", blob: "b1" }]);
     expect(forkMetaOf({ fork: { parent: "a" } })).toBeNull();
     expect(gitBlobId(new TextEncoder().encode("hello\n"))).toBe("ce013625030ba8dba906f756967f9e9ca394464a");
+  });
+});
+
+// Round 5c: the lead's probe of missing inputs and re-saved or changed files (L1 to L5), through the tables. Requirement: whatever
+// recorded input is missing and whatever the forks did to the maker's files, the origins a fork network adds beyond its makers do not
+// grow with the number of forks. Base world as above: 1/10.
+interface F { name: string; parent: string; source: string; created: string; ahead: number | null; changed: string[] | null; files: { part: number; path: string; blob: string; key?: boolean; tag?: string }[] }
+async function world5c(w: { maker?: boolean; trees: Record<string, [string, string][]>; forks: F[] }) {
+  const kb = await openMemoryDb();
+  const bodies = new Map<string, Uint8Array>();
+  const add = (part: number, h: ReturnType<typeof holding>, key: boolean, tag?: string) =>
+    addFake(kb, bodies, { box: boxOfPart(part), holes: [...(key ? [5.1054] : []), ...filler], dims: INCH_DIMS, tag: tag ?? `p${part}` }, h);
+  if (w.maker !== false) for (const part of [1, 2, 3]) await add(part, holding("maker"), true);
+  for (let o = 0; o < 9; o++) await add(10 + o, holding(`other${o}`), false);
+  for (const [repo, list] of Object.entries(w.trees)) for (const [p, b] of list) await kb.db.run("INSERT INTO count_trees (repo, path, blob) VALUES (?, ?, ?)", [repo, p, b]);
+  for (const f of w.forks) {
+    const repo = `${f.name}/proj`;
+    await kb.db.run("INSERT INTO count_forks (repo, origin, parent, source, created, ahead_by, changed_paths) VALUES (?, ?, ?, ?, ?, ?, ?)", [repo, f.name, f.parent, f.source, f.created, f.ahead, f.changed ? JSON.stringify(f.changed) : null]);
+    for (const file of f.files) {
+      const id = await add(file.part, holding(f.name), file.key ?? true, file.tag);
+      await addForkFile(kb.db, id, f.name, "browse", repo, file.path, file.blob);
+    }
+  }
+  const report = await buildCounts(kb.db, { thresholds: small, bodyOf: memoryBodies(bodies) });
+  const [r] = await kb.db.all<{ estimate: number; origins: number; designs: number; sample_origins: number; sample_designs: number; gate: string }>("SELECT estimate, origins, designs, sample_origins, sample_designs, gate FROM count_stats WHERE key = ? AND statistic = 'proportion' AND geometry = 'solid' AND stratum = '*|*|*|inch|*'", [KEY]);
+  return { f: r, forks: report.forks };
+}
+const makerTree: [string, string][] = [["a1.step", "m1"], ["a2.step", "m2"], ["a3.step", "m3"]];
+const day = (i: number) => `2021-01-${String(i + 1).padStart(2, "0")}`;
+const copies = [1, 2, 3].map((p) => ({ part: p, path: `a${p}.step`, blob: `m${p}` }));
+const name = (i: number) => `fork${String(i).padStart(2, "0")}`;
+const twenty = (files: (i: number) => F["files"], o: Partial<F> = {}): F[] =>
+  Array.from({ length: 20 }, (_, i) => ({ name: name(i), parent: PARENT, source: PARENT, created: day(i), ahead: 0, changed: [], files: files(i), ...o }));
+
+describe("round 5c: the figure does not grow with the number of forks", () => {
+  // base: one origin with the key (maker, 3 designs) of 10 in the sample
+  const base = { estimate: 0.1, origins: 1, designs: 3, sample_origins: 10, sample_designs: 12, gate: "published" };
+
+  it("L1: twenty forks, 0 ahead, the parent's tree not recorded: the root's owner stands in once (1/10)", async () => {
+    const { f, forks } = await world5c({ trees: {}, forks: twenty(() => copies) });
+    expect(f).toEqual(base);
+    expect(forks.withoutTrees).toHaveLength(20);
+    expect(forks.standIn).toBe(60);
+    // the maker absent as well: its origin is created once from the stand-in copies
+    const absent = await world5c({ maker: false, trees: {}, forks: twenty(() => copies) });
+    expect(absent.f).toEqual(base);
+  });
+
+  it("L2: forks of forks, the root's tree not recorded: the root's owner stands in for the intermediate forks (1/10)", async () => {
+    const trees: Record<string, [string, string][]> = {};
+    const forks: F[] = [];
+    for (let k = 0; k < 4; k++) {
+      trees[`mid${k}/proj`] = makerTree;
+      for (let j = 0; j < 2; j++) forks.push({ name: `leaf${k}${j}`, parent: `mid${k}/proj`, source: "root/proj", created: day(2 * k + j), ahead: 0, changed: [], files: copies });
+    }
+    const { f, forks: rep } = await world5c({ maker: false, trees, forks });
+    expect(f).toEqual(base);
+    expect(rep.withoutSourceTrees).toHaveLength(8);
+    // with the root's tree recorded the root's owner is the maker by its own bytes, no stand-in
+    const rec = await world5c({ maker: false, trees: { ...trees, "root/proj": makerTree }, forks });
+    expect(rec.f).toEqual(base);
+    expect(rec.forks.standIn).toBe(0);
+  });
+
+  it("L3: twenty forks that each saved a1.step again (same part, other bytes): variants count nothing (1/10)", async () => {
+    const { f, forks } = await world5c({ trees: { [PARENT]: makerTree }, forks: twenty((i) => [{ part: 1, path: "a1.step", blob: `resave${i}`, tag: `resave${i}` }, ...copies.slice(1)], { ahead: 1, changed: ["a1.step"] }) });
+    expect(f).toEqual(base);
+    expect(forks.stale).toBe(20);
+    expect(forks.makerCurrentMissing).toEqual([]);
+  });
+
+  it("L4: twenty forks that each changed a1.step into a shape of their own: variants of the maker's part count nothing (1/10)", async () => {
+    const { f } = await world5c({ trees: { [PARENT]: makerTree }, forks: twenty((i) => [{ part: 100 + i, path: "a1.step", blob: `variant${i}` }, ...copies.slice(1)], { ahead: 1, changed: ["a1.step"] }) });
+    expect(f).toEqual(base);
+  });
+
+  it("L5: the maker's current file is missing only when nobody collected it; meanwhile nothing counts for that path", async () => {
+    const stale = (i: number) => [{ part: 40, path: "a1.step", blob: "old1" }, ...(i >= 0 ? copies.slice(1) : [])];
+    const present = await world5c({ trees: { [PARENT]: makerTree }, forks: twenty(stale) });
+    expect(present.f).toEqual(base);
+    expect(present.forks.makerCurrentMissing).toEqual([]);
+    // the maker absent: its designs a2, a3 come from the forks' copies; a1 waits for the fetch of m1
+    const absent = await world5c({ maker: false, trees: { [PARENT]: makerTree }, forks: twenty(stale) });
+    expect(absent.f).toEqual({ ...base, designs: 2, sample_designs: 11 });
+    expect(absent.forks.makerCurrentMissing).toEqual([{ origin: "maker", blob: "m1" }]);
+  });
+
+  it("a new path: a renamed re-save of the maker's part folds into it; a fork owner's genuinely new part is that owner's design", async () => {
+    // every fork also saves a1 under a new name (other bytes, the maker's shape): folded into the maker, 1/10
+    const renamed = await world5c({ trees: { [PARENT]: makerTree }, forks: twenty((i) => [...copies, { part: 1, path: `copy-of-a1-${i}.step`, blob: `rn${i}`, tag: `rn${i}` }], { ahead: 1, changed: null }) });
+    expect(renamed.f).toEqual(base);
+    expect(renamed.forks.folded).toBe(20);
+    // fork03 adds a bracket of its own with the key (comparison known): maker 1, fork03 1, nine others 0 of 11 -> 2/11
+    const own = twenty(() => copies);
+    own[3] = { ...own[3], ahead: 1, changed: ["bracket.step"], files: [...copies, { part: 50, path: "bracket.step", blob: "br" }] };
+    const g = await world5c({ trees: { [PARENT]: makerTree }, forks: own });
+    expect(g.f.estimate).toBeCloseTo(2 / 11, 12);
+    expect(g.f.origins).toBe(2);
+    // the bracket passed on to every later fork (copied from fork03's repository, new path for the root): still one origin, 2/11
+    const passed = twenty((i) => [...copies, ...(i >= 3 ? [{ part: 50, path: "bracket.step", blob: "br" }] : [])], { ahead: null, changed: null });
+    const p = await world5c({ trees: { [PARENT]: makerTree }, forks: passed });
+    expect(p.f.estimate).toBeCloseTo(2 / 11, 12);
+    expect(p.f.origins).toBe(2);
   });
 });

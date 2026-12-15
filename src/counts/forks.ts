@@ -138,3 +138,116 @@ export function forkNetworkRoles(files: readonly NetworkFile[]): { roles: Networ
 }
 
 const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Round 5c: path lineage (section 10, amended). forkFileOrigin and forkNetworkRoles above answer "who made these bytes";
+// the build now uses forkNetworkLineage below, which answers "is this file the fork owner's own design". Requirement:
+// whatever recorded input is missing and whatever the forks did to the maker's files, the origins a fork network adds
+// beyond its makers must not grow with the number of forks. A file a fork derived from a maker's file is not an
+// independent design (its holes are the maker's decision, copied). In order, for one file of one fork:
+//   a. bytes of a file of the root (source)                  -> maker-copy of the root's owner (a holding);
+//   b. a path the root's tree holds                          -> maker-variant of the root's owner (counts nothing);
+//   c. bytes of a file of the parent                         -> maker-copy of the parent's owner (a holding);
+//   d. a path the parent's tree holds                        -> maker-variant of the parent's owner (counts nothing);
+//      in c and d, when the root differs from the parent and its tree is not recorded, the root's owner stands in;
+//   e. the parent's tree is not recorded                     -> stand-in: a holding of the root's owner;
+//   f. the fork's comparison is known and it did not touch the path (a stale revision of a path the maker deleted)
+//                                                            -> maker-variant with no current file (counts nothing);
+//   g. otherwise (a new path, new bytes): a candidate. Its shape class decides: a class of a maker's file (collected, or
+//      copied or stood-in within the network) folds into that maker; a class several forks hold folds into the fork made
+//      first (then by owner name); a class no one else holds is the fork owner's own design.
+// A maker-variant counts nothing: the maker's current file at that path stands for the design (makerCurrent lists it).
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** A repository's tree as path -> blob id, or null when it was not recorded. */
+export interface LineageTree { owner: string; paths: ReadonlyMap<string, string> | null }
+export interface LineageFork {
+  repo: string;
+  owner: string;
+  /** When the fork was made (ISO date); orders folds, then the owner name. */
+  created: string;
+  parent: LineageTree;
+  /** The root of the network when it differs from the parent. */
+  source?: LineageTree;
+  aheadBy?: number | null;
+  changedPaths?: ReadonlySet<string> | null;
+}
+export interface LineageFile { fork: LineageFork; path: string; blob: string; shapeClass: string }
+
+export type LineageRole =
+  /** the maker's bytes: a holding of the maker's design */
+  | { role: "maker-copy"; origin: string }
+  /** derived from the maker's file at that path (re-saved, revised, stale): counts nothing; `current` stands for it */
+  | { role: "maker-variant"; origin: string; current: string | null }
+  /** undecidable (a tree not recorded): a holding of the root's owner, who stands in for the network's makers */
+  | { role: "stand-in"; origin: string; missing: "parent-tree" | "source-tree" }
+  /** a part the fork owner added that is no copy or variant of anyone's in the network */
+  | { role: "own-design"; origin: string }
+  /** a new path whose shape class a maker or an earlier fork holds: a holding of that origin's design */
+  | { role: "folded"; origin: string; into: string; why: "maker-shape" | "other-fork-shape" };
+
+const blobSets = new WeakMap<ReadonlyMap<string, string>, Set<string>>();
+const blobsOf = (paths: ReadonlyMap<string, string>): Set<string> => {
+  let s = blobSets.get(paths);
+  if (!s) blobSets.set(paths, (s = new Set(paths.values())));
+  return s;
+};
+
+/** The lineage step (a to f) for one file, or null for a candidate (g). */
+function lineageOf(file: LineageFile): Exclude<LineageRole, { role: "own-design" | "folded" }> | null {
+  const { fork, path, blob } = file;
+  if (!blob || !path) throw new Error("a fork's file needs its path and blob id");
+  const distinct = fork.source !== undefined;
+  const S = fork.source ?? fork.parent;
+  const P = fork.parent;
+  if (S.paths) {
+    if (blobsOf(S.paths).has(blob)) return { role: "maker-copy", origin: S.owner };
+    if (S.paths.has(path)) return { role: "maker-variant", origin: S.owner, current: S.paths.get(path)! };
+  }
+  const rootMissing = distinct && !S.paths;
+  if (P.paths) {
+    if (blobsOf(P.paths).has(blob)) return rootMissing ? { role: "stand-in", origin: S.owner, missing: "source-tree" } : { role: "maker-copy", origin: P.owner };
+    if (P.paths.has(path)) return { role: "maker-variant", origin: rootMissing ? S.owner : P.owner, current: P.paths.get(path)! };
+  } else {
+    return { role: "stand-in", origin: S.owner, missing: "parent-tree" };
+  }
+  const untouched = fork.aheadBy === 0 || (fork.changedPaths != null && !fork.changedPaths.has(path));
+  if (untouched) return { role: "maker-variant", origin: rootMissing ? S.owner : P.owner, current: null };
+  return null;
+}
+
+/**
+ * Roles of the files of one fork network (see the round 5c header). `makerShapes` maps the shape classes of the files
+ * the network's makers hold in the collection (apart from forks) to the maker's origin.
+ */
+export function forkNetworkLineage(
+  files: readonly LineageFile[],
+  makerShapes: ReadonlyMap<string, string> = new Map(),
+): { roles: LineageRole[]; makerCurrent: { origin: string; blob: string }[] } {
+  const roles: LineageRole[] = new Array(files.length);
+  const shapes = new Map(makerShapes);
+  const candidates: number[] = [];
+  const current = new Map<string, { origin: string; blob: string }>();
+  files.forEach((f, i) => {
+    const r = lineageOf(f);
+    if (!r) return void candidates.push(i);
+    roles[i] = r;
+    if (r.role === "maker-copy" || r.role === "stand-in") { if (!shapes.has(f.shapeClass)) shapes.set(f.shapeClass, r.origin); }
+    else if (r.current !== null) current.set(`${r.origin}\u0000${r.current}`, { origin: r.origin, blob: r.current });
+  });
+  const byClass = new Map<string, number[]>();
+  for (const i of candidates) (byClass.get(files[i].shapeClass) ?? byClass.set(files[i].shapeClass, []).get(files[i].shapeClass)!).push(i);
+  for (const [cls, list] of byClass) {
+    const maker = shapes.get(cls);
+    if (maker !== undefined) {
+      for (const i of list) roles[i] = { role: "folded", origin: files[i].fork.owner, into: maker, why: "maker-shape" };
+      continue;
+    }
+    const first = [...list].sort((x, y) => cmp(files[x].fork.created, files[y].fork.created) || cmp(files[x].fork.owner, files[y].fork.owner))[0];
+    const owner = files[first].fork.owner;
+    for (const i of list) {
+      roles[i] = files[i].fork.owner === owner ? { role: "own-design", origin: owner } : { role: "folded", origin: files[i].fork.owner, into: owner, why: "other-fork-shape" };
+    }
+  }
+  return { roles, makerCurrent: [...current.values()] };
+}

@@ -5,8 +5,8 @@ export { buildIndex, designsFromSightings, proportion, percentile, ownerCount, r
 export type { CountIndex, PercentileOptions, ProportionOptions, LinkOptions } from "./estimator";
 export { offSizeDensity, designChance, widenedLower, CHANCE_BAND_MM, CHANCE_MIN_FREE_MM, CHANCE_ADD } from "./chance";
 export type { OffSizeDensity, DensityInput } from "./chance";
-export { forkFileOrigin, forkNetworkRoles } from "./forks";
-export type { ForkFile, ForkHolder, ForkAttribution, ForkFileOrigin, NetworkFile, NetworkRole } from "./forks";
+export { forkFileOrigin, forkNetworkRoles, forkNetworkLineage } from "./forks";
+export type { ForkFile, ForkHolder, ForkAttribution, ForkFileOrigin, NetworkFile, NetworkRole, LineageTree, LineageFork, LineageFile, LineageRole } from "./forks";
 export { statRows, stratumCode, ENTRY_HANDLING } from "./rows";
 export type { StatRow } from "./rows";
 export { wilson, kornGraubard, betaQuantile, lnGamma, kishEss, weightedQuantile, weightedQuantileSorted, median, tQuantile, normalQuantile, makeRng } from "./stats";
