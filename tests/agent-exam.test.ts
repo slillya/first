@@ -13,7 +13,8 @@ import { openaiExamClient } from "../benchmark/exam/clients/openai";
 import { ClientError } from "../benchmark/exam/clients/types";
 import { REPO_ROOT, buildExam, drift, freeze, readFrozen, type ExamItem } from "../benchmark/exam/exam";
 import { gradeReply } from "../benchmark/exam/grade";
-import { parseReply, userPrompt } from "../benchmark/exam/prompt";
+import { createHash } from "node:crypto";
+import { parseReply, systemPrompt, userPrompt } from "../benchmark/exam/prompt";
 import { runExam } from "../benchmark/exam/run";
 import { resultFile, readResults, summary, type ResultLine } from "../benchmark/exam/results";
 import { EXAM_TOOLS, ToolRunner } from "../benchmark/exam/tools";
@@ -25,7 +26,7 @@ const byId = new Map(exam.map((i) => [i.id, i]));
 const correct = (item: ExamItem) => item.problem.asks.map((a) => ({ quantity: a.quantity, value: a.answer, unit: a.unit }));
 const replyFor = (id: string, mutate?: (a: { quantity: string; value: number; unit: string }) => unknown) =>
   JSON.stringify({ answers: correct(byId.get(id)!).map((a) => (mutate ? mutate(a) : a)), note: "stub" });
-const idOf = (text: string) => /Problem (\S+)/.exec(text)?.[1] ?? "";
+const idOf = (text: string) => exam.find((i) => text.includes(i.shown.statement))?.id ?? "";
 const say = (lines: string[]) => (l: string) => void lines.push(l);
 
 // ---- the stub standing in for the Claude Code executable ----------------------------------------------
@@ -37,6 +38,7 @@ writeFileSync(
   stubPath,
   `#!/usr/bin/env node
 import { appendFileSync, readFileSync, readdirSync } from "node:fs";
+const STATEMENTS = ${JSON.stringify(exam.map((i) => [i.id, i.shown.statement]))};
 const a = process.argv.slice(2);
 const mode = process.env.STUB_MODE || "ok";
 if (a.includes("--version")) { console.log("9.9.9 (stub)"); process.exit(0); }
@@ -46,7 +48,7 @@ if (a.includes("--help")) {
   process.exit(0);
 }
 const prompt = readFileSync(0, "utf8");
-const id = /Problem (\\S+)/.exec(prompt)?.[1];
+const id = STATEMENTS.find(([, st]) => prompt.includes(st))?.[0];
 appendFileSync(process.env.STUB_LOG, JSON.stringify({ id, args: a, cwd: process.cwd(), entries: readdirSync(process.cwd()), hasKey: "ANTHROPIC_API_KEY" in process.env, hasToken: "ANTHROPIC_AUTH_TOKEN" in process.env }) + "\\n");
 const answers = JSON.parse(readFileSync(process.env.STUB_ANSWERS, "utf8"))[id] || [];
 const out = (o) => console.log(JSON.stringify({ type: "result", subtype: "success", is_error: false, num_turns: 3, total_cost_usd: 0.01, usage: { input_tokens: 10, output_tokens: 5 }, ...o }));
@@ -83,9 +85,20 @@ describe("the frozen exam", () => {
     expect(drift([{ ...exam[0], sha256: "x" }, ...exam.slice(1)], f)[0]).toMatch(/changed/);
     expect(drift(exam, null)[0]).toMatch(/missing/);
   });
+  it("never puts the id, source, notes or solver name in what the model sees", () => {
+    for (const i of exam) {
+      const text = systemPrompt(true) + systemPrompt(false) + userPrompt(i.shown);
+      const p = i.problem;
+      const secrets = [p.id, p.source.id, p.source.locator, p.solver?.fn, ...(p.notes ? p.notes.split(/(?<=[.;])\s+/).filter((x) => x.length > 12) : [])].filter(Boolean) as string[];
+      for (const sct of secrets) expect(text, `${i.id}: ${sct}`).not.toContain(sct);
+    }
+  });
+  it("hashes the user prompt text exactly", () => {
+    for (const i of exam) expect(i.sha256).toBe(createHash("sha256").update(userPrompt(i.shown)).digest("hex"));
+  });
   it("shows the model only the statement, givens with units and the asks' names and units", () => {
     for (const i of exam) {
-      expect(Object.keys(i.shown).sort()).toEqual(["asks", "givens", "id", "statement"]);
+      expect(Object.keys(i.shown).sort()).toEqual(["asks", "givens", "statement"]);
       for (const a of i.shown.asks) expect(Object.keys(a).sort()).toEqual(["quantity", "unit"]);
       const text = userPrompt(i.shown);
       for (const word of ["tolerance", "solver", "keySuspect", i.problem.source.url]) expect(text).not.toContain(word);
@@ -94,7 +107,7 @@ describe("the frozen exam", () => {
 });
 
 describe("keys are unreachable for claude-code", () => {
-  const cmd = buildCommand({ bin: "claude", cwd: join(tmpdir(), "x"), mcpConfigPath: "/tmp/mcp.json", model: "sonnet", maxTurns: 7 });
+  const cmd = buildCommand({ bin: "claude", cwd: join(tmpdir(), "x"), mcpConfigPath: "/tmp/mcp.json", tools: true, model: "sonnet", maxTurns: 7 });
   const arg = (flag: string) => cmd.args[cmd.args.indexOf(flag) + 1];
   it("allows exactly the eight tools, in the project server's namespace", () => {
     const allowed = arg("--allowedTools").split(",");
@@ -119,7 +132,7 @@ describe("keys are unreachable for claude-code", () => {
     expect(insideRepo(cmd.cwd)).toBe(false);
     expect(insideRepo(join(REPO_ROOT, "benchmark"))).toBe(true);
     expect(insideRepo(REPO_ROOT)).toBe(true);
-    expect(cmd.args.join(" ")).not.toContain("Problem ");
+    expect(cmd.args.join(" ")).not.toContain("statement");
   });
   it("starts the project's server by absolute path", () => {
     const c = mcpConfig(REPO_ROOT) as any;
@@ -129,8 +142,10 @@ describe("keys are unreachable for claude-code", () => {
     expect(s.args.some((x: string) => x.endsWith("server/mcp/server.ts"))).toBe(true);
   });
   it("a no-tools command has no MCP configuration and still disallows the built-ins", () => {
-    const c = buildCommand({ bin: "claude", cwd: "/x", mcpConfigPath: null, maxTurns: 3 });
-    expect(c.args).not.toContain("--mcp-config");
+    const c = buildCommand({ bin: "claude", cwd: "/x", mcpConfigPath: "/tmp/empty.json", tools: false, maxTurns: 3 });
+    expect(c.args).toContain("--mcp-config");
+    expect(c.args).toContain("--strict-mcp-config");
+    expect(mcpConfig(REPO_ROOT, undefined, false)).toEqual({ mcpServers: {} });
     expect(c.args).not.toContain("--allowedTools");
     expect(c.args).toContain("--disallowedTools");
   });
@@ -280,7 +295,10 @@ describe("claude-code client against the stub", () => {
     expect(lines3.join("\n")).toMatch(/default \/ tools/);
     expect(lines3.join("\n")).toMatch(/passed with tools/);
     const noTools = stubLines().slice(-2);
-    for (const l of noTools) expect(l.args).not.toContain("--mcp-config");
+    for (const l of noTools) {
+      expect(l.args).toContain("--strict-mcp-config");
+      expect(l.args).not.toContain("--allowedTools");
+    }
   });
   it("exits 2 with a resume hint when a usage limit stops the run", async () => {
     const lines: string[] = [];

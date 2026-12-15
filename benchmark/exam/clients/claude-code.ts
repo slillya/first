@@ -31,13 +31,15 @@ export interface CommandLine {
 
 /** The flags the client depends on, as they must appear in `--help`. */
 export function requiredFlags(tools: boolean, model: boolean): string[] {
-  return ["--print", "--output-format", "--json-schema", "--max-turns", "--disallowedTools", ...(tools ? ["--mcp-config", "--strict-mcp-config", "--allowedTools"] : []), ...(model ? ["--model"] : [])];
+  return ["--print", "--output-format", "--json-schema", "--max-turns", "--disallowedTools", "--mcp-config", "--strict-mcp-config", ...(tools ? ["--allowedTools"] : []), ...(model ? ["--model"] : [])];
 }
 
-export function buildCommand(o: { bin: string; cwd: string; mcpConfigPath: string | null; model?: string; maxTurns: number }): CommandLine {
+export function buildCommand(o: { bin: string; cwd: string; mcpConfigPath: string; tools: boolean; model?: string; maxTurns: number }): CommandLine {
   const args = ["-p", "--output-format", "json", "--json-schema", JSON.stringify(ANSWER_JSON_SCHEMA), "--max-turns", String(o.maxTurns)];
   if (o.model) args.push("--model", o.model);
-  if (o.mcpConfigPath) args.push("--mcp-config", o.mcpConfigPath, "--strict-mcp-config", "--allowedTools", ALLOWED_TOOLS.join(","));
+  // Always strict, so servers configured at user level on the owner's machine are never loaded.
+  args.push("--mcp-config", o.mcpConfigPath, "--strict-mcp-config");
+  if (o.tools) args.push("--allowedTools", ALLOWED_TOOLS.join(","));
   args.push("--disallowedTools", DISALLOWED_TOOLS.join(","));
   return { bin: o.bin, args, cwd: o.cwd };
 }
@@ -70,7 +72,8 @@ export function insideRepo(dir: string, repo: string = REPO_ROOT): boolean {
 }
 
 /** MCP configuration that starts the project's server by absolute path. */
-export function mcpConfig(repo: string = REPO_ROOT, dataDir?: string): unknown {
+export function mcpConfig(repo: string = REPO_ROOT, dataDir?: string, tools = true): unknown {
+  if (!tools) return { mcpServers: {} };
   const tsxPkg = createRequire(join(repo, "package.json")).resolve("tsx/package.json");
   const tsxCli = join(tsxPkg, "..", "dist", "cli.mjs");
   return {
@@ -144,13 +147,10 @@ export function claudeCodeExamClient(o: ClaudeCodeOptions): ExamClient & { dispo
     rmSync(cfgDir, { recursive: true, force: true });
     throw new ClientError("client", "the temporary folder is inside the repository (check TMPDIR); refusing to run");
   }
-  let mcpPath: string | null = null;
-  const ensureConfig = () => {
-    if (!mcpPath) {
-      mcpPath = join(cfgDir, "mcp.json");
-      writeFileSync(mcpPath, JSON.stringify(mcpConfig(repo, o.dataDir), null, 2));
-    }
-    return mcpPath;
+  const ensureConfig = (tools: boolean) => {
+    const path = join(cfgDir, tools ? "mcp.json" : "mcp-empty.json");
+    writeFileSync(path, JSON.stringify(mcpConfig(repo, o.dataDir, tools), null, 2));
+    return path;
   };
   const announce = () => {
     if (!said && stripped.length) {
@@ -181,7 +181,7 @@ export function claudeCodeExamClient(o: ClaudeCodeOptions): ExamClient & { dispo
     async run(system, user, opts: RunOptions): Promise<ClientRun> {
       announce();
       if (readdirSync(cwd).length) throw new ClientError("client", "the working folder is not empty; refusing to run");
-      const cmd = buildCommand({ bin: o.bin, cwd, mcpConfigPath: opts.tools ? ensureConfig() : null, model: o.model, maxTurns: opts.maxTurns });
+      const cmd = buildCommand({ bin: o.bin, cwd, mcpConfigPath: ensureConfig(opts.tools), tools: opts.tools, model: o.model, maxTurns: opts.maxTurns });
       const r = await exec(cmd.bin, cmd.args, { cwd: cmd.cwd, env, input: `${system}\n\n${user}\n`, timeoutMs: opts.timeoutMs });
       // Anything the model's session left in the folder is removed before the next problem.
       for (const f of readdirSync(cwd)) rmSync(join(cwd, f), { recursive: true, force: true });

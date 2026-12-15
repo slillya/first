@@ -58,7 +58,7 @@ export function systemPrompt(tools: boolean): string {
 }
 
 export function userPrompt(s: Shown): string {
-  const lines = [`Problem ${s.id}`, "", s.statement, "", "Given:"];
+  const lines = [s.statement, "", "Given:"];
   for (const g of s.givens) lines.push(`- ${g.name} = ${g.value}${g.unit === "1" ? "" : " " + g.unit}`);
   lines.push("", "Find:");
   for (const a of s.asks) lines.push(`- ${a.quantity}, in ${a.unit === "1" ? "(dimensionless)" : a.unit}`);

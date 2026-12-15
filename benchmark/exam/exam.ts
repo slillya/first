@@ -7,13 +7,13 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadProblems, runProblem } from "../runner";
 import type { Problem } from "../schema";
+import { userPrompt } from "./prompt";
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = join(here, "..", "..");
 export const FROZEN_PATH = join(here, "frozen-exam.json");
 
 export interface Shown {
-  id: string;
   statement: string;
   givens: { name: string; value: number | string; unit: string }[];
   asks: { quantity: string; unit: string }[];
@@ -41,7 +41,6 @@ export const sha256 = (s: string) => createHash("sha256").update(s).digest("hex"
 
 export function shownOf(p: Problem): Shown {
   return {
-    id: p.id,
     statement: p.statement,
     givens: Object.entries(p.givens).map(([name, g]) => ({ name, value: g.value, unit: g.unit })),
     asks: p.asks.map((a) => ({ quantity: a.quantity, unit: a.unit })),
@@ -57,7 +56,7 @@ export function buildExam(root: string = REPO_ROOT): ExamItem[] {
     if (!p || p.keyOrigin !== "published" || p.keySuspect) continue;
     if (runProblem(p).status !== "pass") continue;
     const shown = shownOf(p);
-    items.push({ id: p.id, section: p.topic.split(".")[0], topic: p.topic, shown, sha256: sha256(JSON.stringify(shown)), problem: p });
+    items.push({ id: p.id, section: p.topic.split(".")[0], topic: p.topic, shown, sha256: sha256(userPrompt(shown)), problem: p });
   }
   return items.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
