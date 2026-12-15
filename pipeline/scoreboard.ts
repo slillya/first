@@ -9,6 +9,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { CALCS } from "../src/eng/catalog";
+import { buildExam } from "../benchmark/exam/exam";
+import { integrityLines } from "../benchmark/reference/integrity";
 import { secondExamples } from "../benchmark/reference/second";
 import { GRADES, ROOT, closedFormSummary, computeGrades, countByGrade, type CalcGrade, type Grade, type GradeReport } from "../benchmark/grades";
 import { checkDeclaredProperties, checkDimensionalScaling, domainSummary, checkToolBoundary, checkUnitInvariance, type Failure } from "../benchmark/properties";
@@ -66,6 +68,8 @@ export interface Scoreboard {
     P4: { name: string; tested: number; probes: number; errors: number; finite: number; failing: number; failures: Failure[]; acceptedNonPositive: number; negativeResults: number; undeclared: number; notFiniteDeclared: number; domains: Record<string, number>; named: string[] };
     unitLabels: { entries: number; confirmed: number; byBasis: Record<string, number>; labelCounts: { total: number; confirmed: number; byBasis: Record<string, number> }; entryCounts: { any: { all: number; some: number; none: number }; published: { all: number; some: number; none: number } }; complete: number; unconfirmed: string[]; mismatches: Failure[] };
   };
+  /** What the exam-integrity scan found and could not find (judgements and the planted-sentence blind spot). */
+  integrity: string[];
   notBuilt: Board[];
   red: string[];
   /** Checks that could not run in this environment: the verdict is INCOMPLETE, not GREEN. */
@@ -137,6 +141,7 @@ export async function collect(opts: { table?: string; python?: string } = {}): P
       P4: { name: "tool boundary", tested: p4.tested, probes: p4.probes, errors: p4.errors, finite: p4.finite, failing: p4.failures.length, failures: p4.failures, acceptedNonPositive: p4.acceptedNonPositive.length, negativeResults: p4.negativeResults.length, undeclared: p4.undeclared.length, notFiniteDeclared: p4.notFiniteDeclared, domains: domainSummary(), named: [...new Set(p4.acceptedNonPositive.map((x) => `${x.id}.${x.arg}: ${x.reason}`))] },
       unitLabels: { entries: labels.entries.length, confirmed: labels.confirmed, byBasis: labels.byBasis, labelCounts: labels.labelCounts, entryCounts: labels.entryCounts, complete: labels.complete, unconfirmed: labels.unconfirmed, mismatches: labels.mismatches.map((m) => ({ id: m.id, message: `unit label: ${m.message}` })) },
     },
+    integrity: integrityLines(buildExam(undefined, "frozen").length, buildExam(undefined, "heldout").length),
     notBuilt: planBoards().filter((b) => !(b.number in BUILT_BOARDS)),
     red: [],
     incomplete: [],
@@ -236,6 +241,9 @@ export function render(sb: Scoreboard): string {
   L.push(`entries by the best basis of their confirmed labels: published-run ${u.byBasis["published-run"]}, other-run ${u.byBasis["other-run"]}, not-run ${u.byBasis["not-run"]}; labels that disagree with their solver: ${u.mismatches.length}`);
   L.push(`unit labels unconfirmed (${u.unconfirmed.length} entries; a label of the right dimension and the wrong prefix would pass every check here): ${u.unconfirmed.join(", ")}`);
   for (const x of p.P4.named) L.push(`   open on purpose: ${x}`);
+  L.push("");
+  L.push("Exam integrity (tests/exam-integrity.test.ts)");
+  for (const x of sb.integrity) L.push(x);
   L.push("");
   L.push("5. Other boards of the plan (section 12.1)");
   for (const b of sb.notBuilt) L.push(`${pad(b.number, 3, true)}  ${b.name}: not built`);

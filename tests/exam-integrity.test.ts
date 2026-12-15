@@ -31,14 +31,16 @@
 // Hits on the real catalog are of three kinds. COINCIDENCES (published set): judged on inspection, each with a reason generated from
 // the trace that states the matched number, the field it was found in, the unit it was read in and what it equals. ANSWERS_BY_DESIGN:
 // an entry that answers an exam item because it is the function for it (not a coincidence); the exam runner may exclude or mark the
-// item. HELDOUT_UNREVIEWED: hits on the held-out set, not judged and not allowlisted: they await the lead's decision, and any change
-// to the list fails.
+// item. HELDOUT_JUDGED: held-out hits the lead judged not to be copies, each with the reason and date (benchmark/reference/integrity.ts);
+// HELDOUT_UNREVIEWED (empty) is where a new held-out hit waits for the lead's judgement. A hit in neither list fails, and so does a
+// judged entry that no longer occurs. The agent that maintains this scan edits no calculation, solver or catalog entry.
 import { describe, expect, it } from "vitest";
 import { buildExam, type ExamItem } from "../benchmark/exam/exam";
 import { toCanonical, unitDimension } from "../benchmark/units";
 import { CALCS, type CalcDef } from "../src/eng/catalog";
 import { MATERIALS } from "../src/eng/materials";
 import { loadCatalog } from "../knowledge/manufacturing";
+import { EXPECTED_SENTENCE_MISSES, HELDOUT_JUDGED, HELDOUT_UNREVIEWED, integrityLines } from "../benchmark/reference/integrity";
 
 /** Significant digits of a number as written (144 has 3, 0.625 has 3, 200000 has 1, 1.2 has 2). */
 const sigDigits = (x: number): number => {
@@ -303,17 +305,6 @@ export const ANSWERS_BY_DESIGN: Record<string, string[]> = {
   "sections.squareBendingShapeFactors": ["2002-hw4-diamond-square-bending"],
 };
 
-/** Hits on the held-out set that survive the unit-token rule. Not judged and not allowlisted: they await the lead's decision. Any change to this list fails the test. */
-export const HELDOUT_UNREVIEWED: string[] = [
-  "process_get:aluminium-extrusion::322-ps6-inglis-crack-tip::c::20000@.economics.volume.typical",
-  "process_get:cold-heading::322-ps6-inglis-crack-tip::c::20000@.economics.volume.min",
-  "process_get:deep-drawing::322-ps6-inglis-crack-tip::c::20000@.economics.volume.typical",
-  "process_get:laser-cutting::322-ps6-inglis-crack-tip::c::20000@.economics.volume.max",
-  "process_get:rotational-moulding::322-ps6-inglis-crack-tip::c::20000@.economics.volume.max",
-  "sections.squareBendingShapeFactors::2004f07-ps5-motor-velocity-servo::b::0.707107@example.expect.firstYieldMomentRatio,2@example.expect.shapeFactorDiamond",
-  "sections.squareBendingShapeFactors::2004f07-ps5-motor-velocity-servo::c::0.707107@example.expect.firstYieldMomentRatio",
-];
-
 const PX24 = "2007-exam2-gear-pair-px24";
 function plant(id: string, args: Record<string, [number, string]>, expect: Record<string, [number, string]>, text: { summary?: string; origin?: string; title?: string; description?: string; keyedNote?: string; values?: string[]; min?: number } = {}): CalcDef {
   const argSpecs = Object.fromEntries(Object.entries(args).map(([k, [, unit]]) => [k, { unit, description: text.description ?? "", ...(text.values ? { values: text.values } : {}), ...(text.min !== undefined ? { min: text.min } : {}) }]));
@@ -374,10 +365,6 @@ export const EXPECTED_MISSES: Record<"frozen" | "heldout", Record<"answers" | "g
  * these items is dimensionless with fewer than three significant digits (1, 2, 0.4, 1.5, 0.667): a bare number of that length is not
  * looked for in text, because it would meet every small number; the scan reads such values only in fields that declare a unit.
  */
-export const EXPECTED_SENTENCE_MISSES: Record<"frozen" | "heldout", string[]> = {
-  frozen: ["1050-ps5-rigid-beam-two-springs", "2007-exam1-motor-larger-armature", "2007-exam1a-motor-double-windings"],
-  heldout: [],
-};
 
 describe("exam integrity", () => {
   const sets = { frozen: buildExam(undefined, "frozen"), heldout: buildExam(undefined, "heldout") } as const;
@@ -410,9 +397,27 @@ describe("exam integrity", () => {
       }
   });
 
-  it("the held-out set: the hits are exactly the unreviewed list (a changed hit list fails; none is allowlisted)", () => {
+  it("the held-out set: every hit is judged by the lead or listed as unreviewed; a judged entry that no longer occurs fails", () => {
     const found = foundIn(sets.heldout).map((h) => h.key).sort();
-    expect(found).toEqual([...HELDOUT_UNREVIEWED].sort());
+    const judged = HELDOUT_JUDGED.map((j) => j.key);
+    expect(HELDOUT_UNREVIEWED).toEqual([]);
+    expect(found.filter((k) => !judged.includes(k) && !HELDOUT_UNREVIEWED.includes(k))).toEqual([]);
+    expect(judged.filter((k) => !found.includes(k))).toEqual([]);
+    for (const j of HELDOUT_JUDGED) {
+      expect(j.judgedBy).toBe("lead");
+      expect(j.on).toBe("2026-12-15");
+      expect(j.reason.length).toBeGreaterThan(40);
+    }
+  });
+
+  it("one new held-out collision, planted in an entry, is a hit that is in neither list", () => {
+    const item = sets.heldout.find((i) => i.id === "322-ps6-inglis-crack-tip")!;
+    const ask = item.problem.asks.find((a) => a.answer === 20001) ?? item.problem.asks[0];
+    const planted: Entry = { id: "planted.collision", fields: [{ name: "example.expect.x", nums: [{ v: ask.answer, unit: ask.unit }] }] };
+    const hits = scan([item], [planted]).map((h) => h.key);
+    expect(hits.length).toBeGreaterThan(0);
+    const judged = HELDOUT_JUDGED.map((j) => j.key);
+    expect(hits.filter((k) => !judged.includes(k) && !HELDOUT_UNREVIEWED.includes(k))).toEqual(hits);
   });
 
   it("an allowlist entry covers one match: a new match, or the same match in another field, is a new hit", () => {
@@ -487,6 +492,13 @@ describe("exam integrity", () => {
         console.log(`exam-integrity self-test, ${set}, sentence: ${list.length - m.length} of ${list.length} flagged; missed: ${m.join(", ") || "none"}`);
         expect(m).toEqual([...EXPECTED_SENTENCE_MISSES[set]].sort());
       });
+      if (set === "heldout")
+        it("the lines the scoreboard prints are the ones the self-test measured (derived from the measured misses, not typed)", () => {
+          const measured = { frozen: missed(sets.frozen, "sentence"), heldout: missed(sets.heldout, "sentence") };
+          expect(measured).toEqual(EXPECTED_SENTENCE_MISSES);
+          const m = measured;
+          expect(integrityLines(sets.frozen.length, sets.heldout.length)[1]).toBe(`a sentence copying an item whose numbers are all short and without units would not be found: ${m.frozen.length} of ${sets.frozen.length} published items (${m.frozen.join(", ")}), ${m.heldout.length} of ${sets.heldout.length} held-out`);
+        });
       for (const kind of ["answers", "givens"] as const)
         it(`${set}: copies with ${kind} only: the missed items are exactly the expected list`, () => {
           const m = missed(list, kind);

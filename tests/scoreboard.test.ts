@@ -4,6 +4,8 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { buildExam } from "../benchmark/exam/exam";
+import { integrityLines } from "../benchmark/reference/integrity";
 import { beforeAll, describe, expect, it } from "vitest";
 import { CALCS } from "../src/eng/catalog";
 import { buildReport, loadProblems } from "../benchmark/runner";
@@ -85,6 +87,14 @@ describe("scoreboard command", () => {
     expect(page).toContain(`${e.v2} entries are V2 (${e.v2Single} of them rest on a single published problem)`);
     expect(page).toContain("does not cover a term that is small at that operating point or a branch outside it");
     expect(page).toContain("a solver is V2 when a passing published-key problem runs it");
+  });
+
+  it("prints the exam-integrity lines, derived from the lists the self-test checks", () => {
+    const lines = integrityLines(buildExam(undefined, "frozen").length, buildExam(undefined, "heldout").length);
+    expect(json.integrity).toEqual(lines);
+    for (const l of lines) expect(page).toContain(l);
+    expect(page).toContain("held-out hits judged by the lead as coincidences: 7; unreviewed: 0");
+    expect(page).toMatch(/a sentence copying an item whose numbers are all short and without units would not be found: 3 of 55 published items \(.*\), 0 of 45 held-out/);
   });
 
   it("prints the second-author examples: cases, calculations, results compared, agree, ruled, and what rests on its author's example alone", () => {
