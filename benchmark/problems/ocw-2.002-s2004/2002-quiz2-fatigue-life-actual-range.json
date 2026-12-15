@@ -57,7 +57,7 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "Life per cycle count; the source quotes 2.1e6 in one line and 2.15e6 in another, and 197 MPa for the actual range (the arithmetic with 2.15e6 gives 198).",
+  "notes": "Life per cycle count; the source quotes 2.1e6 in one line and 2.15e6 in another, and 197 MPa for the actual range (the arithmetic with 2.15e6 gives 198). Unit label of dK0 set to MPa.sqrt(m).",
   "solver": {
     "fn": "fatigueLifeAndInferredRange",
     "args": {

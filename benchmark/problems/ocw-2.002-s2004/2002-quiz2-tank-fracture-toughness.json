@@ -31,7 +31,7 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "Stress intensity in MPa*sqrt(m), carried as a bare number.",
+  "notes": "Stress intensity in MPa*sqrt(m), carried as a bare number. Unit label of the stress intensity ask set to MPa.sqrt(m).",
   "solver": {
     "fn": "stressIntensityFactor",
     "args": {

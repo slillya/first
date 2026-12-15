@@ -77,7 +77,7 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "Toughness unit ksi*sqrt(in) has no entry in the unit table; values are carried as numbers in the problem statement only. Answers in inches.",
+  "notes": "Toughness unit ksi*sqrt(in) has no entry in the unit table; values are carried as numbers in the problem statement only. Answers in inches. Givens added: toughness of the four steels (60, 53, 100, 60 ksi*sqrt(in)), which were in the statement text only; unit ksi.sqrt(in) added to benchmark/units.ts.",
   "solver": {
     "fn": "criticalCrackLengthsFourSteels",
     "args": {

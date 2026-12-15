@@ -37,7 +37,7 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "Toughness is carried as a bare number in MPa*sqrt(m). The published 12.15 mm is 15 times the rounded 0.81 mm (unrounded 12.2 mm).",
+  "notes": "Toughness is carried as a bare number in MPa*sqrt(m). The published 12.15 mm is 15 times the rounded 0.81 mm (unrounded 12.2 mm). Unit label of the toughness set to MPa.sqrt(m).",
   "solver": {
     "fn": "plasticZoneAndMinSpecimenSize",
     "args": {

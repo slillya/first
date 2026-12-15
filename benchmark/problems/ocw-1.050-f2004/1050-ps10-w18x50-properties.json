@@ -57,7 +57,7 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "Published weight uses 7850 kg/m3 = 0.2835 lbm/in3 and the lbm-to-lbf identification at standard gravity.",
+  "notes": "Published weight uses 7850 kg/m3 = 0.2835 lbm/in3 and the lbm-to-lbf identification at standard gravity. Given added: density 7850 kg/m3, which was in the statement text but not in the givens.",
   "solver": {
     "fn": "iSectionPropertiesAndWeight",
     "args": {

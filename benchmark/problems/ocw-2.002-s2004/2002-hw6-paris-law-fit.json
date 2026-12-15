@@ -57,7 +57,7 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "Dimensionless numbers: dK in MPa*sqrt(m), da/dN in m/cycle.",
+  "notes": "Dimensionless numbers: dK in MPa*sqrt(m), da/dN in m/cycle. Givens added: the four growth rates (statement text only), entered in mm per cycle and read by the solver in m per cycle. dK unit labels set to MPa.sqrt(m).",
   "solver": {
     "fn": "parisFitFourPoints",
     "args": {

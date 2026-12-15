@@ -10,7 +10,7 @@ const rad = (deg: number) => (deg * Math.PI) / 180;
  * Equilibrium along and normal to the plane with F acting horizontally into the slope:
  *   start motion up the slope:  F/W = (sin t + mu cos t) / (cos t - mu sin t)
  *   just prevent sliding down:  F/W = (sin t - mu cos t) / (cos t + mu sin t)
- * `startUp` is Infinity when mu*tan(t) >= 1 (the block cannot be pushed up).
+ * `startUp` is Infinity when mu*tan(t) >= 1 (the block cannot be pushed up; tested with a 1e-12 tolerance on cos t - mu sin t).
  * `holdDown` is negative when the block stays put without any force (mu >= tan t).
  * Dimensionless result.
  */
@@ -19,7 +19,7 @@ export function inclineHorizontalForceRatio(mu: number, angleDeg: number): { sta
   const c = Math.cos(rad(angleDeg));
   const denUp = c - mu * s;
   return {
-    startUp: denUp <= 0 ? Infinity : (s + mu * c) / denUp,
+    startUp: denUp <= 1e-12 ? Infinity : (s + mu * c) / denUp,
     holdDown: (s - mu * c) / (c + mu * s),
   };
 }

@@ -65,7 +65,7 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "The principal-plane angle is measured from the axial direction, negative as in the published solution.",
+  "notes": "The principal-plane angle is measured from the axial direction, negative as in the published solution. Ask label changed from 'angle of principal plane': in the solution the published -33.6 deg is the x' axis of its stress element, the one carrying 165 psi (checked in pset04_4soln, problem 4.3, p. 2); the 2235 psi stress acts 56.4 deg from the axial direction. Shear taken positive as in the solution's element.",
   "solver": {
     "fn": "thinCylinderPrincipal",
     "args": {

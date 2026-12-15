@@ -35,7 +35,7 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "Toughness 27 MPa*sqrt(m) is given in the statement text.",
+  "notes": "Toughness 27 MPa*sqrt(m) is given in the statement text. Given added: toughness 27 MPa*sqrt(m), which was in the statement text only.",
   "solver": {
     "fn": "fractureStress",
     "args": {
