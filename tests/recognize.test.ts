@@ -139,19 +139,37 @@ describe("recognizer on kernel-built fixtures (B-rep mesh and STL)", () => {
       for (const [mode, r] of await both(shape)) expect(of(r, "cantilever"), mode).toHaveLength(0);
   });
 
-  it("50k triangles in under 2 s", () => {
-    const mesh = F.meshOfShape(F.perforatedPlate(14), 0.002);
-    expect(mesh.indices.length / 3).toBeGreaterThan(50_000);
+  // Speed without a wall-clock limit that depends on machine load: n and 4n triangles timed in the same run,
+  // best of 3 each after a warm-up, and the ratio held under 4^1.5 = 8. Linear code gives about 4 or less (fixed
+  // costs make it smaller), n log n about 4.5, and quadratic code 16. A loose absolute ceiling stays as a backstop.
+  it("50k triangles: time grows near-linearly from n to 4n, under a loose ceiling", () => {
+    const opts = { pullDirection: null, buildDirection: null };
+    const small = F.meshOfShape(F.perforatedPlate(7), 0.002);
+    const large = F.meshOfShape(F.perforatedPlate(14), 0.002);
+    const nS = small.indices.length / 3, nL = large.indices.length / 3;
+    expect(nL).toBeGreaterThan(50_000);
+    expect(nL / nS).toBeCloseTo(4, 1);
+    recognize(small, opts); // warm-up
+    const best = (mesh: typeof small) => {
+      let ms = Infinity, r!: PartFeatures;
+      for (let k = 0; k < 3; k++) {
+        const t0 = performance.now();
+        r = recognize(mesh, opts);
+        ms = Math.min(ms, performance.now() - t0);
+      }
+      return { ms, r };
+    };
+    const s = best(small), l = best(large);
+    const ratio = l.ms / s.ms;
+    expect(of(s.r, "hole")).toHaveLength(49);
+    expect(of(l.r, "hole")).toHaveLength(196);
     // Base recognition only: the direction analyses are timed separately below.
-    const t0 = performance.now();
-    const r = recognize(mesh, { pullDirection: null, buildDirection: null });
-    const ms = performance.now() - t0;
-    expect(ms).toBeLessThan(2000);
-    expect(of(r, "hole")).toHaveLength(196);
     const t1 = performance.now();
-    const d = recognize(mesh);
+    const d = recognize(large);
     const total = performance.now() - t1;
-    console.info(`recognize ${mesh.indices.length / 3} triangles: base ${ms.toFixed(0)} ms, with draft, undercuts and overhangs ${total.toFixed(0)} ms`);
+    console.info(`recognize ${nS} -> ${nL} triangles: ${s.ms.toFixed(0)} -> ${l.ms.toFixed(0)} ms (ratio ${ratio.toFixed(2)}); with draft, undercuts and overhangs ${total.toFixed(0)} ms`);
+    expect(ratio).toBeLessThan(8);
+    expect(l.ms).toBeLessThan(20_000);
     expect(d.undercuts!.faces).toHaveLength(0);
     expect(d.overhangs!.faces).toHaveLength(0);
   });
