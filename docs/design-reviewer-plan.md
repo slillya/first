@@ -334,6 +334,39 @@ Simulation as a second opinion is not a collection task and stays unscheduled.
 
 The real crawl runs on the owner's Mac, where the SSD and an open network are. In the cloud build environment only a few hosts are reachable, so collectors are verified there against fixtures.
 
+## Status
+
+Kept current by the lead. "Reviewed" means a second agent read the diff and tests; "lead-checked" means the lead also ran the tests or re-derived the numbers.
+
+| # | Package | State | Commit |
+| --- | --- | --- | --- |
+| 1 | Engineering core | Done, lead-checked (tests) | 74d1bac |
+| 2 | Geometry recognizer | Done, lead-checked (tests) | b34efbb |
+| 3 | Knowledge base | Done, lead-checked (tests) | e1c4bec |
+| 4 | Rule engine | Done, lead-checked (numbers re-derived) | eb69422 |
+| 5 | STEP / STL import | Done, reviewed | a16e4d0, 34b646f, febb32c |
+| 6 | Review in the app | In progress | |
+| 7 | Document ingestion | Done, reviewed | 5beb88f, 1569556 |
+| 8 | Model ingestion and corpus statistics | Not started (folded into 23) | |
+| 9 | Golden-part evaluation | Not started | |
+| 10 | README | Not started | |
+| 11 | Benchmark bank and runner | Done, reviewed; review fixes in progress | 8de79bf, cbeb333 |
+| 12 | Harvest open problems | In progress | ae2da4c, 155b488 |
+| 13 | Extend the engineering core to the exam topics | Not started | |
+| 14 | Agent exam | Not started | |
+| 15 | Manufacturing catalog | Foundation done; 69 entries in progress | bc8bd8f |
+| 16 | PLM data model | In progress | |
+| 17 | Expert capture | Not started | |
+| 18 | App integration for PLM and dispositions | Not started | |
+| 19 | Importers | Not started | |
+| 20 | Shop calibration | Not started | |
+| 21 | Perception model | Not started | |
+| 22 | Collectors | In progress | |
+| 23 | Ingestion from the manifest | Not started | |
+| 24 | Bundle step | Not started | |
+
+Known gaps carried forward: STL files above 5000 triangles cannot be imported as a solid yet (a mesh-only body is needed); every catalog value is unverified; collectors other than the open-courseware one are untested against live services; no data has been collected.
+
 ## Verification, kept cheap
 
 - Each package: `npm run typecheck` and `npm test` green before it is reported done. Package 6 also runs the e2e walkthrough.
