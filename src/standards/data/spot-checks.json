@@ -1,0 +1,869 @@
+{
+ "note": "These values are the author's own recall of published charts, not read from a source in this session. confirmed stays false on every entry until two published sources are attached and compared. A passing test therefore shows the tables agree with that recall, not that either is right. tolerance is in the entry's unit.",
+ "values": [
+  {
+   "key": "thread-internal/UNC/0.250-20",
+   "quantity": "tap-drill-diameter",
+   "value": 0.201,
+   "unit": "in",
+   "tolerance": 6e-05,
+   "sourceNote": "tap drill chart, recalled (unified)",
+   "confirmed": false
+  },
+  {
+   "key": "thread-internal/UNF/0.190-32",
+   "quantity": "tap-drill-diameter",
+   "value": 0.159,
+   "unit": "in",
+   "tolerance": 6e-05,
+   "sourceNote": "tap drill chart, recalled (unified)",
+   "confirmed": false
+  },
+  {
+   "key": "thread-internal/UNC/0.164-32",
+   "quantity": "tap-drill-diameter",
+   "value": 0.136,
+   "unit": "in",
+   "tolerance": 6e-05,
+   "sourceNote": "tap drill chart, recalled (unified)",
+   "confirmed": false
+  },
+  {
+   "key": "thread-internal/UNC/0.375-16",
+   "quantity": "tap-drill-diameter",
+   "value": 0.3125,
+   "unit": "in",
+   "tolerance": 6e-05,
+   "sourceNote": "tap drill chart, recalled (unified)",
+   "confirmed": false
+  },
+  {
+   "key": "thread-internal/UNC/0.500-13",
+   "quantity": "tap-drill-diameter",
+   "value": 0.42188,
+   "unit": "in",
+   "tolerance": 6e-05,
+   "sourceNote": "tap drill chart, recalled (unified)",
+   "confirmed": false
+  },
+  {
+   "key": "thread-internal/UNC/0.313-18",
+   "quantity": "tap-drill-diameter",
+   "value": 0.257,
+   "unit": "in",
+   "tolerance": 6e-05,
+   "sourceNote": "tap drill chart, recalled (unified)",
+   "confirmed": false
+  },
+  {
+   "key": "thread-internal/UNC/0.138-32",
+   "quantity": "tap-drill-diameter",
+   "value": 0.1065,
+   "unit": "in",
+   "tolerance": 6e-05,
+   "sourceNote": "tap drill chart, recalled (unified)",
+   "confirmed": false
+  },
+  {
+   "key": "thread-internal/UNC/0.750-10",
+   "quantity": "tap-drill-diameter",
+   "value": 0.65625,
+   "unit": "in",
+   "tolerance": 6e-05,
+   "sourceNote": "tap drill chart, recalled (unified)",
+   "confirmed": false
+  },
+  {
+   "key": "thread-internal/UNF/0.250-28",
+   "quantity": "tap-drill-diameter",
+   "value": 0.213,
+   "unit": "in",
+   "tolerance": 6e-05,
+   "sourceNote": "tap drill chart, recalled (unified)",
+   "confirmed": false
+  },
+  {
+   "key": "thread-internal/UNC/0.190-24",
+   "quantity": "tap-drill-diameter",
+   "value": 0.1495,
+   "unit": "in",
+   "tolerance": 6e-05,
+   "sourceNote": "tap drill chart, recalled (unified)",
+   "confirmed": false
+  },
+  {
+   "key": "thread-internal/M/M3x0.5",
+   "quantity": "tap-drill-diameter",
+   "value": 2.5,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "tap drill chart, recalled (metric)",
+   "confirmed": false
+  },
+  {
+   "key": "thread-internal/M/M4x0.7",
+   "quantity": "tap-drill-diameter",
+   "value": 3.3,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "tap drill chart, recalled (metric)",
+   "confirmed": false
+  },
+  {
+   "key": "thread-internal/M/M5x0.8",
+   "quantity": "tap-drill-diameter",
+   "value": 4.2,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "tap drill chart, recalled (metric)",
+   "confirmed": false
+  },
+  {
+   "key": "thread-internal/M/M6x1",
+   "quantity": "tap-drill-diameter",
+   "value": 5.0,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "tap drill chart, recalled (metric)",
+   "confirmed": false
+  },
+  {
+   "key": "thread-internal/M/M8x1.25",
+   "quantity": "tap-drill-diameter",
+   "value": 6.8,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "tap drill chart, recalled (metric)",
+   "confirmed": false
+  },
+  {
+   "key": "thread-internal/M/M10x1.5",
+   "quantity": "tap-drill-diameter",
+   "value": 8.5,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "tap drill chart, recalled (metric)",
+   "confirmed": false
+  },
+  {
+   "key": "thread-internal/M/M12x1.75",
+   "quantity": "tap-drill-diameter",
+   "value": 10.2,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "tap drill chart, recalled (metric)",
+   "confirmed": false
+  },
+  {
+   "key": "thread-internal/M/M8x1",
+   "quantity": "tap-drill-diameter",
+   "value": 7.0,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "tap drill chart, recalled (metric)",
+   "confirmed": false
+  },
+  {
+   "key": "thread-internal/M/M10x1.25",
+   "quantity": "tap-drill-diameter",
+   "value": 8.8,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "tap drill chart, recalled (metric)",
+   "confirmed": false
+  },
+  {
+   "key": "thread-internal/M/M20x2.5",
+   "quantity": "tap-drill-diameter",
+   "value": 17.5,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "tap drill chart, recalled (metric)",
+   "confirmed": false
+  },
+  {
+   "key": "thread-internal/UNC/0.250-20",
+   "quantity": "major-diameter",
+   "value": 0.25,
+   "unit": "in",
+   "tolerance": 0.0001,
+   "sourceNote": "nominal size",
+   "confirmed": false
+  },
+  {
+   "key": "thread-internal/UNC/0.500-13",
+   "quantity": "major-diameter",
+   "value": 0.5,
+   "unit": "in",
+   "tolerance": 0.0001,
+   "sourceNote": "nominal size",
+   "confirmed": false
+  },
+  {
+   "key": "thread-internal/M/M8x1.25",
+   "quantity": "major-diameter",
+   "value": 8.0,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "nominal size",
+   "confirmed": false
+  },
+  {
+   "key": "clearance-hole/metric/M3/medium",
+   "quantity": "clearance-diameter",
+   "value": 3.4,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "ISO 273 style clearance chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "clearance-hole/metric/M4/medium",
+   "quantity": "clearance-diameter",
+   "value": 4.5,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "ISO 273 style clearance chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "clearance-hole/metric/M5/medium",
+   "quantity": "clearance-diameter",
+   "value": 5.5,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "ISO 273 style clearance chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "clearance-hole/metric/M6/medium",
+   "quantity": "clearance-diameter",
+   "value": 6.6,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "ISO 273 style clearance chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "clearance-hole/metric/M8/medium",
+   "quantity": "clearance-diameter",
+   "value": 9.0,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "ISO 273 style clearance chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "clearance-hole/metric/M10/medium",
+   "quantity": "clearance-diameter",
+   "value": 11.0,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "ISO 273 style clearance chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "clearance-hole/metric/M12/medium",
+   "quantity": "clearance-diameter",
+   "value": 13.5,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "ISO 273 style clearance chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "clearance-hole/metric/M6/fine",
+   "quantity": "clearance-diameter",
+   "value": 6.4,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "ISO 273 style clearance chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "clearance-hole/metric/M6/coarse",
+   "quantity": "clearance-diameter",
+   "value": 7.0,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "ISO 273 style clearance chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "clearance-hole/metric/M16/medium",
+   "quantity": "clearance-diameter",
+   "value": 17.5,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "ISO 273 style clearance chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "clearance-hole/inch/0.250/normal",
+   "quantity": "clearance-diameter",
+   "value": 0.266,
+   "unit": "in",
+   "tolerance": 0.0006,
+   "sourceNote": "inch clearance chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "clearance-hole/inch/0.250/close",
+   "quantity": "clearance-diameter",
+   "value": 0.257,
+   "unit": "in",
+   "tolerance": 0.0006,
+   "sourceNote": "inch clearance chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "clearance-hole/inch/0.375/normal",
+   "quantity": "clearance-diameter",
+   "value": 0.397,
+   "unit": "in",
+   "tolerance": 0.0006,
+   "sourceNote": "inch clearance chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M3",
+   "quantity": "head-diameter",
+   "value": 5.5,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "socket head cap screw chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M3",
+   "quantity": "head-height",
+   "value": 3,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "socket head cap screw chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M3",
+   "quantity": "hex-key",
+   "value": 2.5,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "socket head cap screw chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M3",
+   "quantity": "counterbore-diameter",
+   "value": 6.5,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "counterbore chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M3",
+   "quantity": "counterbore-depth",
+   "value": 3.4,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "counterbore chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M4",
+   "quantity": "head-diameter",
+   "value": 7,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "socket head cap screw chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M4",
+   "quantity": "head-height",
+   "value": 4,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "socket head cap screw chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M4",
+   "quantity": "hex-key",
+   "value": 3,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "socket head cap screw chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M4",
+   "quantity": "counterbore-diameter",
+   "value": 8,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "counterbore chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M4",
+   "quantity": "counterbore-depth",
+   "value": 4.4,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "counterbore chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M5",
+   "quantity": "head-diameter",
+   "value": 8.5,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "socket head cap screw chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M5",
+   "quantity": "head-height",
+   "value": 5,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "socket head cap screw chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M5",
+   "quantity": "hex-key",
+   "value": 4,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "socket head cap screw chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M5",
+   "quantity": "counterbore-diameter",
+   "value": 10,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "counterbore chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M5",
+   "quantity": "counterbore-depth",
+   "value": 5.4,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "counterbore chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M6",
+   "quantity": "head-diameter",
+   "value": 10,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "socket head cap screw chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M6",
+   "quantity": "head-height",
+   "value": 6,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "socket head cap screw chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M6",
+   "quantity": "hex-key",
+   "value": 5,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "socket head cap screw chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M6",
+   "quantity": "counterbore-diameter",
+   "value": 11,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "counterbore chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M6",
+   "quantity": "counterbore-depth",
+   "value": 6.5,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "counterbore chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M8",
+   "quantity": "head-diameter",
+   "value": 13,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "socket head cap screw chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M8",
+   "quantity": "head-height",
+   "value": 8,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "socket head cap screw chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M8",
+   "quantity": "hex-key",
+   "value": 6,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "socket head cap screw chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M8",
+   "quantity": "counterbore-diameter",
+   "value": 15,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "counterbore chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M8",
+   "quantity": "counterbore-depth",
+   "value": 8.6,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "counterbore chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M10",
+   "quantity": "head-diameter",
+   "value": 16,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "socket head cap screw chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M10",
+   "quantity": "head-height",
+   "value": 10,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "socket head cap screw chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M10",
+   "quantity": "hex-key",
+   "value": 8,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "socket head cap screw chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M10",
+   "quantity": "counterbore-diameter",
+   "value": 18,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "counterbore chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M10",
+   "quantity": "counterbore-depth",
+   "value": 10.8,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "counterbore chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M12",
+   "quantity": "head-diameter",
+   "value": 18,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "socket head cap screw chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M12",
+   "quantity": "head-height",
+   "value": 12,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "socket head cap screw chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M12",
+   "quantity": "hex-key",
+   "value": 10,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "socket head cap screw chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M12",
+   "quantity": "counterbore-diameter",
+   "value": 20,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "counterbore chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/M12",
+   "quantity": "counterbore-depth",
+   "value": 13,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "counterbore chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/0.250",
+   "quantity": "head-diameter",
+   "value": 0.375,
+   "unit": "in",
+   "tolerance": 0.0006,
+   "sourceNote": "inch socket head chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/0.250",
+   "quantity": "hex-key",
+   "value": 0.1875,
+   "unit": "in",
+   "tolerance": 0.0006,
+   "sourceNote": "inch socket head chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/socket-head/0.375",
+   "quantity": "head-diameter",
+   "value": 0.562,
+   "unit": "in",
+   "tolerance": 0.0006,
+   "sourceNote": "inch socket head chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/hex/M6",
+   "quantity": "nut-across-flats",
+   "value": 10,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "ISO nut chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/hex/M8",
+   "quantity": "nut-across-flats",
+   "value": 13,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "ISO nut chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/hex/M10",
+   "quantity": "nut-across-flats",
+   "value": 16,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "ISO nut chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/hex/M12",
+   "quantity": "nut-across-flats",
+   "value": 18,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "ISO nut chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/hex/0.250",
+   "quantity": "nut-across-flats",
+   "value": 0.4375,
+   "unit": "in",
+   "tolerance": 0.0006,
+   "sourceNote": "inch nut chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/flat-head/M6",
+   "quantity": "included-angle",
+   "value": 90,
+   "unit": "deg",
+   "tolerance": 0.0001,
+   "sourceNote": "metric flat head screws are 90 degrees",
+   "confirmed": false
+  },
+  {
+   "key": "heads/flat-head/0.250",
+   "quantity": "included-angle",
+   "value": 82,
+   "unit": "deg",
+   "tolerance": 0.0001,
+   "sourceNote": "inch flat head screws are 82 degrees",
+   "confirmed": false
+  },
+  {
+   "key": "heads/washer/M6",
+   "quantity": "washer-outer-diameter",
+   "value": 12,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "plain washer chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "heads/washer/M6",
+   "quantity": "washer-inner-diameter",
+   "value": 6.4,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "plain washer chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "stock/sheet/steel-msg/16",
+   "quantity": "gauge-thickness",
+   "value": 0.0598,
+   "unit": "in",
+   "tolerance": 6e-05,
+   "sourceNote": "gauge chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "stock/sheet/steel-msg/14",
+   "quantity": "gauge-thickness",
+   "value": 0.0747,
+   "unit": "in",
+   "tolerance": 6e-05,
+   "sourceNote": "gauge chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "stock/sheet/steel-msg/11",
+   "quantity": "gauge-thickness",
+   "value": 0.1196,
+   "unit": "in",
+   "tolerance": 6e-05,
+   "sourceNote": "gauge chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "stock/sheet/steel-msg/20",
+   "quantity": "gauge-thickness",
+   "value": 0.0359,
+   "unit": "in",
+   "tolerance": 6e-05,
+   "sourceNote": "gauge chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "stock/sheet/galvanised/16",
+   "quantity": "gauge-thickness",
+   "value": 0.0635,
+   "unit": "in",
+   "tolerance": 6e-05,
+   "sourceNote": "gauge chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "stock/sheet/aluminium-bs/10",
+   "quantity": "gauge-thickness",
+   "value": 0.1019,
+   "unit": "in",
+   "tolerance": 6e-05,
+   "sourceNote": "gauge chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "stock/sheet/stainless/16",
+   "quantity": "gauge-thickness",
+   "value": 0.0625,
+   "unit": "in",
+   "tolerance": 6e-05,
+   "sourceNote": "gauge chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "stock/sheet/steel-msg/10",
+   "quantity": "gauge-thickness",
+   "value": 0.1345,
+   "unit": "in",
+   "tolerance": 6e-05,
+   "sourceNote": "gauge chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "drills/number/7",
+   "quantity": "drill-diameter",
+   "value": 0.201,
+   "unit": "in",
+   "tolerance": 6e-05,
+   "sourceNote": "drill size chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "drills/letter/F",
+   "quantity": "drill-diameter",
+   "value": 0.257,
+   "unit": "in",
+   "tolerance": 6e-05,
+   "sourceNote": "drill size chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "drills/number/80",
+   "quantity": "drill-diameter",
+   "value": 0.0135,
+   "unit": "in",
+   "tolerance": 6e-05,
+   "sourceNote": "drill size chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "cutters/collet/ER16",
+   "quantity": "collet-max-bore",
+   "value": 10,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "ER collet chart, recalled",
+   "confirmed": false
+  },
+  {
+   "key": "pins/metric/6",
+   "quantity": "dowel-diameter",
+   "value": 6,
+   "unit": "mm",
+   "tolerance": 0.0001,
+   "sourceNote": "nominal size",
+   "confirmed": false
+  }
+ ]
+}
