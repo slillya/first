@@ -35,8 +35,8 @@ export const MANUFACTURING_CALCS: CalcDef[] = [
     args: { Vc: num("m/min", "Wanted surface speed"), D: num("mm", "Tool diameter") },
     results: { value: res("rpm", "Spindle speed") },
     run: scalar(speedForSurfaceSpeed, ["Vc", "D"]),
-    // 1000 x 300 / (pi x 10) = 30000 / pi = 9549.2966 rev/min
-    example: { args: { Vc: 300, D: 10 }, expect: { value: 9549.29658551372 }, tolerance: 1e-9, origin: HAND("30000 / pi = 9549.2966 rev/min") },
+    // 1000 x 280 / (pi x 12) = 70000 / (3 pi) = 7427.2307 rev/min
+    example: { args: { Vc: 280, D: 12 }, expect: { value: 7427.230677621783 }, tolerance: 1e-9, origin: HAND("280000 / (12 pi) = 7427.2307 rev/min") },
     properties: [
       { kind: "power", arg: "Vc", exponent: 1, statement: "speed is proportional to the wanted surface speed" },
       { kind: "power", arg: "D", exponent: -1, statement: "speed is inversely proportional to the tool diameter" },
@@ -67,8 +67,8 @@ export const MANUFACTURING_CALCS: CalcDef[] = [
     args: { fz: num("mm", "Feed per tooth"), ae: num("mm", "Radial engagement (width of cut)"), D: num("mm", "Tool diameter") },
     results: { value: res("mm", "Largest chip thickness") },
     run: scalar(maxChipThickness, ["fz", "ae", "D"]),
-    // ae/D = 1/8: 2 x 0.1 x sqrt(1/8 x 7/8) = 0.2 sqrt(7)/8 = 0.025 sqrt(7) = 0.066144 mm
-    example: { args: { fz: 0.1, ae: 1, D: 8 }, expect: { value: 0.0661437827766 }, tolerance: 1e-9, origin: HAND("2 x 0.1 x sqrt((1/8)(7/8)) = 0.025 sqrt(7) = 0.066144 mm") },
+    // ae/D = 3/16: 2 x 0.1 x sqrt(3/16 x 13/16) = 0.2 sqrt(39) / 16 = 0.0125 sqrt(39) = 0.078062 mm
+    example: { args: { fz: 0.1, ae: 1.5, D: 8 }, expect: { value: 0.07806247497998 }, tolerance: 1e-9, origin: HAND("2 x 0.1 x sqrt((3/16)(13/16)) = 0.0125 sqrt(39) = 0.078062 mm") },
     properties: [{ kind: "power", arg: "fz", exponent: 1, statement: "chip thickness is proportional to the feed per tooth" }],
     keyed: "none",
   },
@@ -80,8 +80,8 @@ export const MANUFACTURING_CALCS: CalcDef[] = [
     args: { h: num("mm", "Wanted largest chip thickness"), ae: num("mm", "Radial engagement (width of cut)"), D: num("mm", "Tool diameter") },
     results: { value: res("mm", "Feed per tooth") },
     run: scalar(feedPerToothForChipThickness, ["h", "ae", "D"]),
-    // 0.05 / (2 sqrt(7/64)) = 0.05 x 8 / (2 sqrt 7) = 0.2 / sqrt(7) = 0.075593 mm
-    example: { args: { h: 0.05, ae: 1, D: 8 }, expect: { value: 0.0755928946018 }, tolerance: 1e-9, origin: HAND("0.05 / (2 sqrt(7/64)) = 0.2 / sqrt(7) = 0.075593 mm") },
+    // 0.05 / (2 sqrt(39/256)) = 0.05 x 16 / (2 sqrt 39) = 0.4 / sqrt(39) = 0.064051 mm
+    example: { args: { h: 0.05, ae: 1.5, D: 8 }, expect: { value: 0.06405126152203 }, tolerance: 1e-9, origin: HAND("0.05 / (2 sqrt(39/256)) = 0.4 / sqrt(39) = 0.064051 mm") },
     properties: [{ kind: "power", arg: "h", exponent: 1, statement: "feed per tooth is proportional to the wanted chip thickness" }],
     keyed: "none",
   },
@@ -93,8 +93,8 @@ export const MANUFACTURING_CALCS: CalcDef[] = [
     args: { fz: num("mm", "Feed per tooth"), ae: num("mm", "Radial engagement (width of cut)"), D: num("mm", "Tool diameter") },
     results: { value: res("mm", "Mean chip thickness") },
     run: scalar(meanChipThickness, ["fz", "ae", "D"]),
-    // ae/D = 1/4: cos phi = 1/2, phi = pi/3, h_m = 0.1 x (1/2) / (pi/3) = 0.15 / pi = 0.047746 mm
-    example: { args: { fz: 0.1, ae: 2, D: 8 }, expect: { value: 0.0477464829276 }, tolerance: 1e-9, origin: HAND("cos phi = 1/2, phi = pi/3: 0.1 x 0.5 / (pi/3) = 0.15 / pi = 0.047746 mm") },
+    // ae/D = 3/8: cos phi = 1 - 3/4 = 1/4, 1 - cos phi = 3/4, phi = acos(1/4) = 1.318116; h_m = 0.1 x 0.75 / 1.318116 = 0.056899 mm
+    example: { args: { fz: 0.1, ae: 3, D: 8 }, expect: { value: 0.05689938967663 }, tolerance: 1e-9, origin: HAND("cos phi = 1/4, phi = acos(1/4) = 1.318116: 0.1 x 0.75 / 1.318116 = 0.056899 mm") },
     properties: [{ kind: "power", arg: "fz", exponent: 1, statement: "mean chip thickness is proportional to the feed per tooth" }],
     keyed: "none",
   },
@@ -179,13 +179,13 @@ export const MANUFACTURING_CALCS: CalcDef[] = [
   {
     id: "cutting.spindleTorque",
     title: "Torque from power and speed",
-    summary: "T = 9549 P / n: torque in N.m from a power in kW and a speed in rev/min.",
+    summary: "T = 30000 P / (pi n): torque in N.m from a power in kW and a speed in rev/min; the handbook constant 9549 is this value rounded.",
     domain: "cutting",
     args: { powerKw: num("kW", "Power"), n: num("rpm", "Spindle speed") },
     results: { value: res("N.m", "Torque") },
     run: scalar(spindleTorque, ["powerKw", "n"]),
-    // 9549 x 2.2 / 24000 = 0.875325 N.m
-    example: { args: { powerKw: 2.2, n: 24000 }, expect: { value: 0.875325 }, tolerance: 1e-9, origin: `${PLAN} (rated torque 0.875 N.m): 9549 x 2.2 / 24000` },
+    // 30000 x 2.2 / (pi x 24000) = 2.75 / pi = 0.8753521870 N.m (the plan's 0.8753 used the rounded constant 9549)
+    example: { args: { powerKw: 2.2, n: 24000 }, expect: { value: 0.8753521870054244 }, tolerance: 1e-9, origin: `${PLAN} (rated torque of the 2.2 kW, 24,000 rev/min spindle, 0.875 N.m): 30000 x 2.2 / (pi x 24000)` },
     properties: [
       { kind: "power", arg: "powerKw", exponent: 1, statement: "torque is proportional to the power" },
       { kind: "power", arg: "n", exponent: -1, statement: "torque is inversely proportional to the speed" },
@@ -243,16 +243,16 @@ export const MANUFACTURING_CALCS: CalcDef[] = [
     },
     results: { capacity: res("N", "Holding capacity against sliding"), ratio: res("1", "Capacity over lateral force") },
     run: record(vacuumSlidingHoldDown, ["friction", "effectiveVacuumKpa", "sealedAreaMm2", "safetyFactor", "lateralForce"]),
-    // 0.5 x 60 kPa x 100000 mm^2 x 1e-3 N per (kPa mm^2) / 2 = 1500 N; 1500 / 60 = 25
+    // 0.35 x 60 kPa x 90000 mm^2 x 1e-3 N per (kPa mm^2) / 1.6 = 1890 / 1.6 = 1181.25 N; 1181.25 / 85 = 13.8970588
     example: {
-      args: { friction: 0.5, effectiveVacuumKpa: 60, sealedAreaMm2: 100000, safetyFactor: 2, lateralForce: 60 }, expect: { capacity: 1500, ratio: 25 }, tolerance: 1e-9,
-      origin: HAND("0.5 x 60 x 100000 x 1e-3 / 2 = 1500 N; 1500 / 60 = 25"),
+      args: { friction: 0.35, effectiveVacuumKpa: 60, sealedAreaMm2: 90000, safetyFactor: 1.6, lateralForce: 85 }, expect: { capacity: 1181.25, ratio: 13.897058823529411 }, tolerance: 1e-9,
+      origin: HAND("0.35 x 60 x 90000 x 1e-3 / 1.6 = 1181.25 N; 1181.25 / 85 = 13.897059"),
     },
     properties: [
       { kind: "power", arg: "friction", result: "capacity", exponent: 1, statement: "capacity is proportional to the friction coefficient" },
       { kind: "power", arg: "effectiveVacuumKpa", result: "capacity", exponent: 1, statement: "capacity is proportional to the effective vacuum" },
       { kind: "power", arg: "sealedAreaMm2", result: "capacity", exponent: 1, statement: "capacity is proportional to the sealed area" },
-      { kind: "power", arg: "safetyFactor", result: "capacity", exponent: -1, statement: "capacity is inversely proportional to the safety factor" },
+      { kind: "power", arg: "safetyFactor", result: "capacity", exponent: -1, statement: "capacity is inversely proportional to the safety factor", over: [1, 2] },
       { kind: "power", arg: "lateralForce", result: "ratio", exponent: -1, statement: "the ratio is inversely proportional to the lateral force" },
     ],
     keyed: "none",
@@ -268,8 +268,8 @@ export const MANUFACTURING_CALCS: CalcDef[] = [
     },
     results: { capacity: res("N", "Holding capacity against lifting"), ratio: res("1", "Capacity over axial pull") },
     run: record(vacuumLiftingHoldDown, ["effectiveVacuumKpa", "sealedAreaMm2", "safetyFactor", "axialPull"]),
-    // 60 x 100000 x 1e-3 / 2 = 3000 N; 3000 / 30 = 100
-    example: { args: { effectiveVacuumKpa: 60, sealedAreaMm2: 100000, safetyFactor: 2, axialPull: 30 }, expect: { capacity: 3000, ratio: 100 }, tolerance: 1e-9, origin: HAND("60 x 100000 x 1e-3 / 2 = 3000 N; 3000 / 30 = 100") },
+    // 60 x 90000 x 1e-3 / 1.6 = 5400 / 1.6 = 3375 N; 3375 / 45 = 75
+    example: { args: { effectiveVacuumKpa: 60, sealedAreaMm2: 90000, safetyFactor: 1.6, axialPull: 45 }, expect: { capacity: 3375, ratio: 75 }, tolerance: 1e-9, origin: HAND("60 x 90000 x 1e-3 / 1.6 = 3375 N; 3375 / 45 = 75") },
     properties: [
       { kind: "power", arg: "effectiveVacuumKpa", result: "capacity", exponent: 1, statement: "capacity is proportional to the effective vacuum" },
       { kind: "power", arg: "sealedAreaMm2", result: "capacity", exponent: 1, statement: "capacity is proportional to the sealed area" },
@@ -300,13 +300,13 @@ export const MANUFACTURING_CALCS: CalcDef[] = [
       powerAvailable: res("kW", "Power available at the speed (null without the spindle rating)"), availableToNeededRatio: res("1", "Power available over power needed (null without the spindle rating)"),
     },
     run: options(millingCut),
-    // the aluminium slot of plan section 8.2 with efficiency 0.8 (hand: 0.216 / 0.8 = 0.27 kW; 1.65 / 0.27 = 6.1111; torque 9549 x 0.216 / 18000 = 0.114588 N.m;
+    // the aluminium slot of plan section 8.2 with efficiency 0.8 (hand: 0.216 / 0.8 = 0.27 kW; 1.65 / 0.27 = 6.1111; torque 30000 x 0.216 / (pi x 18000) = 0.36 / pi = 0.114592 N.m;
     // mean chip thickness 2 x 0.03 / pi = 0.019099 mm)
     example: {
       args: { D: 6, z: 2, n: 18000, fz: 0.03, ae: 6, ap: 2, kc: 1000, efficiency: 0.8, ratedPowerKw: 2.2, ratedSpeedRpm: 24000 },
       expect: {
         surfaceSpeed: 339.2920065877, feedRate: 1080, maxChipThickness: 0.03, meanChipThickness: 0.0190985931710, removalRate: 12960, specificCuttingForce: 1000, cuttingPower: 0.216,
-        spindlePowerNeeded: 0.27, tangentialForce: 38.1971863421, toolTorque: 0.114588, powerAvailable: 1.65, availableToNeededRatio: 6.1111111111,
+        spindlePowerNeeded: 0.27, tangentialForce: 38.1971863421, toolTorque: 0.11459155902616464, powerAvailable: 1.65, availableToNeededRatio: 6.1111111111,
       },
       tolerance: 1e-9, origin: `${PLAN} (aluminium slot; Vc, vf, Q, Pc, Ft) with efficiency 0.8 and the example spindle (2.2 kW at 24,000 rev/min)`,
     },

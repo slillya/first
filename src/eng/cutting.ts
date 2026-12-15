@@ -97,9 +97,9 @@ export function spindlePowerAvailable(ratedPowerKw: number, n: number, ratedSpee
   return (ratedPowerKw * n) / ratedSpeedRpm;
 }
 
-/** Torque T = 9549 P / n. P in kW and n in rev/min give N.m. */
+/** Torque T = 60000 P / (2 pi n) = 30000 P / (pi n). P in kW and n in rev/min give N.m. (The handbook constant 9549 is 60000 / (2 pi) = 9549.2966 rounded.) */
 export function spindleTorque(powerKw: number, n: number): number {
-  return (9549 * positive(powerKw, "power P")) / positive(n, "spindle speed n");
+  return (30000 * positive(powerKw, "power P")) / (Math.PI * positive(n, "spindle speed n"));
 }
 
 /** Tangential cutting force Ft = 60000 Pc / Vc. Pc in kW and Vc in m/min give N. */

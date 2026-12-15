@@ -38,8 +38,8 @@ describe("the new unit labels (mm/min, m/min, mm3/min, cm3/min, mm3/s)", () => {
 });
 
 describe("plan section 8.2 test vectors", () => {
-  it("rated torque 0.8753 N.m and 1.65 kW available at 18,000 rev/min (2.2 kW at 24,000 rev/min)", () => {
-    near(cut.spindleTorque(2.2, 24000), 0.8753);
+  it("rated torque 0.8754 N.m and 1.65 kW available at 18,000 rev/min (2.2 kW at 24,000 rev/min)", () => {
+    near(cut.spindleTorque(2.2, 24000), 0.8754); // 2.75 / pi = 0.87535; the plan printed 0.8753 from the rounded constant 9549
     near(cut.spindlePowerAvailable(2.2, 18000, 24000), 1.65);
     near(cut.spindlePowerAvailable(2.2, 24000, 24000), 2.2);
   });
@@ -130,8 +130,8 @@ describe("other formulas", () => {
   });
   it("spindle power needed, vacuum hold-down (kPa x mm^2 = 1e-3 N)", () => {
     expect(cut.spindlePowerNeeded(0.216, 0.8)).toBeCloseTo(0.27, 12);
-    expect(cut.vacuumSlidingHoldDown(0.5, 60, 100000, 2, 60)).toEqual({ capacity: 1500, ratio: 25 });
-    expect(cut.vacuumLiftingHoldDown(60, 100000, 2, 30)).toEqual({ capacity: 3000, ratio: 100 });
+    expect(cut.vacuumSlidingHoldDown(0.35, 60, 90000, 1.6, 85)).toEqual({ capacity: 1181.25, ratio: 13.897058823529411 });
+    expect(cut.vacuumLiftingHoldDown(60, 90000, 1.6, 45)).toEqual({ capacity: 3375, ratio: 75 });
   });
   it("deflection scales with L^3 and D^-4", () => {
     const d0 = cut.toolDeflection(10, 20, 600000, 6);
@@ -167,6 +167,11 @@ describe("millingCut equals the separate functions", () => {
     expect(m.specificCuttingForce).toBe(cut.specificCuttingForce(2000, 0.25, cut.meanChipThickness(0.03, 6, 6)));
     expect(m.powerAvailable).toBeNull();
     expect(m.availableToNeededRatio).toBeNull();
+  });
+  it("the torque at the tool is the tangential force times the radius (exact constant), on a cut that is not the plan vector", () => {
+    const m = cut.millingCut({ D: 10, z: 3, n: 15000, fz: 0.04, ae: 4, ap: 3, kc: 700, efficiency: 0.7 });
+    const want = (m.tangentialForce * 10) / 2000;
+    expect(Math.abs(m.toolTorque - want) / want).toBeLessThan(1e-12);
   });
   it("the catalog entry returns the same numbers", () => {
     const r = runCalc("cutting.millingCut", a).results;
