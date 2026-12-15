@@ -9,7 +9,7 @@ import { percentile } from "../store";
 import { measureBundle, type BundleTimings } from "./bench";
 import { writeVecFile } from "./ivf";
 import { deleteMeta, ensureBundleTables, getMeta, setMeta, tableExists } from "./tables";
-import { blobFromInt8, floatsFromBlob, quantise, QUANT_SCALE, vecPathFor } from "./vec";
+import { blobFromInt8, floatsFromBlob, hashFile, quantise, QUANT_SCALE, vecPathFor } from "./vec";
 
 export interface BuildOptions {
   /** Keep the float embedding blobs in chunks after quantising. Default false: they are cleared. */
@@ -215,6 +215,7 @@ export async function buildBundle(dbPath: string, options: BuildOptions = {}): P
     db.exec(schemaSql());
     ensureBundleTables(db);
 
+    const orphans = db.prepare("DELETE FROM chunk_vectors WHERE NOT EXISTS (SELECT 1 FROM chunks c WHERE c.id = chunk_vectors.chunk_id)").run().changes;
     const q = time("quantise", () => quantiseChunks(db, options));
     time("statistics", () => computeObservationStats(db));
     const fts = time("fulltext", () => refreshFts(db, !!options.rebuildFts));
@@ -236,8 +237,13 @@ export async function buildBundle(dbPath: string, options: BuildOptions = {}): P
         ? time("vector_file", () => writeVecFile(db, vecPath, { dim, annThreshold, ncentroids: options.ncentroids, seed: options.seed ?? 1, log }))
         : (rmSync(vecPath, { force: true }), null);
     setMeta(db, "ann_centroids", vec?.ncent ?? 0);
-    if (vec) setMeta(db, "vec_checksum", vec.checksum);
-    else deleteMeta(db, "vec_checksum");
+    if (vec) {
+      setMeta(db, "vec_checksum", vec.checksum);
+      setMeta(db, "vec_sha256", hashFile(vecPath));
+    } else {
+      deleteMeta(db, "vec_checksum");
+      deleteMeta(db, "vec_sha256");
+    }
 
     time("analyze", () => db.exec("ANALYZE"));
     if (options.vacuum !== false) {
@@ -246,6 +252,7 @@ export async function buildBundle(dbPath: string, options: BuildOptions = {}): P
     }
 
     const notes: string[] = [];
+    if (Number(orphans)) notes.push(`${orphans} vectors belonged to chunks that no longer exist and were removed`);
     if (q.skipped) notes.push(`${q.skipped} embeddings were empty, non-finite or malformed and were skipped`);
     report = {
       builtAt: new Date().toISOString(),

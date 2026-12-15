@@ -35,6 +35,19 @@ export class EmbeddingError extends Error {
   }
 }
 
+function isLocalOrHttps(url: string): boolean {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return false;
+  }
+  if (u.protocol === "https:") return true;
+  if (u.protocol !== "http:") return false;
+  const h = u.hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  return h === "localhost" || h.endsWith(".localhost") || h === "::1" || /^127\.\d+\.\d+\.\d+$/.test(h);
+}
+
 const defaultSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export class OpenAICompatibleEmbedder implements Embedder {
@@ -54,6 +67,9 @@ export class OpenAICompatibleEmbedder implements Embedder {
     if (!o.model) throw new Error("embedder: model is required");
     this.model = o.model;
     this.url = `${o.baseUrl.replace(/\/+$/, "")}/embeddings`;
+    const env = o.env ?? process.env;
+    this.key = (o.apiKeyEnv ? env[o.apiKeyEnv] : env.EMBEDDINGS_API_KEY ?? env.OPENAI_API_KEY) || null;
+    if (this.key && !isLocalOrHttps(this.url)) throw new Error("embedder: an API key is set, so the base URL must be https:// (plain http is allowed only for localhost)");
     this.batchSize = Math.max(1, o.batchSize ?? 32);
     this.timeoutMs = o.timeoutMs ?? 60_000;
     this.retries = Math.max(0, o.retries ?? 4);
@@ -61,8 +77,6 @@ export class OpenAICompatibleEmbedder implements Embedder {
     this.fetchFn = o.fetch ?? fetch;
     this.sleep = o.sleep ?? defaultSleep;
     this.learnedDim = o.dim ?? 0;
-    const env = o.env ?? process.env;
-    this.key = (o.apiKeyEnv ? env[o.apiKeyEnv] : env.EMBEDDINGS_API_KEY ?? env.OPENAI_API_KEY) || null;
   }
 
   /** Vector length. 0 until known: pass `dim`, or call embed() once. */
@@ -88,6 +102,7 @@ export class OpenAICompatibleEmbedder implements Embedder {
           headers,
           body: JSON.stringify({ model: this.model, input }),
           signal: AbortSignal.timeout(this.timeoutMs),
+          redirect: "error", // a redirect would forward the passage text to another host
         });
         if (res.status === 429 || res.status >= 500) {
           const ra = Number(res.headers.get("retry-after"));
@@ -101,6 +116,8 @@ export class OpenAICompatibleEmbedder implements Embedder {
           return this.parse(await res.json(), input.length);
         }
       } catch (e) {
+        if (e instanceof TypeError && /redirect/i.test(String((e as { cause?: unknown }).cause ?? e.message)))
+          throw new EmbeddingError("embeddings endpoint answered with a redirect; refusing to send the text elsewhere. Use the final URL as --base-url");
         if (e instanceof EmbeddingError && e.status != null && e.status < 500 && e.status !== 429) throw e;
         if (e instanceof EmbeddingError && e.status == null) throw e; // malformed response: retrying will not help
         lastErr = e instanceof EmbeddingError ? e : new EmbeddingError(`embeddings request failed: ${e instanceof Error ? e.name : "error"}`);

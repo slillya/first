@@ -1,10 +1,12 @@
 // Pack the knowledge database for fast reading and measure it.
-//   npm run bundle -- [--data <dir>] [--keep-float] [--ann-threshold N] [--synthetic N]
+//   npm run bundle -- [--data <dir>] [--keep-float] [--ann-threshold N] [--synthetic N --data <dir> [--overwrite]]
+//   npm run bundle -- [--data <dir>] --verify      check the vector file against the hash recorded at build time
 // Also: --dim N (synthetic vector dimension), --seed N, --ncentroids N, --no-measure.
 import { buildBundle, type BundleReport } from "../knowledge/bundle/build";
 import { dataPaths, intFlag, parseFlags, strFlag } from "../knowledge/bundle/paths";
 import { createSyntheticDatabase } from "../knowledge/bundle/synthetic";
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
+import { openBundle } from "../knowledge/bundle/reader";
 
 const mb = (b: number) => (b / 1048576).toFixed(1) + " MB";
 
@@ -20,8 +22,8 @@ export function formatReport(r: BundleReport): string {
     const t = r.timings;
     lines.push("timings (median / p95, ms)");
     const row = (name: string, x: { n: number; medianMs: number; p95Ms: number } | null) =>
-      lines.push(`  ${name.padEnd(26)}${x ? `${String(x.medianMs).padStart(9)} /${String(x.p95Ms).padStart(9)}   n=${x.n}` : "        not measured"}`);
-    row("open (fresh handle)", t.openCold);
+      lines.push(`  ${name.padEnd(32)}${x ? `${String(x.medianMs).padStart(9)} /${String(x.p95Ms).padStart(9)}   n=${x.n}` : "        not measured"}`);
+    row("open (new handle, warm cache)", t.openFreshHandleWarmFileCache);
     row("rule lookup", t.ruleLookup);
     row("statistics lookup", t.statsLookup);
     row("full-text search", t.fullText);
@@ -29,7 +31,7 @@ export function formatReport(r: BundleReport): string {
     row("vector, brute force", t.vectorBruteForce);
     row("vector, inverted file", t.vectorIvf);
     row("hybrid search", t.hybrid);
-    if (t.ivfRecallAt10) lines.push(`  inverted-file recall@10: ${t.ivfRecallAt10.recall} (nprobe ${t.ivfRecallAt10.nprobe}, ${t.ivfRecallAt10.queries} queries)`);
+    if (t.ivfRecallAt10HeldOutQueries) lines.push(`  inverted-file recall@10, held-out queries: ${t.ivfRecallAt10HeldOutQueries.recall} (nprobe ${t.ivfRecallAt10HeldOutQueries.nprobe}, ${t.ivfRecallAt10HeldOutQueries.queries} queries)`);
   }
   for (const n of r.notes) lines.push(`note: ${n}`);
   return lines.join("\n");
@@ -37,15 +39,29 @@ export function formatReport(r: BundleReport): string {
 
 export async function runBundle(argv: string[], log: (s: string) => void = console.log): Promise<number> {
   try {
-    const f = parseFlags(argv, ["keep-float", "no-measure"]);
+    const f = parseFlags(argv, ["keep-float", "no-measure", "overwrite", "verify"]);
     const paths = dataPaths(strFlag(f, "data"));
-    mkdirSync(paths.dir, { recursive: true });
+    if (f.verify === true) {
+      const b = openBundle(paths.db);
+      try {
+        const v = b.verify();
+        log(v.ok ? `ok: ${paths.vec} matches the hash recorded when it was built` : `FAILED: ${v.reason}`);
+        return v.ok ? 0 : 1;
+      } finally {
+        b.close();
+      }
+    }
     const synthetic = intFlag(f, "synthetic");
+    if (synthetic) {
+      if (!strFlag(f, "data")) throw new Error("--synthetic needs an explicit --data <dir>, so that it can never replace the default database");
+      if (existsSync(paths.db) && f.overwrite !== true) throw new Error(`${paths.db} already exists; pass --overwrite to replace it with synthetic data`);
+    }
+    mkdirSync(paths.dir, { recursive: true });
     const seed = intFlag(f, "seed", 1)!;
     if (synthetic) {
       log(`creating a synthetic database of ${synthetic} chunks in ${paths.dir}`);
       const t0 = performance.now();
-      await createSyntheticDatabase(paths.db, { chunks: synthetic, dim: intFlag(f, "dim", 384), seed, log: (s) => log(`  ${s}`) });
+      await createSyntheticDatabase(paths.db, { chunks: synthetic, dim: intFlag(f, "dim", 384), seed, overwrite: f.overwrite === true, log: (s) => log(`  ${s}`) });
       log(`created in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
     }
     const report = await buildBundle(paths.db, {

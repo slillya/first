@@ -5,7 +5,7 @@ import { closeSync, existsSync, openSync, readSync, statSync } from "node:fs";
 import { DatabaseSync, type StatementSync } from "node:sqlite";
 import { type Rule, type RuleFilter, ruleApplies, type RuleStatus } from "../types";
 import { SYNONYMS } from "../text";
-import { decodeHeader, dotF32I8, HEADER_BYTES, int8FromBlob, QUANT_SCALE, TopK, unit, vecLayout, vecPathFor, vectorSignature, type VecHeader } from "./vec";
+import { clampK, decodeHeader, dotF32I8, hashFile, HEADER_BYTES, int8FromBlob, QUANT_SCALE, TopK, unit, vecLayout, vecPathFor, vectorSignature, type VecHeader } from "./vec";
 
 export interface OpenOptions {
   /** Vector file; default beside the database. */
@@ -62,6 +62,8 @@ export interface VectorInfo {
   centroids: number;
   /** Why the vector file is not in use: missing, stale, unreadable, or null when it is used. */
   fileIgnored: "missing" | "stale" | "unreadable" | null;
+  /** Why the file is ignored, in words; null when it is used. */
+  reason: string | null;
 }
 
 interface RuleRow {
@@ -101,7 +103,7 @@ export function safeMatch(query: string, expand = true): string {
   };
   const base = words.filter((w) => !STOP.has(w)).slice(0, 32);
   for (const w of base) add(w);
-  if (expand) for (const w of base) for (const s of SYNONYMS[w] ?? []) add(s);
+  if (expand) for (const w of base) for (const s of Object.hasOwn(SYNONYMS, w) ? SYNONYMS[w] : []) add(s);
   return terms
     .slice(0, 48)
     .map((t) => (t.length >= 3 ? `"${t}"*` : `"${t}"`))
@@ -138,15 +140,24 @@ class VecFile {
     if (len && readSync(this.fd, buf, 0, len, pos) !== len) throw new Error("vector file is truncated");
     return buf;
   }
-  load(): void {
+  /** Read the index sections and check they are self-consistent. Throws with the reason when they are not. */
+  load(idLo: number, idHi: number): void {
     const { dim, count, ncent } = this.header;
     const ids = this.read(count * 8, this.lay.ids);
     this.ids = new Float64Array(ids.buffer.slice(ids.byteOffset, ids.byteOffset + ids.byteLength));
+    for (let i = 0; i < count; i++) {
+      const id = this.ids[i];
+      if (!Number.isInteger(id) || id < idLo || id > idHi) throw new Error(`id ${id} at position ${i} is outside the database's id range`);
+    }
     if (ncent > 0) {
       const c = this.read(ncent * dim * 4, this.lay.centroids);
       this.centroids = new Float32Array(c.buffer.slice(c.byteOffset, c.byteOffset + c.byteLength));
+      for (let i = 0; i < this.centroids.length; i++) if (!Number.isFinite(this.centroids[i])) throw new Error("a centroid holds a non-finite value");
       const o = this.read((ncent + 1) * 4, this.lay.offsets);
       this.offsets = new Uint32Array(o.buffer.slice(o.byteOffset, o.byteOffset + o.byteLength));
+      if (this.offsets[0] !== 0) throw new Error("list offsets do not start at 0");
+      for (let i = 1; i <= ncent; i++) if (this.offsets[i] < this.offsets[i - 1]) throw new Error(`list offsets decrease at list ${i}`);
+      if (this.offsets[ncent] !== count) throw new Error(`list offsets end at ${this.offsets[ncent]}, not at the vector count ${count}`);
     }
     if (count * dim <= this.cacheLimit) {
       const v = this.read(count * dim, this.lay.vectors);
@@ -173,7 +184,7 @@ export class Bundle {
   private stmt: Record<string, StatementSync | null> = {};
   private ruleRows: Rule[] = [];
   private vecFile: VecFile | null = null;
-  private vecState: { loaded: boolean; ignored: VectorInfo["fileIgnored"] } = { loaded: false, ignored: null };
+  private vecState: { loaded: boolean; ignored: VectorInfo["fileIgnored"]; reason: string | null } = { loaded: false, ignored: null, reason: null };
   private tableCount: number | null = null;
   private dimension: number | null = null;
   private closed = false;
@@ -324,7 +335,7 @@ export class Bundle {
 
   /** BM25 full-text search. Any text is accepted: it becomes a quoted OR query of prefix terms. Never throws. */
   searchText(query: string, opts: { k?: number; expand?: boolean } = {}): Hit[] {
-    return this.withProvenance(this.textIds(query, opts.k ?? 10, opts.expand ?? true));
+    return this.withProvenance(this.textIds(query, clampK(opts.k), opts.expand ?? true));
   }
 
   // ---- vector search --------------------------------------------------------------
@@ -336,6 +347,7 @@ export class Bundle {
     this.dimension = dimMeta ? Number(dimMeta) : null;
     if (!existsSync(this.vecPath)) {
       this.vecState.ignored = "missing";
+      this.vecState.reason = "no vector file beside the database";
       return;
     }
     let fd = -1;
@@ -347,22 +359,37 @@ export class Bundle {
       if (!h || h.dim <= 0) throw new Error("bad header");
       if (statSync(this.vecPath).size !== vecLayout(h.dim, h.count, h.ncent).size) {
         this.vecState.ignored = "stale";
+        this.vecState.reason = "file size does not match its header";
         closeSync(fd);
         return;
       }
       const sig = vectorSignature(this.db, h.dim);
       if (!sig.equals(h.checksum) || (this.dimension != null && this.dimension !== h.dim)) {
         this.vecState.ignored = "stale";
+        this.vecState.reason = "the database vectors changed after the file was written; run the bundle step";
         closeSync(fd);
         return;
       }
+      const range = this.db.prepare("SELECT MIN(chunk_id) AS lo, MAX(chunk_id) AS hi FROM chunk_vectors").get() as { lo: number | null; hi: number | null };
       const f = new VecFile(fd, h, this.opts.vectorCacheBytes ?? 512 * 1024 * 1024);
-      f.load();
+      try {
+        f.load(Number(range.lo ?? 0), Number(range.hi ?? 0));
+      } catch (e) {
+        closeSync(fd);
+        throw e;
+      }
       this.vecFile = f;
       this.dimension = h.dim;
-    } catch {
-      if (fd >= 0) closeSync(fd);
+    } catch (e) {
+      if (!this.vecFile && fd >= 0) {
+        try {
+          closeSync(fd);
+        } catch {
+          /* already closed */
+        }
+      }
       this.vecState.ignored = "unreadable";
+      this.vecState.reason = e instanceof Error ? e.message : "the vector file could not be read";
     }
   }
 
@@ -370,9 +397,23 @@ export class Bundle {
   vectorInfo(): VectorInfo {
     this.ensureVectors();
     const f = this.vecFile;
-    if (f) return { backend: f.ncent > 0 ? "ivf" : "flat", count: f.count, dimension: f.dim, centroids: f.ncent, fileIgnored: null };
+    if (f) return { backend: f.ncent > 0 ? "ivf" : "flat", count: f.count, dimension: f.dim, centroids: f.ncent, fileIgnored: null, reason: null };
     const n = Number((this.db.prepare("SELECT COUNT(*) AS n FROM chunk_vectors").get() as { n: number } | undefined)?.n ?? 0);
-    return { backend: n > 0 ? "table" : "none", count: n, dimension: this.dimension, centroids: 0, fileIgnored: this.vecState.ignored };
+    return { backend: n > 0 ? "table" : "none", count: n, dimension: this.dimension, centroids: 0, fileIgnored: this.vecState.ignored, reason: this.vecState.reason };
+  }
+
+  /**
+   * Check the vector file against the hash recorded when it was built. Reads the whole file, so it is
+   * a separate step and not part of opening. Also reports a missing, stale or inconsistent file.
+   */
+  verify(): { ok: boolean; reason: string | null } {
+    const info = this.vectorInfo();
+    if (info.backend === "none") return { ok: true, reason: null };
+    if (!this.vecFile) return { ok: false, reason: `vector file not in use (${info.fileIgnored}): ${info.reason}` };
+    const want = this.meta("vec_sha256");
+    if (!want) return { ok: false, reason: "no file hash is recorded in bundle_meta; run the bundle step" };
+    const got = hashFile(this.vecPath);
+    return got === want ? { ok: true, reason: null } : { ok: false, reason: "the vector file does not match the hash recorded when it was built" };
   }
 
   /** The nprobe used when a search does not give one. */
@@ -443,13 +484,13 @@ export class Bundle {
    * is not set; otherwise scans every vector. `nprobe` is the number of lists to scan.
    */
   searchVector(vector: ArrayLike<number>, opts: { k?: number; nprobe?: number; exact?: boolean } = {}): Hit[] {
-    return this.withProvenance(this.vectorIds(vector, opts.k ?? 10, opts.nprobe, !!opts.exact));
+    return this.withProvenance(this.vectorIds(vector, clampK(opts.k), opts.nprobe, !!opts.exact));
   }
 
   /** Reciprocal-rank fusion of text and vector results. Without a vector it is text only. */
   searchHybrid(query: string, vector?: ArrayLike<number> | null, opts: { k?: number; pool?: number; nprobe?: number } = {}): Hit[] {
-    const k = opts.k ?? 10;
-    const pool = Math.max(opts.pool ?? 50, k);
+    const k = clampK(opts.k);
+    const pool = clampK(Math.max(opts.pool ?? 50, k));
     const lists: number[][] = [this.textIds(query, pool, true).map((r) => r.id)];
     if (vector) lists.push(this.vectorIds(vector, pool, opts.nprobe, false).map((r) => r.id));
     const score = new Map<number, number>();

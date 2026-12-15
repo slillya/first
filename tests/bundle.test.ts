@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, truncateSync, writeFileSync, existsSync } from "node:fs";
+import { closeSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, statSync, truncateSync, writeFileSync, writeSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildBundle } from "../knowledge/bundle/build";
 import { openBundle } from "../knowledge/bundle/reader";
 import { createSyntheticDatabase, syntheticClusters, syntheticQueryVectors } from "../knowledge/bundle/synthetic";
-import { quantise, vecPathFor, floatsFromBlob } from "../knowledge/bundle/vec";
+import { floatsFromBlob, quantise, vecLayout, vecPathFor } from "../knowledge/bundle/vec";
 import { OpenAICompatibleEmbedder } from "../knowledge/embedders/openai-compatible";
 import { openLocalStore } from "../knowledge/node";
 import { cosine } from "../knowledge/text";
@@ -327,14 +327,30 @@ describe("building", () => {
     expect(rep.files.sqliteBytes).toBeGreaterThan(10_000);
     expect(rep.files.vecBytes).toBeGreaterThan(800 * 32);
     expect(rep.ann.built).toBe(true);
-    for (const k of ["openCold", "ruleLookup", "statsLookup", "fullText", "vectorBruteForce", "vectorIvf", "hybrid"]) {
+    for (const k of ["openFreshHandleWarmFileCache", "ruleLookup", "statsLookup", "fullText", "vectorBruteForce", "vectorIvf", "hybrid"]) {
       expect(rep.timings[k].n).toBeGreaterThan(0);
       expect(rep.timings[k].p95Ms).toBeGreaterThanOrEqual(rep.timings[k].medianMs);
     }
-    expect(rep.timings.ivfRecallAt10.recall).toBeGreaterThan(0.5);
+    // Held-out queries (the query's own row is removed from both lists), default probe count, no tuning.
+    expect(rep.timings.ivfRecallAt10HeldOutQueries.nprobe).toBe(12);
+    expect(rep.timings.ivfRecallAt10HeldOutQueries.queries).toBeGreaterThanOrEqual(5);
+    expect(rep.timings.ivfRecallAt10HeldOutQueries.recall).toBeGreaterThanOrEqual(0.9);
+    expect(rep.timings.openCold).toBeUndefined();
+    expect(rep.timings.ivfRecallAt10).toBeUndefined();
+    expect(rep.timings.method).toMatch(/held-out/);
+    expect(rep.timings.method).toMatch(/not a cold disk/);
     expect(lines.join("\n")).toContain("full-text search");
     expect(existsSync(join(d, "dezeigner.vec"))).toBe(true);
     expect(await runBundle(["--data", join(d, "nothing-here-yet", "x"), "--bogus"], () => {})).toBe(1);
+    // --verify checks the vector file against the hash recorded at build time.
+    expect(await runBundle(["--data", d, "--verify"], (s) => lines.push(s))).toBe(0);
+    const fd = openSync(join(d, "dezeigner.vec"), "r+");
+    const last = statSync(join(d, "dezeigner.vec")).size - 1;
+    const one = Buffer.alloc(1);
+    writeSync(fd, Buffer.from([one[0] ^ 0x55]), 0, 1, last);
+    closeSync(fd);
+    expect(await runBundle(["--data", d, "--verify"], (s) => lines.push(s))).toBe(1);
+    expect(lines.join("\n")).toMatch(/FAILED: .*hash/);
   }, 60_000);
 });
 
@@ -476,4 +492,194 @@ describe("embedding", () => {
     expect(stub.calls.at(-1)!.model).toBe("stub-b");
     stub.dim = STUB_DIM;
   }, 60_000);
+});
+
+// ---- review fixes --------------------------------------------------------------
+
+function patch(path: string, pos: number, bytes: Buffer) {
+  const fd = openSync(path, "r+");
+  writeSync(fd, bytes, 0, bytes.length, pos);
+  closeSync(fd);
+}
+
+describe("a corrupt vector file", () => {
+  async function fixture(name: string) {
+    const p = dir(name);
+    await createSyntheticDatabase(p, { chunks: 600, dim: 32, seed: 11 });
+    await buildBundle(p, { annThreshold: 100, measure: false });
+    const b = openBundle(p);
+    const info = b.vectorInfo();
+    b.close();
+    expect(info.backend).toBe("ivf");
+    return { p, vec: vecPathFor(p), lay: vecLayout(32, info.count, info.centroids), q: syntheticQueryVectors(1, { dim: 32, seed: 11, clusters: syntheticClusters(600) })[0] };
+  }
+
+  it("with an overwritten list offset is reported and never hangs", async () => {
+    const f = await fixture("corrupt-offsets.sqlite");
+    const off = Buffer.alloc(4);
+    off.writeUInt32LE(0xfffffff0);
+    patch(f.vec, f.lay.offsets + 4 * 3, off);
+    const t0 = performance.now();
+    const b = openBundle(f.p);
+    const hits = b.searchVector(f.q, { k: 5 });
+    const info = b.vectorInfo();
+    b.close();
+    expect(performance.now() - t0).toBeLessThan(1000);
+    expect(info).toMatchObject({ backend: "table", fileIgnored: "unreadable" });
+    expect(info.reason).toMatch(/offsets/);
+    expect(hits).toHaveLength(5);
+    // Offsets that do not end at the count, and ones that start above zero, are also caught.
+    const f2 = await fixture("corrupt-offsets2.sqlite");
+    const z = Buffer.alloc(4);
+    z.writeUInt32LE(7);
+    patch(f2.vec, f2.lay.offsets, z);
+    const b2 = openBundle(f2.p);
+    expect(b2.vectorInfo().reason).toMatch(/start at 0/);
+    b2.close();
+  }, 30_000);
+
+  it("with corrupt ids is reported, and a flipped vector byte is found by verify", async () => {
+    const f = await fixture("corrupt-ids.sqlite");
+    const nan = Buffer.alloc(8);
+    nan.writeDoubleLE(NaN);
+    patch(f.vec, f.lay.ids + 8 * 5, nan);
+    let b = openBundle(f.p);
+    expect(b.vectorInfo()).toMatchObject({ backend: "table", fileIgnored: "unreadable" });
+    expect(b.vectorInfo().reason).toMatch(/id/);
+    expect(b.verify().ok).toBe(false);
+    expect(b.searchVector(f.q, { k: 4 })).toHaveLength(4);
+    b.close();
+    const huge = Buffer.alloc(8);
+    huge.writeDoubleLE(9e15);
+    patch(f.vec, f.lay.ids + 8 * 5, huge);
+    b = openBundle(f.p);
+    expect(b.vectorInfo().reason).toMatch(/range/);
+    b.close();
+
+    const g = await fixture("flipped.sqlite");
+    b = openBundle(g.p);
+    expect(b.verify()).toEqual({ ok: true, reason: null });
+    b.close();
+    patch(g.vec, g.lay.vectors + 100, Buffer.from([0x7f]));
+    b = openBundle(g.p);
+    expect(b.vectorInfo().fileIgnored).toBeNull(); // opening does not hash the file
+    const v = b.verify();
+    expect(v.ok).toBe(false);
+    expect(v.reason).toMatch(/hash/);
+    b.close();
+  }, 30_000);
+
+  it("clamps k to 1..1000 in every search method", async () => {
+    const f = await fixture("clamp.sqlite");
+    const b = openBundle(f.p);
+    for (const k of [-1, 0, NaN, 1e9, 2.7, Infinity]) {
+      expect(() => b.searchVector(f.q, { k })).not.toThrow();
+      expect(() => b.searchText("wall thickness", { k })).not.toThrow();
+      expect(() => b.searchHybrid("wall thickness", f.q, { k })).not.toThrow();
+    }
+    expect(b.searchVector(f.q, { k: -1 })).toHaveLength(1);
+    expect(b.searchVector(f.q, { k: 2.7 })).toHaveLength(2);
+    expect(b.searchVector(f.q, { k: 1e9, exact: true })).toHaveLength(600);
+    expect(b.searchText("wall", { k: 1e9 }).length).toBeLessThanOrEqual(1000);
+    expect(b.searchHybrid("wall", f.q, { k: 1e9 }).length).toBeLessThanOrEqual(1000);
+    b.close();
+  }, 30_000);
+});
+
+describe("query text that names object properties", () => {
+  it("does not throw", () => {
+    const b = openBundle(main.db);
+    for (const q of ["constructor", "__proto__", "toString", "hasOwnProperty", "valueOf prototype", "constructor snap"]) {
+      expect(() => b.searchText(q)).not.toThrow();
+      expect(() => b.searchHybrid(q, main.vector)).not.toThrow();
+    }
+    expect(b.searchText("constructor").length).toBeGreaterThanOrEqual(0);
+    b.close();
+  });
+});
+
+describe("vectors of deleted chunks", () => {
+  it("are removed at build time so vector search still returns k hits", async () => {
+    const p = dir("orphans.sqlite");
+    await createSyntheticDatabase(p, { chunks: 200, dim: 16, seed: 12, documents: 4 });
+    await buildBundle(p, { annThreshold: 50, measure: false });
+    // Delete a document's chunks the way an older store or another tool would, leaving chunk_vectors alone.
+    const w = new DatabaseSync(p);
+    w.exec("DELETE FROM chunks WHERE document_id = 'doc-0'");
+    w.close();
+    const orphans = (sql: string) => {
+      const d = new DatabaseSync(p, { readOnly: true });
+      const n = Number((d.prepare(sql).get() as { n: number }).n);
+      d.close();
+      return n;
+    };
+    const ORPH = "SELECT COUNT(*) AS n FROM chunk_vectors WHERE chunk_id NOT IN (SELECT id FROM chunks)";
+    expect(orphans(ORPH)).toBeGreaterThan(30);
+    const q = syntheticQueryVectors(1, { dim: 16, seed: 12, clusters: syntheticClusters(200) })[0];
+    const r = await buildBundle(p, { annThreshold: 50, measure: false });
+    expect(orphans(ORPH)).toBe(0);
+    expect(r.vectors.count).toBe(orphans("SELECT COUNT(*) AS n FROM chunks"));
+    expect(r.notes.join(" ")).toMatch(/no longer exist/);
+    const b = openBundle(p);
+    for (const exact of [true, false]) expect(b.searchVector(q, { k: 25, exact, nprobe: 1000 })).toHaveLength(25);
+    b.close();
+  }, 30_000);
+});
+
+describe("the synthetic command", () => {
+  it("refuses to run without --data, and refuses to replace an existing database without --overwrite", async () => {
+    const lines: string[] = [];
+    const log = (s: string) => lines.push(s);
+    expect(await runBundle(["--synthetic", "50"], log)).toBe(1);
+    expect(lines.join("\n")).toMatch(/--data/);
+    const d = dir("precious");
+    mkdirSync(d, { recursive: true });
+    const real = join(d, "dezeigner.sqlite");
+    writeFileSync(real, "this stands in for the real database");
+    lines.length = 0;
+    expect(await runBundle(["--synthetic", "50", "--data", d], log)).toBe(1);
+    expect(lines.join("\n")).toMatch(/--overwrite/);
+    expect(readFileSync(real, "utf8")).toBe("this stands in for the real database");
+    await expect(createSyntheticDatabase(real, { chunks: 10, dim: 8 })).rejects.toThrow(/already exists/);
+    expect(readFileSync(real, "utf8")).toBe("this stands in for the real database");
+    expect(await runBundle(["--synthetic", "50", "--dim", "8", "--data", d, "--overwrite", "--no-measure"], log)).toBe(0);
+    expect(statSync(real).size).toBeGreaterThan(1000);
+  }, 30_000);
+});
+
+describe("embedder safety", () => {
+  it("does not follow a redirect, so passage text never reaches another host", async () => {
+    let elsewhere = 0, asked = 0;
+    const target = createServer((_q, res) => {
+      elsewhere++;
+      res.writeHead(200).end("{}");
+    });
+    await new Promise<void>((r) => target.listen(0, "127.0.0.1", r));
+    const tport = (target.address() as AddressInfo).port;
+    for (const code of [307, 308]) {
+      const redirector = createServer((_q, res) => {
+        asked++;
+        res.writeHead(code, { location: `http://127.0.0.1:${tport}/v1/embeddings` }).end();
+      });
+      await new Promise<void>((r) => redirector.listen(0, "127.0.0.1", r));
+      const e = new OpenAICompatibleEmbedder({ baseUrl: `http://127.0.0.1:${(redirector.address() as AddressInfo).port}/v1`, model: "m", backoffMs: 1, env: {} });
+      await expect(e.embed(["secret passage"])).rejects.toThrow(/redirect/);
+      redirector.close();
+    }
+    target.close();
+    expect(elsewhere).toBe(0);
+    expect(asked).toBe(2); // asked once each: a redirect is not retried
+  });
+
+  it("refuses plain http to a non-local host when a key is set", () => {
+    const env = { EMBEDDINGS_API_KEY: "k" };
+    expect(() => new OpenAICompatibleEmbedder({ baseUrl: "http://embeddings.example.com/v1", model: "m", env })).toThrow(/https/);
+    expect(() => new OpenAICompatibleEmbedder({ baseUrl: "http://10.0.0.5:11434/v1", model: "m", env })).toThrow(/https/);
+    expect(() => new OpenAICompatibleEmbedder({ baseUrl: "https://embeddings.example.com/v1", model: "m", env })).not.toThrow();
+    expect(() => new OpenAICompatibleEmbedder({ baseUrl: "http://localhost:11434/v1", model: "m", env })).not.toThrow();
+    expect(() => new OpenAICompatibleEmbedder({ baseUrl: "http://127.0.0.1:1234/v1", model: "m", env })).not.toThrow();
+    expect(() => new OpenAICompatibleEmbedder({ baseUrl: "http://[::1]:1234/v1", model: "m", env })).not.toThrow();
+    // Without a key nothing secret is sent, so a plain-http remote is allowed.
+    expect(() => new OpenAICompatibleEmbedder({ baseUrl: "http://embeddings.example.com/v1", model: "m", env: {} })).not.toThrow();
+  });
 });

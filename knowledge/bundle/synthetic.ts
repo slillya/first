@@ -1,7 +1,7 @@
 // Seeded generator of a realistic test database: engineering sentences from a vocabulary, spread over
 // licensed documents; unit vectors drawn around cluster centres so nearest-neighbour recall means
 // something; observations with known distributions. Node only.
-import { rmSync } from "node:fs";
+import { existsSync, rmSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { openLocalStore } from "../node";
 import { rng } from "./ivf";
@@ -26,6 +26,8 @@ export interface SyntheticOptions {
   fts?: boolean;
   /** Name recorded as the embedding model when vectors are made. Default "synthetic-384". */
   model?: string;
+  /** Replace an existing database at the path. Default false: an existing file is an error. */
+  overwrite?: boolean;
   log?: (s: string) => void;
 }
 
@@ -127,6 +129,7 @@ export async function createSyntheticDatabase(dbPath: string, o: SyntheticOption
   const clusters = o.clusters ?? syntheticClusters(N);
   const docs = Math.max(1, o.documents ?? Math.ceil(N / 40));
   const log = o.log ?? (() => {});
+  if (existsSync(dbPath) && !o.overwrite) throw new Error(`${dbPath} already exists; pass overwrite to replace it`);
   for (const suffix of ["", "-wal", "-shm", "-journal"]) rmSync(dbPath + suffix, { force: true });
   const store = await openLocalStore(dbPath, { seed: true });
   await store.db.close();

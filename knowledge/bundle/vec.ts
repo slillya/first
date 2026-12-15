@@ -1,6 +1,7 @@
 // Shared pieces of the vector index: file layout, int8 quantisation, the dot-product kernel,
 // a top-k collector and the signature that ties a vector file to the database content. Node only.
 import { createHash } from "node:crypto";
+import { closeSync, openSync, readSync } from "node:fs";
 import type { DatabaseSync } from "node:sqlite";
 
 /** Unit vectors have components in [-1, 1]; one fixed scale keeps stored vectors comparable. */
@@ -175,4 +176,29 @@ export function vectorSignature(db: DatabaseSync, dim: number): Buffer {
     }
   }
   return h.digest();
+}
+
+/** SHA-256 of a whole file, read in blocks. Used to verify the vector file on demand, not at every open. */
+export function hashFile(path: string): string {
+  const h = createHash("sha256");
+  const fd = openSync(path, "r");
+  try {
+    const buf = Buffer.allocUnsafe(8 << 20);
+    for (;;) {
+      const n = readSync(fd, buf, 0, buf.length, null);
+      if (n <= 0) break;
+      h.update(buf.subarray(0, n));
+    }
+  } finally {
+    closeSync(fd);
+  }
+  return h.digest("hex");
+}
+
+export const MAX_K = 1000;
+
+/** Result count limited to 1..1000; anything that is not a number becomes 10. */
+export function clampK(k: unknown, fallback = 10): number {
+  const n = typeof k === "number" && Number.isFinite(k) ? Math.floor(k) : fallback;
+  return Math.min(MAX_K, Math.max(1, n));
 }

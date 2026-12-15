@@ -10,8 +10,8 @@ export interface Timing {
 }
 
 export interface BundleTimings {
-  /** Fresh handle, statements prepared, rules loaded. The operating system's file cache is warm. */
-  openCold: Timing;
+  /** A new handle with statements prepared and rules loaded. The operating system's file cache is warm: this is not a cold-disk figure. */
+  openFreshHandleWarmFileCache: Timing;
   ruleLookup: Timing | null;
   statsLookup: Timing | null;
   fullText: Timing | null;
@@ -19,7 +19,11 @@ export interface BundleTimings {
   vectorFirstLoad: Timing | null;
   vectorBruteForce: Timing | null;
   vectorIvf: Timing | null;
-  ivfRecallAt10: { recall: number; queries: number; nprobe: number } | null;
+  /**
+   * Recall at 10 of the inverted-file index against an exhaustive scan, for queries that are not in the result
+   * set: each query is a stored vector, and that vector's own row is removed from both result lists.
+   */
+  ivfRecallAt10HeldOutQueries: { recall: number; queries: number; nprobe: number } | null;
   hybrid: Timing | null;
   /** How the queries were made, so the numbers can be reproduced. */
   method: string;
@@ -128,7 +132,7 @@ export async function measureBundle(dbPath: string, o: MeasureOptions = {}): Pro
     let vectorFirstLoad: Timing | null = null;
     let vectorBruteForce: Timing | null = null;
     let vectorIvf: Timing | null = null;
-    let recall: BundleTimings["ivfRecallAt10"] = null;
+    let recall: BundleTimings["ivfRecallAt10HeldOutQueries"] = null;
     let hybrid: Timing | null = null;
     let nprobe: number | null = null;
     if (vectorQueries.length) {
@@ -155,12 +159,26 @@ export async function measureBundle(dbPath: string, o: MeasureOptions = {}): Pro
         nprobe = b.defaultNprobe();
         log("measuring inverted-file vector search");
         vectorIvf = timeEach(vectorQueries, (q) => b.searchVector(q, { k: 10 }));
-        let hit = 0;
-        for (let i = 0; i < truth.length; i++) {
-          const got = new Set(b.searchVector(vectorQueries[i], { k: 10 }).map((h) => h.id));
-          for (const id of truth[i]) if (got.has(id)) hit++;
+        // Held-out recall: query with stored vectors, drop each query's own row from both lists.
+        let hit = 0, done = 0;
+        const t0 = performance.now();
+        for (let i = 0; i < n(100); i++) {
+          const r = pickVec.get(Math.floor(vecRange.lo! + rand() * (Number(vecRange.hi) - vecRange.lo!))) as { chunk_id: number; vec: Uint8Array } | undefined;
+          if (!r) continue;
+          const q = Float32Array.from(int8FromBlob(r.vec));
+          const top = (exact: boolean) =>
+            b
+              .searchVector(q, { k: 11, exact })
+              .map((h) => h.id)
+              .filter((id) => id !== r.chunk_id)
+              .slice(0, 10);
+          const want = top(true);
+          const got = new Set(top(false));
+          for (const id of want) if (got.has(id)) hit++;
+          done++;
+          if (done >= 10 && performance.now() - t0 > 30_000) break;
         }
-        recall = { recall: Math.round((hit / (truth.length * 10)) * 10000) / 10000, queries: truth.length, nprobe };
+        recall = { recall: Math.round((hit / Math.max(1, done * 10)) * 10000) / 10000, queries: done, nprobe };
       } else if (info.backend === "table") {
         notes.push("vector file missing or stale: vector search ran as a scan of chunk_vectors");
       }
@@ -171,19 +189,19 @@ export async function measureBundle(dbPath: string, o: MeasureOptions = {}): Pro
     }
 
     const timings: BundleTimings = {
-      openCold: summarise(openTimes),
+      openFreshHandleWarmFileCache: summarise(openTimes),
       ruleLookup,
       statsLookup,
       fullText,
       vectorFirstLoad,
       vectorBruteForce,
       vectorIvf,
-      ivfRecallAt10: recall,
+      ivfRecallAt10HeldOutQueries: recall,
       hybrid,
       method:
         "Medians and 95th percentiles over n queries on the built files with a warm operating-system file cache. Text queries are 2-4 words taken from random chunks (OR of prefix terms, BM25, k=10). " +
-        "Vector queries are stored vectors plus noise of half their length (k=10, cosine over int8). Recall compares the inverted-file result with an exhaustive scan of the same int8 vectors. " +
-        "openCold is a new handle in a warm cache, not a cold disk.",
+        "Vector timing queries are stored vectors plus noise of half their length (k=10, cosine over int8). Recall uses held-out queries: a stored vector is the query and its own row is removed from both result lists, so the query is not in the answer; it is compared with an exhaustive scan of the same int8 vectors at the default probe count. " +
+        "openFreshHandleWarmFileCache is a new handle with the file already in the operating system cache, not a cold disk.",
     };
     if (fullText && fullText.p95Ms > 100) notes.push(`full-text p95 is ${fullText.p95Ms} ms: queries are an OR of prefix terms, so BM25 must score every row that matches a common term; the cost grows with the number of matching chunks`);
     if (vectorBruteForce && vectorBruteForce.medianMs > 150) notes.push(`brute-force vector search takes ${vectorBruteForce.medianMs} ms median: pure JavaScript over ${info.count} int8 vectors; this is why the inverted-file index exists`);
