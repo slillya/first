@@ -8,7 +8,7 @@
     "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
     "locator": "Problem set 2 (Fall 2007), problem 3(a)-(c)"
   },
-  "statement": "A pressure-sensitive adhesive tape (treated as an elastic continuum with Poisson's ratio 0.45) is squeezed between an electronic package and a heat sink. The package is 100 mm wide and 20 mm deep and is pressed with 1000 N. The gap shrinks from 0.35 mm to 0.15 mm. Find (a) the applied stress, (b) the engineering and true strain in the thickness direction, and (c) the smallest initial length of tape (in the 100 mm direction) that will, after squeezing, spread to cover the full 100 mm, using engineering strain and the Poisson effect.",
+  "statement": "A pressure-sensitive adhesive tape (treated as an elastic continuum with Poisson's ratio 0.45) is squeezed between an electronic package and a heat sink. The package is 100 mm wide and 20 mm deep and is pressed with 1000 N. The gap shrinks from 0.35 mm to 0.15 mm. Find (a) the applied stress, (b) the engineering and true strain in the thickness direction, and (c) the smallest initial length of tape (in the 100 mm direction) that will, after squeezing, spread to cover the full 100 mm, using engineering strain and the Poisson effect. Give the applied stress as a positive magnitude and the two thickness strains as signed values, negative for a reduction in thickness.",
   "givens": {
     "force": {
       "value": 1000,

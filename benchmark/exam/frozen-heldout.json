@@ -1,0 +1,232 @@
+{
+  "version": 1,
+  "count": 45,
+  "setSha256": "d243c32149b3146d4bf9206572c5afe0a7d5443a55510ca25180ae612fb07ed0",
+  "items": [
+    {
+      "id": "2004-ps5-shaft-flywheel",
+      "section": "II",
+      "sha256": "1ce5904414039e6777f9dd61e291e9c6beb37d0ba2aebdbb377de6c87e2242a7"
+    },
+    {
+      "id": "2004f07-ps3-motor-gear-load",
+      "section": "V",
+      "sha256": "f4ad29daac561484a64e2e20a0405159c385c65ea03f339daa0131f24815403c"
+    },
+    {
+      "id": "2004f07-ps3-second-order-poles",
+      "section": "V",
+      "sha256": "4d4b5dceb7dd1bba4354a6863061db8b64614c8ed56779b8282bbb5c681f91f3"
+    },
+    {
+      "id": "2004f07-ps5-motor-velocity-servo",
+      "section": "V",
+      "sha256": "af9d5a13c245d8c388864b9f290258d8dda11153fd3ca8ea0000c492d3eec422"
+    },
+    {
+      "id": "2004f07-ps9-tower-slider-modes",
+      "section": "V",
+      "sha256": "eaf60cc81df67fc1afda4a652ad6c00f7ada4367203f65045f0a68f564e1a890"
+    },
+    {
+      "id": "2008-q1p21-can-carrier-spc",
+      "section": "VI",
+      "sha256": "a6bc2e4373511ee48a23882a7d21b316098f4959a1c02d666183a9ea9053f1ff"
+    },
+    {
+      "id": "2008-q1p21-pocket-milling",
+      "section": "VI",
+      "sha256": "5d362916adac471ae3bc39fa2c6aecfaca0657c951bf750ebf99f87fafa1b9f9"
+    },
+    {
+      "id": "2008-q1p22-crank-casting-milling",
+      "section": "VI",
+      "sha256": "60f763dddd0e753443caf1ecfc69b1acbd345f09abf4b00fa79343a485fe0490"
+    },
+    {
+      "id": "2008-q1p22-swab-molding",
+      "section": "VI",
+      "sha256": "998b3320e1d0dfd01e6c786b60abf0dd2ca240954eee650c115fc3cb3e7b7b2c"
+    },
+    {
+      "id": "2008-q1p23-shrink-fit-rings",
+      "section": "II",
+      "sha256": "9725cf42f98e6283062626b3ae0883203fb7cfcf81ae7600d145705435d8697b"
+    },
+    {
+      "id": "2008-q1p23-steel-plate-spc",
+      "section": "VI",
+      "sha256": "e2cfd199859992740a560392c1c5e51ab7260c4392b5c979765c924dc380c2a3"
+    },
+    {
+      "id": "2008-q1p24-glue-gun-molding",
+      "section": "VI",
+      "sha256": "4253a5ce3556c98d162bf5b5c239f7f391aab22c4f68360ff99154f9bcdd8554"
+    },
+    {
+      "id": "2008-q1p24-hex-turning",
+      "section": "VI",
+      "sha256": "443acc557422208f9fb43f1cebef298e5517b83dbe436213b76874b3d8efb453"
+    },
+    {
+      "id": "2080j-ps1-pipe-strain",
+      "section": "II",
+      "sha256": "290b2b67663f7cf18c11ad74e5de57b1b43ccab2e472b67f87a4f0b618177a79"
+    },
+    {
+      "id": "2080j-ps1-plate-biaxial",
+      "section": "II",
+      "sha256": "c5c978036852949e642975fc75c10624b587a061e732955e7fcb8b410111dcb8"
+    },
+    {
+      "id": "2080j-ps2-cauchy-traction",
+      "section": "II",
+      "sha256": "11624dd958387debc7af5a5213a911b9336b7a02db96bbe0c04d07a64545f73c"
+    },
+    {
+      "id": "2080j-ps5-cable-wind",
+      "section": "II",
+      "sha256": "1acb7d4199edde0d3c1cff1be66aa41333beed2dfd1dfc9ff6198ec8318d1ad4"
+    },
+    {
+      "id": "22314-ps1-3d-stress-a",
+      "section": "II",
+      "sha256": "d1600d7941f28ee50b408278c03e91afaaff377e12e25f56cc12e8690443ac79"
+    },
+    {
+      "id": "22314-ps1-3d-stress-c",
+      "section": "II",
+      "sha256": "d3b215256a12f11343c19955259b7d2d82a9bde71893eb674203e0e4ca737654"
+    },
+    {
+      "id": "22314-ps1-tension-test",
+      "section": "II",
+      "sha256": "d3434cfe02fd8882ec3c6463065f1841ad949f53a99d885fd6a32a5788379934"
+    },
+    {
+      "id": "2611-ps5-two-stroke-dual-cycle",
+      "section": "IV",
+      "sha256": "a6cbf9c112cac24cede3090ce2b7c542595c73aa4828d2bea6c2bd2a80e2620c"
+    },
+    {
+      "id": "2611-ps6-closed-brayton",
+      "section": "IV",
+      "sha256": "e1dc6dfb7f6751560eca14997e6f044db46343e6b8ff8daf9b54b56532b807ba"
+    },
+    {
+      "id": "2611-ps6-intercooled-recuperated-gt",
+      "section": "IV",
+      "sha256": "4bc7e3e677253bca576807c829094d6e3e62ffc5ea945289c860eebde509dde4"
+    },
+    {
+      "id": "2611-ps6-regenerative-brayton",
+      "section": "IV",
+      "sha256": "114c450522bd86c75cf800095f83d369c7ff4c02404dde585570649c558faad2"
+    },
+    {
+      "id": "3032-ps1-diving-board",
+      "section": "II",
+      "sha256": "f91ba8d7eaa8dd865c32c4c1f622ffec91f228ddfd9bce941688503bf5619435"
+    },
+    {
+      "id": "3032-ps1-stress-fibre-buckling",
+      "section": "II",
+      "sha256": "93667e554b7c2f4d1522cd4c6a55bace88932cfc71a4398316e992cd8dafd07b"
+    },
+    {
+      "id": "3032-ps1-truss-statics",
+      "section": "V",
+      "sha256": "13cf75c36ad1d527e6e9ded601ff333e4c48f95357f45b0a6babff56e1e38ec5"
+    },
+    {
+      "id": "3032-ps2-colloid-film-strength",
+      "section": "II",
+      "sha256": "941e5a049c56727f1fb189d558f5ad32b2447d724fa76d9eab804576844f7a39"
+    },
+    {
+      "id": "3032-ps2-colloid-film-udl",
+      "section": "II",
+      "sha256": "e70b5c3a5a649b16e0daf9f918907f09f7d6eea67f403788580eee848069f4b9"
+    },
+    {
+      "id": "3032-ps2-floor-joist-beam",
+      "section": "V",
+      "sha256": "83ee2504b790e755236deb890c587ef76abd4b7b8e093daaac2e29e7bb99c1e5"
+    },
+    {
+      "id": "3032-ps2-psa-tape",
+      "section": "II",
+      "sha256": "86cd1a97f5be9eda88b1ad9eb9c3195cdfd211009f2dd625eeab1df91f86a264"
+    },
+    {
+      "id": "3032-ps3-load-frame",
+      "section": "II",
+      "sha256": "098e0da647b84fcc2f8046c66e0a45009dc870434215485bb717d69f3fa3081e"
+    },
+    {
+      "id": "3032-ps3-mohr-aluminium-film",
+      "section": "II",
+      "sha256": "bb20236c4049e192f0fc074e1c42055479035173a4ce3df0e22f3c3a2fe32ce4"
+    },
+    {
+      "id": "3032-ps6-hardening-exponent",
+      "section": "II",
+      "sha256": "becc525b864a587508fc44d934ce1126143e79ad83fbea4bc90532b4d7a24565"
+    },
+    {
+      "id": "3032-ps7-appendix-crack-length",
+      "section": "V",
+      "sha256": "749ff0a9fb7ead8696ccd0bf73892b923378db5d6e7372caea3150dca2201245"
+    },
+    {
+      "id": "3032-ps7-appendix-toughness",
+      "section": "V",
+      "sha256": "e0dcaec89ed879a981e5e6a36fec0711ff69988cde0408cf1000d716bb23011e"
+    },
+    {
+      "id": "322-ps1-spoke-buckling",
+      "section": "II",
+      "sha256": "439b39cee639611d09f6c12af0c6143d11e252fb00b639d7e73fd9416f786649"
+    },
+    {
+      "id": "322-ps1-spoke-tension",
+      "section": "II",
+      "sha256": "91a122973197d178e0eaadcf806a553f58c755fc65f4b1a0a7ad8aaadfc31d12"
+    },
+    {
+      "id": "322-ps3-mises-tresca-check",
+      "section": "II",
+      "sha256": "51a3c34927fd2855c7599123ef8fa79125212741da30abcf661f3045158ae798"
+    },
+    {
+      "id": "322-ps5-griffith-silica",
+      "section": "II",
+      "sha256": "fe23a07f6fdf97aa7665aceb0a36b209374a9ecc977abfa9173316c0f75630db"
+    },
+    {
+      "id": "322-ps6-inglis-crack-tip",
+      "section": "II",
+      "sha256": "50e4d9e7b08d6626340664fa851c470cfb9df08847864e8965eb67fa33466a3a"
+    },
+    {
+      "id": "322site-ps5-voigt-creep",
+      "section": "I",
+      "sha256": "9dd523727e91d580f44f20a72d26300b2b09d87bb35b60a111a3e5c87a43d867"
+    },
+    {
+      "id": "322site-ps5-wlf-shift",
+      "section": "I",
+      "sha256": "6375049b41d902258cd1a321872ed6dd1e86768430f97a8e64337c7ec721af8b"
+    },
+    {
+      "id": "322site-ps8-bolt-preload-creep",
+      "section": "III",
+      "sha256": "56ac1ac00db80a6ba8bad79f17a11e8095035fc5b33ddf32c8828e7cc596e85a"
+    },
+    {
+      "id": "6061-assn10-induction-breakdown",
+      "section": "IV",
+      "sha256": "5df67ef6c61859c747cd9d520325f70cf206a68095750bb0375d31e9db0ac1be"
+    }
+  ]
+}

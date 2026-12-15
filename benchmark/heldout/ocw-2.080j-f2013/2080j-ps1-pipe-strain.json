@@ -8,7 +8,7 @@
     "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
     "locator": "Problem set 1 (Lecture 2), problem 2-1"
   },
-  "statement": "A thin-walled steel pipe is 60 cm long, 6 cm in diameter (take radius R = 3 cm) and 0.12 cm thick. Relative to its other end one end is stretched 0.01 cm axially, the diameter is expanded by 0.001 cm, and the end is twisted through 1 degree about the axis. Assume the deformation is uniform along the pipe. Find the small-strain tensor components in cylindrical coordinates: axial strain, hoop strain, and the tensor shear strain epsilon_theta-z (half the engineering shear strain).",
+  "statement": "A thin-walled steel pipe is 60 cm long, 6 cm in diameter (take radius R = 3 cm) and 0.12 cm thick. Relative to its other end one end is stretched 0.01 cm axially, the diameter is expanded by 0.001 cm, and the end is twisted through 1 degree about the axis. Assume the deformation is uniform along the pipe. Find the small-strain tensor components in cylindrical coordinates: axial strain, hoop strain, and the tensor shear strain epsilon_theta-z (half the engineering shear strain). Give the shear strain as a positive magnitude.",
   "givens": {
     "length": {
       "value": 60,
