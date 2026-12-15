@@ -15,7 +15,7 @@
   "table": {
     "usableAreaMm": { "x": 1100, "y": 700 },
     "spoilboard": { "material": "MDF", "thicknessMm": 18 },
-    "vacuumZones": [{ "id": "Z1", "areaMm2": 400000 }, { "id": "Z2", "areaMm2": 370000 }]
+    "vacuumZones": [{ "id": "Z1", "areaMm2": 400000 }, { "id": "Z2", "areaMm2": 300000 }]
   },
   "machine": {
     "positioningAccuracyMm": 0.05,

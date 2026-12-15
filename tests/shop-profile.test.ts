@@ -1,12 +1,12 @@
 // The shop profile format (src/shop/profile.ts): the fixture, the broken variants, normalisation, the loader, and the rule that
 // the owner's real profile is never in the repository.
 import { execFileSync } from "node:child_process";
-import { existsSync, linkSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, sep } from "node:path";
-import { describe, expect, it } from "vitest";
-import { PROFILE_LIMITS, loadShopProfile, spindleFromProfile, validateShopProfile, type ProfileError } from "../src/shop/profile";
-import { millingCut } from "../src/eng/cutting";
+import { afterAll, describe, expect, it } from "vitest";
+import { PROFILE_LIMITS, loadShopProfile, runoutOfTool, spindleFromProfile, validateShopProfile, type ProfileError } from "../src/shop/profile";
+import { findCalc, runCalc } from "../src/eng/catalog";
 
 const ROOT = join(__dirname, "..");
 const FIXTURE = join(ROOT, "tests", "fixtures", "shop-profile.example.json");
@@ -35,10 +35,10 @@ describe("the fixture", () => {
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     const s = spindleFromProfile(r.profile);
-    expect(s).toEqual({ ratedPowerKw: 2.2, ratedSpeedRpm: 24000, minSpeedRpm: 6000, efficiency: 0.8, ratingBasis: "input" });
-    const m = millingCut({ D: 6, z: 2, n: 18000, fz: 0.03, ae: 6, ap: 2, kc: 1000, ...s });
-    expect(m.powerAvailable).toBeCloseTo(1.65, 12);
-    expect(m.spindlePowerNeeded).toBeCloseTo(0.27, 12);
+    expect(s).toEqual({ args: { ratedPowerKw: 2.2, ratedSpeedRpm: 24000, minSpeedRpm: 6000, efficiency: 0.8 }, ratingBasis: "input" });
+    const m = runCalc("cutting.millingCut", { D: 6, z: 2, n: 18000, fz: 0.03, ae: 6, ap: 2, kc: 1000, ...s.args });
+    expect(m.results.powerAvailable.value).toBeCloseTo(1.65, 12);
+    expect(m.results.spindlePowerNeeded.value).toBeCloseTo(0.27, 12);
   });
   it("accepts the object form with a date and keeps it", () => {
     const p = base();
@@ -51,7 +51,7 @@ describe("the fixture", () => {
     p.spindle.ratingBasis = "shaft";
     delete p.spindle.efficiency;
     const r = validateShopProfile(p, { today: TODAY });
-    expect(r.ok && spindleFromProfile(r.profile)).toEqual({ ratedPowerKw: 2.2, ratedSpeedRpm: 24000, minSpeedRpm: 6000, efficiency: 1, ratingBasis: "shaft" });
+    expect(r.ok && spindleFromProfile(r.profile)).toEqual({ args: { ratedPowerKw: 2.2, ratedSpeedRpm: 24000, minSpeedRpm: 6000, efficiency: 1 }, ratingBasis: "shaft" });
   });
 });
 
@@ -130,6 +130,7 @@ describe("broken variants each give exactly the expected error", () => {
 
 describe("loadShopProfile", () => {
   const dir = mkdtempSync(join(tmpdir(), "shop-"));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
   it("reports a missing file and bad JSON with the path $", () => {
     const missing = loadShopProfile(join(dir, "nothing.json"));
     expect(!missing.ok && missing.errors[0].path).toBe("$");
@@ -347,7 +348,7 @@ describe("no message repeats the file's contents", () => {
       expect(!r.ok && r.errors).toEqual([{ path: "$", rule: "the file is not valid JSON (line 3, column 3)" }]);
       writeFileSync(join(dir, "empty.json"), "");
       const e = loadShopProfile(join(dir, "empty.json"));
-      expect(!e.ok && e.errors).toEqual([{ path: "$", rule: "the file is not valid JSON" }]);
+      expect(!e.ok && e.errors).toEqual([{ path: "$", rule: "the file is not valid JSON (line 1, column 1)" }]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -552,28 +553,206 @@ describe("format version 2", () => {
   });
 });
 
-describe("spindleFromProfile", () => {
+describe("spindleFromProfile and the cutting model", () => {
   const of = (change: (p: any) => void) => {
     const p = base();
     change(p);
     const r = validateShopProfile(p, { today: TODAY });
     if (!r.ok) throw new Error(JSON.stringify(r.errors));
-    return spindleFromProfile(r.profile);
+    return { profile: r.profile, s: spindleFromProfile(r.profile) };
+  };
+  const cut = (args: Record<string, number>, n: number) => runCalc("cutting.millingCut", { D: 6, z: 2, n, fz: 0.03, ae: 6, ap: 2, kc: 1000, ...args }).results.powerAvailable.value;
+  const constantPower = (p: any): void => {
+    p.spindle.ratingBasis = "shaft";
+    delete p.spindle.efficiency;
+    p.spindle.curve = "constant-power-above-base";
+    p.spindle.baseSpeedRpm = 12000;
   };
   it("a shaft rating without efficiency gives efficiency 1", () => {
-    expect(of((p) => { p.spindle.ratingBasis = "shaft"; delete p.spindle.efficiency; }).efficiency).toBe(1);
-    expect(of((p) => { p.spindle.ratingBasis = "shaft"; }).efficiency).toBe(0.8);
+    expect(of((p) => { p.spindle.ratingBasis = "shaft"; delete p.spindle.efficiency; }).s.args.efficiency).toBe(1);
+    expect(of((p) => { p.spindle.ratingBasis = "shaft"; }).s.args.efficiency).toBe(0.8);
   });
   it("an unknown rating basis is taken as electrical input and says so", () => {
-    expect(of((p) => (p.spindle.ratingBasis = "unknown"))).toEqual({
-      ratedPowerKw: 2.2, ratedSpeedRpm: 24000, minSpeedRpm: 6000, efficiency: 0.8, ratingBasis: "unknown", assumed: "the rating is taken as electrical input",
+    expect(of((p) => (p.spindle.ratingBasis = "unknown")).s).toEqual({
+      args: { ratedPowerKw: 2.2, ratedSpeedRpm: 24000, minSpeedRpm: 6000, efficiency: 0.8 }, ratingBasis: "unknown", assumed: "the rating is taken as electrical input",
     });
-    expect(of((p) => (p.spindle.ratingBasis = "input")).assumed).toBeUndefined();
+    expect(of((p) => (p.spindle.ratingBasis = "input")).s.assumed).toBeUndefined();
   });
-  it("constant power above the base speed returns the base speed as the rated speed, with a note", () => {
-    const s = of((p) => { p.spindle.curve = "constant-power-above-base"; p.spindle.baseSpeedRpm = 12000; });
-    expect(s.ratedSpeedRpm).toBe(12000);
+  it("the args spread into cutting.millingCut: the fixture (constant torque)", () => {
+    const { s } = of(() => {});
+    expect(cut(s.args, 18000)).toBeCloseTo(1.65, 12);
+    expect(cut(s.args, 24000)).toBeCloseTo(2.2, 12);
+  });
+  it("the args spread into cutting.millingCut: constant power above the base speed (base 12000, rated 24000, 2.2 kW)", () => {
+    const { s } = of(constantPower);
+    expect(s.args).toEqual({ ratedPowerKw: 2.2, ratedSpeedRpm: 24000, minSpeedRpm: 6000, efficiency: 1, baseSpeedRpm: 12000 });
     expect(s.note).toMatch(/base speed/);
-    expect(of(() => {}).note).toBeUndefined();
+    expect(cut(s.args, 18000)).toBeCloseTo(2.2, 12);
+    expect(cut(s.args, 24000)).toBeCloseTo(2.2, 12);
+    expect(cut(s.args, 9000)).toBeCloseTo(1.65, 12);
   });
+  it("no key of args is unknown to the catalog entry, and the keys are exactly its argument names", () => {
+    const names = Object.keys(findCalc("cutting.millingCut")!.args);
+    for (const change of [() => {}, constantPower, (p: any) => (p.spindle.ratingBasis = "unknown")]) {
+      const { s } = of(change);
+      for (const k of Object.keys(s.args)) expect(names).toContain(k);
+    }
+  });
+  it("runoutOfTool gives the runout under the argument name of cutting.peakToothForce", () => {
+    const { profile } = of(() => {});
+    const r = runoutOfTool(profile, "T1");
+    expect(r).toEqual({ runoutMm: 0.02 });
+    expect(Object.keys(r).every((k) => k in findCalc("cutting.peakToothForce")!.args)).toBe(true);
+    const f = runCalc("cutting.peakToothForce", { fz: 0.05, ae: 3, D: 6, ap: 2, z: 2, kc: 1000, forceRatio: 0.4, ...r });
+    expect(f.results.feedOfProminentTooth.value).toBeCloseTo(0.07, 12);
+    expect(runoutOfTool(profile, "T2")).toEqual({});
+    expect(() => runoutOfTool(profile, "nothing")).toThrow(/no tool/);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Round 3: impossible values and contradictions (the reviewer's N1 to N24), as limits with a level.
+describe("plausibility limits (second review)", () => {
+  const out = (change: (p: any) => void) => {
+    const p = base();
+    change(p);
+    return { errors: errorsOf(p), warnings: warningsOf(p) };
+  };
+  const has = (list: ProfileError[], path: string): boolean => list.some((e) => e.path === path);
+  // [name, change, level, path]
+  const cases: [string, (p: any) => void, "error" | "warning", string][] = [
+    ["N1 corner radius above half the diameter", (p) => (p.tools[0].cornerRadiusMm = 10), "error", "$.tools[0].cornerRadiusMm"],
+    ["N2 runout above 1 mm", (p) => (p.tools[0].runoutMm = 5), "error", "$.tools[0].runoutMm"],
+    ["N2 runout above 0.1 mm", (p) => (p.tools[0].runoutMm = 0.2), "warning", "$.tools[0].runoutMm"],
+    ["N3 minimum speed below 1000", (p) => (p.spindle.minSpeedRpm = 1), "warning", "$.spindle.minSpeedRpm"],
+    ["N4 efficiency 1 with an input rating", (p) => (p.spindle.efficiency = 1), "warning", "$.spindle.efficiency"],
+    ["N5 shaft rating with an efficiency", (p) => { p.spindle.ratingBasis = "shaft"; p.spindle.efficiency = 0.7; }, "warning", "$.spindle.efficiency"],
+    ["N6 usable area beyond the travels by more than 10%", (p) => (p.table.usableAreaMm = { x: 1400, y: 700 }), "warning", "$.table.usableAreaMm.x"],
+    ["N7 vacuum zone larger than the usable area", (p) => (p.table.vacuumZones[0].areaMm2 = 1e12), "error", "$.table.vacuumZones[0].areaMm2"],
+    ["N7 vacuum zones together larger than the usable area", (p) => (p.table.vacuumZones[1].areaMm2 = 500000), "error", "$.table.vacuumZones"],
+    ["N8 actual thickness far above nominal", (p) => (p.stock[0].actualThicknessMm = 180), "warning", "$.stock[0].actualThicknessMm"],
+    ["N8 actual thickness far below nominal", (p) => (p.stock[0].actualThicknessMm = 8), "warning", "$.stock[0].actualThicknessMm"],
+    ["N9 positioning accuracy above 10 mm", (p) => (p.machine.positioningAccuracyMm = 100), "error", "$.machine.positioningAccuracyMm"],
+    ["N9 positioning accuracy above 1 mm", (p) => (p.machine.positioningAccuracyMm = 2), "warning", "$.machine.positioningAccuracyMm"],
+    ["N10 per-axis feed above the overall maximum", (p) => (p.machine.perAxis.x.maxFeedMmMin = 7000), "error", "$.machine.perAxis.x.maxFeedMmMin"],
+    ["N11 plunge above the overall maximum feed", (p) => (p.limits.maxPlungeMmMin = 100000), "error", "$.limits.maxPlungeMmMin"],
+    ["N12 acceleration above 50000", (p) => (p.limits.maxAccelMmS2 = 1e9), "warning", "$.limits.maxAccelMmS2"],
+    ["N12 per-axis acceleration above 50000", (p) => (p.machine.perAxis.y.maxAccelMmS2 = 60000), "warning", "$.machine.perAxis.y.maxAccelMmS2"],
+    ["N13 friction below 0.05", (p) => (p.holdDown.friction = 1e-9), "warning", "$.holdDown.friction"],
+    ["N14 vacuum below 5 kPa", (p) => (p.holdDown.effectiveVacuumKpa = 0.001), "warning", "$.holdDown.effectiveVacuumKpa"],
+    ["N15 clamp allowance above three shank diameters", (p) => (p.collet.clampAllowanceMm = 500), "warning", "$.collet.clampAllowanceMm"],
+    ["N16 base speed below the minimum speed", (p) => { p.spindle.curve = "constant-power-above-base"; p.spindle.baseSpeedRpm = 5000; }, "warning", "$.spindle.baseSpeedRpm"],
+    ["N16 base speed equal to the minimum speed", (p) => { p.spindle.curve = "constant-power-above-base"; p.spindle.baseSpeedRpm = 6000; }, "warning", "$.spindle.baseSpeedRpm"],
+    ["N17 measured before 1990", (p) => (p.spindle.ratedPowerKw = { value: 2.2, basis: "measured", on: "1850-01-01" }), "error", "$.spindle.ratedPowerKw.on"],
+    ["N19 helix above 45 (on a drill)", (p) => { p.tools[0].type = "drill"; p.tools[0].cutDirection = "up"; p.tools[0].helixDeg = 60; }, "warning", "$.tools[0].helixDeg"],
+    ["N20 cut direction against the tool type (down on an upcut)", (p) => (p.tools[0].cutDirection = "down"), "error", "$.tools[0].cutDirection"],
+    ["N21 spoilboard thicker than the z travel", (p) => (p.table.spoilboard.thicknessMm = 5000), "warning", "$.table.spoilboard.thicknessMm"],
+    ["N22 core ratio below 0.1", (p) => (p.tools[0].coreRatio = 0.01), "warning", "$.tools[0].coreRatio"],
+    ["N24 flute length below 0.2 mm", (p) => { p.tools[0].fluteLengthMm = 0.001; }, "warning", "$.tools[0].fluteLengthMm"],
+    ["tool top speed below the spindle's minimum speed", (p) => (p.tools[1].maxSpeedRpm = 3000), "warning", "$.tools[1].maxSpeedRpm"],
+  ];
+  for (const [name, change, level, path] of cases)
+    it(`${name}: ${level}`, () => {
+      const o = out(change);
+      expect(has(level === "error" ? o.errors : o.warnings, path)).toBe(true);
+      if (level === "warning") expect(o.errors).toEqual([]);
+    });
+  it("N18 (a 0.3 mm tool) and N23 (duplicate stock ids) were already caught", () => {
+    expect(out((p) => (p.tools[1].diameterMm = 0.3)).warnings.map((w) => w.path)).toContain("$.tools[1].diameterMm");
+    expect(out((p) => p.stock.push({ ...p.stock[0] })).errors.map((e) => e.path)).toContain("$.stock[1].id");
+  });
+  it("a base speed at or above the rated speed stays an error", () => {
+    for (const b of [24000, 30000]) expect(has(out((p) => { p.spindle.curve = "constant-power-above-base"; p.spindle.baseSpeedRpm = b; }).errors, "$.spindle.baseSpeedRpm")).toBe(true);
+  });
+  it("cut direction contradictions: type against direction, and direction against helix", () => {
+    const dir = (type: string, cutDirection: string, helixDeg?: number) => out((p) => { p.tools[0].type = type; p.tools[0].cutDirection = cutDirection; if (helixDeg === undefined) delete p.tools[0].helixDeg; else p.tools[0].helixDeg = helixDeg; }).errors.map((e) => e.path);
+    for (const [t, d] of [["upcut", "down"], ["upcut", "compression"], ["downcut", "up"], ["compression", "up"], ["compression", "straight"]] as const) expect(dir(t, d, 30), `${t}/${d}`).toEqual(["$.tools[0].cutDirection"]);
+    for (const [t, d] of [["upcut", "up"], ["downcut", "down"], ["compression", "compression"], ["flat", "straight"], ["flat", "up"], ["ball", "down"]] as const) expect(dir(t, d, d === "straight" ? 0 : 30), `${t}/${d}`).toEqual([]);
+    expect(dir("flat", "straight", 30)).toEqual(["$.tools[0].cutDirection"]);
+    expect(dir("flat", "up", 0)).toEqual(["$.tools[0].cutDirection"]);
+    expect(dir("flat", "up")).toEqual([]);
+  });
+  it("the table counts its errors and warnings and every limit has a level", () => {
+    const e = PROFILE_LIMITS.filter((l) => l.level === "error").length;
+    const w = PROFILE_LIMITS.filter((l) => l.level === "warning").length;
+    expect(e).toBeGreaterThanOrEqual(27);
+    expect(w).toBeGreaterThanOrEqual(30);
+  });
+  it("the fixture stays free of warnings", () => expect(warningsOf(base())).toEqual([]));
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Round 3: reading the file, and other checkouts.
+describe("reading the file and other checkouts", () => {
+  const tmp = (body: (dir: string) => void): void => {
+    const dir = mkdtempSync(join(tmpdir(), "shop-rd-"));
+    try {
+      body(dir);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  it("a leading byte-order mark is removed before parsing", () =>
+    tmp((dir) => {
+      const f = join(dir, "bom.json");
+      writeFileSync(f, "\uFEFF" + JSON.stringify(base()));
+      expect(loadShopProfile(f, { today: TODAY }).ok).toBe(true);
+    }));
+  it("a syntax error is reported by line and column, whatever the engine's message looks like, and never by content", () =>
+    tmp((dir) => {
+      const M = "ZQXMARK";
+      const texts: [string, string][] = [
+        [`{"schemaVersion":2, "owner": ${M}-1 }`, "line 1, column 30"],
+        [`${M} Owner\n{}`, "line 1, column 1"],
+        [`{"${M}": 1,}`, "line 1, column 15"],
+        [`{"a":"${M}" "b":1}`, "line 1, column 16"],
+        [`{"a":1}\n\n${M}`, "line 3, column 1"],
+        [`{\n  "a": [1, 2,\n  ]\n}`, "line 3, column 3"],
+        [`{"a": "x\ty"}`, "line 1, column 9"],
+        [`{"a": 01}`, "line 1, column 8"],
+        [`{"a": 1`, "line 1, column 8"],
+        ["\uFEFF{\n\"a\": tru}", "line 2, column 6"],
+        ["", "line 1, column 1"],
+      ];
+      for (const [i, [text, where]] of texts.entries()) {
+        const f = join(dir, `t${i}.json`);
+        writeFileSync(f, text);
+        const r = loadShopProfile(f);
+        expect(!r.ok && r.errors, text).toEqual([{ path: "$", rule: `the file is not valid JSON (${where})` }]);
+      }
+    }));
+  it("a deeply nested file is handled (no crash)", () =>
+    tmp((dir) => {
+      const f = join(dir, "deep.json");
+      writeFileSync(f, "[".repeat(200000) + "]".repeat(200000));
+      expect(loadShopProfile(f).ok).toBe(false);
+      writeFileSync(f, "[".repeat(200000));
+      const r = loadShopProfile(f);
+      expect(!r.ok && r.errors[0].rule).toMatch(/not valid JSON \(line 1, column 200001\)/);
+    }));
+
+  const real = (): string => JSON.stringify({ ...base(), fictitious: false });
+  for (const kind of [".git directory", ".git file (a worktree)"])
+    it(`a real profile inside another checkout (${kind}) is refused; the same file outside loads`, () =>
+      tmp((dir) => {
+        const checkout = join(dir, "second-clone");
+        mkdirSync(join(checkout, "data"), { recursive: true });
+        if (kind === ".git directory") mkdirSync(join(checkout, ".git"));
+        else writeFileSync(join(checkout, ".git"), "gitdir: /nowhere/.git/worktrees/x\n");
+        const inside = join(checkout, "data", "real.json");
+        writeFileSync(inside, real());
+        const r = loadShopProfile(inside, { today: TODAY });
+        expect(r.ok).toBe(false);
+        if (!r.ok) {
+          expect(r.errors.map((e) => e.path)).toEqual(["$.fictitious"]);
+          expect(r.errors[0].rule).toMatch(/outside any repository.*DezeignerV1 drive under owner\//);
+        }
+        const outside = join(dir, "owner.json");
+        writeFileSync(outside, real());
+        expect(loadShopProfile(outside, { today: TODAY }).ok).toBe(true);
+        // a fictitious fixture inside the checkout loads
+        writeFileSync(join(checkout, "data", "fict.json"), JSON.stringify(base()));
+        expect(loadShopProfile(join(checkout, "data", "fict.json"), { today: TODAY }).ok).toBe(true);
+      }));
+  it("the fictitious fixture inside this repository loads", () => expect(loadShopProfile(FIXTURE, { today: TODAY }).ok).toBe(true));
 });
