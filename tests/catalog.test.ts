@@ -1,5 +1,9 @@
 // The calculation catalog: coverage of src/eng, uniqueness, units, worked examples and the call rules of runCalc.
-import { unitLabelCoverage } from "../benchmark/unitlabels";
+import { join } from "node:path";
+import { doorRuns, solverRuns, unitLabelCoverage } from "../benchmark/unitlabels";
+import { buildReport, loadProblems, parseProblem, runProblem } from "../benchmark/runner";
+import { pair, usesBoundary } from "../benchmark/solver-types";
+import type { ProblemInput } from "../benchmark/schema";
 import { describe, expect, it } from "vitest";
 import * as eng from "../src/eng";
 import { CALCS, EXCLUDED, findCalc, runCalc, searchCalcs, suggestCalcIds, CalcError } from "../src/eng/catalog";
@@ -61,9 +65,16 @@ describe("units", () => {
   it("agrees with the unit a benchmark solver of the same name declares, for every entry that has one", () => {
     const r = unitLabelCoverage(CALCS);
     expect(r.mismatches).toEqual([]);
-    // Every entry with a solver of its own name is paired automatically; this list is derived, not typed.
-    expect(r.confirmed).toBeGreaterThanOrEqual(39);
     expect(r.unconfirmed.length + r.confirmed).toBe(CALCS.length);
+    // A solver of the new kind declares nothing: the declarations alone confirm only the old-kind solvers' entries.
+    // The labels of the converted solvers are confirmed by the run record at the door; with it nothing is lost:
+    // at least the 39 entries that had a confirmed label before the conversion, 18 entries and 98 labels on the published-run basis.
+    const full = fullCoverage();
+    expect(full.mismatches).toEqual([]);
+    expect(full.unconfirmed.length + full.confirmed).toBe(CALCS.length);
+    expect(full.confirmed).toBeGreaterThanOrEqual(39);
+    expect(full.byBasis["published-run"]).toBeGreaterThanOrEqual(18);
+    expect(full.labelCounts.byBasis["published-run"]).toBeGreaterThanOrEqual(98);
   });
 
   it("catches a label of the wrong dimension and an m/mm mix-up where a solver declares the unit, and lists the others as unconfirmed", () => {
@@ -83,17 +94,133 @@ describe("units", () => {
   });
 });
 
+const here = join(__dirname, "..", "benchmark");
+const fullRun = (() => {
+  let memo: { loaded: ReturnType<typeof loadProblems>; report: ReturnType<typeof buildReport> } | undefined;
+  return () => (memo ??= (() => { const loaded = loadProblems([join(here, "problems"), join(here, "private")], join(here, "..")); return { loaded, report: buildReport(loaded) }; })());
+})();
+/** The coverage as the page computes it: declarations of old-kind solvers, run records of passing problems at the door. */
+function fullCoverage() {
+  const { loaded, report } = fullRun();
+  return unitLabelCoverage(CALCS, undefined, solverRuns(loaded, report), doorRuns(report, CALCS, loaded));
+}
+const source = { id: "fixture", title: "Fixture", url: "none", license: "original", locator: "n/a" };
+const fixture = (over: Partial<ProblemInput> = {}) => {
+  const origin = over.keyOrigin ?? "published";
+  const r = parseProblem(JSON.stringify({
+    id: "fx-door", topic: "II.A", source, statement: "A snap-fit root strain.",
+    givens: { t: { value: 0.0015, unit: "m" }, y: { value: 1.2, unit: "mm" }, L: { value: 8, unit: "mm" } },
+    asks: [{ quantity: "strain", unit: "1", answer: 0.0421875, tolerance: 1e-6 }],
+    solver: { fn: "doorFixture", args: { t: "t", y: "y", L: "L" }, pick: { strain: "value" } },
+    ...over,
+    keyOrigin: "original",
+  } as ProblemInput));
+  if (!r.problem) throw new Error(r.error);
+  // a published key must cite a source on an allowed host; the fixture only needs the origin the page reads
+  r.problem.keyOrigin = origin;
+  return r.problem;
+};
+const withFixture = <T,>(run: (a: Record<string, unknown>, call: (id: string, args: Record<string, unknown>) => Record<string, { value: unknown; unit: string }>) => unknown, f: () => T): T => {
+  SOLVERS.doorFixture = { run: run as never };
+  try {
+    return f();
+  } finally {
+    delete SOLVERS.doorFixture;
+  }
+};
+
+describe("unit labels of a solver of the new kind are confirmed by the run record at the door, and by nothing else", () => {
+  const call = (a: Record<string, unknown>, c: (id: string, args: Record<string, unknown>) => Record<string, { value: unknown; unit: string }>) => c("snapfit.strainAtRoot", { t: a.t, y: a.y, L: a.L });
+  it("records, per call, which argument arrived with a unit and which as a bare number; and which reply the picked leaf is", () => {
+    const r = withFixture((a, c) => c("snapfit.strainAtRoot", { t: a.t, y: 1.2, L: a.L }), () => runProblem(fixture()));
+    expect(r.status).toBe("pass");
+    expect(r.door!.calls).toEqual([{ id: "snapfit.strainAtRoot", args: [{ name: "t", unit: "m" }, { name: "y", unit: null }, { name: "L", unit: "mm" }] }]);
+    expect(r.door!.picks).toEqual([{ quantity: "strain", id: "snapfit.strainAtRoot", result: "value" }]);
+  });
+  it("a number the solver computed or re-labelled is not the entry's reply", () => {
+    const own = withFixture((a, c) => ({ value: pair(call(a, c).value.value as number, "1") }), () => runProblem(fixture()));
+    expect(own.status).toBe("pass");
+    expect(own.door!.picks).toEqual([{ quantity: "strain", id: null, result: null }]);
+    const relabelled = withFixture((a, c) => ({ value: { ...call(a, c).value } }), () => runProblem(fixture()));
+    expect(relabelled.door!.picks[0].id).toBeNull();
+  });
+  it("an old-kind solver has no record", () => {
+    expect(runProblem(fixture({ solver: { fn: "strainAtRoot", args: { t: "t", y: "y", L: "L", section: { literal: "constant" } }, pick: { strain: "" } } as never })).door).toBeUndefined();
+  });
+  it("only a passing problem's record confirms a label, the key origin gives the basis, a bare number confirms nothing and is listed", () => {
+    const rec = (over: Partial<ProblemInput>, run: Parameters<typeof withFixture>[0]) => {
+      const loaded = [{ file: "fx", problem: fixture(over) }] as never;
+      return withFixture(run, () => {
+        const report = buildReport(loaded);
+        return { report, loaded, cov: unitLabelCoverage(CALCS, {}, {}, doorRuns(report, CALCS, loaded)) };
+      });
+    };
+    const label = (cov: ReturnType<typeof unitLabelCoverage>, n: string) => cov.entries.find((e) => e.id === "snapfit.strainAtRoot")!.labels.find((l) => l.name === n)!.basis;
+    const pub = rec({}, (a, c) => c("snapfit.strainAtRoot", { t: a.t, y: 1.2, L: a.L }));
+    expect(label(pub.cov, "t")).toBe("published-run");
+    expect(label(pub.cov, "L")).toBe("published-run");
+    expect(label(pub.cov, "y")).toBeNull();
+    expect(label(pub.cov, "value")).toBe("published-run");
+    expect(pub.cov.bare).toEqual([{ id: "snapfit.strainAtRoot", arg: "y", problem: "fx-door" }]);
+    const other = rec({ keyOrigin: "original" }, (a, c) => call(a, c) && c("snapfit.strainAtRoot", { t: a.t, y: a.y, L: a.L }));
+    expect(label(other.cov, "t")).toBe("other-run");
+    const failing = rec({ asks: [{ quantity: "strain", unit: "1", answer: 0.5, tolerance: 1e-6 }] }, (a, c) => call(a, c));
+    expect(failing.report.results[0].status).toBe("fail");
+    expect(label(failing.cov, "t")).toBeNull();
+    // a solver declaring units by the old tables is not needed for a new-kind solver's labels: the run records are all there is
+    const ownResult = rec({}, (a, c) => ({ value: pair(call(a, c).value.value as number, "1") }));
+    expect(label(ownResult.cov, "t")).toBe("published-run");
+    expect(label(ownResult.cov, "value")).toBeNull();
+  });
+  it("a new-kind solver's labels are not counted from a solver run count or a declaration: with no run record every label is unconfirmed", () => {
+    const solverRunsOnly = { thinCylinderStresses: { published: 3, other: 0, publishedArgs: ["p", "t"], publishedResults: ["hoop"] } };
+    expect(usesBoundary(SOLVERS.thinCylinderStresses)).toBe(true);
+    const e = unitLabelCoverage(CALCS, undefined, solverRunsOnly).entries.find((x) => x.id === "stress.thinCylinderStresses")!;
+    expect(e.labels.every((l) => l.basis === null)).toBe(true);
+    expect(e.argsConfirmed + e.resultsConfirmed).toBe(0);
+  });
+  it("every entry that a passing problem sends through the door has at least one label on a run basis (so a later step cannot lose labels silently)", () => {
+    const { loaded, report } = fullRun();
+    const cov = fullCoverage();
+    const runBasis = (id: string) => cov.entries.find((e) => e.id === id)!.labels.some((l) => l.basis === "published-run" || l.basis === "other-run");
+    const origin = new Map(loaded.filter((l) => l.problem).map((l) => [l.problem!.id, l.problem!.solver?.fn]));
+    let checked = 0;
+    for (const r of report.results) {
+      if (r.status !== "pass" || !r.door) continue;
+      expect(usesBoundary(SOLVERS[origin.get(r.id)!]), r.id).toBe(true);
+      for (const id of new Set(r.door.calls.map((k) => k.id))) {
+        expect(runBasis(id), `${id} (called by ${origin.get(r.id)} in ${r.id})`).toBe(true);
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+});
+
 describe("unit labels are counted by label", () => {
   it("a label is on the published-run basis only when a published-key problem passes a value through that label", () => {
-    const runs = { thinCylinderStresses: { published: 1, other: 0, publishedArgs: ["p"], publishedResults: ["hoop"], otherArgs: ["radius"], otherResults: [] } };
-    const e = unitLabelCoverage(CALCS, undefined, runs).entries.find((x) => x.id === "stress.thinCylinderStresses")!;
+    // old-kind solver (the declaration confirms, the run record gives the basis): wear.archardDepth, solver archardDepth
+    expect(usesBoundary(SOLVERS.archardDepth)).toBe(false);
+    const runs = { archardDepth: { published: 1, other: 0, publishedArgs: ["k"], publishedResults: ["value"], otherArgs: ["p"], otherResults: [] } };
+    const e = unitLabelCoverage(CALCS, undefined, runs).entries.find((x) => x.id === "wear.archardDepth")!;
     const basis = (n: string) => e.labels.find((l) => l.name === n)!.basis;
-    expect(basis("p")).toBe("published-run");
-    expect(basis("hoop")).toBe("published-run");
-    expect(basis("radius")).toBe("other-run");
-    expect(basis("torque")).toBe("not-run");
+    expect(basis("k")).toBe("published-run");
+    expect(basis("value")).toBe("published-run");
+    expect(basis("p")).toBe("other-run");
+    expect(basis("s")).toBe("not-run");
     // the same solver run by a published problem confirms no label that the problem does not use
-    expect(unitLabelCoverage(CALCS, undefined, { thinCylinderStresses: { published: 1, other: 0 } }).entries.find((x) => x.id === "stress.thinCylinderStresses")!.labels.every((l) => l.basis !== "published-run")).toBe(true);
+    expect(unitLabelCoverage(CALCS, undefined, { archardDepth: { published: 1, other: 0 } }).entries.find((x) => x.id === "wear.archardDepth")!.labels.every((l) => l.basis !== "published-run")).toBe(true);
+    // new-kind solver (stress.thinCylinderStresses): the run record at the door gives the basis, a label no run touches is unconfirmed
+    expect(usesBoundary(SOLVERS.thinCylinderStresses)).toBe(true);
+    const door = { runs: { "stress.thinCylinderStresses": { publishedArgs: ["p"], publishedResults: ["hoop"], otherArgs: ["radius"], otherResults: [] } }, bare: [] };
+    const d = unitLabelCoverage(CALCS, undefined, {}, door).entries.find((x) => x.id === "stress.thinCylinderStresses")!;
+    const dbasis = (n: string) => d.labels.find((l) => l.name === n)!.basis;
+    expect(dbasis("p")).toBe("published-run");
+    expect(dbasis("hoop")).toBe("published-run");
+    expect(dbasis("radius")).toBe("other-run");
+    expect(dbasis("torque")).toBeNull();
+    // a solver that is merely run (a solver run count) confirms no label of a new-kind entry
+    expect(unitLabelCoverage(CALCS, undefined, { thinCylinderStresses: { published: 1, other: 0 } }).entries.find((x) => x.id === "stress.thinCylinderStresses")!.labels.every((l) => l.basis === null)).toBe(true);
   });
 });
 

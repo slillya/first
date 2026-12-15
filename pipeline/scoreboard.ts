@@ -4,7 +4,7 @@
 // no database and no data drive. Exit code 1 when any built board is red, 3 when no board is red but a check could not run (INCOMPLETE) (a benchmark failure, a closed-form disagreement,
 // a property failure, a grade inconsistency); the boards of master plan section 12.1 that are not built say so.
 import { verifiedEvidence } from "../benchmark/mutation";
-import { solverRuns, unitLabelCoverage } from "../benchmark/unitlabels";
+import { doorRuns, solverRuns, unitLabelCoverage } from "../benchmark/unitlabels";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -66,7 +66,7 @@ export interface Scoreboard {
     P2: { name: string; tested: number; replaced: number; replacedEntries: string[]; adjusted: Record<string, number>; exempt: Record<string, number>; failing: number; failures: Failure[] };
     P3: { name: string; entries: number; statements: number; failing: number; failures: Failure[] };
     P4: { name: string; tested: number; probes: number; errors: number; finite: number; failing: number; failures: Failure[]; acceptedNonPositive: number; negativeResults: number; undeclared: number; notFiniteDeclared: number; domains: Record<string, number>; named: string[] };
-    unitLabels: { entries: number; confirmed: number; byBasis: Record<string, number>; labelCounts: { total: number; confirmed: number; byBasis: Record<string, number>; publishedBlind: number }; entryCounts: { any: { all: number; some: number; none: number }; published: { all: number; some: number; none: number } }; complete: number; unconfirmed: string[]; mismatches: Failure[] };
+    unitLabels: { entries: number; confirmed: number; byBasis: Record<string, number>; labelCounts: { total: number; confirmed: number; byBasis: Record<string, number>; publishedBlind: number }; entryCounts: { any: { all: number; some: number; none: number }; published: { all: number; some: number; none: number } }; complete: number; newKind: { solvers: number; of: number }; bare: { id: string; arg: string; problem: string }[]; unconfirmed: string[]; mismatches: Failure[] };
   };
   /** What the exam-integrity scan found and could not find (judgements and the planted-sentence blind spot). */
   integrity: string[];
@@ -101,7 +101,7 @@ export async function collect(opts: { table?: string; python?: string } = {}): P
   const p2 = checkDimensionalScaling();
   const p3 = checkDeclaredProperties();
   const p4 = checkToolBoundary();
-  const labels = unitLabelCoverage(CALCS, undefined, solverRuns(g.loaded, g.report));
+  const labels = unitLabelCoverage(CALCS, undefined, solverRuns(g.loaded, g.report), doorRuns(g.report, CALCS, g.loaded));
   const count = (xs: { grade: Grade }[]) => ({ total: xs.length, byGrade: countByGrade(xs) });
   const cf = g.closedForm;
   const integrity = runIntegrity();
@@ -158,7 +158,7 @@ export async function collect(opts: { table?: string; python?: string } = {}): P
       P2: { name: "dimensional scaling", tested: p2.tested, replaced: p2.replaced, replacedEntries: p2.replacedEntries, adjusted: Object.fromEntries(Object.entries(p2.adjusted).map(([k, v]) => [k, v.length])), exempt: Object.fromEntries(Object.entries(p2.exempt).map(([k, v]) => [k, v.length])), failing: p2.failures.length, failures: p2.failures },
       P3: { name: "declared properties", entries: p3.entries, statements: p3.statements, failing: p3.failures.length, failures: p3.failures },
       P4: { name: "tool boundary", tested: p4.tested, probes: p4.probes, errors: p4.errors, finite: p4.finite, failing: p4.failures.length, failures: p4.failures, acceptedNonPositive: p4.acceptedNonPositive.length, negativeResults: p4.negativeResults.length, undeclared: p4.undeclared.length, notFiniteDeclared: p4.notFiniteDeclared, domains: domainSummary(), named: [...new Set(p4.acceptedNonPositive.map((x) => `${x.id}.${x.arg}: ${x.reason}`))] },
-      unitLabels: { entries: labels.entries.length, confirmed: labels.confirmed, byBasis: labels.byBasis, labelCounts: labels.labelCounts, entryCounts: labels.entryCounts, complete: labels.complete, unconfirmed: labels.unconfirmed, mismatches: labels.mismatches.map((m) => ({ id: m.id, message: `unit label: ${m.message}` })) },
+      unitLabels: { entries: labels.entries.length, confirmed: labels.confirmed, byBasis: labels.byBasis, labelCounts: labels.labelCounts, entryCounts: labels.entryCounts, complete: labels.complete, newKind: labels.newKind, bare: labels.bare, unconfirmed: labels.unconfirmed, mismatches: labels.mismatches.map((m) => ({ id: m.id, message: `unit label: ${m.message}` })) },
     },
     integrity: integrity.lines,
     integrityProblems: [...integrity.unjudged.map((u) => `exam integrity: unjudged hit: ${u}`), ...integrity.stale.map((x) => `exam integrity: ${x}`)],
@@ -274,7 +274,9 @@ export function render(sb: Scoreboard): string {
   L.push(`None of P1 to P4 can catch a wrong coefficient or a prefix error within one dimension (m for mm).`);
   const lc = u.labelCounts;
   const ec = u.entryCounts;
-  L.push(`unit labels (numeric arguments and results with a unit): ${lc.total}; declared the same by a solver: ${lc.confirmed}; of those, a passing published-key problem's run passes a value through that very label: ${lc.byBasis["published-run"]} (the only count that is evidence of the label; of these ${lc.publishedBlind} are angles, counts or dimensionless, where a wrong prefix cannot show); only passing plan-reference or original-key problems do: ${lc.byBasis["other-run"]} (weak); no passing problem does: ${lc.byBasis["not-run"]} (a second typing by the same hand, not evidence)`);
+  L.push(`unit labels (numeric arguments and results with a unit): ${lc.total}; confirmed by the declaration of an old-kind solver, or by a value with a unit sent through the door of a new-kind solver: ${lc.confirmed}; of those, a passing published-key problem's run passes a value through that very label: ${lc.byBasis["published-run"]} (the only count that is evidence of the label; of these ${lc.publishedBlind} are angles, counts or dimensionless, where a wrong prefix cannot show); only passing plan-reference or original-key problems do: ${lc.byBasis["other-run"]} (weak); no passing problem does: ${lc.byBasis["not-run"]} (an old-kind solver's declaration, a second typing by the same hand, not evidence)`);
+  L.push(`solvers of the new kind (they call the catalog entry through the tool boundary and declare no units; their labels are confirmed only by what the runner saw at the door: an argument that received a value with a unit, a result whose reply is the leaf the problem picks): ${u.newKind.solvers} of ${u.newKind.of}`);
+  L.push(`bare numbers that reached a label with a dimension in the runs of passing problems (they confirm nothing): ${u.bare.length}${u.bare.length ? ` (${u.bare.map((b) => `${b.id}.${b.arg} in ${b.problem}`).join("; ")})` : ""}`);
   L.push(`entries (${u.entries}) by their labels confirmed on any basis: all labels ${ec.any.all}, some ${ec.any.some}, none ${ec.any.none}; on the published-run basis: all labels ${ec.published.all}, some ${ec.published.some}, none ${ec.published.none}`);
   L.push(`entries by the best basis of their confirmed labels: published-run ${u.byBasis["published-run"]}, other-run ${u.byBasis["other-run"]}, not-run ${u.byBasis["not-run"]}; labels that disagree with their solver: ${u.mismatches.length}`);
   L.push(`unit labels unconfirmed (${u.unconfirmed.length} entries; a label of the right dimension and the wrong prefix would pass every check here): ${u.unconfirmed.join(", ")}`);

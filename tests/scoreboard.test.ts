@@ -64,7 +64,15 @@ describe("scoreboard command", () => {
     const b = json.properties.unitLabels.byBasis;
     const lc = json.properties.unitLabels.labelCounts;
     const ec = json.properties.unitLabels.entryCounts;
-    expect(page).toContain(`unit labels (numeric arguments and results with a unit): ${lc.total}; declared the same by a solver: ${lc.confirmed}; of those, a passing published-key problem's run passes a value through that very label: ${lc.byBasis["published-run"]}`);
+    expect(page).toContain(`unit labels (numeric arguments and results with a unit): ${lc.total}; confirmed by the declaration of an old-kind solver, or by a value with a unit sent through the door of a new-kind solver: ${lc.confirmed}; of those, a passing published-key problem's run passes a value through that very label: ${lc.byBasis["published-run"]}`);
+    // the solvers of the new kind and the bare numbers at labels with a dimension are printed
+    const nk = json.properties.unitLabels.newKind;
+    expect(nk.of).toBe(75);
+    expect(nk.solvers).toBeGreaterThan(0);
+    expect(page).toContain(`through the tool boundary and declare no units; their labels are confirmed only by what the runner saw at the door: an argument that received a value with a unit, a result whose reply is the leaf the problem picks): ${nk.solvers} of ${nk.of}`);
+    const bare = json.properties.unitLabels.bare as { id: string; arg: string; problem: string }[];
+    expect(page).toContain(`bare numbers that reached a label with a dimension in the runs of passing problems (they confirm nothing): ${bare.length}`);
+    for (const b of bare) expect(page).toContain(`${b.id}.${b.arg} in ${b.problem}`);
     expect(lc.byBasis["published-run"] + lc.byBasis["other-run"] + lc.byBasis["not-run"]).toBe(lc.confirmed);
     // the label basis is stricter than the entry basis: fewer labels than declared labels pass through a published run
     expect(lc.byBasis["published-run"]).toBeLessThan(lc.confirmed);

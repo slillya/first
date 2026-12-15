@@ -7,11 +7,49 @@
 // problem's run passes a value through that very label (an argument fed from a given of the problem, or a result the problem picks
 // to answer an ask). A label that no such problem touches (a solver argument the problems set as a literal, a result they never pick)
 // is confirmed on the weaker basis even when the solver is run by a published-key problem.
+// A solver of the new kind (benchmark/solver-types.ts: no args and result tables, it calls the catalog entry through the tool boundary)
+// declares nothing. Its labels are confirmed by the run record the runner makes at the door (benchmark/runner.ts, DoorRecord) and by
+// nothing else: an argument label when, in the run of a passing problem, a value that carries a unit reaches that argument of that
+// entry; a result label when the leaf the problem picks to answer an ask is that entry's own reply for that result. A label no run
+// touches is unconfirmed (a converted solver has no "not-run" basis). Bare numbers that reach a label with a dimension are counted apart.
 import { unitDimension } from "./units";
 import type { CalcDef } from "../src/eng/catalog";
 import { SOLVERS } from "./solvers";
 import type { LoadedFile } from "./runner";
 import type { Report } from "./runner";
+import { usesBoundary } from "./solver-types";
+
+/** What the passing problems sent through the door, by catalog entry id: the argument and result names confirmed, by the key origin of the problem. */
+export type DoorRuns = Record<string, { publishedArgs: string[]; publishedResults: string[]; otherArgs: string[]; otherResults: string[] }>;
+/** A bare number that reached an argument whose label has a dimension (not an angle, a count or dimensionless), in the run of a passing problem. */
+export interface BareNumber { id: string; arg: string; problem: string }
+
+/** The run records of the passing problems that run a solver of the new kind, read from the report (made by the runner at the door). */
+export function doorRuns(report: Report, calcs: CalcDef[], loaded: LoadedFile[]): { runs: DoorRuns; bare: BareNumber[] } {
+  const origin = new Map(loaded.filter((l) => l.problem).map((l) => [l.problem!.id, l.problem!.keyOrigin]));
+  const byId = new Map(calcs.map((c) => [c.id, c]));
+  const runs: DoorRuns = {};
+  const bare: BareNumber[] = [];
+  for (const r of report.results) {
+    if (r.status !== "pass" || !r.door) continue;
+    const pub = origin.get(r.id) === "published";
+    for (const call of r.door.calls) {
+      const e = (runs[call.id] ??= { publishedArgs: [], publishedResults: [], otherArgs: [], otherResults: [] });
+      for (const a of call.args) {
+        if (a.unit !== null) (pub ? e.publishedArgs : e.otherArgs).push(a.name);
+        else {
+          const spec = byId.get(call.id)?.args[a.name];
+          if (spec && spec.unit !== "-" && !blind(spec.unit)) bare.push({ id: call.id, arg: a.name, problem: r.id });
+        }
+      }
+    }
+    for (const k of r.door.picks) if (k.id && k.result) {
+      const e = (runs[k.id] ??= { publishedArgs: [], publishedResults: [], otherArgs: [], otherResults: [] });
+      (pub ? e.publishedResults : e.otherResults).push(k.result);
+    }
+  }
+  return { runs, bare };
+}
 
 /** For each solver, the problems that pass and run it, by the key origin of the problem. */
 export function solverRuns(loaded: LoadedFile[], report: Report): SolverRuns {
@@ -70,6 +108,10 @@ export interface UnitLabelReport {
   /** Entries by how many of their labels are confirmed (on any basis), and on the published-run basis. */
   entryCounts: { any: { all: number; some: number; none: number }; published: { all: number; some: number; none: number } };
   complete: number;
+  /** How many solvers are of the new kind (their labels are confirmed only by the run record at the door), of how many. */
+  newKind: { solvers: number; of: number };
+  /** Bare numbers at labels with a dimension, in the runs of passing problems. */
+  bare: BareNumber[];
   unconfirmed: string[];
   /** Labels that disagree with the declaration. */
   mismatches: { id: string; message: string }[];
@@ -85,7 +127,7 @@ const blind = (u: string): boolean => {
 };
 const plain = (u: string) => (u === "count" ? "1" : u);
 
-export function unitLabelCoverage(calcs: CalcDef[], solvers = SOLVERS, runs: SolverRuns = {}): UnitLabelReport {
+export function unitLabelCoverage(calcs: CalcDef[], solvers = SOLVERS, runs: SolverRuns = {}, door: { runs: DoorRuns; bare: BareNumber[] } = { runs: {}, bare: [] }): UnitLabelReport {
   const entries: UnitLabelEntry[] = [];
   const mismatches: UnitLabelReport["mismatches"] = [];
   for (const c of calcs) {
@@ -118,6 +160,22 @@ export function unitLabelCoverage(calcs: CalcDef[], solvers = SOLVERS, runs: Sol
         }
       }
     }
+    // confirmation by the door: a value with a unit that reached the argument, a reply the problem picked
+    const d = Object.hasOwn(door.runs, c.id) ? door.runs[c.id] : undefined;
+    if (d) {
+      const upgrade = (kind: "argument" | "result", n: string, unit: string, pub: string[], other: string[]) => {
+        const b: Basis | null = pub.includes(n) ? "published-run" : other.includes(n) ? "other-run" : null;
+        if (!b) return;
+        const l = labels.find((x) => x.kind === kind && x.name === n);
+        if (!l) {
+          labels.push({ kind, name: n, unit, basis: b });
+          if (kind === "argument") argsConfirmed++;
+          else resultsConfirmed++;
+        } else if (l.basis !== "published-run") l.basis = b === "published-run" || l.basis === null || l.basis === "not-run" ? b : l.basis;
+      };
+      for (const [n, a] of numericArgs) upgrade("argument", n, a.unit, d.publishedArgs, d.otherArgs);
+      for (const [n, r] of numericResults) upgrade("result", n, r.unit, d.publishedResults, d.otherResults);
+    }
     for (const [n, a] of numericArgs) if (!labels.some((l) => l.kind === "argument" && l.name === n)) labels.push({ kind: "argument", name: n, unit: a.unit, basis: null });
     for (const [n, r] of numericResults) if (!labels.some((l) => l.kind === "result" && l.name === n)) labels.push({ kind: "result", name: n, unit: r.unit, basis: null });
     const best = (ls: LabelStatus[]): Basis | null => (ls.some((l) => l.basis === "published-run") ? "published-run" : ls.some((l) => l.basis === "other-run") ? "other-run" : ls.some((l) => l.basis === "not-run") ? "not-run" : null);
@@ -143,6 +201,8 @@ export function unitLabelCoverage(calcs: CalcDef[], solvers = SOLVERS, runs: Sol
     labelCounts: { total: all.length, confirmed: all.filter((l) => l.basis !== null).length, byBasis: { "published-run": countBasis("published-run"), "other-run": countBasis("other-run"), "not-run": countBasis("not-run") }, publishedBlind: all.filter((l) => l.basis === "published-run" && blind(l.unit)).length },
     entryCounts: { any: share((l) => l.basis !== null), published: share((l) => l.basis === "published-run") },
     complete: entries.filter((e) => some(e) && e.argsConfirmed === e.args && e.resultsConfirmed === e.results).length,
+    newKind: { solvers: Object.values(solvers).filter(usesBoundary).length, of: Object.keys(solvers).length },
+    bare: door.bare,
     unconfirmed: entries.filter((e) => !some(e)).map((e) => e.id),
     mismatches,
   };

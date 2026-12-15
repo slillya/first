@@ -21,6 +21,33 @@ export interface AskResult {
   pass: boolean;
 }
 
+/** One call a solver of the new kind made through the door: the entry and, for each numeric argument, the unit it arrived with (null: a bare number). */
+export interface DoorCall {
+  id: string;
+  args: { name: string; unit: string | null }[];
+}
+/** What the runner saw at the door in the run of one problem (solvers of the new kind only): the calls, and for each ask the entry reply the picked leaf is (null: not a reply, the solver's own arithmetic). */
+export interface DoorRecord {
+  calls: DoorCall[];
+  picks: { quantity: string; id: string | null; result: string | null }[];
+}
+
+/** The unit a value carries into an argument: the unit of a {value, unit} (or of the first one inside a list or object), null for a bare number, undefined when no number is in it. */
+function unitCarried(v: unknown): string | null | undefined {
+  if (typeof v === "number") return null;
+  if (v === null || typeof v !== "object") return undefined;
+  const o = v as Record<string, unknown>;
+  if (!Array.isArray(v) && Object.keys(o).length === 2 && typeof o.value === "number" && typeof o.unit === "string") return o.unit;
+  if (!Array.isArray(v) && Object.keys(o).length === 2 && Array.isArray(o.value) && typeof o.unit === "string") return o.unit;
+  let bare = false;
+  for (const x of Array.isArray(v) ? v : Object.values(o)) {
+    const u = unitCarried(x);
+    if (typeof u === "string") return u;
+    if (u === null) bare = true;
+  }
+  return bare ? null : undefined;
+}
+
 export interface ProblemResult {
   id: string;
   topic: string;
@@ -31,6 +58,8 @@ export interface ProblemResult {
   asks: AskResult[];
   /** Solver exception, or why an ask could not be evaluated */
   message?: string;
+  /** Solvers of the new kind: what the run sent through the door (made by the runner, not declared by the solver). */
+  door?: DoorRecord;
 }
 
 export interface SectionRow {
@@ -135,8 +164,16 @@ export function runProblem(p: Problem): ProblemResult {
   const solver = SOLVERS[p.solver.fn];
   if (!solver) return { ...base, status: p.keySuspect ? "keySuspect" : "fail", asks: empty, message: `no solver named "${p.solver.fn}" in benchmark/solvers.ts` };
   let result: unknown;
+  const door: DoorRecord | undefined = usesBoundary(solver) ? { calls: [], picks: [] } : undefined;
+  const replies: { id: string; results: Record<string, unknown> }[] = [];
+  const recordingCall: typeof boundaryCall = (id, args) => {
+    const results = boundaryCall(id, args);
+    door!.calls.push({ id, args: Object.entries(args).flatMap(([name, v]) => { const u = unitCarried(v); return u === undefined ? [] : [{ name, unit: u }]; }) });
+    replies.push({ id, results });
+    return results;
+  };
   try {
-    result = solver.run(resolveArgs(p), boundaryCall);
+    result = solver.run(resolveArgs(p), door ? recordingCall : boundaryCall);
   } catch (e) {
     return { ...base, status: p.keySuspect ? "keySuspect" : "fail", asks: empty, message: `solver threw: ${(e as Error).message}` };
   }
@@ -152,6 +189,11 @@ export function runProblem(p: Problem): ProblemResult {
       problems.push(`"${a.quantity}": solver "${p.solver.fn}" is of the new kind and must return {value, unit} at "${path}"`);
       asks.push({ quantity: a.quantity, unit: a.unit, expected: a.answer, actual: null, error: null, tolerance: a.tolerance, pass: false });
       continue;
+    }
+    if (door) {
+      let hit: { id: string; name: string } | null = null;
+      for (const r of replies) for (const [name, v] of Object.entries(r.results)) if (v === leaf) hit = { id: r.id, name };
+      door.picks.push({ quantity: a.quantity, id: hit?.id ?? null, result: hit?.name ?? null });
     }
     const pairUnit = usesBoundary(solver) && leaf !== null && typeof leaf === "object" && typeof (leaf as { unit?: unknown }).unit === "string" ? (leaf as { unit: string }).unit : undefined;
     const declared = pairUnit ?? resultUnit(solver, path);
@@ -185,7 +227,7 @@ export function runProblem(p: Problem): ProblemResult {
   }
   const pass = problems.length === 0 && asks.every((x) => x.pass);
   const status: Status = p.keySuspect ? "keySuspect" : pass ? "pass" : "fail";
-  return { ...base, status, asks, message: problems.length ? problems.join("; ") : undefined };
+  return { ...base, status, asks, message: problems.length ? problems.join("; ") : undefined, ...(door ? { door } : {}) };
 }
 
 export function buildReport(loaded: LoadedFile[]): Report {
