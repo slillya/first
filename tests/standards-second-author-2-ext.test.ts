@@ -228,17 +228,52 @@ describe("extension list: agreements, disputes, coverage", () => {
   });
 });
 
+// the values the list holds and the package does not (LIST_ONLY), and the package values the list does not hold (PACKAGE_ONLY), by table
+const LIST_ONLY: Record<string, string> = {
+ "metric hex nuts": "M1.6 thicknessMax; M1.6 acrossFlats; M2 thicknessMax; M2.5 thicknessMax; M3.5 thicknessMax; M3.5 acrossFlats; M18 thicknessMax; M18 acrossFlats; M22 thicknessMax; M22 acrossFlats; M27 thicknessMax; M27 acrossFlats; M33 thicknessMax; M33 acrossFlats",
+ "metric hex bolt heads": "M1.6 headHeight; M1.6 acrossFlats; M2 headHeight; M2.5 headHeight; M3.5 headHeight; M3.5 acrossFlats; M18 headHeight; M18 acrossFlats; M22 headHeight; M22 acrossFlats; M27 headHeight; M27 acrossFlats; M33 headHeight; M33 acrossFlats",
+ "inch machine screw hex nuts": "#2 acrossFlats; #2 thicknessMax; #3 acrossFlats; #3 thicknessMax; #4 thicknessMax; #5 acrossFlats; #5 thicknessMax; #6 thicknessMax; #8 thicknessMax; #10 thicknessMax; #12 acrossFlats; #12 thicknessMax",
+ "inch hex nuts": "1 thickness; 1/4 thickness; 5/16 thickness; 3/8 thickness; 7/16 thickness; 1/2 thickness; 9/16 thickness; 5/8 thickness; 3/4 thickness; 7/8 thickness",
+ "metric socket head cap screws": "M2 counterboreDiameter; M2.5 counterboreDiameter; M18 headDiameter; M18 headHeight; M18 hexKey; M22 headDiameter; M22 headHeight; M22 hexKey; M27 headDiameter; M27 headHeight; M27 hexKey; M30 counterboreDiameter; M30 counterboreDepth; M33 headDiameter; M33 headHeight; M33 hexKey; M36 counterboreDiameter; M36 counterboreDepth",
+ "inch socket head cap screws": "1 counterboreDiameter; 1 counterboreDepth; #0 counterboreDiameter; #0 counterboreDepth; #1 counterboreDiameter; #1 counterboreDepth; #2 counterboreDiameter; #2 counterboreDepth; #3 counterboreDiameter; #3 counterboreDepth; #4 counterboreDiameter; #4 counterboreDepth; #5 counterboreDiameter; #5 counterboreDepth; #6 counterboreDiameter; #6 counterboreDepth; #8 counterboreDiameter; #8 counterboreDepth; #10 counterboreDiameter; #10 counterboreDepth; 1/4 counterboreDiameter; 1/4 counterboreDepth; 5/16 counterboreDiameter; 5/16 counterboreDepth; 3/8 counterboreDiameter; 3/8 counterboreDepth; 7/16 counterboreDiameter; 7/16 counterboreDepth; 1/2 counterboreDiameter; 1/2 counterboreDepth; 5/8 counterboreDiameter; 5/8 counterboreDepth; 3/4 counterboreDiameter; 3/4 counterboreDepth; 7/8 counterboreDiameter; 7/8 counterboreDepth",
+ "metric fine threads": "M1x0.2 exists; M1x0.2 tapDrill; M1.1x0.2 exists; M1.1x0.2 tapDrill; M1.2x0.2 exists; M1.2x0.2 tapDrill; M1.4x0.2 exists; M1.4x0.2 tapDrill; M1.6x0.2 exists; M1.6x0.2 tapDrill; M1.8x0.2 exists; M1.8x0.2 tapDrill; M2.2x0.25 exists; M2.2x0.25 tapDrill; M3.5x0.35 exists; M3.5x0.35 tapDrill; M4.5x0.5 exists; M4.5x0.5 tapDrill; M5.5x0.5 exists; M5.5x0.5 tapDrill; M9x1 exists; M9x1 tapDrill; M9x0.75 exists; M9x0.75 tapDrill; M11x1 exists; M11x1 tapDrill; M11x0.75 exists; M11x0.75 tapDrill; M14x1 exists; M14x1 tapDrill; M15x1.5 exists; M15x1.5 tapDrill; M15x1 exists; M15x1 tapDrill; M17x1.5 exists; M17x1.5 tapDrill; M17x1 exists; M17x1 tapDrill; M18x2 exists; M18x2 tapDrill; M18x1 exists; M18x1 tapDrill; M22x2 exists; M22x2 tapDrill; M22x1 exists; M22x1 tapDrill; M24x1 exists; M24x1 tapDrill; M25x2 exists; M25x2 tapDrill; M25x1.5 exists; M25x1.5 tapDrill; M25x1 exists; M25x1 tapDrill; M26x1.5 exists; M26x1.5 tapDrill; M27x1.5 exists; M27x1.5 tapDrill; M27x1 exists; M27x1 tapDrill; M28x2 exists; M28x2 tapDrill; M28x1.5 exists; M28x1.5 tapDrill; M28x1 exists; M28x1 tapDrill; M30x3 exists; M30x3 tapDrill; M30x1 exists; M30x1 tapDrill; M32x2 exists; M32x2 tapDrill; M32x1.5 exists; M32x1.5 tapDrill; M33x3 exists; M33x3 tapDrill; M33x1.5 exists; M33x1.5 tapDrill; M35x1.5 exists; M35x1.5 tapDrill; M36x2 exists; M36x2 tapDrill; M36x1.5 exists; M36x1.5 tapDrill; M38x1.5 exists; M38x1.5 tapDrill; M39x2 exists; M39x2 tapDrill; M39x1.5 exists; M39x1.5 tapDrill; M40x3 exists; M40x3 tapDrill; M40x2 exists; M40x2 tapDrill; M40x1.5 exists; M40x1.5 tapDrill; M42x4 exists; M42x4 tapDrill; M42x2 exists; M42x2 tapDrill; M42x1.5 exists; M42x1.5 tapDrill; M45x4 exists; M45x4 tapDrill; M45x2 exists; M45x2 tapDrill; M45x1.5 exists; M45x1.5 tapDrill; M48x4 exists; M48x4 tapDrill; M48x2 exists; M48x2 tapDrill; M48x1.5 exists; M48x1.5 tapDrill; M50x3 exists; M50x3 tapDrill; M50x2 exists; M50x2 tapDrill; M50x1.5 exists; M50x1.5 tapDrill; M52x4 exists; M52x4 tapDrill; M52x2 exists; M52x2 tapDrill; M52x1.5 exists; M52x1.5 tapDrill; M55x4 exists; M55x4 tapDrill; M55x3 exists; M55x3 tapDrill; M55x2 exists; M55x2 tapDrill; M55x1.5 exists; M55x1.5 tapDrill; M56x4 exists; M56x4 tapDrill; M56x3 exists; M56x3 tapDrill; M56x2 exists; M56x2 tapDrill; M56x1.5 exists; M56x1.5 tapDrill; M58x4 exists; M58x4 tapDrill; M58x3 exists; M58x3 tapDrill; M58x2 exists; M58x2 tapDrill; M58x1.5 exists; M58x1.5 tapDrill; M60x4 exists; M60x4 tapDrill; M60x3 exists; M60x3 tapDrill; M60x2 exists; M60x2 tapDrill; M60x1.5 exists; M60x1.5 tapDrill; M62x4 exists; M62x4 tapDrill; M62x3 exists; M62x3 tapDrill; M62x2 exists; M62x2 tapDrill; M62x1.5 exists; M62x1.5 tapDrill; M64x4 exists; M64x4 tapDrill; M64x3 exists; M64x3 tapDrill; M64x2 exists; M64x2 tapDrill; M64x1.5 exists; M64x1.5 tapDrill",
+ "metric coarse threads": "M1.1 pitch; M1.1 tapDrill; M1.8 pitch; M1.8 tapDrill; M2.2 pitch; M2.2 tapDrill; M4.5 pitch; M4.5 tapDrill; M9 pitch; M9 tapDrill; M11 pitch; M11 tapDrill",
+ "UNEF threads": "1-1/16-18 tpi; 1-1/16-18 tapDrill; 1-1/8-18 tpi; 1-1/8-18 tapDrill; 1-3/16-18 tpi; 1-3/16-18 tapDrill; 1-1/4-18 tpi; 1-1/4-18 tapDrill; 1-5/16-18 tpi; 1-5/16-18 tapDrill; 1-3/8-18 tpi; 1-3/8-18 tapDrill; 1-7/16-18 tpi; 1-7/16-18 tapDrill; 1-1/2-18 tpi; 1-1/2-18 tapDrill",
+ "end mills": "18 metric diameter",
+ "router bits": "6 metric shank; 8 metric shank; 12 metric shank; 3.175 metric shank; 0.25 inch shank; 0.5 inch shank; 0.125 inch shank; 5 metric cutting diameter; 14 metric cutting diameter; 18 metric cutting diameter",
+ "metric sheet and plate": "0.7 thickness; 35 thickness",
+ "plywood (metric)": "24 metric nominal; 6.5 birch nominal; 24 birch nominal",
+ "plywood (inch)": "0.125 inch nominal",
+ "acrylic (inch)": "0.09375 inch nominal",
+ "MDF (metric)": "30 metric",
+ "MDF (inch)": "0.125 inch; 1 inch",
+ "sheet gauge galvanised": "galvanised/31 thickness; galvanised/32 thickness",
+ "sheet gauge stainless": "stainless/15 thickness; stainless/17 thickness; stainless/19 thickness; stainless/21 thickness; stainless/23 thickness; stainless/25 thickness; stainless/26 thickness; stainless/27 thickness; stainless/28 thickness; stainless/29 thickness; stainless/30 thickness"
+};
+const PACKAGE_ONLY: Record<string, string> = {
+ "end mills": "metric diameter 0.5 mm",
+ "drill point angles": "angle 90 deg (spot)",
+ "countersink angles": "angle 120 deg (120 degree)",
+ "metric sheet and plate": "thickness 16 mm",
+ "inch plate": "thickness 0.125 in",
+ "plywood (metric)": "birch nominal 3 mm; birch nominal 6 mm",
+ "acrylic (metric)": "metric nominal 1.5 mm",
+ "MDF (metric)": "metric 16 mm; metric 19 mm"
+};
+
 describe("extension list: the numbers are pinned, so a new gap or a changed cell cannot appear unnoticed", () => {
   it("values read, compared, agreeing, disagreeing and not held by the package, in total and by table", () => {
     const all = found(), n = (k: Rec["kind"]) => all.filter((r) => r.kind === k).length;
     expect([all.length, n("agree"), n("rounding"), n("disagree"), n("absent"), n("other-standard")]).toEqual([974, 607, 2, 17, 340, 8]);
-    const absent: Record<string, number> = {};
-    for (const r of all.filter((x) => x.kind === "absent")) absent[r.table] = (absent[r.table] ?? 0) + 1;
-    expect(absent).toEqual({
-      "metric hex nuts": 14, "metric hex bolt heads": 14, "inch machine screw hex nuts": 12, "inch hex nuts": 10, "metric socket head cap screws": 18, "inch socket head cap screws": 36,
-      "metric fine threads": 174, "metric coarse threads": 12, "UNEF threads": 16, "end mills": 1, "router bits": 10, "metric sheet and plate": 2, "plywood (metric)": 3,
-      "plywood (inch)": 1, "acrylic (inch)": 1, "MDF (metric)": 1, "MDF (inch)": 2, "sheet gauge galvanised": 2, "sheet gauge stainless": 11,
-    });
+    // identity, not just counts: a swap (one value replaced by another the list also holds) leaves every count unchanged
+    const absent: Record<string, string> = {}, mine: Record<string, string> = {};
+    const bucket: Record<string, string[]> = {}, bucketP: Record<string, string[]> = {};
+    for (const r of all.filter((x) => x.kind === "absent")) (bucket[r.table] ??= []).push(`${r.row} ${r.column}`);
+    for (const r of onlyPackage) (bucketP[r.table] ??= []).push(`${r.column} ${r.value} ${r.unit}`);
+    for (const [k, v] of Object.entries(bucket)) absent[k] = v.join("; ");
+    for (const [k, v] of Object.entries(bucketP)) mine[k] = v.join("; ");
+    expect(absent).toEqual(LIST_ONLY);
+    expect(mine).toEqual(PACKAGE_ONLY);
     const disagree: Record<string, number> = {};
     for (const r of all.filter((x) => x.kind === "disagree")) disagree[r.table] = (disagree[r.table] ?? 0) + 1;
     expect(disagree).toEqual({ "metric socket head cap screws": 8, "metric fine threads": 1, "UNEF threads": 1, "acrylic (inch)": 3, "sheet gauge galvanised": 4 });
@@ -260,3 +295,4 @@ describe("extension list: a disputed tap drill stays in identification", () => {
     }
   });
 });
+
