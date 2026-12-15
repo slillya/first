@@ -74,6 +74,7 @@ self.onmessage = async (ev: MessageEvent<KernelRequest>) => {
         if (f.type === "import" && !f.suppressed && importErrors.has(f.blob) && !imported.has(f.blob))
           r.status[f.id] = { ok: false, error: `Could not import ${f.fileName}: ${importErrors.get(f.blob)}` };
       current = r.shape;
+      // A part mixing an STL import with native features is analysed entirely as segmented STL: exact face kinds and face highlighting are lost for every face.
       currentFromStl = req.features.some((f) => f.type === "import" && !f.suppressed && f.format === "stl");
       let mesh: MeshData | null = null;
       if (r.shape) {

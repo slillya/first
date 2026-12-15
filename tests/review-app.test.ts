@@ -103,6 +103,36 @@ describe("review tools", () => {
     expect(ctx.added[1].ruleId).toBe(real.id);
   });
 
+  it("report_findings takes the source from the rule, and keeps a bare source only if search returned it", () => {
+    const base = { severity: "info", featureId: null, title: "Note", detail: "Something.", values: {}, fix: "Nothing.", ruleId: null, source: null };
+    const ctx = empty();
+    const rule = run("search_knowledge", { query: "snap" }, ctx).json.rules[0];
+    // A valid rule with a wrong source: the rule's own source replaces it.
+    const wrong = rule.sourceId === "other" ? "x" : "other";
+    run("report_findings", { findings: [{ ...base, ruleId: rule.id, source: wrong }] }, ctx);
+    expect(ctx.added[0]).toMatchObject({ ruleId: rule.id, source: rule.sourceId });
+    // A valid rule with no source given still gets the rule's.
+    run("report_findings", { findings: [{ ...base, ruleId: rule.id }] }, ctx);
+    expect(ctx.added[1].source).toBe(rule.sourceId);
+    // The source on a matching automatic finding is used for a rule that is not in the seed set.
+    const auto = { ...base, id: "kb:1", ruleId: "kb.custom", source: "kb-src" } as Finding;
+    const c2 = { ...empty(), findings: [auto] };
+    run("report_findings", { findings: [{ ...base, ruleId: "kb.custom", source: "bogus" }] }, c2);
+    expect(c2.added[0]).toMatchObject({ ruleId: "kb.custom", source: "kb-src" });
+    // No rule: a source is dropped unless search_knowledge returned it in this turn.
+    const c3 = empty();
+    run("report_findings", { findings: [{ ...base, source: rule.sourceId }] }, c3);
+    expect(c3.added[0].source).toBeNull();
+    run("search_knowledge", { query: "snap" }, c3);
+    run("report_findings", { findings: [{ ...base, source: rule.sourceId }] }, c3);
+    expect(c3.added[1].source).toBe(rule.sourceId);
+  });
+
+  it("small numbers keep four significant figures", () => {
+    const ctx = { ...empty(), findings: [{ id: "a", severity: "info", featureId: null, title: "t", detail: "d", values: { strain: 0.0045678 }, fix: "f", ruleId: null, source: null } as Finding] };
+    expect(run("get_features", {}, ctx).json.automaticFindings[0].values.strain).toBe(0.004568);
+  });
+
   it("rejects an unknown tool and invalid input without throwing", () => {
     expect(run("rm_rf", {}).isError).toBe(true);
     expect(run("check_fit", { size: -1 }).isError).toBe(true);
@@ -134,8 +164,9 @@ describe("analyze path", () => {
     expect(g.useCase).toBe("latch");
     expect(JSON.stringify(g)).not.toContain("faceIds");
     expect(g.automaticFindings.length).toBe(findings.length);
-    const digits = JSON.stringify(g.part).match(/\d+\.\d+/g) ?? [];
-    for (const d of digits) expect(d.split(".")[1].length).toBeLessThanOrEqual(3);
+    // Four significant figures, so a small strain keeps its precision.
+    const sig = (d: string) => d.replace(/^0\.0*/, "").replace(".", "").replace(/^0+/, "").length;
+    for (const d of JSON.stringify(g.part).match(/\d+\.\d+/g) ?? []) expect(sig(d)).toBeLessThanOrEqual(4);
   });
 
   it("the segmented path (imported STL) recognises the arm too, but its ids are not display ids", () => {

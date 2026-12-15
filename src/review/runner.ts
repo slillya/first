@@ -1,6 +1,6 @@
 // Runs the review tools in the browser against the measured part. Pure over
-import type { z } from "zod";
 // the context it is given, so Node tests can drive it without the UI.
+import type { z } from "zod";
 import { analyzeSnap, friction, getMaterial, getProcess, MATERIALS, nearestPreferredFit, PREFERRED_FITS, PROCESSES, fit, permissibleStrain, type SnapInput } from "../eng";
 import { searchSeedRules, seedRule, seedSource } from "../../knowledge/seed-search";
 import { ReviewToolInputs, type ReviewToolName } from "./tools";
@@ -15,15 +15,19 @@ export interface ReviewToolContext {
   findings: Finding[];
   /** Findings accepted from report_findings, already tagged and given ids */
   addFindings(f: Finding[]): void;
+  /** Source ids that search_knowledge returned during this turn; filled in by the runner. */
+  seenSources?: Set<string>;
 }
 
 export type ToolOutcome = { content: string; isError?: boolean };
 
 const r3 = (v: number) => Math.round(v * 1000) / 1000;
+/** Four significant figures: keeps small strains (0.0045) and large coordinates both usable. */
+export const sig4 = (v: number) => (Number.isFinite(v) ? Number(v.toPrecision(4)) : v);
 
-/** Numbers to 3 decimals, faceIds dropped (they mean nothing to Claude). */
+/** Numbers to 4 significant figures, faceIds dropped (they mean nothing to Claude). */
 function rounded(v: unknown): unknown {
-  if (typeof v === "number") return r3(v);
+  if (typeof v === "number") return sig4(v);
   if (Array.isArray(v)) return v.map((x) => rounded(x));
   if (v && typeof v === "object")
     return Object.fromEntries(Object.entries(v).flatMap(([k, x]) => (k === "faceIds" ? [] : [[k, rounded(x)]])));
@@ -68,6 +72,7 @@ function snapFit(i: z.infer<typeof ReviewToolInputs.check_snap_fit>): ToolOutcom
 }
 
 function fitLimits(size: number, f: ReturnType<typeof fit>) {
+  // Limits are whole micrometres, so three decimals of a millimetre is exact (4 figures would cut 25.021).
   const mmOf = (um: number) => r3(size + um / 1000);
   return {
     hole: { class: f.hole.cls, min: mmOf(f.hole.lower), max: mmOf(f.hole.upper) },
@@ -96,10 +101,61 @@ function checkFit(i: z.infer<typeof ReviewToolInputs.check_fit>): ToolOutcome {
   });
 }
 
+/** Most items of one kind that get_features returns; the rest are counted, not listed. */
+export const PAYLOAD_CAP = 12;
+
+/** Sort key per feature type: smallest first is the worst case (a sharp corner, a thin rib). */
+const WORST: Record<string, (f: Record<string, number>) => number> = {
+  "inside-corner": (f) => f.radius * 1000 + f.wallThickness - f.length * 1e-6,
+  rib: (f) => f.thickness,
+  void: (f) => -f.volume,
+  "thin-wall": (f) => f.thickness,
+  hole: (f) => f.diameter,
+  "coaxial-pair": (f) => f.clearance,
+};
+
+function capped<T>(list: T[], worst: (x: T) => number | null): { kept: T[]; omitted: number } {
+  if (list.length <= PAYLOAD_CAP) return { kept: list, omitted: 0 };
+  const order = list.map((x, i) => [x, i, worst(x)] as const).sort((a, b) => (a[2] ?? Infinity) - (b[2] ?? Infinity) || a[1] - b[1]);
+  return { kept: order.slice(0, PAYLOAD_CAP).map((o) => o[0]), omitted: list.length - PAYLOAD_CAP };
+}
+
+/** The part with long lists cut to the worst cases, plus a count of what was left out. */
+export function cappedPart(pf: PartFeatures | null): unknown {
+  if (!pf) return null;
+  const omitted: Record<string, number> = {};
+  const features = [...new Set(pf.features.map((f) => f.type))].flatMap((type) => {
+    const of = pf.features.filter((f) => f.type === type);
+    const key = WORST[type];
+    const { kept, omitted: n } = capped(of, (f) => (key ? key(f as unknown as Record<string, number>) : null));
+    if (n) omitted[type] = n;
+    return kept;
+  });
+  const { features: _all, draft, undercuts, overhangs, ...rest } = pf;
+  const out: Record<string, unknown> = { ...rest, features };
+  if (draft) {
+    const c = capped(draft.faces, (f) => f.draftDeg);
+    out.draft = { ...draft, faces: c.kept };
+    if (c.omitted) omitted["draft faces"] = c.omitted;
+  }
+  if (undercuts) {
+    const c = capped(undercuts.faces, (f) => -f.area);
+    out.undercuts = { ...undercuts, faces: c.kept };
+    if (c.omitted) omitted["undercut faces"] = c.omitted;
+  }
+  if (overhangs) {
+    const c = capped(overhangs.faces, (f) => -f.angleDeg);
+    out.overhangs = { ...overhangs, faces: c.kept };
+    if (c.omitted) omitted["overhang faces"] = c.omitted;
+  }
+  if (Object.keys(omitted).length) out.leftOut = omitted;
+  return out;
+}
+
 /** What get_features returns, and what the first message of a review turn carries. */
 export function featuresPayload(ctx: ReviewToolContext) {
   return {
-    part: rounded(ctx.features),
+    part: rounded(cappedPart(ctx.features)),
     material: ctx.material ? (getMaterial(ctx.material)?.id ?? ctx.material) : null,
     process: ctx.process,
     useCase: ctx.useCase || null,
@@ -131,6 +187,8 @@ export function runReviewTool(name: string, input: unknown, ctx: ReviewToolConte
       case "search_knowledge": {
         const q = parsed.data as z.infer<typeof ReviewToolInputs.search_knowledge>;
         const hits = searchSeedRules(q.query, { feature: q.feature, family: q.family, process: q.process }, q.limit ?? 5);
+        ctx.seenSources ??= new Set();
+        for (const h of hits) if (h.source) ctx.seenSources.add(h.source);
         return ok({
           rules: hits.map((h) => {
             const rule = seedRule(h.id);
@@ -145,12 +203,18 @@ export function runReviewTool(name: string, input: unknown, ctx: ReviewToolConte
         const out: Finding[] = findings.map((f, n) => {
           let { ruleId, source, featureId } = f;
           // A citation Claude could not have got from the library is dropped rather than shown as fact.
-          if (ruleId && !seedRule(ruleId) && !ctx.findings.some((x) => x.ruleId === ruleId)) {
+          const shown = ruleId ? ctx.findings.find((x) => x.ruleId === ruleId) : undefined;
+          if (ruleId && !seedRule(ruleId) && !shown) {
             notes.push(`finding ${n + 1}: unknown ruleId "${ruleId}" removed`);
             ruleId = null;
           }
-          if (source && !seedSource(source)) {
-            notes.push(`finding ${n + 1}: unknown source "${source}" removed`);
+          if (ruleId) {
+            // The rule's own source wins over what the model wrote.
+            const own = seedRule(ruleId)?.source ?? shown?.source ?? null;
+            if (source !== own) notes.push(`finding ${n + 1}: source set from rule ${ruleId}${own ? ` to "${own}"` : " (none)"}`);
+            source = own;
+          } else if (source && !ctx.seenSources?.has(source)) {
+            notes.push(`finding ${n + 1}: source "${source}" removed (no rule, and search_knowledge did not return it)`);
             source = null;
           }
           if (featureId && !known.has(featureId)) {
