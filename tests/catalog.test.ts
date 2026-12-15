@@ -1,4 +1,5 @@
 // The calculation catalog: coverage of src/eng, uniqueness, units, worked examples and the call rules of runCalc.
+import { unitLabelCoverage } from "../benchmark/unitlabels";
 import { describe, expect, it } from "vitest";
 import * as eng from "../src/eng";
 import { CALCS, EXCLUDED, findCalc, runCalc, searchCalcs, suggestCalcIds, CalcError } from "../src/eng/catalog";
@@ -57,38 +58,24 @@ describe("units", () => {
     }
   });
 
-  it("agrees with the unit a benchmark solver declares where the solver wraps the same function directly", () => {
-    // [catalog id, solver name]; argument units compared by name, result units by name or by the solver's "*" default.
-    const pairs: [string, string][] = [
-      ["snapfit.thicknessForStrain", "thicknessForStrain"], ["snapfit.strainAtRoot", "strainAtRoot"], ["snapfit.minLengthForStrain", "minLengthForStrain"],
-      ["snapfit.deflectionForce", "deflectionForce"], ["snapfit.axialForce", "axialForce"], ["snapfit.analyzeSnap", "analyzeSnap"],
-      ["fits.fit", "fit"], ["fits.shaftDeviations", "shaftDeviations"], ["fits.holeDeviations", "holeDeviations"], ["fits.IT", "IT"],
-      ["pressfit.pressFit", "pressFit"], ["wear.archardDepth", "archardDepth"], ["wear.bearingPressure", "bearingPressure"], ["wear.surfaceSpeed", "surfaceSpeed"],
-      ["statics.inclineHorizontalForceRatio", "inclineHorizontalForceRatio"], ["stress.thinCylinderStresses", "thinCylinderStresses"],
-      ["torsion.solidShaftLimitToYieldTorqueRatio", "solidShaftLimitToYieldTorqueRatio"], ["torsion.squareVersusCircleShaft", "squareVersusCircleShaft"],
-      ["sections.squareBendingShapeFactors", "squareBendingShapeFactors"], ["beams.rectangularCantileverTipStiffness", "rectangularCantileverTipStiffness"],
-      ["beams.microcantileverResonance", "microcantileverResonance"], ["beams.cantileverLoadFromTwoGauges", "cantileverLoadFromTwoGauges"],
-      ["basic.partMassFromVolume", "partMassFromVolume"], ["thermalstress.maxGradientForYieldTipHeld", "maxGradientForYieldTipHeld"],
-      ["thermalstress.thermoelasticStress", "thermoelasticStress"], ["fracture.stressIntensityFactor", "stressIntensityFactor"], ["fracture.fractureStress", "fractureStress"],
-      ["plasticity.maxCompressionSpecimenDiameter", "maxCompressionSpecimenDiameter"], ["gears.spurGearCentreDistance", "spurGearCentreDistance"],
-      ["gears.spurGearTangentialForce", "spurGearTangentialForce"], ["gears.spurGearSeparatingForce", "spurGearSeparatingForce"], ["gears.spurGearOutputTorque", "spurGearOutputTorque"],
-      ["drives.powerFromTorqueAndSpeed", "powerFromTorqueAndSpeed"], ["drives.capstanTensionRatio", "capstanTensionRatio"], ["pneumatics.pneumaticPistonForce", "pneumaticPistonForce"],
-      ["vibration.baseMotionIsolation", "baseMotionIsolation"], ["vibration.slipLimitedResonantDrive", "slipLimitedResonantDrive"], ["vibration.cartWithHingedRodModes", "cartWithHingedRodModes"],
-    ];
-    for (const [id, solverName] of pairs) {
-      const c = findCalc(id)!;
-      const s = SOLVERS[solverName];
-      expect(c, id).toBeTruthy();
-      expect(s, solverName).toBeTruthy();
-      // The catalog labels a count "count" where a solver, which predates that unit, writes "1" (a plain number): the same quantity.
-      const plain = (u: string) => (u === "count" ? "1" : u);
-      for (const [name, unit] of Object.entries(s.args)) if (Object.hasOwn(c.args, name)) expect(plain(c.args[name].unit), `${id} argument ${name}`).toBe(plain(unit));
-      const resultPairs = id === "fits.fit" ? [] : Object.entries(c.results).filter(([, r]) => r.unit !== "-");
-      for (const [name, r] of resultPairs) {
-        const declared = name in s.result ? s.result[name] : s.result["*"];
-        if (declared) expect(plain(r.unit), `${id} result ${name}`).toBe(plain(declared));
-      }
-    }
+  it("agrees with the unit a benchmark solver of the same name declares, for every entry that has one", () => {
+    const r = unitLabelCoverage(CALCS);
+    expect(r.mismatches).toEqual([]);
+    // Every entry with a solver of its own name is paired automatically; this list is derived, not typed.
+    expect(r.confirmed).toBeGreaterThanOrEqual(39);
+    expect(r.unconfirmed.length + r.confirmed).toBe(CALCS.length);
+  });
+
+  it("catches a label of the wrong dimension and an m/mm mix-up where a solver declares the unit, and lists the others as unconfirmed", () => {
+    const withUnit = (id: string, where: "args" | "results", name: string, unit: string) =>
+      CALCS.map((c) => (c.id === id ? { ...c, [where]: { ...c[where], [name]: { ...c[where][name], unit } } } : c));
+    // wear.archardDepth argument s: m to mm
+    const s = CALCS.find((c) => c.id === "wear.archardDepth")!.args.s.unit;
+    expect(unitLabelCoverage(withUnit("wear.archardDepth", "args", "s", s === "m" ? "mm" : "m")).mismatches.map((m) => m.id)).toContain("wear.archardDepth");
+    // vibration.staticDeflection and machineelements.shaftCriticalSpeedSingleMass have no declaration elsewhere: each is listed as unconfirmed
+    const base = unitLabelCoverage(CALCS);
+    expect(base.unconfirmed).toContain("vibration.staticDeflection");
+    expect(base.unconfirmed).toContain("machineelements.shaftCriticalSpeedSingleMass");
   });
 });
 

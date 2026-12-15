@@ -136,8 +136,17 @@ describe("the named weakly-keyed functions and fields in the real evidence", () 
     expect(f("planeStrainRollingEquivalentStrain").weak).toBeTruthy();
   });
   it("leave the entries that are images of them below V2", () => {
-    for (const [id, result] of [["gears.spurGearMatingPitchDiameter", "value"], ["plasticity.planeStrainRollingEquivalentStrain", "value"], ["sections.rectangleSection", "area"], ["vibration.baseMotionIsolation", "frequencyRatio"], ["stress.planeStressNormalStrains", "ey"], ["stress.principalStressesPlane", "tauMaxInPlane"], ["beams.microcantileverResonance", "mass"]] as const)
+    for (const [id, result] of [["gears.spurGearMatingPitchDiameter", "value"], ["plasticity.planeStrainRollingEquivalentStrain", "value"], ["sections.rectangleSection", "area"], ["vibration.baseMotionIsolation", "frequencyRatio"], ["stress.planeStressNormalStrains", "ey"], ["stress.principalStressesPlane", "tauMaxInPlane"], ["beams.microcantileverResonance", "mass"],
+      ["vibration.sdofForcedResponse", "magnification"], ["vibration.sdofFreeResponseFromInitialConditions", "dampedFrequency"], ["beams.microcantileverResonance", "stiffness"],
+      ["sections.rectangleSection", "S"], ["sections.rectangleSection", "Z"], ["thermalstress.thermoelasticStress", "s23"]] as const)
       expect(g.calculations.find((c) => c.id === id)!.results[result].grade, `${id}.${result}`).not.toBe("V2");
+  });
+  it("a key-checked helper does not grade the entry that returns its value in a field no key checks; the helper is noted", () => {
+    const r = g.calculations.find((c) => c.id === "vibration.sdofForcedResponse")!.results.magnification;
+    expect(r.grade).not.toBe("V2");
+    expect(r.helper).toContain("dynamicMagnification");
+    // only a mutant of the entry's own function grades it: every V2 via-name begins with the entry's function
+    for (const c of g.calculations) for (const [r2, x] of Object.entries(c.results)) if (x.grade === "V2") expect(x.via!.split(".")[0], `${c.id}.${r2}`).toBe(c.id.split(".")[1]);
   });
   it("every V2 result rests on a unit killed in both directions by a passing published-key problem", () => {
     for (const c of g.calculations)

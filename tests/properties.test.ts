@@ -109,6 +109,8 @@ describe("P3 declared properties", () => {
   });
 });
 
+const r0 = checkToolBoundary();
+
 describe("P4 tool boundary", () => {
   const r = checkToolBoundary();
 
@@ -151,6 +153,27 @@ describe("P4 tool boundary", () => {
     const neg = checkToolBoundary([flagged]);
     expect(neg.negativeResults.length).toBeGreaterThan(0);
     expect(neg.failures.length).toBeGreaterThan(0);
+  });
+});
+
+describe("P4 not-finite answers inside the declared domain", () => {
+  const real = findCalc("drives.beltDriveTorque")!;
+  it("fails an entry that always returns NaN", () => {
+    const nan: CalcDef = { ...real, run: () => ({ value: Number.NaN }) } as CalcDef;
+    const bad = checkToolBoundary([nan]);
+    expect(bad.failures.length).toBeGreaterThan(0);
+    expect(bad.failures.some((f) => /not a finite number/.test(f.message))).toBe(true);
+  });
+  it("passes it again once the argument declares the case with a reason, and fails a declaration no probe produces", () => {
+    const nan: CalcDef = { ...real, run: () => ({ value: Number.NaN }) } as CalcDef;
+    const stated = checkToolBoundary([{ ...nan, nonFinite: Object.fromEntries(Object.keys(nan.args).map((k) => [k, "planted"])) }]);
+    expect(show(stated.failures.filter((f) => /not a finite number/.test(f.message)))).toEqual([]);
+    const stale = checkToolBoundary([{ ...real, nonFinite: { [Object.keys(real.args)[0]]: "nothing produces this" } }]);
+    expect(stale.failures.some((f) => /no probe produces/.test(f.message))).toBe(true);
+  });
+  it("declares the 90 degree ramp of axialForce, with a reason, and counts the declarations", () => {
+    expect(findCalc("snapfit.axialForce")!.nonFinite?.angleDeg).toBeTruthy();
+    expect(r0.notFiniteDeclared).toBeGreaterThan(10);
   });
 });
 

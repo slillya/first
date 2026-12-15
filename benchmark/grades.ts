@@ -251,7 +251,7 @@ export function computeGrades(loaded?: LoadedFile[], report?: Report, evidence?:
     if (!exportedNames.has(fn)) inconsistencies.push(`${c.id}: ${fn} is not an exported function of src/eng`);
     const bad = exampleReproducesMessage(c);
     if (bad) inconsistencies.push(`${c.id}: the catalog example does not reproduce (${bad})`);
-    const evidenceLines = Object.entries(e.results).map(([r, g]) => `${r}: ${g.grade}${g.via ? ` (image of ${g.via}, checked by a published key)` : ""}`);
+    const evidenceLines = Object.entries(e.results).map(([r, g]) => `${r}: ${g.grade}${g.via ? ` (image of ${g.via}, checked by a published key)` : ""}${g.helper ? ` (helper ${g.helper} is key-checked; the result field is not)` : ""}`);
     return { id: c.id, fn, grade: e.grade as Grade, evidence: bad ? [`result grades: ${evidenceLines.join("; ")}`] : ["catalog example reproduces", ...evidenceLines], results: e.results, ungraded: e.ungraded, derivedKeyed: e.derivedKeyed };
   });
   if (usable) {

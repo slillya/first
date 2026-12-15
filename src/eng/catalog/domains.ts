@@ -136,7 +136,7 @@ const DOMAINS: Record<string, Record<string, Dom>> = {
   "thermalstress.thermalGradientCantileverTipHeld": { E: P, alpha: CTE, dTFace: DT, L: P, b: P, h: P },
   "thermalstress.maxGradientForYieldTipHeld": { E: P, alpha: CTE, yield: P, L: P, b: P, h: P },
   "thermalstress.laminateUniformHeating": { layers: { minItems: 1, fieldDomains: { t: P, E: P, nu: POISSON }, looseBecause: "the expansion coefficient of a layer may be negative" }, dT: DT },
-  "thermalstress.thermoelasticStress": { E: P, nu: POISSON, alpha: CTE, dT: DT, e11: STRAIN, e22: STRAIN, e33: STRAIN, e12: STRAIN, e13: STRAIN, e23: STRAIN },
+  "thermalstress.thermoelasticStress": { E: P, nu: { exclusiveMin: -1, exclusiveMax: 0.5 }, alpha: CTE, dT: DT, e11: STRAIN, e22: STRAIN, e33: STRAIN, e12: STRAIN, e13: STRAIN, e23: STRAIN },
   // plasticity
   "plasticity.elasticTensionCapacity": { sigmaY: P, area: P },
   "plasticity.rectangularBarElasticCapacity": { sigmaY: P, t: P, w: P },
@@ -298,6 +298,30 @@ const NON_NEGATIVE_RESULTS: Record<string, string[]> = {
   "wear.archardDepth": ["value"],
 };
 
+const OVERFLOW = "the answer exceeds the range of a double (about 1.8e308) for an argument of 1e30: the formula raises it to a power, exponentiates it or multiplies it by other large factors";
+
+/** Inputs inside the declared domain for which the answer is genuinely not a finite number, by entry and argument, with the reason. */
+const NON_FINITE: Record<string, Record<string, string>> = {
+  "snapfit.axialForce": {
+    mu: "mu tan(a) reaches 1 for a friction coefficient this large: the ramp is self-locking and the force is unbounded",
+    angleDeg: "a ramp of exactly 90 degrees needs an unbounded force",
+  },
+  "stress.pressureToReachVonMisesYield": { yield: OVERFLOW, t: OVERFLOW },
+  "thermalstress.maxGradientForYieldTipHeld": { alpha: "a material with zero expansion coefficient never reaches yield from a temperature gradient: the limit is unbounded" },
+  "plasticity.powerLawFlowStrength": { n: OVERFLOW },
+  "plasticity.maxRolledThicknessForLoad": { load: "no thickness can carry a load this large: there is no such thickness" },
+  "fatigue.fitParisLaw": { dK: OVERFLOW },
+  "fatigue.cyclesToGrowCrack": { m: OVERFLOW },
+  "fatigue.fatigueLifeToFracture": { m: OVERFLOW },
+  "endurance.gerberSafetyFactor": { sa: "zero alternating stress gives an unbounded safety factor" },
+  "drives.capstanTensionRatio": { mu: OVERFLOW, wrapAngleRad: OVERFLOW },
+  "machineelements.beltTightTension": { mu: OVERFLOW, wrapDeg: OVERFLOW },
+  "vibration.twoDofUndampedModes": { k12: "with no coupling stiffness a mode moves one coordinate only and the shape ratio u2/u1 is unbounded" },
+  "vibration.dynamicMagnification": { dampingRatio: "an undamped system driven at its natural frequency (the ratio of the example is 1) has an unbounded magnification" },
+  "vibration.undampedIsolatorFrequency": { attenuationDb: "an attenuation this large makes the transmissibility 10^(-dB/20) underflow to zero, whose reciprocal is unbounded" },
+  "vibration.torsionalStiffnessFromStaticLoad": { rotation: "a stiffness from a test with no measured rotation is unbounded" },
+};
+
 const same = (v: unknown): v is unknown[] => Array.isArray(v);
 
 /** Conditions between arguments that no single-argument domain states. Each returns the reason, or nothing when the arguments are acceptable. */
@@ -357,6 +381,12 @@ export function applyDomains(calcs: CalcDef[]): void {
       if (!Object.hasOwn(c.results, r)) throw new Error(`catalog domains: ${id} has no result "${r}"`);
       c.results[r].nonNegative = true;
     }
+  }
+  for (const [id, args] of Object.entries(NON_FINITE)) {
+    const c = byId.get(id);
+    if (!c) throw new Error(`catalog domains: no entry "${id}" (non-finite)`);
+    for (const k of Object.keys(args)) if (!Object.hasOwn(c.args, k)) throw new Error(`catalog domains: ${id} has no argument "${k}" (non-finite)`);
+    c.nonFinite = args;
   }
   for (const [id, fn] of Object.entries(CHECKS)) {
     const c = byId.get(id);

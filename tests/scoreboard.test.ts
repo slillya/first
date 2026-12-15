@@ -51,6 +51,17 @@ describe("scoreboard command", () => {
     expect(page).toContain(`cases ${cases}`);
   });
 
+  it("states what P1 to P4 cannot catch, one P4 line of facts, and the unit-label coverage with the unconfirmed entries", () => {
+    expect(page).toContain("a wrong label of the right dimension passes");
+    expect(page).toContain("not m for mm");
+    expect(page).toContain("None of P1 to P4 can catch a wrong coefficient or a prefix error within one dimension");
+    expect(page).toMatch(/P4 tool boundary: entries \d+   probes \d+   refusals \d+   finite answers \d+   failures 0   arguments open on purpose \d+/);
+    expect(json.properties.unitLabels.confirmed + json.properties.unitLabels.unconfirmed.length).toBe(CALCS.length);
+    expect(page).toContain("unit labels unconfirmed");
+    // the three label faults the reviewer planted are not confirmed by anything here: each is listed as unconfirmed, or caught by a declaration
+    for (const id of ["vibration.staticDeflection", "machineelements.shaftCriticalSpeedSingleMass"]) expect(json.properties.unitLabels.unconfirmed).toContain(id);
+  });
+
   it("grade counts equal the derived grades", () => {
     const g = computeGrades();
     expect(json.grades.calculations).toEqual({ total: CALCS.length, byGrade: countByGrade(g.calculations) });

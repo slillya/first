@@ -190,7 +190,7 @@ export const DESIGN_CALCS: CalcDef[] = [
       expect: { strain: 0.0421875, minLength: 15.667, permissibleStrain: 0.011 }, tolerance: 1e-4,
       origin: "docs/design-reviewer-plan.md package 4 and tests/eng.test.ts 'verdict thresholds' (strain (1.5*1.2)/((2/3)*64); minLength sqrt((1.5*1.2)/((2/3)*0.011)))",
     },
-    keyed: "plan-reference",
+    keyed: "none",
   },
   {
     id: "materials.permissibleStrain",
@@ -263,7 +263,7 @@ export const DESIGN_CALCS: CalcDef[] = [
     run: (a: Args) => flattenFit(fitFromString(a.spec as string, a.size as number | undefined)),
     example: { args: { spec: "25 H7/p6" }, expect: { minInterference: 1, maxInterference: 35 }, tolerance: 1e-9, origin: "docs/design-reviewer-plan.md ISO 286 fits (25 H7/p6 interference 1 to 35 um)" },
     scaling: { kind: "exempt", why: "table", reason: "ISO 286-1 table of fundamental deviations and tolerance grades, in micrometres by size band: a look-up with fixed units, not a formula" },
-    keyed: "plan-reference",
+    keyed: "none",
   },
   {
     id: "fits.nearestPreferredFit",
@@ -288,7 +288,7 @@ export const DESIGN_CALCS: CalcDef[] = [
       origin: "tests/eng.test.ts 'nearest preferred fit' (25 mm, 24 um gives the sliding fit H7/g6, centre 24 um); H7/g6 limits 7 to 41 um from the plan",
     },
     scaling: { kind: "exempt", why: "table", reason: "ISO 286-1 table of fundamental deviations and tolerance grades, in micrometres by size band: a look-up with fixed units, not a formula" },
-    keyed: "plan-reference",
+    keyed: "none",
   },
   {
     id: "fits.processITGrades",

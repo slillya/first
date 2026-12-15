@@ -8535,7 +8535,7 @@
    }
   }
  },
- "inputsHash": "1bae4f37279033fb093ad5a8d74d7e3a6bc507b77b1e867e80552ca00f40d082",
+ "inputsHash": "afc5775c0affa71011af382142f3b822fa44dc27475cb72a56be54676d92e92a",
  "method": {
   "candidates": "every exported function of the modules of src/eng except catalog.ts, catalog/ and index.ts",
   "catalog": "ratio by which a catalog result of the entry's example changes under the mutant, when it changes by more than 1e-9 relative; mixed when its numbers do not all change by one ratio",

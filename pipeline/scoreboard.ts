@@ -3,6 +3,7 @@
 // benchmark and the tests (benchmark/grades.ts, benchmark/properties.ts); nothing on it is typed in. It needs no network,
 // no database and no data drive. Exit code 1 when any built board is red, 3 when no board is red but a check could not run (INCOMPLETE) (a benchmark failure, a closed-form disagreement,
 // a property failure, a grade inconsistency); the boards of master plan section 12.1 that are not built say so.
+import { unitLabelCoverage } from "../benchmark/unitlabels";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -59,7 +60,8 @@ export interface Scoreboard {
     P1: { name: string; tested: number; skipped: number; failing: number; failures: Failure[] };
     P2: { name: string; tested: number; adjusted: Record<string, number>; exempt: Record<string, number>; failing: number; failures: Failure[] };
     P3: { name: string; entries: number; statements: number; failing: number; failures: Failure[] };
-    P4: { name: string; tested: number; probes: number; errors: number; finite: number; failing: number; failures: Failure[]; acceptedNonPositive: number; negativeResults: number; undeclared: number; domains: Record<string, number>; named: string[] };
+    P4: { name: string; tested: number; probes: number; errors: number; finite: number; failing: number; failures: Failure[]; acceptedNonPositive: number; negativeResults: number; undeclared: number; notFiniteDeclared: number; domains: Record<string, number>; named: string[] };
+    unitLabels: { entries: number; confirmed: number; complete: number; unconfirmed: string[]; mismatches: Failure[] };
   };
   notBuilt: Board[];
   red: string[];
@@ -74,6 +76,7 @@ export async function collect(opts: { table?: string; python?: string } = {}): P
   const p2 = checkDimensionalScaling();
   const p3 = checkDeclaredProperties();
   const p4 = checkToolBoundary();
+  const labels = unitLabelCoverage(CALCS);
   const count = (xs: { grade: Grade }[]) => ({ total: xs.length, byGrade: countByGrade(xs) });
   const cf = g.closedForm;
   const fns = g.functions.filter((f) => !f.excluded && f.shape !== "none");
@@ -121,13 +124,15 @@ export async function collect(opts: { table?: string; python?: string } = {}): P
       P1: { name: "unit invariance", tested: p1.tested, skipped: p1.noConvertibleArgument.length, failing: p1.failures.length, failures: p1.failures },
       P2: { name: "dimensional scaling", tested: p2.tested, adjusted: Object.fromEntries(Object.entries(p2.adjusted).map(([k, v]) => [k, v.length])), exempt: Object.fromEntries(Object.entries(p2.exempt).map(([k, v]) => [k, v.length])), failing: p2.failures.length, failures: p2.failures },
       P3: { name: "declared properties", entries: p3.entries, statements: p3.statements, failing: p3.failures.length, failures: p3.failures },
-      P4: { name: "tool boundary", tested: p4.tested, probes: p4.probes, errors: p4.errors, finite: p4.finite, failing: p4.failures.length, failures: p4.failures, acceptedNonPositive: p4.acceptedNonPositive.length, negativeResults: p4.negativeResults.length, undeclared: p4.undeclared.length, domains: domainSummary(), named: [...new Set(p4.acceptedNonPositive.map((x) => `${x.id}.${x.arg}: ${x.reason}`))] },
+      P4: { name: "tool boundary", tested: p4.tested, probes: p4.probes, errors: p4.errors, finite: p4.finite, failing: p4.failures.length, failures: p4.failures, acceptedNonPositive: p4.acceptedNonPositive.length, negativeResults: p4.negativeResults.length, undeclared: p4.undeclared.length, notFiniteDeclared: p4.notFiniteDeclared, domains: domainSummary(), named: [...new Set(p4.acceptedNonPositive.map((x) => `${x.id}.${x.arg}: ${x.reason}`))] },
+      unitLabels: { entries: labels.entries.length, confirmed: labels.confirmed, complete: labels.complete, unconfirmed: labels.unconfirmed, mismatches: labels.mismatches.map((m) => ({ id: m.id, message: `unit label: ${m.message}` })) },
     },
     notBuilt: planBoards().filter((b) => !(b.number in BUILT_BOARDS)),
     red: [],
     incomplete: [],
   };
   const red = sb.red;
+  if (sb.properties.unitLabels.mismatches.length) red.push(`unit labels: ${sb.properties.unitLabels.mismatches.length} label(s) disagree with a solver's declared unit`);
   const t = sb.benchmark.totals;
   if (t.failed > 0) red.push(`benchmark: ${t.failed} problem(s) fail: ${sb.benchmark.failures.join(", ")}`);
   if (sb.benchmark.invalid.length) red.push(`benchmark: ${sb.benchmark.invalid.length} invalid problem file(s)`);
@@ -180,21 +185,25 @@ export function render(sb: Scoreboard): string {
   else {
     L.push(`calculation entries (a grade per result, the entry takes the lowest): every result V2 ${e.allV2}, some results V2 ${e.someV2}, none V2 ${e.noneV2}`);
     L.push(`exported functions of src/eng ${f.total} (${f.excluded} excluded as not calculations): functions returning a plain number or list, key-checked as a whole ${f.wholeChecked} of ${f.wholeTotal}; functions returning a record, with a key-checked field ${f.recordsChecked} of ${f.recordsTotal} (fields ${f.fieldsChecked} of ${f.fieldsTotal})`);
-    L.push("V2 legend: a 7% error in the function result behind this number makes at least one published-key problem fail, in both directions. It does not cover the entry's argument mapping, which rests on the entry's example and the unit-label line.");
+    L.push("V2 legend: a 7% error in the result of the function this entry calls makes at least one published-key problem fail, in both directions. It does not cover the entry's argument mapping, which rests on the entry's example and the unit-label line.");
     for (const x of e.partial) L.push(`   some results V2, not checked by a published key: ${x.id}: ${x.unchecked.join(", ")}`);
   }
   L.push(g.inconsistencies.length ? `grade inconsistencies: ${g.inconsistencies.length}` : "grade inconsistencies: none (the catalog's keyed field agrees with the mutation evidence)");
   L.push("");
   const p = sb.properties;
   L.push("4. Property checks (no answer key)");
-  L.push(`P1 ${p.P1.name}: tested ${p.P1.tested}   no convertible argument ${p.P1.skipped}   failing ${p.P1.failing}`);
+  L.push(`P1 ${p.P1.name}: tested ${p.P1.tested}   no convertible argument ${p.P1.skipped}   failing ${p.P1.failing}   (checks the unit conversion at the tool boundary, not the formula; a wrong label of the right dimension passes)`);
   const ex = Object.entries(p.P2.exempt);
   const adj = Object.entries(p.P2.adjusted);
-  L.push(`P2 ${p.P2.name}: tested ${p.P2.tested}${adj.length ? ` (scale adjusted: ${adj.map(([k, n]) => `${k} ${n}`).join(", ")})` : ""}   exempt ${ex.reduce((a, [, n]) => a + n, 0)}${ex.length ? ` (${ex.map(([k, n]) => `${k} ${n}`).join(", ")})` : ""}   failing ${p.P2.failing}`);
-  L.push(`P3 ${p.P3.name}: entries ${p.P3.entries}   statements ${p.P3.statements}   failing ${p.P3.failing}`);
-  L.push(`P4 ${p.P4.name}: entries ${p.P4.tested}   probes ${p.P4.probes} (error ${p.P4.errors}, finite ${p.P4.finite})   failing ${p.P4.failing}   finite answers to a non-positive size-like input ${p.P4.acceptedNonPositive} (each named below with its reason), negative results of non-negative quantities ${p.P4.negativeResults}, arguments without a domain ${p.P4.undeclared}`);
+  L.push(`P2 ${p.P2.name}: tested ${p.P2.tested}${adj.length ? ` (scale adjusted: ${adj.map(([k, n]) => `${k} ${n}`).join(", ")})` : ""}   exempt ${ex.reduce((a, [, n]) => a + n, 0)}${ex.length ? ` (${ex.map(([k, n]) => `${k} ${n}`).join(", ")})` : ""}   failing ${p.P2.failing}   (catches a label of the wrong dimension, not m for mm)`);
+  L.push(`P3 ${p.P3.name}: entries ${p.P3.entries}   statements ${p.P3.statements}   failing ${p.P3.failing}   (catches a wrong direction or exponent, not a wrong coefficient)`);
+  L.push(`P4 ${p.P4.name}: entries ${p.P4.tested}   probes ${p.P4.probes}   refusals ${p.P4.errors}   finite answers ${p.P4.finite}   failures ${p.P4.failing}   arguments open on purpose ${p.P4.named.length} (named below), not-finite answers declared with a reason ${p.P4.notFiniteDeclared}`);
   const d = p.P4.domains;
   L.push(`   domains: ${d.arguments} numeric arguments: strictly positive ${d.positive}, non-negative ${d.nonNegative}, bounded range ${d.bounded}, whole-number ${d.integer}, list or field limits ${d.listLimits}, open with a stated reason ${d.openWithReason}; cross-argument checks on ${d.crossArgumentChecks} entries`);
+  const u = p.unitLabels;
+  L.push(`None of P1 to P4 can catch a wrong coefficient or a prefix error within one dimension (m for mm).`);
+  L.push(`unit labels: ${u.confirmed} of ${u.entries} entries have an argument or result unit confirmed against an independent declaration (a benchmark solver's declared units; ${u.complete} of them for every argument and result), mismatches ${u.mismatches.length}`);
+  L.push(`unit labels unconfirmed (${u.unconfirmed.length} entries; a label of the right dimension and the wrong prefix would pass every check here): ${u.unconfirmed.join(", ")}`);
   for (const x of p.P4.named) L.push(`   open on purpose: ${x}`);
   L.push("");
   L.push("5. Other boards of the plan (section 12.1)");

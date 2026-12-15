@@ -108,6 +108,11 @@ export interface CalcDef {
   scaling?: CalcScaling;
   /** Conditions between arguments that no single-argument domain can state (a bore smaller than the outer diameter): the reason, or nothing when the arguments are acceptable. */
   check?: (args: Record<string, unknown>) => string | undefined;
+  /**
+   * Inputs inside the declared domain for which the answer is genuinely not a finite number (an unbounded force, an overflow, a division by zero):
+   * argument name -> why. P4 fails a "not-finite" error for any other argument, so a function that always returns NaN cannot pass.
+   */
+  nonFinite?: Record<string, string>;
 }
 
 export type Args = Record<string, unknown>;

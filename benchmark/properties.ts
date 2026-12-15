@@ -2,15 +2,24 @@
 // (src/eng/catalog), so the test file and the scoreboard call the same code.
 //
 //   P1 unit invariance      the example run with plain numbers and with numeric arguments given in another unit of the same
-//                           dimension through {value, unit} at the tool boundary (calc_run) agree to 1e-9 relative.
+//                           dimension through {value, unit} at the tool boundary (calc_run) agree to 1e-9 relative. It checks the
+//                           unit conversion at the tool boundary, not the formula or the label: a wrong label of the right dimension
+//                           (m for mm) converts consistently and passes.
 //   P2 dimensional scaling  multiply every argument by the factor its dimension implies for random base scale factors (benchmark/
 //                           dimensions.ts); every result must be the original times the factor of its own declared dimension.
-//                           A wrong unit label fails this. Entries declare an exemption (empirical formula, table, built-in
-//                           constant) or an adjustment (standard gravity: time scale = sqrt of the length scale) in the catalog.
-//   P3 declared properties  monotonic, proportional and symmetric statements declared on catalog entries, tested over a range.
+//                           This fails a label of the wrong dimension (a length declared as a force). It cannot see a label of the
+//                           right dimension with the wrong prefix (m for mm, N/m for N/mm): both scale the same way. Entries declare
+//                           an exemption (empirical formula, table, built-in constant) or an adjustment (standard gravity: time
+//                           scale = sqrt of the length scale) in the catalog.
+//   P3 declared properties  monotonic, proportional and symmetric statements declared on catalog entries, tested over a range. It cannot
+//                           catch a wrong coefficient that keeps the declared shape.
 //   P4 tool boundary        runCalc never returns NaN or Infinity as a number; each numeric argument set in turn to 0, a negative
-//                           value and 1e30 gives a clear error (CalcError) or finite results.
-import { CALCS, CalcError, runCalc, type CalcArg, type CalcDef, type CalcProperty } from "../src/eng/catalog";
+//                           value, 1e30 and the closed ends of its domain gives a clear error (CalcError) or finite results. A
+//                           not-finite answer inside the declared domain fails unless the entry declares that argument with a reason
+//                           (nonFinite), and a declaration no probe produces fails too.
+// None of P1 to P4 can catch a wrong coefficient or a prefix error within one dimension; the unit labels are confirmed only where an
+// independent declaration exists (benchmark/unitlabels.ts).
+import { CALCS, CalcError, runCalc, runCalcDef, type CalcArg, type CalcDef, type CalcProperty } from "../src/eng/catalog";
 import { callTool, createTools, defaultEnv } from "../server/mcp/tools";
 import { BASES, scaleFactor, type ScaleFactors } from "./dimensions";
 import { convert, knownUnits, toCanonical, fromCanonical, unitDimension } from "./units";
@@ -268,7 +277,7 @@ const POSITIVE_ONLY = new Set(["length", "area", "volume", "inertia4", "mass", "
 export interface Probe {
   id: string;
   arg: string;
-  probe: "zero" | "negative" | "huge";
+  probe: "zero" | "negative" | "huge" | "min" | "max";
   value: number;
   outcome: "error" | "finite";
 }
@@ -286,6 +295,8 @@ export interface BoundaryCheck extends CheckResult {
   negativeResults: { id: string; call: string; result: string; value: number }[];
   /** Numeric arguments with no declared domain and no stated reason for having none. Each is also a failure. */
   undeclared: string[];
+  /** Arguments whose not-finite answers an entry declares with a reason. */
+  notFiniteDeclared: number;
 }
 
 /** Whether an argument has any declared limit, or a reason for having none. */
@@ -312,11 +323,12 @@ export function domainSummary(calcs: CalcDef[] = CALCS): Record<string, number> 
   return n;
 }
 
-export function checkToolBoundary(calcs: CalcDef[] = CALCS): BoundaryCheck {
+export function checkToolBoundary(calcs: CalcDef[] = CALCS, run: (c: CalcDef, args: Record<string, unknown>) => ReturnType<typeof runCalcDef> = runCalcDef): BoundaryCheck {
   const failures: Failure[] = [];
   const acceptedNonPositive: BoundaryCheck["acceptedNonPositive"] = [];
   const negativeResults: BoundaryCheck["negativeResults"] = [];
   const undeclared: string[] = [];
+  const nonFiniteSeen = new Set<string>();
   let probes = 0;
   let errors = 0;
   let finite = 0;
@@ -331,13 +343,15 @@ export function checkToolBoundary(calcs: CalcDef[] = CALCS): BoundaryCheck {
       if (!(typeof v === "number" || isList) || (spec.kind ?? "number") === "object") continue;
       const base = typeof v === "number" ? v : (v as number[])[0];
       const cases: [Probe["probe"], number][] = [["zero", 0], ["negative", base === 0 ? -1 : -Math.abs(base)], ["huge", 1e30]];
+      // the closed ends of the declared domain are inside it: an answer that is not finite there needs a stated reason too
+      if (!isList) for (const [probe, value] of [["min", spec.min], ["max", spec.max]] as const) if (typeof value === "number" && !cases.some(([, x]) => x === value)) cases.push([probe, value]);
       for (const [probe, value] of cases) {
         probes++;
         const args = { ...c.example.args, [k]: isList ? (v as number[]).map(() => value) : value };
         const call = `${probe} ${k}=${value}`;
         try {
-          const run = runCalc(c.id, args);
-          for (const [rn, r] of Object.entries(run.results)) {
+          const out = run(c, args);
+          for (const [rn, r] of Object.entries(out.results)) {
             if (!isFiniteDeep(r.value)) failures.push({ id: c.id, message: `P4: ${call} returned a non-finite number in result ${rn}` });
             if (c.results[rn].nonNegative && typeof r.value === "number" && r.value < 0) {
               negativeResults.push({ id: c.id, call, result: rn, value: r.value });
@@ -345,16 +359,23 @@ export function checkToolBoundary(calcs: CalcDef[] = CALCS): BoundaryCheck {
             }
           }
           finite++;
-          if (probe !== "huge" && spec.unit !== "-" && POSITIVE_ONLY.has(unitDimension(spec.unit))) {
+          if ((probe === "zero" || probe === "negative") && value <= 0 && spec.unit !== "-" && POSITIVE_ONLY.has(unitDimension(spec.unit))) {
             acceptedNonPositive.push({ id: c.id, arg: k, probe, value, outcome: "finite", reason: spec.looseBecause ?? "" });
             if (!spec.looseBecause) failures.push({ id: c.id, message: `P4: ${call} was accepted and answered, but ${k} is a size-like quantity with no stated reason to allow it` });
           }
         } catch (e) {
-          if (e instanceof CalcError) errors++;
-          else failures.push({ id: c.id, message: `P4: ${call} threw something other than a CalcError: ${(e as Error).message.split("\n")[0]}` });
+          if (e instanceof CalcError) {
+            errors++;
+            if (e.code === "not-finite") {
+              nonFiniteSeen.add(`${c.id}.${k}`);
+              if (!c.nonFinite?.[k]) failures.push({ id: c.id, message: `P4: ${call} is inside the declared domain but the answer is not a finite number, and the entry gives no reason (nonFinite.${k})` });
+            }
+          } else failures.push({ id: c.id, message: `P4: ${call} threw something other than a CalcError: ${(e as Error).message.split("\n")[0]}` });
         }
       }
     }
   }
-  return { tested: calcs.length, exempt: {}, failures, probes, errors, finite, acceptedNonPositive, negativeResults, undeclared };
+  for (const c of calcs) for (const k of Object.keys(c.nonFinite ?? {})) if (!nonFiniteSeen.has(`${c.id}.${k}`)) failures.push({ id: c.id, message: `P4: nonFinite.${k} declares a not-finite answer that no probe produces; remove it` });
+  const declared = calcs.reduce((n, c) => n + Object.keys(c.nonFinite ?? {}).length, 0);
+  return { tested: calcs.length, exempt: {}, failures, probes, errors, finite, acceptedNonPositive, negativeResults, undeclared, notFiniteDeclared: declared };
 }

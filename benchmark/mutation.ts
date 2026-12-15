@@ -53,6 +53,8 @@ export interface FnEvidence {
   calledInCatalog: boolean;
   /** "number", "record", "other" (list or mixed) or "none" (not called at all). */
   shape: "number" | "record" | "other" | "none";
+  /** Present when a result holds numbers the scaling wrapper cannot reach (a class instance, typed array, Map or Set): the mutants did not change them, so "not killed" there means "not mutated". */
+  notMutated?: string;
   whole: Unit;
   fields: Record<string, Unit>;
 }
@@ -165,6 +167,7 @@ export function __mut(key: string, r: unknown): unknown {
       e.shapes.add("record");
       for (const [k, v] of Object.entries(r)) if (hasNumber(v)) e.fields.add(k);
     } else e.shapes.add("other");
+    if (unreached(r)) e.shapes.add("unscalable");
   }
   if (s.key !== key) return r;
   if (s.field === undefined) return scale(r, s.f);
@@ -176,6 +179,15 @@ function hasNumber(v: unknown): boolean {
   if (Array.isArray(v)) return v.some(hasNumber);
   if (v !== null && typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype) return Object.values(v).some(hasNumber);
   return false;
+}
+/** A number inside a shape scale() cannot reach (class instance, typed array, Map, Set): such a result is "not mutated", not "not killed". */
+function unreached(v: unknown): boolean {
+  if (Array.isArray(v)) return v.some(unreached);
+  if (v === null || typeof v !== "object") return false;
+  if (Object.getPrototypeOf(v) === Object.prototype) return Object.values(v).some(unreached);
+  if (ArrayBuffer.isView(v)) return true;
+  if (v instanceof Map || v instanceof Set) return [...v.values()].length > 0;
+  return Object.values(v).some((x) => typeof x === "number" || unreached(x));
 }
 function scale(v: unknown, f: number): unknown {
   if (typeof v === "number") return v * f;
@@ -399,8 +411,9 @@ export async function runMutation(opts: { log?: (s: string) => void } = {}): Pro
       const seen = [b, k].filter(Boolean) as { shapes: string[]; fields: string[] }[];
       const shapes = new Set(seen.flatMap((s) => s.shapes));
       const fields = [...new Set(seen.flatMap((s) => s.fields))].sort();
+      const unscalable = shapes.delete("unscalable");
       const shape: FnEvidence["shape"] = !seen.length ? "none" : shapes.size === 1 && shapes.has("number") ? "number" : shapes.size === 1 && shapes.has("record") ? "record" : "other";
-      evidence[c.fn] = { module: c.module, calledInBenchmark: !!b, calledInCatalog: !!k, shape, whole: emptyUnit(), fields: Object.fromEntries(fields.map((f) => [f, emptyUnit()])) };
+      evidence[c.fn] = { module: c.module, calledInBenchmark: !!b, calledInCatalog: !!k, shape, ...(unscalable ? { notMutated: "a result holds numbers inside a class instance, typed array, Map or Set, which the scaling wrapper does not reach" } : {}), whole: emptyUnit(), fields: Object.fromEntries(fields.map((f) => [f, emptyUnit()])) };
       if (shape === "none") continue;
       for (const dir of ["up", "down"] as const) {
         tasks.push({ fn: c.fn, f: dir === "up" ? FACTOR : 1 / FACTOR, dir, withCatalog: true });

@@ -223,6 +223,11 @@ export function runCalc(id: string, args: Record<string, unknown>): CalcRun {
     const near = suggestCalcIds(id);
     throw new CalcError(`unknown calculation "${id}". Nearest ids: ${near.join(", ")}. Use calc_search to find a calculation by name or topic.`, "unknown-id", near);
   }
+  return runCalcDef(def, args);
+}
+
+/** The same as runCalc for an entry given directly (the property checks plant faulty entries with it). */
+export function runCalcDef(def: CalcDef, args: Record<string, unknown>): CalcRun {
   if (args === null || typeof args !== "object" || Array.isArray(args)) throw new CalcError(`${def.id}: args must be an object of named arguments.\nArguments:\n${describeArgs(def)}`, "bad-args");
   // Own properties only: "constructor", "toString" and the like are not argument names.
   const unknown = Object.keys(args).filter((k) => !Object.hasOwn(def.args, k));
