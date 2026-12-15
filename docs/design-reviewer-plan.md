@@ -197,6 +197,38 @@ Order matters where noted. "Sonnet" marks standard programming to delegate; "Opu
 
 Packages 1, 2, 3 and 5 can run in parallel (only package 3 and 5 touch `package.json`; coordinate). Stop after each of 4, 6 and 9 for a checkpoint.
 
+## PE benchmark: checking the maths against published answer keys
+
+The engineering core is only trustworthy if it reproduces answers someone else published. The benchmark is a bank of worked problems with cited answer keys, organised by the NCEES PE Mechanical: Machine Design and Materials specification (effective October 2025, 80 questions):
+
+| Section | Questions | Sub-topics |
+| --- | --- | --- |
+| I. Basic Engineering Practice | 11-17 | terms and drawings; project management and economics; design methodology; physical properties of materials |
+| II. Mechanics of Materials | 17-26 | axial; shear and transverse; bending; buckling; torsion; combined loading; static failure; fatigue failure; thermal and interference stresses |
+| III. Mechanical Attachments | 9-14 | bonds (welds, brazing, adhesives); non-threaded fasteners (lugs, pins, rivets, retaining rings); threaded fasteners |
+| IV. Power Transmission | 9-14 | gears and gear trains; bearings; belts, chains, clutches, brakes, power screws; shafts and keys; motors and engines |
+| V. Mechanical Components and Assemblies | 16-24 | pressure vessels and piping; hydraulic and pneumatic; beams, trusses, frames; springs; vibration; machines and mechanisms; mechatronics |
+| VI. Supportive Knowledge | 8-12 | manufacturing methods; fits and tolerances; codes and standards; computational methods; instrumentation and quality; chemical processes |
+
+### What may go in the repo
+
+- **Allowed:** problems from openly licensed sources (MIT OpenCourseWare problem sets with solutions, CC BY-NC-SA; other open courseware and open textbooks once the license is checked), and original problems. Store the source, URL, license and locator with every problem.
+- **Statement text is rewritten in our own words.** Store the givens, what is asked and the published numeric answer. Do not paste problem text or solution text, so the repo does not inherit a non-commercial share-alike license.
+- **Not allowed in the repo:** the NCEES practice exam (paid, copyrighted), commercial prep books, textbook solution manuals, and uploads of those on document-sharing sites. If the owner buys the NCEES practice exam or owns a textbook, those problems go in `benchmark/private/`, which is gitignored and stays on their machine.
+
+### Packages
+
+| # | Package | Model | Depends on | Done when |
+| --- | --- | --- | --- | --- |
+| 11 | `benchmark/`: `spec.json` (the table above with section ids like `II.C`), problem JSON format and zod schema, `benchmark/private/` gitignored with a template, runner `npm run bench` (deterministic: maps each problem's givens to a `src/eng` function and compares with the key, default tolerance 2%), per-section report of pass / fail / not covered against the spec weights | Sonnet | 1 | Runs with no API key and no network; exits non-zero on a failed problem |
+| 12 | Harvest problems: fetch open problem sets with solutions (start with MIT OCW 1.050 Solid Mechanics, 2.72 Elements of Mechanical Design, 2.001, 2.002, 2.003, 2.007; hosts `ocw.mit.edu` and `ncees.org` are allowed in this environment), read problem and solution PDFs, write problem JSON. Aim for 60 or more numeric problems spread roughly by spec weight; record sections with no open source found | Sonnet | 11 | Every problem has source, license, locator, givens with units and a keyed answer |
+| 13 | Extend `src/eng` to solve them: axial, shear, bending, buckling (Euler and Johnson), torsion, Mohr and principal stresses, static failure theories, fatigue (Marin factors, Goodman, Gerber, Soderberg, Miner), thermal and interference stress, welds, pins and rivets, bolted joints (preload, stiffness, torque), gear trains and Lewis bending, bearing L10 life, belts, clutches and brakes, power screws, shaft sizing and critical speed, keys, thin and thick pressure vessels, springs, single-degree-of-freedom vibration, standard beam cases | Sonnet, Opus reviews every mismatch | 11, 12 | `npm run bench` passes. Each function is exercised by at least one externally keyed problem, or is listed as "not yet verified by an external key" |
+| 14 | Agent exam, `npm run bench:agent` (needs `ANTHROPIC_API_KEY`, so the owner runs it): give each rewritten statement to Claude with the `src/eng` functions as tools and knowledge search, take a structured numeric answer, score against the key per section, run with and without tools to show what the tools add, write misses to `benchmark/results/` with a triage label (missing formula, wrong data, misread, key suspect) | Sonnet | 6, 11 | Tested with a stub model client; README explains how to run it |
+
+### Rules for mismatches
+
+A mismatch between our answer and a key is triaged, never papered over: transcription error (fix the problem file), a wrong key (keep the problem, mark `keySuspect` with the reasoning, exclude from the pass rate), or our bug (fix the function). Never tune a function or a tolerance to make one problem pass. Unit systems: the exam uses both SI and US customary, so functions take SI and the bank converts at the edges with an explicit unit on every given.
+
 ## Verification, kept cheap
 
 - Each package: `npm run typecheck` and `npm test` green before it is reported done. Package 6 also runs the e2e walkthrough.
