@@ -42,10 +42,21 @@ export const THRESHOLDS = {
   thinWallAspect: 6,
   /** A wall pair is searched for cantilevers when sqrt(area) / thickness is at least this. */
   slabAspect: 2,
-  /** Cantilever: minimum length / thickness, width / thickness and length / width. */
+  /**
+   * Cantilever: minimum length / thickness, width / thickness and length / width. The length / width limit is
+   * for an arm with a hook: the hook is the evidence of a snap, and a wide short lip with a hook (a lid lip, a
+   * bead segment) is still one, down to a length of a quarter of its width.
+   */
   minLengthOverT: 2,
   minWidthOverT: 0.8,
-  minLengthOverWidth: 0.5,
+  minLengthOverWidth: 0.25,
+  /**
+   * With no hook and not in a U-slot, nothing says the protrusion is a spring: a short rib, a gusset or a
+   * locating tab has the same plain prismatic shape, and is far commoner on a moulded part. It is a cantilever
+   * only when it is clearly a finger, at least this many widths long (and long against its thickness as above);
+   * otherwise it is left to the rib and thin-wall checks. Not keyed on the base: thin and thick bases alike.
+   */
+  plainFingerLengthOverWidth: 2,
   /** The free end of an arm may run on past its straight sides by up to this fraction of the width (rounded tips). */
   tipRunout: 0.6,
   /** Side faces whose outward ray meets material within this many widths make an in-wall (U-slot) tab. */
@@ -568,6 +579,7 @@ function measureCantilever(ctx: Ctx, st: Strip, pair: Pair, fa: PlaneFit, fb: Pl
   const root3 = at(st.sRoot, st.cMid);
   const Lb = st.sTip - st.sRoot;
   const t0 = pair.t;
+  // Length / width is held to the hooked limit here; a hook-less arm meets the finger limit below.
   if (Lb < THRESHOLDS.minLengthOverT * t0 || Lb < THRESHOLDS.minLengthOverWidth * b) return null;
 
   // Slab check part way along: thickness across the mid-plane must be about the pair's.
@@ -610,13 +622,29 @@ function measureCantilever(ctx: Ctx, st: Strip, pair: Pair, fa: PlaneFit, fb: Pl
     }
     if (!verts.length) continue;
     const crestTol = Math.max(tolH, 0.01 * H);
-    let crestS = Infinity, startS = Infinity;
+    let crestS = Infinity, startS = Infinity, endS = -Infinity;
     for (const v of verts) {
       const p = vertex(m, v);
       const l = local(p);
       startS = Math.min(startS, l.s);
+      endS = Math.max(endS, l.s);
       if (dot(face.normal, p) - face.d >= H - crestTol) crestS = Math.min(crestS, l.s);
     }
+    // A hook stands on the beam face: there is material just outside that face somewhere under the proud
+    // vertices. Material across a gap (a parallel rib, a wall beside the arm) is not a hook.
+    const eps = Math.max(2 * tolH, Math.min(0.25 * H, 0.25 * t0));
+    let attached = false;
+    for (let i = 0; i < 5 && !attached; i++)
+      for (const fw of [0, -0.25, 0.25]) {
+        const sq = startS + ((endS - startS) * (i + 0.5)) / 5;
+        const onMid = add(root3, add(scale(axis, sq), scale(wdir, fw * b)));
+        const p = madd(onMid, face.normal, dot(face.normal, sub(onMid, root3)) * -1 + (face.d - dot(face.normal, root3)) + eps);
+        if (bvh.inside(p)) {
+          attached = true;
+          break;
+        }
+      }
+    if (!attached) continue;
     sides.push({ sign, H, crestS, startS, verts, face });
   }
   const hookSide = sides.sort((x, y) => y.H - x.H)[0] ?? null;
@@ -720,17 +748,21 @@ function measureCantilever(ctx: Ctx, st: Strip, pair: Pair, fa: PlaneFit, fb: Pl
   // about a thickness of the arm's mid-plane); a perpendicular wall nearby, such as the side of a
   // box the arm stands in, is not.
   const sMid = 0.5 * L;
-  const across = (sign: 1 | -1) => {
-    const o = madd(add(root3, scale(beamAxis, sMid)), wdir, sign * (b / 2 + tol * 2));
-    const h = bvh.raycast(o, scale(wdir, sign), 0);
+  const sheetAcross = (o: Vec3, d: Vec3) => {
+    const h = bvh.raycast(o, d, 0);
     if (!h || h.t > THRESHOLDS.inWallGap * b) return false;
-    const q = madd(o, wdir, sign * (h.t + Math.min(0.25 * t0, 0.5) + tol));
+    const q = madd(o, d, h.t + Math.min(0.25 * t0, 0.5) + tol);
     const reach = 1.5 * t0 + tol * 2;
     const up = bvh.raycast(q, n, 0, reach);
     const dn = bvh.raycast(q, scale(n, -1), 0, reach);
     return !!up && !!dn;
   };
+  const across = (sign: 1 | -1) => sheetAcross(madd(add(root3, scale(beamAxis, sMid)), wdir, sign * (b / 2 + tol * 2)), scale(wdir, sign));
   const inWall = across(1) && across(-1);
+  // A U-slot also closes round the tip: the same wall lies across the gap beyond the free end. Sides alone are
+  // no evidence of a spring (two ribs in line, a rib between bosses have coplanar material beside them too).
+  const slotted = inWall && sheetAcross(madd(root3, axis, Lb + tol * 2), axis);
+  if (!hook && !slotted && L < THRESHOLDS.plainFingerLengthOverWidth * b) return null;
 
   // Faces of the arm: everything inside its envelope.
   const hookH = hookSide?.H ?? 0;

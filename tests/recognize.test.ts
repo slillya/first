@@ -428,6 +428,42 @@ describe("snap arm on a thin base", () => {
       for (const [mode, r] of await both(F.rimArm(spec(8, t), 2))) expectOneArm(`${mode}, t ${t}`, r, spec(8, t), 20);
   });
 
+  // The hook (or a U-slot round the tab) is the evidence of a snap; a plain prism is an arm only when it is
+  // clearly a finger, at least twice as long as it is wide. Short ribs stay ribs on thin and thick bases alike.
+  it("short ribs with no hook (len from h to 2 h) are ribs, not arms", async () => {
+    for (const base of [1.5, 2, 3, 5, 8])
+      for (const [t, h, len] of [[2, 6, 6], [2, 6, 10], [1.5, 8, 8], [1.5, 8, 14], [1, 10, 10], [1, 10, 15]])
+        for (const [mode, r] of await both(F.ribOnPlate(base, t, h, len))) {
+          const at = `${mode}, base ${base}, rib ${t} x ${h} high x ${len}`;
+          expect(of(r, "cantilever"), at).toHaveLength(0);
+          expect(of(r, "rib"), at).toHaveLength(1);
+        }
+  }, 180_000);
+
+  it("a plain finger at least twice as long as wide is an arm with no hook; shorter, a rib", async () => {
+    for (const base of [1.5, 2, 3])
+      for (const [b, t, L] of [[5, 1, 10], [5, 1, 15], [6, 1.5, 12]]) {
+        for (const [mode, r] of await both(F.ribOnPlate(base, t, L, b))) {
+          const cs = of(r, "cantilever");
+          expect(cs, `${mode}, base ${base}, finger ${b} x ${t} x ${L}`).toHaveLength(1);
+          expect(cs[0].hook).toBeNull();
+          rel(cs[0].length, L, 0.05);
+          rel(cs[0].width, b, 0.05);
+          rel(cs[0].thicknessRoot, t, 0.03);
+          expect(cs[0].rootCenter[2]).toBeCloseTo(base, 3);
+        }
+        for (const [mode, r] of await both(F.ribOnPlate(base, 1, 9, 5))) expect(of(r, "cantilever"), `${mode}, base ${base}`).toHaveLength(0);
+      }
+  }, 180_000);
+
+  it("a wide short lip with a hook (width 20, length 6) is an arm", async () => {
+    for (const base of [1.5, 3, 6])
+      for (const t of [0.8, 1.5]) {
+        const a: F.ArmSpec = { L: 6, b: 20, t, H: Math.min(1.2, t), leadDeg: 30, returnDeg: 90 };
+        for (const [mode, r] of await both(F.hookedArm(a, base))) expectOneArm(`${mode}, base ${base}, t ${t}`, r, a, base);
+      }
+  }, 180_000);
+
   it("no cantilever on a rib or a pin on a 2 mm plate", async () => {
     for (const [mode, r] of await both(F.ribOnPlate(2, 1.5, 8, 20))) {
       expect(of(r, "cantilever"), mode).toHaveLength(0);
