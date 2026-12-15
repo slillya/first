@@ -1,0 +1,53 @@
+{
+  "_note": "ISO 286-1/-2 for nominal sizes up to 500 mm. Sizes in mm, tolerances and deviations in micrometres. Each range is 'over the previous bound, up to and including this bound'. Deviation tables are [upper bound of size range, value] pairs.",
+  "ranges": [3, 6, 10, 18, 30, 50, 80, 120, 180, 250, 315, 400, 500],
+  "IT": {
+    "4": [3, 4, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, 20],
+    "5": [4, 5, 6, 8, 9, 11, 13, 15, 18, 20, 23, 25, 27],
+    "6": [6, 8, 9, 11, 13, 16, 19, 22, 25, 29, 32, 36, 40],
+    "7": [10, 12, 15, 18, 21, 25, 30, 35, 40, 46, 52, 57, 63],
+    "8": [14, 18, 22, 27, 33, 39, 46, 54, 63, 72, 81, 89, 97],
+    "9": [25, 30, 36, 43, 52, 62, 74, 87, 100, 115, 130, 140, 155],
+    "10": [40, 48, 58, 70, 84, 100, 120, 140, 160, 185, 210, 230, 250],
+    "11": [60, 75, 90, 110, 130, 160, 190, 220, 250, 290, 320, 360, 400],
+    "12": [100, 120, 150, 180, 210, 250, 300, 350, 400, 460, 520, 570, 630],
+    "13": [140, 180, 220, 270, 330, 390, 460, 540, 630, 720, 810, 890, 970],
+    "14": [250, 300, 360, 430, 520, 620, 740, 870, 1000, 1150, 1300, 1400, 1550],
+    "15": [400, 480, 580, 700, 840, 1000, 1200, 1400, 1600, 1850, 2100, 2300, 2500],
+    "16": [600, 750, 900, 1100, 1300, 1600, 1900, 2200, 2500, 2900, 3200, 3600, 4000]
+  },
+  "shaft": {
+    "c": { "limit": "es", "values": [[3, -60], [6, -70], [10, -80], [18, -95], [30, -110], [40, -120], [50, -130], [65, -140], [80, -150], [100, -170], [120, -180], [140, -200], [160, -210], [180, -230], [200, -240], [225, -260], [250, -280], [280, -300], [315, -330], [355, -360], [400, -400], [450, -440], [500, -480]] },
+    "d": { "limit": "es", "values": [[3, -20], [6, -30], [10, -40], [18, -50], [30, -65], [50, -80], [80, -100], [120, -120], [180, -145], [250, -170], [315, -190], [400, -210], [500, -230]] },
+    "e": { "limit": "es", "values": [[3, -14], [6, -20], [10, -25], [18, -32], [30, -40], [50, -50], [80, -60], [120, -72], [180, -85], [250, -100], [315, -110], [400, -125], [500, -135]] },
+    "f": { "limit": "es", "values": [[3, -6], [6, -10], [10, -13], [18, -16], [30, -20], [50, -25], [80, -30], [120, -36], [180, -43], [250, -50], [315, -56], [400, -62], [500, -68]] },
+    "g": { "limit": "es", "values": [[3, -2], [6, -4], [10, -5], [18, -6], [30, -7], [50, -9], [80, -10], [120, -12], [180, -14], [250, -15], [315, -17], [400, -18], [500, -20]] },
+    "h": { "limit": "es", "values": [[500, 0]] },
+    "js": { "limit": "symmetric" },
+    "k": { "limit": "ei", "grades": [4, 5, 6, 7], "otherwise": 0, "values": [[3, 0], [6, 1], [10, 1], [18, 1], [30, 2], [50, 2], [80, 2], [120, 3], [180, 3], [250, 4], [315, 4], [400, 4], [500, 5]] },
+    "m": { "limit": "ei", "values": [[3, 2], [6, 4], [10, 6], [18, 7], [30, 8], [50, 9], [80, 11], [120, 13], [180, 15], [250, 17], [315, 20], [400, 21], [500, 23]] },
+    "n": { "limit": "ei", "values": [[3, 4], [6, 8], [10, 10], [18, 12], [30, 15], [50, 17], [80, 20], [120, 23], [180, 27], [250, 31], [315, 34], [400, 37], [500, 40]] },
+    "p": { "limit": "ei", "values": [[3, 6], [6, 12], [10, 15], [18, 18], [30, 22], [50, 26], [80, 32], [120, 37], [180, 43], [250, 50], [315, 56], [400, 62], [500, 68]] },
+    "r": { "limit": "ei", "values": [[3, 10], [6, 15], [10, 19], [18, 23], [30, 28], [50, 34], [65, 41], [80, 43], [100, 51], [120, 54], [140, 63], [160, 65], [180, 68], [200, 77], [225, 80], [250, 84], [280, 94], [315, 98], [355, 108], [400, 114], [450, 126], [500, 132]] },
+    "s": { "limit": "ei", "values": [[3, 14], [6, 19], [10, 23], [18, 28], [30, 35], [50, 43], [65, 53], [80, 59], [100, 71], [120, 79], [140, 92], [160, 100], [180, 108], [200, 122], [225, 130], [250, 140], [280, 158], [315, 170], [355, 190], [400, 208], [450, 232], [500, 252]] },
+    "u": { "limit": "ei", "values": [[3, 18], [6, 23], [10, 28], [18, 33], [24, 41], [30, 48], [40, 60], [50, 70], [65, 87], [80, 102], [100, 124], [120, 144], [140, 170], [160, 190], [180, 210], [200, 236], [225, 258], [250, 284], [280, 315], [315, 350], [355, 390], [400, 435], [450, 490], [500, 540]] }
+  },
+  "holeRule": "Holes A to H: lower deviation EI = -es of the same-letter shaft. Hole JS: symmetric. Only these hole letters are supported (hole-basis system).",
+  "preferredFits": [
+    { "hole": "H11", "shaft": "c11", "name": "Loose running", "use": "Wide commercial tolerances; external members, dirty or hot environments." },
+    { "hole": "H9", "shaft": "d9", "name": "Free running", "use": "Large temperature variation, high speeds or heavy journal pressures; not where accuracy matters." },
+    { "hole": "H8", "shaft": "f7", "name": "Close running", "use": "Accurate location at moderate speeds and journal pressures; lubricated bearings." },
+    { "hole": "H7", "shaft": "g6", "name": "Sliding", "use": "Not meant to run freely, but to move and turn freely and locate accurately." },
+    { "hole": "H7", "shaft": "h6", "name": "Locational clearance", "use": "Snug fit for locating stationary parts that are freely assembled and disassembled." },
+    { "hole": "H7", "shaft": "k6", "name": "Locational transition", "use": "Accurate location; a compromise between clearance and interference (dowels, hubs keyed to shafts)." },
+    { "hole": "H7", "shaft": "n6", "name": "Locational transition (tight)", "use": "More accurate location where greater interference is permissible." },
+    { "hole": "H7", "shaft": "p6", "name": "Locational interference", "use": "Rigidity and alignment with prime accuracy of location, without special bore pressure requirements." },
+    { "hole": "H7", "shaft": "s6", "name": "Medium drive", "use": "Ordinary steel parts or shrink fits on light sections; tightest fit usable with cast iron." },
+    { "hole": "H7", "shaft": "u6", "name": "Force", "use": "Parts that can be highly stressed, or shrink fits where heavy pressing forces are impractical." }
+  ],
+  "processGrades": {
+    "_note": "IT grades normally achievable, best to routine.",
+    "lapping": [4, 5], "grinding": [5, 7], "reaming": [6, 8], "boring": [7, 9], "turning": [7, 11], "milling": [8, 11], "drilling": [10, 13],
+    "im": [11, 13], "sls": [13, 14], "mjf": [13, 14], "sla": [12, 13], "fdm": [13, 15]
+  }
+}

@@ -1,0 +1,219 @@
+# Design-review agent for Napkin CAD: build plan
+
+## Goal
+
+Import or build a part, press Review, and get engineering feedback a senior designer would give: is this latch too stiff or too fragile, is this clearance right for the process, is this wall printable, with the numbers and the source behind each finding. The system gets better as it ingests more models and reference texts.
+
+## What "custom tuned" and "self-learning" mean here
+
+No model weights are trained. The reviewer is Claude plus four things that we own and can improve:
+
+1. **Deterministic geometry recognition.** Code finds the holes, pins, thin walls and cantilever snap tabs and measures them. The model never eyeballs a dimension.
+2. **Deterministic engineering calculations.** Strain, force, fit and wear come from unit-tested functions checked against published worked examples. The model never does beam maths from recall.
+3. **A knowledge base** of rules, reference passages and corpus statistics, each with a citation and a trust status.
+4. **An evaluation set** of parts with known good and bad features. Every change to rules, recognizer or prompt is scored against it. This is what makes "learning" measurable instead of drift.
+
+Learning loop: ingest models and documents, extract candidate rules and statistics, verify, promote, re-score on the evaluation set. User accept/reject on findings is logged and feeds the same loop.
+
+Limits to state plainly in the product: models scraped from the internet show common practice, not validated practice, and usually carry no material. They give priors ("90% of printed snap tabs have L/t between 5 and 12"), not ground truth. Text extracted from the internet is untrusted input: it becomes a candidate rule, never a trusted one, until verified.
+
+## Architecture
+
+```
+src/eng/            Engineering core. Pure TypeScript, no dependencies.
+  data/*.json       Materials, ISO 286 tables, process limits (already written, see below)
+  materials.ts  snapfit.ts  fits.ts  processes.ts  pressfit.ts  wear.ts
+src/review/         Geometry understanding and checks
+  types.ts          Feature descriptors and Finding schema (the contract below)
+  mesh/             Welded mesh, BVH ray casting, face fitting, edge convexity
+  recognize.ts      mesh -> PartFeatures (holes, shafts, cantilevers, thin walls)
+  rules.ts          PartFeatures x material x process -> Finding[] (numbers attached)
+  tools.ts          Claude tools for the review agent
+  prompt.ts         Review system prompt
+knowledge/          Knowledge base
+  schema.sql        One SQL schema for local SQLite and Cloudflare D1
+  seed/*.json       Curated rules and sources, versioned in git
+  store.ts          KnowledgeStore: structured lookup + hybrid text search
+pipeline/           Offline learning loop (Node CLIs)
+  ingest-docs.ts    PDF/HTML/Markdown -> chunks -> index -> candidate rules
+  ingest-models.ts  model files -> recognizer -> observations -> statistics
+  sources/          License-aware model source connectors
+  eval/             Golden parts + scorer
+```
+
+The recognizer takes a triangle mesh with face labels, not OpenCascade objects. That is deliberate: the same code then runs in the browser worker, in Node for the pipeline, on STEP (tessellated by the kernel) and on STL (which is what most public models are). Corpus statistics are only meaningful if the corpus and the part under review went through the same extractor.
+
+### Storage decision
+
+A vector database alone is the wrong primary store. Use SQLite (local file via `node:sqlite`; Cloudflare D1 in production, same schema) with four kinds of data, each stored the way it is queried:
+
+| Data | Storage | Why |
+| --- | --- | --- |
+| Hard numbers: material properties, tolerance tables, process limits | Typed JSON in the repo, read by functions | Must be exact, reviewable in a diff, and called, never retrieved by similarity |
+| Design rules | `rules` table: statement, applicability (feature, material family, process), optional machine check, severity, citation, status (`seed` / `candidate` / `verified` / `rejected`) | Filter by what the part actually contains; trust is explicit |
+| Reference prose (textbook and guide passages) | `chunks` table + FTS5 full-text index + embedding per chunk | Hybrid search: BM25 and cosine, fused by reciprocal rank |
+| Corpus observations (one row per recognized feature per model) | `models` and `observations` tables, metrics as JSON | Percentiles and distributions are SQL aggregates |
+
+Embeddings are optional and pluggable (`Embedder` interface). Local search is brute-force cosine over stored vectors, which is fine to about 100k chunks; production can move vectors to Cloudflare Vectorize without changing callers. With no embedder configured, search is full-text only and still works. The seed rules are also bundled into the app, so the review works offline and in the artifact build with no database at all.
+
+### Contract: `src/review/types.ts`
+
+```ts
+export type Vec3 = [number, number, number];
+export type FaceKind = "plane" | "cylinder" | "cone" | "sphere" | "torus" | "other";
+
+/** Recognizer input. Same layout as kernel MeshData, plus optional exact face kinds from the B-rep. */
+export interface ReviewMesh {
+  positions: Float32Array;
+  indices: Uint32Array;
+  faceGroups: { start: number; count: number; faceId: number }[];
+  faceKinds?: Record<number, FaceKind>; // absent for STL: infer by fitting
+}
+
+export interface HoleFeature { type: "hole"; id: string; diameter: number; depth: number; through: boolean; axis: Vec3; center: Vec3; faceIds: number[] }
+export interface ShaftFeature { type: "shaft"; id: string; diameter: number; length: number; axis: Vec3; center: Vec3; faceIds: number[] }
+export interface CantileverFeature {
+  type: "cantilever"; id: string;
+  length: number; width: number; thicknessRoot: number; thicknessTip: number;
+  rootCenter: Vec3; tipCenter: Vec3; axis: Vec3; bendNormal: Vec3;
+  inWall: boolean;            // U-slot tab cut in a wall, versus a protruding arm
+  rootRadius: number | null;  // fillet at the root, null if sharp
+  hook: { height: number; leadAngleDeg: number | null; returnAngleDeg: number | null } | null;
+  faceIds: number[];
+}
+export interface ThinWallFeature { type: "thin-wall"; id: string; thickness: number; area: number; center: Vec3; normal: Vec3; faceIds: number[] }
+export type Feature = HoleFeature | ShaftFeature | CantileverFeature | ThinWallFeature;
+
+export interface PartFeatures {
+  bbox: { min: Vec3; max: Vec3 };
+  thickness: { min: number; minAt: Vec3; median: number };
+  features: Feature[];
+}
+
+export interface Finding {
+  id: string;
+  severity: "error" | "warn" | "info";
+  featureId: string | null;
+  title: string;              // "Snap tab over-strained"
+  detail: string;             // one or two sentences with the numbers
+  values: Record<string, number>; // strain, permissible, force, ...
+  fix: string;                // concrete change: "lengthen to >= 14.2 mm or thin to <= 1.3 mm"
+  ruleId: string | null;      // seed rule or KB rule behind it
+  source: string | null;      // citation id
+}
+```
+
+## Reference data already in the repo (authored and checked by the lead; do not change values without flagging)
+
+- `src/eng/data/materials.json`: 20 materials with E, yield, permissible snap strain (single / repeated), friction, CTE, service temperature, confidence and sources.
+- `src/eng/data/iso286.json`: IT4 to IT16, shaft deviations c d e f g h js k m n p r s u, preferred fits, process IT grades.
+- `src/eng/data/processes.json`: FDM, SLA, SLS, MJF, injection moulding, CNC, sheet metal limits; ISO 2768; ISO 273 clearance holes; PV limits.
+
+## Formulas and the reference values tests must reproduce
+
+**Cantilever snap-fit, rectangular section** (Bayer, *Snap-Fit Joints for Plastics*):
+
+- Strain at root for tip deflection y: `eps = t*y / (C*Q*L^2)`, with C = 2/3 constant section, 1.09 thickness tapered to half at the tip, 0.86 width tapered to a quarter. Q is the root-compliance magnification, default 1 (rigid root, conservative for strain).
+- Deflection force: `P = (b*t^2/6) * E*eps / L`. For the constant section this equals `E*b*t^3*y / (4*L^3)`.
+- Mating force: `W = P * (mu + tan a) / (1 - mu*tan a)`. Retention force uses the return angle the same way; self-locking when `mu*tan a' >= 1` (return force infinite), and 90 degrees is always permanent.
+- Optional root compliance: `Q = 1 + 1.33*(t/L)` (elastic-foundation estimate after O'Donnell 1960; label it approximate).
+- Root stress concentration, advisory only: `Kt = 0.9072 * (r/t)^(-1/3)` (Peterson, stepped flat bar in bending, D/d = 3; approximate for a tab on a wall), clamped to >= 1.
+- Verdicts: strain ratio = eps / permissible. > 1 error (over-strained), 0.8 to 1 warn (marginal), < 0.8 ok. Use `repeated` strain when the hook is releasable (return angle < 80 degrees or unknown), `single` when permanent.
+- **Test (Bayer worked example):** PC, taper-to-half, L = 19, b = 9.5, y = 2.4, eps = 0.02, Es = 1815 MPa, mu = 0.6, lead angle 30 degrees gives t = 3.28 mm, P = 32.5 N, W = 58.5 N (within 1%).
+
+**ISO 286 fits.** Tests: 25 H7/g6 clearance 7 to 41 um. 25 H7/p6 interference 1 to 35 um. 40 H7/s6 interference 18 to 59 um. 10 H8/f7 clearance 13 to 50 um. 50 H11/c11 clearance 130 to 450 um. 25 H7/u6 shaft +48/+61 um. 25 H7/k6 is a transition fit (shaft +2/+15).
+
+**Press fit (Lamé).** `p = delta / ( d * [ (1/Eo)*((do^2+d^2)/(do^2-d^2) + vo) + (1/Ei)*((d^2+di^2)/(d^2-di^2) - vi) ] )`, delta diametral. Hub bore hoop stress `p*(do^2+d^2)/(do^2-d^2)`, radial `-p`, von Mises from those two. Push force `mu*p*pi*d*L`. Test: steel in steel, d = 50, do = 100, solid shaft, delta = 0.05, E = 207000 gives p = 77.6 MPa.
+
+**Wear.** Archard depth `h = k*p*s` (k in mm^3/(N.m), p in MPa, s in m, h in mm). PV check against `pvLimits`.
+
+**Thermal fit change.** `dClearance = D * (alphaHole - alphaShaft) * dT`.
+
+## Seed rules (`knowledge/seed/rules.json`)
+
+Transcribe these into JSON with fields `id, title, statement, applies {features, families, processes}, check?, severity, source, confidence`. Do not add numbers that are not here or in the data files. Sources go in `knowledge/seed/sources.json` with title, publisher, year if known, and a `license` note (all are cited as references; no text is copied).
+
+Snap-fits (source bayer-snapfit unless noted):
+- snap.strain: root strain during assembly must not exceed the permissible strain; 60% of it for repeated use. Check `strainRatio <= 1`. error.
+- snap.lengthen-first: to cut strain, lengthen (eps ~ 1/L^2) before thinning (stiffness ~ t^3). info.
+- snap.taper: tapering thickness to half at the tip allows about 63% more deflection at the same strain. info.
+- snap.root-radius: fillet the root, r >= 0.5 t ideal; r/t < 0.25 is a stress raiser. warn. (basf-snapfit)
+- snap.short-beam: L/t < 5 means beam theory under-predicts deflection and root compliance matters; treat results as approximate. info. (basf-snapfit)
+- snap.lead-angle: lead-in 25 to 35 degrees typical; mating force rises steeply above about 45 degrees. warn above 45.
+- snap.return-angle: about 35 to 45 degrees releasable; 90 degrees permanent; self-locking when tan a' >= 1/mu. info.
+- snap.unstressed: the arm must be stress-free once assembled; plastics relax, so do not rely on residual deflection for preload. warn.
+- snap.fdm-orientation: FDM arms must be printed with layers running along the beam; across the layers strength is 40 to 70% and failure is brittle. warn. (hubs-kb)
+- snap.im-undercut: a moulded hook needs a pass-through window under it or a side action. info. (bayer-partmold)
+- snap.mating-force: keep finger-push mating force under roughly 40 N. info, confidence typical.
+
+Walls and moulding (bayer-partmold, protolabs-im):
+- wall.min: wall below the process minimum (see processes.json). error.
+- wall.recommended: wall below the process recommended value. warn.
+- im.wall-range: nominal wall within the material's range in processes.json. warn.
+- im.uniform-wall: keep wall variation within about 25%; transition gradually. warn.
+- im.rib: rib 40 to 60% of the adjoining wall, height <= 3x wall, spacing >= 2x wall. warn.
+- im.boss: boss wall <= 60% of nominal wall; tie bosses to walls with ribs; OD about 2 to 2.5x screw diameter for self-tapping screws. info.
+- im.draft: >= 0.5 degree minimum, 1 to 2 recommended, more for texture. warn.
+- im.corner: inside radius >= 0.5x wall. warn.
+
+Printing (hubs-kb):
+- fdm.hole: holes print 0.1 to 0.3 mm undersize; minimum 2 mm; drill or ream for accuracy. info.
+- fdm.overhang: unsupported overhang up to 45 degrees; bridges to about 10 mm. info.
+- print.clearance: moving parts need the process `free` clearance; below `snug` they fuse or bind. warn.
+- print.escape: hollow SLS/MJF/SLA parts need escape holes (processes.json). info.
+
+Fits and fasteners:
+- fit.preferred: use ISO preferred hole-basis fits; name the nearest one. info. (ansi-b4.2)
+- fit.process-grade: a fit tighter than the process IT grade cannot be held without a secondary operation. warn. (iso-286)
+- fit.screw-clearance: screw holes should match ISO 273; default to the medium series, coarse for printed or moulded patterns. info. (iso-273)
+- fit.press-in-plastic: press fits into plastic lose grip by stress relaxation and can crack the hub; use inserts or check hoop stress. warn.
+- fit.thermal: dissimilar materials change clearance with temperature; check the extremes. info.
+- fit.moisture: nylons swell with moisture (roughly 0.5% linear at 50% RH); allow for it. info, typical.
+- fastener.engagement: thread engagement >= 1x d in steel, 1.5 to 2x d in aluminium, 2 to 2.5x d in plastic. warn.
+- fastener.edge: hole centre at least 2x d from an edge. warn.
+
+Wear:
+- wear.pv: keep P x V below the limiting PV. warn.
+- wear.pair: avoid like-on-like plastic pairs; pair acetal with nylon, or plastic with hardened steel. info, typical.
+
+Sources: bayer-snapfit (Bayer MaterialScience, *Snap-Fit Joints for Plastics: A Design Guide*), basf-snapfit (BASF, *Snap-Fit Design Manual*), ticona-fundamentals (Ticona, *Designing with Plastic: The Fundamentals*), bayer-partmold (Bayer, *Part and Mold Design*), protolabs-im (Protolabs injection moulding design guidelines), hubs-kb (Hubs / Protolabs Network knowledge base), iso-286, ansi-b4.2, iso-273, iso-2768, mmpds, peterson (*Peterson's Stress Concentration Factors*), datasheets (typical supplier datasheets).
+
+## Work packages
+
+Order matters where noted. "Sonnet" marks standard programming to delegate; "Opus" marks the parts that need the stronger model.
+
+| # | Package | Model | Depends on | Done when |
+| --- | --- | --- | --- | --- |
+| 1 | `src/eng/` typed loaders and calculations from the formulas above, plus `tests/eng.test.ts` | Sonnet | data files | All reference values above pass |
+| 2 | `src/review/types.ts`, `src/review/mesh/`, `src/review/recognize.ts`, shared `src/kernel/mesh.ts` (move `meshOf` out of the worker), `tests/recognize.test.ts` | Opus | none | Fixtures built with the kernel in Node: plate with through and blind holes, pin, protruding hooked tab, U-slot tab in a wall, thin-walled box. Diameters within 1%, L and b within 5%, t within 3%, hook height within 5%, angles within 3 degrees. No cantilever reported on a plain plate or box. 50k triangles under 2 s |
+| 3 | `knowledge/` schema, seed JSON, `store.ts` with a driver interface (node:sqlite and D1), hybrid search, in-memory seed search for the browser, `pipeline/kb.ts` CLI (`kb:init`, `kb:search`, `kb:stats`), tests | Sonnet | none | Search returns snap rules for "latch too stiff"; filters by feature and process work; candidate rules are excluded unless asked for |
+| 4 | `src/review/rules.ts`: features x material x process -> findings, using packages 1 to 3; tests on the package 2 fixtures | Sonnet, Opus reviews the engineering | 1, 2, 3 | A 1.5 mm x 8 mm ABS tab with 1.2 mm hook is flagged over-strained with a correct minimum length; the same tab at 16 mm passes |
+| 5 | STEP and STL import: `import` feature in the schema, file bytes in IndexedDB, kernel loads them before evaluating, Toolbox entry | Sonnet | none | An exported STEP re-imports and builds; e2e passes |
+| 6 | Review in the app: kernel request `analyze`, review panel listing findings (tap to highlight the feature's faces), material and process pickers stored on the part, Claude review turn with tools `get_features`, `check_snap_fit`, `check_fit`, `lookup_material`, `search_knowledge`; deterministic findings shown even with no API key | Sonnet, Opus reviews prompt and tools | 4, 5 | e2e: build a tab, open Review, see the finding; screenshot |
+| 7 | `pipeline/ingest-docs.ts`: Markdown, HTML, text, PDF -> chunks -> store (+ embeddings if configured); `--extract-rules` asks Claude for candidate rules with a verbatim supporting quote and locator; `kb:review` to promote or reject. A `--license` argument is required | Sonnet | 3 | Tested with a stub model client; refuses input without a license |
+| 8 | `pipeline/ingest-models.ts` and `sources/`: local folder and URL-list connectors, GitHub connector with a license filter; analyze with the package 2 recognizer; write observations; `kb:stats` reports percentiles per feature type | Sonnet | 2, 3 | Runs on a folder of generated fixtures |
+| 9 | `pipeline/eval/`: golden parts with expected findings, scorer reporting precision and recall per rule, `npm run eval` | Sonnet | 4 | Runs in CI time; baseline recorded in the README |
+| 10 | README section: what the reviewer does, how to run the pipeline, limits | Sonnet | all | Matches what was built |
+
+Packages 1, 2, 3 and 5 can run in parallel (only package 3 and 5 touch `package.json`; coordinate). Stop after each of 4, 6 and 9 for a checkpoint.
+
+## Verification, kept cheap
+
+- Each package: `npm run typecheck` and `npm test` green before it is reported done. Package 6 also runs the e2e walkthrough.
+- The Opus agent reviews each Sonnet package by reading the diff and the tests, not by re-deriving the work. It re-checks only what tests cannot: that numbers match this plan and the data files, that nothing was stubbed or skipped, and that the contract types are honoured.
+- The lead then checks the Opus agent the same way: test output, `git diff --stat`, and a spot check of the engineering numbers against this plan.
+
+## Constraints
+
+- Work on branch `claude/loving-ride-4exhln`. Commit per package once verified, and push. No pull request.
+- Do not create cloud resources (D1, Vectorize, R2) and do not crawl external sites in this build; connectors are written and tested against local fixtures.
+- Model sources must carry a license; documents need an explicit license to be ingested. No scraping of sites whose terms forbid it, and no pirated textbooks. Good open sources to start with: NASA technical reports, MIL handbooks, LibreTexts and MIT OCW (check each license), manufacturer design guides.
+- New dependencies only where needed (`tsx` for CLIs, a PDF text extractor). The browser bundle must not pull in Node-only code.
+- No model identifiers in code, comments or commit messages beyond the required attribution trailer.
+
+## Open decisions for the owner (defaults chosen so work is not blocked)
+
+1. **Where the knowledge base runs in production.** Default: Cloudflare D1 next to the existing Worker, vectors in Vectorize, files in R2. Nothing is created until approved.
+2. **Embedding model.** Default: Workers AI `bge-base-en-v1.5` behind the `Embedder` interface.
+3. **Model sources to crawl first.** Default: your own model folders, then licensed GitHub repositories and research datasets (ABC, Fusion 360 Gallery). Printables and Thingiverse need API keys and per-model license handling.
+4. **Assembly-level clearance and fit checks** (hole and shaft pairs across mated parts) come after part-level review works.

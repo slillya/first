@@ -1,0 +1,38 @@
+{
+  "_note": "Process capability and design limits, for screening. Lengths in mm, angles in degrees. tolerance = +/- max(min, pct% of the dimension). clearance values are diametral (total) gaps between mating features made by this process.",
+  "processes": [
+    { "id": "fdm", "name": "FDM / FFF 3D printing", "tolerance": { "pct": 0.5, "min": 0.2 }, "minWall": 0.8, "recommendedWall": 1.2, "minFeature": 0.8, "minHole": 2.0, "clearance": { "press": 0.0, "snug": 0.2, "free": 0.5 }, "maxOverhangDeg": 45, "maxBridge": 10, "anisotropy": { "zStrengthFactor": 0.5, "note": "Strength and strain to failure across layers are roughly 40-70% of in-plane; load cantilevers along the layers, never across them." }, "notes": "Tolerance is for a well-tuned desktop printer; untuned machines are nearer +/-0.5 mm. Holes print 0.1-0.3 mm undersize. Minimum wall is two 0.4 mm perimeters.", "sources": ["hubs-kb"] },
+    { "id": "sla", "name": "SLA / DLP resin printing", "tolerance": { "pct": 0.5, "min": 0.1 }, "minWall": 0.5, "recommendedWall": 1.0, "minFeature": 0.2, "minHole": 0.5, "clearance": { "press": 0.0, "snug": 0.2, "free": 0.5 }, "escapeHole": 4, "notes": "Minimum wall 0.5 mm supported, 1.0 mm unsupported. Standard resins are brittle and creep; avoid flexing features unless using a tough resin.", "sources": ["hubs-kb"] },
+    { "id": "sls", "name": "SLS (PA12)", "tolerance": { "pct": 0.3, "min": 0.3 }, "minWall": 0.7, "recommendedWall": 1.0, "minFeature": 0.8, "minHole": 1.5, "clearance": { "press": 0.0, "snug": 0.1, "free": 0.3 }, "escapeHole": 5, "notes": "No supports needed. Large flat walls warp; hollow parts need powder escape holes.", "sources": ["hubs-kb"] },
+    { "id": "mjf", "name": "Multi Jet Fusion (PA12)", "tolerance": { "pct": 0.3, "min": 0.2 }, "minWall": 0.5, "recommendedWall": 1.0, "minFeature": 0.5, "minHole": 1.0, "clearance": { "press": 0.0, "snug": 0.2, "free": 0.5 }, "escapeHole": 5, "notes": "", "sources": ["hubs-kb"] },
+    { "id": "im", "name": "Injection moulding", "tolerance": { "pct": 0.2, "min": 0.1 }, "minWall": 0.75, "recommendedWall": 2.0, "minFeature": 0.5, "minHole": 0.8, "clearance": { "press": 0.0, "snug": 0.1, "free": 0.3 }, "draft": { "min": 0.5, "recommended": 1.5 }, "wallRange": { "abs": [1.14, 3.56], "pc": [1.02, 3.81], "pc-abs": [1.2, 3.5], "pa6": [0.76, 2.92], "pa66-gf30": [0.76, 2.92], "pom": [0.76, 3.05], "pp": [0.64, 3.81], "hdpe": [0.76, 5.08], "petg": [0.64, 4.0] }, "notes": "Commercial tolerance about +/-0.1 mm on small dimensions plus 0.002 mm/mm. Uniform walls, drafted faces, radiused inside corners; undercuts need side actions or pass-through cores.", "sources": ["protolabs-im", "bayer-partmold"] },
+    { "id": "cnc", "name": "CNC machining", "tolerance": { "pct": 0, "min": 0.125 }, "fineTolerance": 0.025, "minWall": 0.8, "recommendedWall": 1.5, "minFeature": 0.5, "minHole": 1.0, "clearance": { "press": -0.02, "snug": 0.02, "free": 0.1 }, "notes": "Default +/-0.125 mm (or ISO 2768-m); +/-0.025 mm at extra cost. Minimum wall 0.8 mm in metal, 1.5 mm in plastic. Inside corners take the cutter radius; keep pocket depth under 4x tool diameter and thread depth under 3x diameter.", "sources": ["hubs-kb", "iso-2768"] },
+    { "id": "sheet", "name": "Sheet metal", "tolerance": { "pct": 0, "min": 0.2 }, "minWall": 0.5, "recommendedWall": 1.0, "minFeature": 1.0, "minHole": 1.0, "clearance": { "press": 0.0, "snug": 0.1, "free": 0.3 }, "notes": "Inside bend radius at least the sheet thickness; holes at least one thickness in diameter and at least 2x thickness from an edge; flanges at least 4x thickness long.", "sources": ["datasheets"] }
+  ],
+  "iso2768": {
+    "_note": "ISO 2768-1 general tolerances for linear dimensions, +/- mm. Ranges: over the previous bound up to and including this bound; the first range starts at 0.5 mm. null = not defined for that class.",
+    "ranges": [3, 6, 30, 120, 400, 1000, 2000],
+    "f": [0.05, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5],
+    "m": [0.1, 0.1, 0.2, 0.3, 0.5, 0.8, 1.2],
+    "c": [0.2, 0.3, 0.5, 0.8, 1.2, 2.0, 3.0],
+    "v": [null, 0.5, 1.0, 1.5, 2.5, 4.0, 6.0]
+  },
+  "screws": {
+    "_note": "Metric screws. Clearance hole diameters per ISO 273 (fine / medium / coarse series) and tap drill for coarse-pitch threads, mm.",
+    "sizes": [
+      { "size": "M2", "d": 2, "pitch": 0.4, "fine": 2.2, "medium": 2.4, "coarse": 2.6, "tapDrill": 1.6 },
+      { "size": "M2.5", "d": 2.5, "pitch": 0.45, "fine": 2.7, "medium": 2.9, "coarse": 3.1, "tapDrill": 2.05 },
+      { "size": "M3", "d": 3, "pitch": 0.5, "fine": 3.2, "medium": 3.4, "coarse": 3.6, "tapDrill": 2.5 },
+      { "size": "M4", "d": 4, "pitch": 0.7, "fine": 4.3, "medium": 4.5, "coarse": 4.8, "tapDrill": 3.3 },
+      { "size": "M5", "d": 5, "pitch": 0.8, "fine": 5.3, "medium": 5.5, "coarse": 5.8, "tapDrill": 4.2 },
+      { "size": "M6", "d": 6, "pitch": 1.0, "fine": 6.4, "medium": 6.6, "coarse": 7.0, "tapDrill": 5.0 },
+      { "size": "M8", "d": 8, "pitch": 1.25, "fine": 8.4, "medium": 9.0, "coarse": 10.0, "tapDrill": 6.8 },
+      { "size": "M10", "d": 10, "pitch": 1.5, "fine": 10.5, "medium": 11.0, "coarse": 12.0, "tapDrill": 8.5 },
+      { "size": "M12", "d": 12, "pitch": 1.75, "fine": 13.0, "medium": 13.5, "coarse": 14.5, "tapDrill": 10.2 }
+    ]
+  },
+  "pvLimits": {
+    "_note": "Limiting PV for dry plain bearings, MPa.m/s. Typical values; they fall with temperature and vary by grade.",
+    "pom": 0.105, "pa6": 0.09, "ptfe": 0.04, "uhmwpe": 0.08, "bronze-oilite": 1.75
+  }
+}
