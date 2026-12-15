@@ -48,6 +48,9 @@ export class WorkerEngine implements AnalysisEngine {
   /** How many times the child was started (for tests and the run summary). */
   starts = 0;
 
+  /** `workerPath`: the child's module, default ./model-worker.ts (tests pass a stub that hangs on request). */
+  constructor(private readonly workerPath: string = fileURLToPath(new URL("./model-worker.ts", import.meta.url))) {}
+
   /** Process id of the running child, if any. */
   get pid(): number | undefined {
     return this.child?.pid;
@@ -67,7 +70,7 @@ export class WorkerEngine implements AnalysisEngine {
     const require = createRequire(import.meta.url);
     // The worker is TypeScript: load it through tsx, the same loader the npm scripts use.
     const tsx = pathToFileURL(require.resolve("tsx/esm")).href;
-    const child = fork(fileURLToPath(new URL("./model-worker.ts", import.meta.url)), [], {
+    const child = fork(this.workerPath, [], {
       execArgv: [`--max-old-space-size=${WORKER_MEMORY_MB}`, "--import", tsx],
       serialization: "advanced",
       stdio: ["ignore", "ignore", "ignore", "ipc"],

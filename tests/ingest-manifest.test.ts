@@ -82,6 +82,20 @@ function toBinaryStl(positions: Float32Array): Buffer {
   return b;
 }
 
+/**
+ * A small binary STL that the stub worker (tests/fixtures/stub-model-worker.ts) never answers ("hang") or works
+ * on in a busy loop for a minute ("busy"), so a time-out or a kill does not depend on how fast the recognizer is.
+ */
+const STUB_WORKER = path.resolve(__dirname, "fixtures", "stub-model-worker.ts");
+function stalledStl(kind: "hang" | "busy"): Buffer {
+  const n = 20;
+  const tris = new Float32Array(n * 9);
+  for (let i = 0; i < n; i++) tris.set([i * 3, 0, 0, i * 3 + 1, 0, 0, i * 3, 1, 0.5], i * 9);
+  const b = toBinaryStl(tris);
+  b.write(kind === "hang" ? "STUB:HANG" : "STUB:BUSY", 0, "latin1");
+  return b;
+}
+
 /** ASCII STL text from triangle positions. */
 function toAsciiStl(positions: Float32Array): Buffer {
   const lines = ["solid synthetic"];
@@ -700,17 +714,15 @@ describe("I2: the triangle count and the time budget", () => {
   });
 
   it("a model that runs over the time budget is killed and recorded as a time-out, the next model still runs, and the worker restarts once", async () => {
-    // 2,000 disjoint triangles: segmentation takes tens of seconds, far over the 2 s budget.
-    const n = 2000;
-    const heavy = new Float32Array(n * 9);
-    for (let i = 0; i < n; i++) heavy.set([i * 3, 0, 0, i * 3 + 1, 0, 0, i * 3, 1, 0.5 + (i % 7) * 0.1], i * 9);
+    // The stub worker never answers the "heavy" model, so it is over the 2 s budget whatever the recognizer's speed;
+    // the other models are analysed for real in the same worker.
     const { parent, dir, store } = await dataFolder();
     const save = (name: string, b: Buffer) => store.save({ source: "datasets", url: `http://x.test/${name}`, body: b, contentType: "model/stl", license: "MIT", robots: "allowed", status: 200, kind: "model" });
     await save("a-plate.stl", plateStl);
-    await save("b-heavy.stl", toBinaryStl(heavy));
+    await save("b-heavy.stl", stalledStl("hang"));
     await save("c-plate2.stl", Buffer.concat([plateStl.subarray(0, 84), plateStl.subarray(84)])); // same bytes as the first: a duplicate, not analysed twice
     await save("d-hook.stl", hookStl);
-    const engine = new WorkerEngine();
+    const engine = new WorkerEngine(STUB_WORKER);
     const db = await openBundleStore(":memory:");
     const t0 = Date.now();
     const s = await runIngest({ root: dir, kb: db, limits: { timeLimitMs: 2000 }, handlers: defaultHandlers(new ModelAnalyzer(engine, 2000)) });
@@ -1264,11 +1276,9 @@ describe("N5: transient conditions are not made permanent", () => {
   it("a worker that dies of an abort is recorded as a memory failure, and the next model still runs", async () => {
     const { parent, dir, store } = await dataFolder();
     const save = (name: string, b: Buffer) => store.save({ source: "datasets", url: `http://x.test/${name}`, body: b, contentType: "model/stl", license: "MIT", robots: "allowed", status: 200, kind: "model" });
-    const heavy = new Float32Array(2000 * 9);
-    for (let i = 0; i < 2000; i++) heavy.set([i * 3, 0, 0, i * 3 + 1, 0, 0, i * 3, 1, 0.5 + (i % 7) * 0.1], i * 9);
-    await save("a-heavy.stl", toBinaryStl(heavy));
+    await save("a-heavy.stl", stalledStl("busy"));
     await save("b-hook.stl", hookStl);
-    const engine = new WorkerEngine();
+    const engine = new WorkerEngine(STUB_WORKER);
     const db = await openBundleStore(":memory:");
     // Wait for the worker to start, then abort it while it works on the first model.
     let killed = false;
@@ -1276,7 +1286,7 @@ describe("N5: transient conditions are not made permanent", () => {
       if (engine.pid && !killed) {
         killed = true;
         const pid = engine.pid;
-        setTimeout(() => process.kill(pid, "SIGABRT"), 1500); // the heavy model keeps it busy for far longer
+        setTimeout(() => process.kill(pid, "SIGABRT"), 1500); // the stub keeps it busy on the first model for a minute
       }
     }, 5);
     const s = await runIngest({ root: dir, kb: db, handlers: defaultHandlers(new ModelAnalyzer(engine, 60_000)) });
@@ -1308,11 +1318,9 @@ describe("N5: transient conditions are not made permanent", () => {
 
 describe("N7: a late event of a killed worker does not fail the next request", () => {
   it("after a time-out kill, several models in a row are analysed normally", async () => {
-    const engine = new WorkerEngine();
-    const heavy = new Float32Array(2000 * 9);
-    for (let i = 0; i < 2000; i++) heavy.set([i * 3, 0, 0, i * 3 + 1, 0, 0, i * 3, 1, 0.5 + (i % 7) * 0.1], i * 9);
+    const engine = new WorkerEngine(STUB_WORKER);
     const req = (bytes: Buffer) => ({ format: "stl" as const, bytes, maxTriangles: 20_000 });
-    expect((await engine.analyze(req(toBinaryStl(heavy)), 500)).ok).toBe(false);
+    expect((await engine.analyze(req(stalledStl("hang")), 500)).ok).toBe(false);
     for (let i = 0; i < 3; i++) expect((await engine.analyze(req(plateStl), 60_000)).ok).toBe(true);
     await engine.close();
   }, 120_000);
