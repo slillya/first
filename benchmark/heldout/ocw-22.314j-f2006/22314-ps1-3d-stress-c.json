@@ -1,0 +1,71 @@
+{
+  "id": "22314-ps1-3d-stress-c",
+  "topic": "II.G",
+  "source": {
+    "id": "ocw-22.314j-f2006",
+    "title": "MIT OpenCourseWare 22.314J Structural Mechanics in Nuclear Power Technology, Fall 2006, problem set solutions",
+    "url": "https://ocw.mit.edu/courses/22-314j-structural-mechanics-in-nuclear-power-technology-fall-2006/resources/problem1_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set I (Fall 2006), problem 3(a),(e) (tensor sigma_c)"
+  },
+  "statement": "The stress tensor at a point is [[45, -5, 30], [-5, 45, 30], [30, 30, 10]] in MPa (rows and columns x, y, z); it is the previous problem's tensor with a uniform compressive stress of 10 MPa added to all three normal components. Find the three principal stresses (largest first), the Tresca stress intensity and the von Mises equivalent stress.",
+  "givens": {
+    "sigma_xx": {
+      "value": 45,
+      "unit": "MPa"
+    },
+    "sigma_yy": {
+      "value": 45,
+      "unit": "MPa"
+    },
+    "sigma_zz": {
+      "value": 10,
+      "unit": "MPa"
+    },
+    "tau_xy": {
+      "value": -5,
+      "unit": "MPa"
+    },
+    "tau_xz": {
+      "value": 30,
+      "unit": "MPa"
+    },
+    "tau_yz": {
+      "value": 30,
+      "unit": "MPa"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "principal stress 1",
+      "unit": "MPa",
+      "answer": 70,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "principal stress 2",
+      "unit": "MPa",
+      "answer": 50,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "principal stress 3",
+      "unit": "MPa",
+      "answer": -20,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "Tresca intensity",
+      "unit": "MPa",
+      "answer": 90,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "von Mises equivalent stress",
+      "unit": "MPa",
+      "answer": 81.85,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "In the source this tensor is sigma_c = sigma_a + sigma_b with sigma_b = -10 MPa times the identity."
+}

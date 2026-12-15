@@ -1,0 +1,45 @@
+{
+  "id": "322-ps1-spoke-buckling",
+  "topic": "II.D",
+  "source": {
+    "id": "ocw-3.22-s2008",
+    "title": "MIT OpenCourseWare 3.22 Mechanical Behavior of Materials, Spring 2008 (K. J. Van Vliet), problem set solutions",
+    "url": "https://ocw.mit.edu/courses/3-22-mechanical-behavior-of-materials-spring-2008/resources/sol1/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 1 (Spring 2008), problem 1(c)-(d)"
+  },
+  "statement": "The same stainless steel spoke (solid circular, diameter 2 mm, length 25.50 cm, E = 195 GPa) is loaded in compression instead, with both ends pinned. Find the Euler buckling load, and the radius a solid spoke of the same length and material would need in order to carry 1000 N in compression without buckling.",
+  "givens": {
+    "diameter": {
+      "value": 2,
+      "unit": "mm"
+    },
+    "length": {
+      "value": 25.5,
+      "unit": "cm"
+    },
+    "E": {
+      "value": 195,
+      "unit": "GPa"
+    },
+    "load": {
+      "value": 1000,
+      "unit": "N"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "Euler buckling load of the 2 mm spoke",
+      "unit": "N",
+      "answer": 23,
+      "tolerance": 0.05
+    },
+    {
+      "quantity": "radius required for 1000 N",
+      "unit": "mm",
+      "answer": 2.6,
+      "tolerance": 0.05
+    }
+  ],
+  "notes": "Published 23 N (exact 23.2) and 2.6 mm (exact 2.56) are two significant figures, so tolerance 0.05 on both."
+}

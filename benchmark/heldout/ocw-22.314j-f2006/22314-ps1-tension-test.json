@@ -1,0 +1,65 @@
+{
+  "id": "22314-ps1-tension-test",
+  "topic": "II.A",
+  "source": {
+    "id": "ocw-22.314j-f2006",
+    "title": "MIT OpenCourseWare 22.314J Structural Mechanics in Nuclear Power Technology, Fall 2006, problem set solutions",
+    "url": "https://ocw.mit.edu/courses/22-314j-structural-mechanics-in-nuclear-power-technology-fall-2006/resources/problem1_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set I (Fall 2006), problem 1"
+  },
+  "statement": "A round tensile specimen has initial diameter 12.8 mm and initial gauge length 50.800 mm. At a load of 22.2 kN the gauge length is 50.848 mm (still elastic). The maximum load reached is 51.2 kN, and at fracture the gauge length is 69.8 mm. Find the stress at 22.2 kN, Young's modulus, the tensile strength (maximum load over initial area) and the engineering strain at fracture.",
+  "givens": {
+    "diameter": {
+      "value": 12.8,
+      "unit": "mm"
+    },
+    "gauge_length": {
+      "value": 50.8,
+      "unit": "mm"
+    },
+    "load_elastic": {
+      "value": 22.2,
+      "unit": "kN"
+    },
+    "length_at_load": {
+      "value": 50.848,
+      "unit": "mm"
+    },
+    "max_load": {
+      "value": 51.2,
+      "unit": "kN"
+    },
+    "length_at_fracture": {
+      "value": 69.8,
+      "unit": "mm"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "stress at 22.2 kN",
+      "unit": "MPa",
+      "answer": 172.5,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "Young's modulus",
+      "unit": "GPa",
+      "answer": 182.6,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "tensile strength",
+      "unit": "MPa",
+      "answer": 397.9,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "engineering strain at fracture",
+      "unit": "strain",
+      "answer": 0.374,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "The source prints the strain at 22.2 kN as 0.009448, which is one decimal place off (50.848 against 50.8 gives 0.0009449), and prints the maximum load as '51.2 MPa'; the modulus 182.6 GPa and the strength 397.9 MPa in the source are consistent with 0.0009449 and 51.2 kN, so those are keyed. The elastic strain itself is deliberately not asked."
+}

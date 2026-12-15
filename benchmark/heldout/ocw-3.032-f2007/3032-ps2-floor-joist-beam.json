@@ -1,0 +1,65 @@
+{
+  "id": "3032-ps2-floor-joist-beam",
+  "topic": "V.C",
+  "source": {
+    "id": "ocw-3.032-f2007",
+    "title": "MIT OpenCourseWare 3.032 Mechanical Behavior of Materials, Fall 2007 (K. J. Van Vliet), problem set solutions",
+    "url": "https://ocw.mit.edu/courses/3-032-mechanical-behavior-of-materials-fall-2007/resources/sol2_07/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 2 (Fall 2007), problem 1 (the loading is from problem set 1, problem 4)"
+  },
+  "statement": "A 30 ft steel floor joist is simply supported at its two ends A (left) and B (right). Starting from A it carries a uniform load of 2500 lbf/ft over the first 18 ft, then no load for the next 4 ft, then a load that rises linearly from zero to 3500 lbf/ft over the last 8 ft, reaching its peak at B. Find the support reactions at A and at B, the distance from A of the section of maximum bending moment (where the shear force is zero), and the magnitude of that maximum moment. Give results in SI units.",
+  "givens": {
+    "span": {
+      "value": 30,
+      "unit": "ft"
+    },
+    "uniform_load": {
+      "value": 2500,
+      "unit": "lbf/ft"
+    },
+    "uniform_length": {
+      "value": 18,
+      "unit": "ft"
+    },
+    "gap": {
+      "value": 4,
+      "unit": "ft"
+    },
+    "ramp_length": {
+      "value": 8,
+      "unit": "ft"
+    },
+    "ramp_peak": {
+      "value": 3500,
+      "unit": "lbf/ft"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "reaction at A",
+      "unit": "kN",
+      "answer": 145.7,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "reaction at B",
+      "unit": "kN",
+      "answer": 117.0,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "location of maximum moment from A",
+      "unit": "m",
+      "answer": 4.0,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "maximum bending moment",
+      "unit": "kN.m",
+      "answer": 291.4,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "The source converts with 4.45 N/lbf and 0.3048 m/ft; exact conversion changes the answers by less than 0.3 percent. The reactions are also in problem set 1 solution (sol1_07, problem 4(b))."
+}

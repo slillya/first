@@ -1,0 +1,53 @@
+{
+  "id": "3032-ps3-mohr-aluminium-film",
+  "topic": "II.F",
+  "source": {
+    "id": "ocw-3.032-f2007",
+    "title": "MIT OpenCourseWare 3.032 Mechanical Behavior of Materials, Fall 2007 (K. J. Van Vliet), problem set solutions",
+    "url": "https://ocw.mit.edu/courses/3-032-mechanical-behavior-of-materials-fall-2007/resources/sol3_07/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 3 (Fall 2007), problem 1(a)"
+  },
+  "statement": "At a point on the surface of an aluminium thin film in plane stress the stresses are sigma_xx = 95 MPa, sigma_yy = 25 MPa and tau_xy = 20 MPa. Find the two in-plane principal stresses, the maximum in-plane shear stress, and the angle of the larger principal direction measured from the x axis (counter-clockwise positive).",
+  "givens": {
+    "sigma_xx": {
+      "value": 95,
+      "unit": "MPa"
+    },
+    "sigma_yy": {
+      "value": 25,
+      "unit": "MPa"
+    },
+    "tau_xy": {
+      "value": 20,
+      "unit": "MPa"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "larger principal stress",
+      "unit": "MPa",
+      "answer": 100.3,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "smaller principal stress",
+      "unit": "MPa",
+      "answer": 19.7,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "maximum in-plane shear stress",
+      "unit": "MPa",
+      "answer": 40.3,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "angle of larger principal direction",
+      "unit": "deg",
+      "answer": 14.9,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Published 14.9 degrees is half of the Mohr circle angle 29.74 degrees; exact 14.87."
+}

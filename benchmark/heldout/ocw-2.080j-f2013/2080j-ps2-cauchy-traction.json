@@ -1,0 +1,47 @@
+{
+  "id": "2080j-ps2-cauchy-traction",
+  "topic": "II.F",
+  "source": {
+    "id": "ocw-2.080j-f2013",
+    "title": "MIT OpenCourseWare 2.080J Structural Mechanics, Fall 2013, problem set solutions",
+    "url": "https://ocw.mit.edu/courses/2-080j-structural-mechanics-fall-2013/resources/mit2_080jf13_probset_2_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 2 (Lecture 3), problem 3-1(b)"
+  },
+  "statement": "At a point the stress matrix in x, y, z coordinates is [[20, 10, 10], [10, 30, 0], [10, 0, 50]] (each in MPa). Find the normal stress component on the plane 2x + y + 3z = 9 (use the unit normal along (2, 1, 3)).",
+  "givens": {
+    "sigma_xx": {
+      "value": 20,
+      "unit": "MPa"
+    },
+    "sigma_xy": {
+      "value": 10,
+      "unit": "MPa"
+    },
+    "sigma_xz": {
+      "value": 10,
+      "unit": "MPa"
+    },
+    "sigma_yy": {
+      "value": 30,
+      "unit": "MPa"
+    },
+    "sigma_yz": {
+      "value": 0,
+      "unit": "MPa"
+    },
+    "sigma_zz": {
+      "value": 50,
+      "unit": "MPa"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "normal stress on the plane",
+      "unit": "MPa",
+      "answer": 51,
+      "tolerance": 0.05
+    }
+  ],
+  "notes": "The source gives no unit for the stress matrix (it writes force per area); MPa is assumed here and carried in the statement. Published value 51 (exact 720/14 = 51.4), two significant figures, tolerance 0.05."
+}

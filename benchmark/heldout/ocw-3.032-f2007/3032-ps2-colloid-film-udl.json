@@ -1,0 +1,45 @@
+{
+  "id": "3032-ps2-colloid-film-udl",
+  "topic": "II.C",
+  "source": {
+    "id": "ocw-3.032-f2007",
+    "title": "MIT OpenCourseWare 3.032 Mechanical Behavior of Materials, Fall 2007 (K. J. Van Vliet), problem set solutions",
+    "url": "https://ocw.mit.edu/courses/3-032-mechanical-behavior-of-materials-fall-2007/resources/sol2_07/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 2 (Fall 2007), problem 2(d)"
+  },
+  "statement": "A strip of the same film, 3 mm long, 20 um wide and 2 um thick, is simply supported at both ends across a grid opening and carries a uniformly distributed load of 10 mN per mm of length (that is 10 N/m). Find the maximum bending moment and the maximum bending stress in the strip.",
+  "givens": {
+    "span": {
+      "value": 3,
+      "unit": "mm"
+    },
+    "width": {
+      "value": 20,
+      "unit": "um"
+    },
+    "thickness": {
+      "value": 2,
+      "unit": "um"
+    },
+    "load": {
+      "value": 10,
+      "unit": "N/m"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "maximum bending moment",
+      "unit": "N.m",
+      "answer": 1.125e-05,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "maximum bending stress",
+      "unit": "GPa",
+      "answer": 845.9,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "The source rounds I to 1.33e-23 m4, giving 845.9 GPa; the exact value is 843.75 GPa, inside the 0.02 tolerance."
+}

@@ -1,0 +1,49 @@
+{
+  "id": "3032-ps2-colloid-film-strength",
+  "topic": "II.C",
+  "source": {
+    "id": "ocw-3.032-f2007",
+    "title": "MIT OpenCourseWare 3.032 Mechanical Behavior of Materials, Fall 2007 (K. J. Van Vliet), problem set solutions",
+    "url": "https://ocw.mit.edu/courses/3-032-mechanical-behavior-of-materials-fall-2007/resources/sol2_07/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 2 (Fall 2007), problem 2(b)"
+  },
+  "statement": "Two identical strips of a brittle colloidal film, each 100 um long, 20 um wide and 2 um thick, are tested to fracture. One strip is loaded in three-point bending on a 100 um span (simply supported ends, load at midspan) and breaks at a load of 7.5e-5 N. The other is pulled in uniaxial tension and breaks at 3.4e-3 N. Assuming linear elastic behaviour up to fracture, find the flexural strength (peak bending stress at fracture) and the tensile strength.",
+  "givens": {
+    "length": {
+      "value": 100,
+      "unit": "um"
+    },
+    "width": {
+      "value": 20,
+      "unit": "um"
+    },
+    "thickness": {
+      "value": 2,
+      "unit": "um"
+    },
+    "bend_load": {
+      "value": 7.5e-05,
+      "unit": "N"
+    },
+    "tension_load": {
+      "value": 0.0034,
+      "unit": "N"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "flexural strength",
+      "unit": "MPa",
+      "answer": 140.6,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "tensile strength",
+      "unit": "MPa",
+      "answer": 85.0,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Standard formulas sigma = 3PL/(2bh^2) and P/(bh)."
+}

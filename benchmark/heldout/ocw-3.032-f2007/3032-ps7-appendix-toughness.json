@@ -1,0 +1,45 @@
+{
+  "id": "3032-ps7-appendix-toughness",
+  "topic": "V.A",
+  "source": {
+    "id": "ocw-3.032-f2007",
+    "title": "MIT OpenCourseWare 3.032 Mechanical Behavior of Materials, Fall 2007 (K. J. Van Vliet), problem set solutions",
+    "url": "https://ocw.mit.edu/courses/3-032-mechanical-behavior-of-materials-fall-2007/resources/sol7_07/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 7 (Fall 2007), problem 1(d)"
+  },
+  "statement": "Same thin-walled appendix model as a cylinder of outer diameter 10 mm (radius 5 mm used for hoop stress) and wall 1 mm. It bursts when the internal pressure reaches 5 MPa and a through-wall crack of half-length 0.1 mm is present. Treating the wall as a brittle solid with K = sigma sqrt(pi a), find the hoop stress at failure and the fracture toughness of the wall material.",
+  "givens": {
+    "diameter": {
+      "value": 10,
+      "unit": "mm"
+    },
+    "wall": {
+      "value": 1,
+      "unit": "mm"
+    },
+    "pressure": {
+      "value": 5,
+      "unit": "MPa"
+    },
+    "crack_half_length": {
+      "value": 0.1,
+      "unit": "mm"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "hoop stress at failure",
+      "unit": "MPa",
+      "answer": 25.0,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "fracture toughness",
+      "unit": "MPa.sqrt(m)",
+      "answer": 0.44,
+      "tolerance": 0.05
+    }
+  ],
+  "notes": "Published 0.44 MPa.sqrt(m) (exact 0.443); two significant figures so tolerance 0.05 on that ask. The source also gives G_Ic and J_Ic; they are not asked because the unit is not in the accepted list."
+}

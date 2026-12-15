@@ -1,0 +1,45 @@
+{
+  "id": "3032-ps7-appendix-crack-length",
+  "topic": "V.A",
+  "source": {
+    "id": "ocw-3.032-f2007",
+    "title": "MIT OpenCourseWare 3.032 Mechanical Behavior of Materials, Fall 2007 (K. J. Van Vliet), problem set solutions",
+    "url": "https://ocw.mit.edu/courses/3-032-mechanical-behavior-of-materials-fall-2007/resources/sol7_07/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 7 (Fall 2007), problem 1(a)"
+  },
+  "statement": "Model an infected appendix as a thin-walled cylinder of outer diameter 10 mm (use 5 mm as the radius) and wall thickness 1 mm, with internal pressure 1 MPa at rupture. Its wall is a brittle solid with plane-strain fracture toughness 0.1 MPa.sqrt(m). Take the hoop stress as p r / t and a through-wall crack with K = sigma sqrt(pi a) (geometry factor 1). Find the hoop stress and the crack half-length a at which fast fracture occurs.",
+  "givens": {
+    "diameter": {
+      "value": 10,
+      "unit": "mm"
+    },
+    "wall": {
+      "value": 1,
+      "unit": "mm"
+    },
+    "pressure": {
+      "value": 1,
+      "unit": "MPa"
+    },
+    "KIc": {
+      "value": 0.1,
+      "unit": "MPa.sqrt(m)"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "hoop stress",
+      "unit": "MPa",
+      "answer": 5.0,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "critical crack half-length",
+      "unit": "mm",
+      "answer": 0.13,
+      "tolerance": 0.05
+    }
+  ],
+  "notes": "Published 0.13 mm is two significant figures (exact 0.127 mm), so tolerance 0.05 on that ask. The toughness value is a given from the source (taken there from a materials-selection chart)."
+}

@@ -1,0 +1,47 @@
+{
+  "id": "3032-ps6-hardening-exponent",
+  "topic": "II.A",
+  "source": {
+    "id": "ocw-3.032-f2007",
+    "title": "MIT OpenCourseWare 3.032 Mechanical Behavior of Materials, Fall 2007 (K. J. Van Vliet), problem set solutions",
+    "url": "https://ocw.mit.edu/courses/3-032-mechanical-behavior-of-materials-fall-2007/resources/sol6_07/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 6 (Fall 2007), problem 3(c)"
+  },
+  "statement": "Compression data for a nickel micropillar give these (true stress, plastic strain) pairs after yielding: (80.4 MPa, 0.0015), (91.8 MPa, 0.005) and (114.4 MPa, 0.025). Assuming the power law sigma = K * eps_p^n, find the strain hardening exponent n as the slope of the least-squares straight line through the three points in log10(sigma) versus log10(eps_p).",
+  "givens": {
+    "sigma_1": {
+      "value": 80.4,
+      "unit": "MPa"
+    },
+    "eps_p1": {
+      "value": 0.0015,
+      "unit": "1"
+    },
+    "sigma_2": {
+      "value": 91.8,
+      "unit": "MPa"
+    },
+    "eps_p2": {
+      "value": 0.005,
+      "unit": "1"
+    },
+    "sigma_3": {
+      "value": 114.4,
+      "unit": "MPa"
+    },
+    "eps_p3": {
+      "value": 0.025,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "strain hardening exponent n",
+      "unit": "1",
+      "answer": 0.126,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Published fit y = 0.126x + 2.258 (the source rounds to n = 0.13). Using only the end points gives 0.125, inside tolerance."
+}

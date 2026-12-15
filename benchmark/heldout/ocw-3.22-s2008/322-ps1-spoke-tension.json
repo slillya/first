@@ -1,0 +1,51 @@
+{
+  "id": "322-ps1-spoke-tension",
+  "topic": "II.A",
+  "source": {
+    "id": "ocw-3.22-s2008",
+    "title": "MIT OpenCourseWare 3.22 Mechanical Behavior of Materials, Spring 2008 (K. J. Van Vliet), problem set solutions",
+    "url": "https://ocw.mit.edu/courses/3-22-mechanical-behavior-of-materials-spring-2008/resources/sol1/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 1 (Spring 2008), problem 1(a)-(b)"
+  },
+  "statement": "A stainless steel bicycle spoke has a diameter of 2 mm, an unloaded length of 25.50 cm and a Young's modulus of 195 GPa. It carries a tensile load of 1000 N. Treat it as linear elastic. Find the tensile stress, the elastic strain and the loaded length.",
+  "givens": {
+    "diameter": {
+      "value": 2,
+      "unit": "mm"
+    },
+    "length": {
+      "value": 25.5,
+      "unit": "cm"
+    },
+    "E": {
+      "value": 195,
+      "unit": "GPa"
+    },
+    "load": {
+      "value": 1000,
+      "unit": "N"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "tensile stress",
+      "unit": "MPa",
+      "answer": 318,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "elastic strain",
+      "unit": "strain",
+      "answer": 0.0016,
+      "tolerance": 0.05
+    },
+    {
+      "quantity": "loaded length",
+      "unit": "cm",
+      "answer": 25.54,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Published strain 0.0016 (exact 0.00163) is two significant figures, so tolerance 0.05 on that ask."
+}

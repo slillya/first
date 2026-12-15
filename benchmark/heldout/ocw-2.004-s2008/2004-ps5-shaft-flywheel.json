@@ -1,0 +1,53 @@
+{
+  "id": "2004-ps5-shaft-flywheel",
+  "topic": "II.E",
+  "source": {
+    "id": "ocw-2.004-s2008",
+    "title": "MIT OpenCourseWare 2.004 Dynamics and Control II, Spring 2008, problem set solutions",
+    "url": "https://ocw.mit.edu/courses/2-004-dynamics-and-control-ii-spring-2008/resources/ps5soln/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 5 (Spring 2008), problem 2(a)"
+  },
+  "statement": "A flywheel is a solid steel disc of diameter 0.3 m and thickness 0.05 m (density 7800 kg/m3). It is driven through a solid steel shaft of diameter 50 mm and length 5 m with shear modulus 83 GPa. Find the torsional stiffness of the shaft (torque per radian of twist) and the mass moment of inertia of the flywheel about its axis.",
+  "givens": {
+    "disc_diameter": {
+      "value": 0.3,
+      "unit": "m"
+    },
+    "disc_thickness": {
+      "value": 0.05,
+      "unit": "m"
+    },
+    "density": {
+      "value": 7800,
+      "unit": "kg/m3"
+    },
+    "shaft_diameter": {
+      "value": 50,
+      "unit": "mm"
+    },
+    "shaft_length": {
+      "value": 5,
+      "unit": "m"
+    },
+    "G": {
+      "value": 83,
+      "unit": "GPa"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "shaft torsional stiffness",
+      "unit": "N.m/rad",
+      "answer": 10200.0,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "flywheel inertia",
+      "unit": "kg.m2",
+      "answer": 0.31,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "The text of the solution states Kr = 1.02e4 N.m/rad and J = 0.310 kg.m2; the shaft length, thickness, G and density are read from the MATLAB listing attached to the same solution (l = 5, h = 0.05, G = 83e9, rho = 7.8e-3/1e-6)."
+}

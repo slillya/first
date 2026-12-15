@@ -1,0 +1,41 @@
+{
+  "id": "322-ps6-inglis-crack-tip",
+  "topic": "II.G",
+  "source": {
+    "id": "ocw-3.22-s2008",
+    "title": "MIT OpenCourseWare 3.22 Mechanical Behavior of Materials, Spring 2008 (K. J. Van Vliet), problem set solutions",
+    "url": "https://ocw.mit.edu/courses/3-22-mechanical-behavior-of-materials-spring-2008/resources/sol6/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 6 (Spring 2008), problem 2(a)"
+  },
+  "statement": "A single-edge crack of length a = 25 mm is treated as a sharp elliptical notch. By Inglis's result the stress at the tip is sigma_tip = sigma_0 (1 + 2 sqrt(a/R)), where R is the tip radius and sigma_0 the remote stress. Find the stress concentration ratio sigma_tip / sigma_0 for a blunt tip with R = 250 um and for an atomically sharp tip with R = 2.5 angstrom (that is 2.5e-4 um).",
+  "givens": {
+    "a": {
+      "value": 25,
+      "unit": "mm"
+    },
+    "R_blunt": {
+      "value": 250,
+      "unit": "um"
+    },
+    "R_sharp": {
+      "value": 0.00025,
+      "unit": "um"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "ratio for R = 250 um",
+      "unit": "1",
+      "answer": 21,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "ratio for R = 2.5 angstrom",
+      "unit": "1",
+      "answer": 20001,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Straight substitution of the stated formula, which the statement carries."
+}

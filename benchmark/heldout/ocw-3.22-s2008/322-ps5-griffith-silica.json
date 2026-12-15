@@ -1,0 +1,45 @@
+{
+  "id": "322-ps5-griffith-silica",
+  "topic": "II.G",
+  "source": {
+    "id": "ocw-3.22-s2008",
+    "title": "MIT OpenCourseWare 3.22 Mechanical Behavior of Materials, Spring 2008 (K. J. Van Vliet), problem set solutions",
+    "url": "https://ocw.mit.edu/courses/3-22-mechanical-behavior-of-materials-spring-2008/resources/sol5/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 5 (Spring 2008), problem 4(b)-(c)"
+  },
+  "statement": "Amorphous silica has Young's modulus 68 GPa and surface energy 4.25 J/m2 (which equals 4.25 N/m). It contains an internal sharp crack of total length 2a = 1 mm. Using the Griffith criterion for a through crack, sigma_f = sqrt(2 E gamma / (pi a)), find the fracture stress. Then find the surface energy, in N/m, that would be needed for the same crack to give a fracture stress of 1 GPa.",
+  "givens": {
+    "E": {
+      "value": 68,
+      "unit": "GPa"
+    },
+    "surface_energy": {
+      "value": 4.25,
+      "unit": "N/m"
+    },
+    "crack_total_length": {
+      "value": 1,
+      "unit": "mm"
+    },
+    "target_stress": {
+      "value": 1,
+      "unit": "GPa"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "fracture stress",
+      "unit": "MPa",
+      "answer": 19,
+      "tolerance": 0.05
+    },
+    {
+      "quantity": "surface energy needed for 1 GPa",
+      "unit": "N/m",
+      "answer": 11550,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Published 19 MPa (exact 19.2) is two significant figures, so tolerance 0.05 on that ask. Published target is 11,550 J/m2 (=12 kN/m); J/m2 is the same as N/m."
+}

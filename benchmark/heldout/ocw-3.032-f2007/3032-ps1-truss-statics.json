@@ -1,0 +1,79 @@
+{
+  "id": "3032-ps1-truss-statics",
+  "topic": "V.C",
+  "source": {
+    "id": "ocw-3.032-f2007",
+    "title": "MIT OpenCourseWare 3.032 Mechanical Behavior of Materials, Fall 2007 (K. J. Van Vliet), problem set solutions",
+    "url": "https://ocw.mit.edu/courses/3-032-mechanical-behavior-of-materials-fall-2007/resources/sol1_07/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 1 (Fall 2007), problem 1(a)-(c)"
+  },
+  "statement": "A pin-jointed truss segment has a top chord with joints A, B, C, D in a row, spaced AB = 2.5 m, BC = 3.5 m and CD = 2.5 m. Joint E hangs 3.0 m directly below B and joint F hangs 3.0 m directly below C. The members are the top-chord pieces AB, BC and CD, the bottom chord EF, the end diagonals AE and DF, the verticals BE and CF, and two cross-braces BF and EC that are thin cables able to carry tension only. The truss is supported at E and F, which give vertical reactions only. Downward loads act at the top joints: 13.35 kN at A, 13.35 kN at B, 26.70 kN at C and 26.70 kN at D. Find the vertical support reactions at E and at F, the force in member AB (tension positive), the magnitude of the force in member AE (it is in compression), and the force in the cable that is taut (the other cable is slack).",
+  "givens": {
+    "AB": {
+      "value": 2.5,
+      "unit": "m"
+    },
+    "BC": {
+      "value": 3.5,
+      "unit": "m"
+    },
+    "CD": {
+      "value": 2.5,
+      "unit": "m"
+    },
+    "depth": {
+      "value": 3.0,
+      "unit": "m"
+    },
+    "load_A": {
+      "value": 13.35,
+      "unit": "kN"
+    },
+    "load_B": {
+      "value": 13.35,
+      "unit": "kN"
+    },
+    "load_C": {
+      "value": 26.7,
+      "unit": "kN"
+    },
+    "load_D": {
+      "value": 26.7,
+      "unit": "kN"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "reaction at E",
+      "unit": "kN",
+      "answer": 17.1,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "reaction at F",
+      "unit": "kN",
+      "answer": 63.0,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "force in AB (tension positive)",
+      "unit": "kN",
+      "answer": 11.13,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "force magnitude in AE",
+      "unit": "kN",
+      "answer": 17.38,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "force in taut cable (EC)",
+      "unit": "kN",
+      "answer": 14.75,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Published values are used as the key. Tolerance 0.02 on all asks (the reaction at E is a difference of two rounded numbers; an exact calculation gives 17.16). The source figure is not reproduced; the member list and the support type are an inferred full description (the source solution uses joint A with only AB and AE, and a section through BC, BF, EC, EF with BF slack)."
+}

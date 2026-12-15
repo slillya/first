@@ -1,0 +1,55 @@
+{
+  "id": "2080j-ps1-pipe-strain",
+  "topic": "II.F",
+  "source": {
+    "id": "ocw-2.080j-f2013",
+    "title": "MIT OpenCourseWare 2.080J Structural Mechanics, Fall 2013, problem set solutions",
+    "url": "https://ocw.mit.edu/courses/2-080j-structural-mechanics-fall-2013/resources/mit2_080jf13_probset_1_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 1 (Lecture 2), problem 2-1"
+  },
+  "statement": "A thin-walled steel pipe is 60 cm long, 6 cm in diameter (take radius R = 3 cm) and 0.12 cm thick. Relative to its other end one end is stretched 0.01 cm axially, the diameter is expanded by 0.001 cm, and the end is twisted through 1 degree about the axis. Assume the deformation is uniform along the pipe. Find the small-strain tensor components in cylindrical coordinates: axial strain, hoop strain, and the tensor shear strain epsilon_theta-z (half the engineering shear strain).",
+  "givens": {
+    "length": {
+      "value": 60,
+      "unit": "cm"
+    },
+    "radius": {
+      "value": 3,
+      "unit": "cm"
+    },
+    "axial_extension": {
+      "value": 0.01,
+      "unit": "cm"
+    },
+    "diameter_increase": {
+      "value": 0.001,
+      "unit": "cm"
+    },
+    "twist": {
+      "value": 1,
+      "unit": "deg"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "axial strain",
+      "unit": "strain",
+      "answer": 0.000167,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "hoop strain",
+      "unit": "strain",
+      "answer": 0.000167,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "tensor shear strain theta-z",
+      "unit": "strain",
+      "answer": 0.000436,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Published values 1.67e-4, 1.67e-4, 4.36e-4. The source also gives the radial and radial-shear components as zero."
+}

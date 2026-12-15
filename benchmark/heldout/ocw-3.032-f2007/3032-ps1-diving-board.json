@@ -1,0 +1,59 @@
+{
+  "id": "3032-ps1-diving-board",
+  "topic": "II.C",
+  "source": {
+    "id": "ocw-3.032-f2007",
+    "title": "MIT OpenCourseWare 3.032 Mechanical Behavior of Materials, Fall 2007 (K. J. Van Vliet), problem set solutions",
+    "url": "https://ocw.mit.edu/courses/3-032-mechanical-behavior-of-materials-fall-2007/resources/sol1_07/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 1 (Fall 2007), problem 2(a)-(b)"
+  },
+  "statement": "A diving board is modelled as a cantilever (clamped at one end, free at the other) of length 3 m, width 0.5 m and thickness 0.1 m, with Young's modulus 0.6 GPa. Ignore the board's own weight and any midspan support. A diver of mass 155 lbm stands at the free end (use g = 9.81 m/s2). Find the deflection of the free end, the vertical reaction at the clamp and the clamping moment.",
+  "givens": {
+    "length": {
+      "value": 3,
+      "unit": "m"
+    },
+    "width": {
+      "value": 0.5,
+      "unit": "m"
+    },
+    "thickness": {
+      "value": 0.1,
+      "unit": "m"
+    },
+    "E": {
+      "value": 0.6,
+      "unit": "GPa"
+    },
+    "diver_mass": {
+      "value": 155,
+      "unit": "lbm"
+    },
+    "g": {
+      "value": 9.81,
+      "unit": "m/s2"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "tip deflection",
+      "unit": "m",
+      "answer": 0.25,
+      "tolerance": 0.05
+    },
+    {
+      "quantity": "reaction force at clamp",
+      "unit": "N",
+      "answer": 691,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "clamping moment",
+      "unit": "N.m",
+      "answer": 2073,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "The source converts 155 lb to kg with 2.2 lb/kg, giving 691 N and 2073 N.m (an exact conversion gives 690 N and 2069 N.m, inside tolerance). The deflection is quoted to two significant figures (exact 0.249 m), so tolerance 0.05 on that ask."
+}

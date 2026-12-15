@@ -1,0 +1,59 @@
+{
+  "id": "3032-ps3-load-frame",
+  "topic": "II.A",
+  "source": {
+    "id": "ocw-3.032-f2007",
+    "title": "MIT OpenCourseWare 3.032 Mechanical Behavior of Materials, Fall 2007 (K. J. Van Vliet), problem set solutions",
+    "url": "https://ocw.mit.edu/courses/3-032-mechanical-behavior-of-materials-fall-2007/resources/sol3_07/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 3 (Fall 2007), problem 2(c)"
+  },
+  "statement": "Three cylindrical specimens, each 100 mm long and 20 mm in diameter, are to be compressed or stretched elastically to an engineering strain of 1 percent: 316 stainless steel (E = 193 GPa), alumina (E = 380 GPa) and high-density polyethylene (E = 1.08 GPa). Assuming Hooke's law holds throughout, find the axial force each needs.",
+  "givens": {
+    "length": {
+      "value": 100,
+      "unit": "mm"
+    },
+    "diameter": {
+      "value": 20,
+      "unit": "mm"
+    },
+    "strain": {
+      "value": 0.01,
+      "unit": "strain"
+    },
+    "E_steel": {
+      "value": 193,
+      "unit": "GPa"
+    },
+    "E_alumina": {
+      "value": 380,
+      "unit": "GPa"
+    },
+    "E_hdpe": {
+      "value": 1.08,
+      "unit": "GPa"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "force for steel",
+      "unit": "kN",
+      "answer": 606.0,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "force for alumina",
+      "unit": "kN",
+      "answer": 1193.2,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "force for HDPE",
+      "unit": "kN",
+      "answer": 3.4,
+      "tolerance": 0.05
+    }
+  ],
+  "notes": "The source rounds the area to 3.14e-4 m2. HDPE value is two significant figures, so tolerance 0.05 on that ask. The modulus values are given data (the source took them from a textbook table)."
+}

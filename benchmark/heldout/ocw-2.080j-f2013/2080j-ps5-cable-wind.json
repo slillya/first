@@ -1,0 +1,55 @@
+{
+  "id": "2080j-ps5-cable-wind",
+  "topic": "II.A",
+  "source": {
+    "id": "ocw-2.080j-f2013",
+    "title": "MIT OpenCourseWare 2.080J Structural Mechanics, Fall 2013, problem set solutions",
+    "url": "https://ocw.mit.edu/courses/2-080j-structural-mechanics-fall-2013/resources/mit2_080jf13_probset_5_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 5 (Lecture 6), problem 6-2"
+  },
+  "statement": "A steel cable of length L = 1 km between two supports at the same level, with solid circular cross-section of diameter 60 mm, E = 2.1e5 MPa and yield stress 300 MPa, is blown sideways by a wind whose intensity varies as a half sine wave along its length. The cable has no bending stiffness and no initial tension; its tension comes only from the stretching caused by the sideways deflection, which is a half sine wave with mid-span deflection 5 m. Use the small-slope membrane relation N = (E A / L) * integral over the length of 0.5 (dw/dx)^2 dx. Find the cable tension, the tensile stress and the safety factor against yield (yield stress divided by working stress).",
+  "givens": {
+    "length": {
+      "value": 1,
+      "unit": "km"
+    },
+    "diameter": {
+      "value": 60,
+      "unit": "mm"
+    },
+    "E": {
+      "value": 210000.0,
+      "unit": "MPa"
+    },
+    "yield": {
+      "value": 300,
+      "unit": "MPa"
+    },
+    "midspan_deflection": {
+      "value": 5,
+      "unit": "m"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "cable tension",
+      "unit": "N",
+      "answer": 36626,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "tensile stress",
+      "unit": "MPa",
+      "answer": 12.95,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "safety factor",
+      "unit": "1",
+      "answer": 23.17,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "The source also asks for the load intensity q0, but the extracted solution shows no published number for it, so it is not asked. The shape of the deflection and the stretching relation are carried in the statement."
+}

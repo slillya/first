@@ -1,0 +1,35 @@
+{
+  "id": "3032-ps1-stress-fibre-buckling",
+  "topic": "II.D",
+  "source": {
+    "id": "ocw-3.032-f2007",
+    "title": "MIT OpenCourseWare 3.032 Mechanical Behavior of Materials, Fall 2007 (K. J. Van Vliet), problem set solutions",
+    "url": "https://ocw.mit.edu/courses/3-032-mechanical-behavior-of-materials-fall-2007/resources/sol1_07/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 1 (Fall 2007), problem 3"
+  },
+  "statement": "A solid circular filament inside a cell has diameter 2 um and length 50 um, with an effective Young's modulus of 16 kPa. Both ends are pinned. Find the axial force at which it buckles (Euler load).",
+  "givens": {
+    "diameter": {
+      "value": 2,
+      "unit": "um"
+    },
+    "length": {
+      "value": 50,
+      "unit": "um"
+    },
+    "E": {
+      "value": 16,
+      "unit": "kPa"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "critical buckling load",
+      "unit": "N",
+      "answer": 4.9e-11,
+      "tolerance": 0.05
+    }
+  ],
+  "notes": "Published value 4.9e-11 N (about 50 pN), two significant figures, so tolerance 0.05 (exact 4.96e-11 N). Effective length equals the length for pinned-pinned ends."
+}

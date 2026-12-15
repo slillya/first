@@ -1,0 +1,65 @@
+{
+  "id": "3032-ps2-psa-tape",
+  "topic": "II.A",
+  "source": {
+    "id": "ocw-3.032-f2007",
+    "title": "MIT OpenCourseWare 3.032 Mechanical Behavior of Materials, Fall 2007 (K. J. Van Vliet), problem set solutions",
+    "url": "https://ocw.mit.edu/courses/3-032-mechanical-behavior-of-materials-fall-2007/resources/sol2_07/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 2 (Fall 2007), problem 3(a)-(c)"
+  },
+  "statement": "A pressure-sensitive adhesive tape (treated as an elastic continuum with Poisson's ratio 0.45) is squeezed between an electronic package and a heat sink. The package is 100 mm wide and 20 mm deep and is pressed with 1000 N. The gap shrinks from 0.35 mm to 0.15 mm. Find (a) the applied stress, (b) the engineering and true strain in the thickness direction, and (c) the smallest initial length of tape (in the 100 mm direction) that will, after squeezing, spread to cover the full 100 mm, using engineering strain and the Poisson effect.",
+  "givens": {
+    "force": {
+      "value": 1000,
+      "unit": "N"
+    },
+    "width": {
+      "value": 100,
+      "unit": "mm"
+    },
+    "depth": {
+      "value": 20,
+      "unit": "mm"
+    },
+    "nu": {
+      "value": 0.45,
+      "unit": "1"
+    },
+    "gap_initial": {
+      "value": 0.35,
+      "unit": "mm"
+    },
+    "gap_final": {
+      "value": 0.15,
+      "unit": "mm"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "applied stress",
+      "unit": "MPa",
+      "answer": 0.5,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "engineering strain through thickness",
+      "unit": "strain",
+      "answer": -0.57,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "true strain through thickness",
+      "unit": "strain",
+      "answer": -0.84,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "minimum initial tape length",
+      "unit": "mm",
+      "answer": 79.4,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "The source rounds the strains to -0.57 and 0.26 before computing 79.4 mm (exact 79.55 mm). True strain is ln(1+e) = -0.847, published -0.84."
+}

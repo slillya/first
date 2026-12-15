@@ -1,0 +1,67 @@
+{
+  "id": "322-ps3-mises-tresca-check",
+  "topic": "II.G",
+  "source": {
+    "id": "ocw-3.22-s2008",
+    "title": "MIT OpenCourseWare 3.22 Mechanical Behavior of Materials, Spring 2008 (K. J. Van Vliet), problem set solutions",
+    "url": "https://ocw.mit.edu/courses/3-22-mechanical-behavior-of-materials-spring-2008/resources/sol3/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 3 (Spring 2008), problem 2(a)"
+  },
+  "statement": "An isotropic material has a uniaxial yield strength of 950 MPa. At a point the stress state is sigma_xx = 0, sigma_yy = -400 MPa, sigma_zz = -800 MPa, tau_xz = 300 MPa, with tau_xy = tau_yz = 0. Find the three principal stresses (ordered largest to smallest), the von Mises equivalent stress and the Tresca equivalent stress (largest minus smallest principal stress).",
+  "givens": {
+    "sigma_xx": {
+      "value": 0,
+      "unit": "MPa"
+    },
+    "sigma_yy": {
+      "value": -400,
+      "unit": "MPa"
+    },
+    "sigma_zz": {
+      "value": -800,
+      "unit": "MPa"
+    },
+    "tau_xz": {
+      "value": 300,
+      "unit": "MPa"
+    },
+    "yield": {
+      "value": 950,
+      "unit": "MPa"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "largest principal stress",
+      "unit": "MPa",
+      "answer": 100,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "intermediate principal stress",
+      "unit": "MPa",
+      "answer": -400,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "smallest principal stress",
+      "unit": "MPa",
+      "answer": -900,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "von Mises equivalent stress",
+      "unit": "MPa",
+      "answer": 866,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "Tresca equivalent stress",
+      "unit": "MPa",
+      "answer": 1000,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "The source concludes von Mises predicts no yield (866 < 950) and Tresca predicts yield (1000 > 950)."
+}

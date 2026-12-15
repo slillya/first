@@ -1,0 +1,57 @@
+{
+  "id": "2080j-ps1-plate-biaxial",
+  "topic": "II.A",
+  "source": {
+    "id": "ocw-2.080j-f2013",
+    "title": "MIT OpenCourseWare 2.080J Structural Mechanics, Fall 2013, problem set solutions",
+    "url": "https://ocw.mit.edu/courses/2-080j-structural-mechanics-fall-2013/resources/mit2_080jf13_probset_1_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 1 (Lecture 2), problem 2-8"
+  },
+  "statement": "A rectangular aluminium plate (E = 70 GPa, nu = 1/3) measures 300 mm in the x direction, 400 mm in the y direction and 10 mm in thickness. It carries a uniform tensile stress of 30 MPa in x and 90 MPa in y, with no stress through the thickness. Find the change in length of the 400 mm edge (parallel to y) and the change in volume of the plate.",
+  "givens": {
+    "a": {
+      "value": 300,
+      "unit": "mm"
+    },
+    "b": {
+      "value": 400,
+      "unit": "mm"
+    },
+    "t": {
+      "value": 10,
+      "unit": "mm"
+    },
+    "E": {
+      "value": 70,
+      "unit": "GPa"
+    },
+    "nu": {
+      "value": 0.3333333333,
+      "unit": "1"
+    },
+    "sigma_x": {
+      "value": 30,
+      "unit": "MPa"
+    },
+    "sigma_y": {
+      "value": 90,
+      "unit": "MPa"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "change in length of the 400 mm edge",
+      "unit": "mm",
+      "answer": 0.46,
+      "tolerance": 0.05
+    },
+    {
+      "quantity": "change in volume",
+      "unit": "mm3",
+      "answer": 685.72,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Published 0.46 mm is two significant figures (exact 0.457), so tolerance 0.05 on that ask."
+}
