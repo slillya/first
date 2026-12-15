@@ -139,7 +139,7 @@ describe("proportion: a design votes once, an origin votes once", () => {
     near(st.figure.interval[1], 0.981801, 2e-6);
     expect(st.figure.mostInfluential).toEqual({ origin: "B", designs: 1, estimateWithout: 0.5 });
     expect(st.wording).toContain("wide enough for any one collected origin being unrepresentative, not for several");
-    expect(st.wording).toContain("The most influential origin (1 designs) moves this figure from 0.625 to 0.500.");
+    expect(st.wording).toContain("The most influential origin (1 design) moves this figure from 0.625 to 0.500.");
   });
 
   it("the corrected size falls below Kish when an origin's designs are alike", () => {

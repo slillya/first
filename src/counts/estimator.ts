@@ -277,6 +277,7 @@ function correctedSize(p: number, v: number, nKish: number, m: number): number {
 }
 
 const ONE_ORIGIN = "wide enough for any one collected origin being unrepresentative, not for several";
+const nDesigns = (n: number) => `${n} design${n === 1 ? "" : "s"}`;
 const fmt = (x: number, d = 3) => (Number.isFinite(x) ? x.toFixed(d) : String(x));
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
@@ -364,7 +365,7 @@ export function proportion(index: CountIndex, key: string, filter: StratumFilter
       }
     }
   }
-  const moves = mostInfluential ? ` The most influential origin (${mostInfluential.designs} designs) moves this figure from ${fmt(p)} to ${fmt(mostInfluential.estimateWithout)}.` : "";
+  const moves = mostInfluential ? ` The most influential origin (${nDesigns(mostInfluential.designs)}) moves this figure from ${fmt(p)} to ${fmt(mostInfluential.estimateWithout)}.` : "";
   return {
     ...common, essUsed, figure: { verdict: "estimate", level, estimate: p, interval, intervalAllOrigins, ...(mostInfluential ? { mostInfluential } : {}) },
     wording:
@@ -535,7 +536,7 @@ export function percentile(index: CountIndex, key: string, filter: StratumFilter
     .map((p) => `${ord(p.q)} ` + (p.verdict === "estimate" ? `${fmt(p.estimate)} (${fmt(p.interval[0])} to ${fmt(p.interval[1])})` : `${TOO_FEW} (needs ${p.needOrigins} origins)`))
     .join("; ");
   const mid = points.find((p) => p.verdict === "estimate" && p.mostInfluential) as Extract<PercentilePoint, { verdict: "estimate" }> | undefined;
-  const moves = mid?.mostInfluential ? ` The most influential origin (${mid.mostInfluential.designs} designs) moves the ${ord(mid.q)} from ${fmt(mid.estimate)} to ${fmt(mid.mostInfluential.estimateWithout)}.` : "";
+  const moves = mid?.mostInfluential ? ` The most influential origin (${nDesigns(mid.mostInfluential.designs)}) moves the ${ord(mid.q)} from ${fmt(mid.estimate)} to ${fmt(mid.mostInfluential.estimateWithout)}.` : "";
   const how = robust ? `${pct(level)} intervals, each ${ONE_ORIGIN}` : `${pct(level)} intervals by bootstrap over origins, not widened for an unrepresentative origin and known to be too narrow at the 10th and 90th percentiles`;
   return {
     ...common, essUsed, figure: { verdict: "estimate", level, points },
