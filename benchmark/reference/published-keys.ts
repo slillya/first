@@ -24,6 +24,8 @@ export interface Audit {
   on: string | null;
   note: string;
   sourceSha256?: string;
+  /** The page of the source document where the solution was read. */
+  page?: number | string;
 }
 export interface KeyEntry {
   id: string;
@@ -72,6 +74,12 @@ export interface ManifestReport {
   problems: string[];
   /** The audit state of every published problem whose manifest entry matches its hash; others are not-audited. */
   states: Map<string, AuditState>;
+  /** Published problems whose key is marked suspect (the source's own solution is wrong): audited as a transcription, never used as a key. */
+  suspect: string[];
+  /** Of the confirmed keys, those confirmed by evaluating the source's own formula (a printed value was damaged). */
+  byEvaluation: number;
+  /** The states the grades use: as `states`, but a suspect problem is not-audited, so it gives no V2 and no "checked by a published key". */
+  usable: Map<string, AuditState>;
 }
 
 export function checkManifest(loaded: LoadedFile[], manifest: Manifest | null): ManifestReport {
@@ -81,7 +89,7 @@ export function checkManifest(loaded: LoadedFile[], manifest: Manifest | null): 
   if (!manifest || !Array.isArray(manifest.entries)) {
     problems.push(`the manifest of published keys is missing or unreadable (${MANIFEST_FILE}): npx tsx benchmark/reference/published-keys.ts --write`);
     for (const p of published) states.set(p.id, "not-audited");
-    return { total: published.length, confirmed: 0, differs: 0, notAudited: published.length, problems, states };
+    return { total: published.length, confirmed: 0, differs: 0, notAudited: published.length, problems, states, suspect: [], byEvaluation: 0, usable: states };
   }
   const byId = new Map<string, KeyEntry>();
   for (const e of manifest.entries) {
@@ -105,13 +113,15 @@ export function checkManifest(loaded: LoadedFile[], manifest: Manifest | null): 
   const have = new Set(published.map((p) => p.id));
   for (const e of manifest.entries) if (!have.has(e.id)) problems.push(`manifest entry ${e.id} has no published problem`);
   const count = (s: AuditState) => [...states.values()].filter((x) => x === s).length;
-  return { total: published.length, confirmed: count("confirmed"), differs: count("differs"), notAudited: count("not-audited"), problems, states };
+  const suspect = published.filter((p) => p.keySuspect).map((p) => p.id).sort();
+  const usable = new Map([...states].map(([id, st]) => [id, suspect.includes(id) ? ("not-audited" as AuditState) : st]));
+  return { total: published.length, confirmed: count("confirmed"), differs: count("differs"), notAudited: count("not-audited"), problems, states, suspect, byEvaluation: manifest.entries.filter((e) => states.get(e.id) === "confirmed" && /confirmed by evaluating/.test(e.audit?.note ?? "")).length, usable };
 }
 
 let memo: Map<string, AuditState> | undefined;
-/** Audit state of every published problem (memoized per process); a key whose manifest entry does not match is not-audited. */
+/** The audit states the grades use (memoized per process): a key whose manifest entry does not match, or that is marked suspect, is not-audited. */
 export function keyStates(): Map<string, AuditState> {
-  return (memo ??= checkManifest(committedProblems(), readManifest()).states);
+  return (memo ??= checkManifest(committedProblems(), readManifest()).usable);
 }
 export const resetKeyStates = () => {
   memo = undefined;

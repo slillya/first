@@ -1,4 +1,4 @@
-// Judgements on the held-out hits of the exam-integrity scan (tests/exam-integrity.test.ts), and the planted-sentence blind spot.
+// Judgements on the held-out hits of the exam-integrity scan (benchmark/reference/integrity-scan.ts, run by tests/exam-integrity.test.ts and by the scoreboard), and the planted-sentence blind spot.
 // A new held-out hit is not added to either list by the test: it fails until the lead judges it.
 export interface JudgedHit {
   /** "<entry>::<item>::<rule>::<matched values and fields>", as the scan prints it. */
@@ -31,12 +31,3 @@ export const EXPECTED_SENTENCE_MISSES: Record<"frozen" | "heldout", string[]> = 
   frozen: ["1050-ps5-rigid-beam-two-springs", "2007-exam1-motor-larger-armature", "2007-exam1a-motor-double-windings"],
   heldout: [],
 };
-
-/** The lines the scoreboard prints about the scan; `frozen` and `heldout` are the numbers of items in the two exam sets. */
-export function integrityLines(frozen: number, heldout: number): string[] {
-  const m = EXPECTED_SENTENCE_MISSES;
-  return [
-    `held-out hits judged by the lead as coincidences: ${HELDOUT_JUDGED.length}; unreviewed: ${HELDOUT_UNREVIEWED.length}`,
-    `a sentence copying an item whose numbers are all short and without units would not be found: ${m.frozen.length} of ${frozen} published items${m.frozen.length ? ` (${m.frozen.join(", ")})` : ""}, ${m.heldout.length} of ${heldout} held-out${m.heldout.length ? ` (${m.heldout.join(", ")})` : ""}`,
-  ];
-}

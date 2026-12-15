@@ -23,6 +23,14 @@ export interface AuditResult {
   values?: { ask: string; key: number; source: number; unit?: string; agrees: boolean }[];
   note?: string;
 }
+/** Short notes in our own words where the audit found a slip in the source that stays inside the tolerance (the key stands). */
+export const NOTES: Record<string, string> = {
+  "1050-ps9-w10x60-shear-stress": "the source's web term uses a slightly wrong lever arm; the corrected value is 0.3% lower, inside the 2% tolerance; the key stands.",
+  "2002-quiz2-fatigue-life-actual-range": "the source's arithmetic carries small slips (0.5% and 0.8%), inside the 2% tolerance; the key stands.",
+  "2003-ps10-vibration-isolation-table": "the source's table value is 1.1% above the exact value, inside the 2% tolerance; the key stands.",
+  "2003-ps10-cart-rod-two-dof": "one printed coefficient of the source is slightly off; the printed roots and mode shapes are right; the key stands.",
+  "2002-hw6-fatigue-life-stress": "a printed line of the source has a unit slip; the printed result is right; the key stands.",
+};
 const STATES = ["confirmed", "confirmed-by-evaluation", "differs", "locator-not-found", "source-unreachable", "no-solution-in-source"];
 
 /** The manifest after the results are taken in, or the reasons for refusing (nothing is changed on a refusal). */
@@ -56,7 +64,9 @@ export function importAudit(manifest: Manifest, problems: Problem[], results: Au
     if (compared && !r.sourceSha256) refused.push(`${r.id}: a ${r.state} result must carry the sha256 of the source it was compared with`);
     const state: Audit["state"] = r.state === "differs" ? "differs" : compared ? "confirmed" : "not-audited";
     const reason = compared ? "" : `audit: ${r.state}. `;
-    next.set(r.id, { state, by, on, note: `${reason}${r.state === "confirmed-by-evaluation" ? "confirmed by evaluating the source's solution (it prints no number). " : ""}${r.note ?? ""}`.trim(), ...(r.sourceSha256 ? { sourceSha256: r.sourceSha256 } : {}) });
+    // the note is ours: the auditor's text is not copied (it may quote the document); only the state, the source's hash and the page are taken
+    const own = [NOTES[r.id], compared ? "" : `audit: ${r.state}.`, r.state === "confirmed-by-evaluation" ? "confirmed by evaluating the source's own formula: one printed value has its decimal point dropped." : "", p.keySuspect ? "the printed solution is wrong; see keySuspect." : ""].filter(Boolean).join(" ");
+    next.set(r.id, { state, by, on, note: own, ...(r.sourceSha256 ? { sourceSha256: r.sourceSha256 } : {}), ...(r.page !== undefined && (typeof r.page === "number" || typeof r.page === "string") ? { page: r.page } : {}) });
   }
   if (refused.length) return { refused };
   return { refused, manifest: { ...manifest, entries: manifest.entries.map((e) => (next.has(e.id) ? { ...e, audit: next.get(e.id)! } : e)) } };

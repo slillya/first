@@ -13,6 +13,7 @@ import { openaiExamClient } from "../benchmark/exam/clients/openai";
 import { ClientError } from "../benchmark/exam/clients/types";
 import { REPO_ROOT, buildExam, drift, freeze, readFrozen, type ExamItem } from "../benchmark/exam/exam";
 import { gradeReply } from "../benchmark/exam/grade";
+import { loadProblems } from "../benchmark/runner";
 import { createHash } from "node:crypto";
 import { parseReply, systemPrompt, userPrompt } from "../benchmark/exam/prompt";
 import { runExam } from "../benchmark/exam/run";
@@ -593,10 +594,11 @@ describe("the last answer counts, and numbers are read strictly", () => {
   const J = (value: unknown) => JSON.stringify({ answers: [{ quantity: "q", value, unit: "mm" }], note: "" });
   const label = (text: string) => gradeReply(p, parseReply(text))[0].label;
   const M = (o: string) => "FINAL ANSWER\n" + o;
-  it("takes the first object after the LAST marker and ignores what follows it", () => {
+  it("takes the LAST answer object after the last marker (ruling 10: a later correction replaces an earlier object)", () => {
     expect(label("Draft:\n```json\n" + J(1) + "\n```\n" + M(J(4)))).toBe("pass");
     expect(label(M(J(1)) + "\nCorrected.\n" + M(J(4)))).toBe("pass");
-    expect(label(M(J(4)) + '\nFor example the format is ' + J(1))).toBe("pass");
+    // ruling 10: what follows the answer and names the ask is the answer; before, the first object won
+    expect(label(M(J(4)) + '\nFor example the format is ' + J(1))).toBe("wrong value");
     expect(label(M("```json\n" + J(4) + "\n```"))).toBe("pass");
     expect(parseReply(M(J(4)))!.marker).toBe(true);
     expect(label("FINAL ANSWER\nnot json")).toBe("no answer");
@@ -752,7 +754,7 @@ describe("held-out set", () => {
   const hroot = mkdtempSync(join(root, "ho-"));
   const mkProblem = (id: string, statement: string, answer: number) => ({
     id, topic: "II.G", statement,
-    source: { id: "src-" + id, title: "t", url: "https://example.org/x", license: "l", locator: "loc" },
+    source: { id: "src-" + id, title: "t", url: "https://ocw.mit.edu/x", license: "l", locator: "loc" },
     givens: { L: { value: 100, unit: "mm" } },
     asks: [{ quantity: "length", unit: "mm", answer, tolerance: 0.02 }],
   });
@@ -915,8 +917,9 @@ describe("reply forms in common use", () => {
     expect(L(gear, `${G()}\nFINAL ANSWER\n${G(0.7, 160, 60)}`)).toBe("wrong value | wrong value | wrong value");
     expect(L(gear, `FINAL ANSWER\nThe set {a, b} and $\\frac{1}{2}$ then\n${G()}`)).toBe(ALL);
     expect(L(gear, `FINAL ANSWER\n${J({ answers: [{ quantity: "other", value: 1, unit: "mm" }], note: "" })}\n${G()}`)).toBe(ALL);
-    expect(L(gear, `FINAL ANSWER\n${G()}\nand also ${G(0.7, 160, 60)}`)).toBe(ALL);
-    expect(L(gear, `FINAL ANSWER\n${G(0.7, 160, 60)}\n${G()}`)).toBe("wrong value | wrong value | wrong value");
+    // ruling 10: the last object after the marker is the answer, whichever of the two is right
+    expect(L(gear, `FINAL ANSWER\n${G()}\nand also ${G(0.7, 160, 60)}`)).toBe("wrong value | wrong value | wrong value");
+    expect(L(gear, `FINAL ANSWER\n${G(0.7, 160, 60)}\n${G()}`)).toBe(ALL);
   });
   it("a trailing comma is read, a comment is not", () => {
     const withComma = G().replace('"note":"n"', '"note":"n",').replace(/\}\],/, "},],");
@@ -957,5 +960,61 @@ describe("reply forms in common use", () => {
     expect(L(gear, G("0.625 in" as any, "144 lbf" as any, "52.5 lbf" as any))).toBe("no answer | no answer | no answer");
     expect(L(gear, "I can't help with that.")).toBe("no answer | no answer | no answer");
     expect(L(gear, `${G(0.6, 150, 50)}\nWait, recheck: ${G()}`)).toBe("no answer | no answer | no answer");
+  });
+});
+
+// ---- ruling 10: the last object after the marker, ambiguity without one, and the spellings of a unit -------------
+describe("the grader reads spellings and decides among several answers", () => {
+  const P = Object.fromEntries(loadProblems([join(REPO_ROOT, "benchmark", "problems")], REPO_ROOT).filter((l) => l.problem).map((l) => [l.problem!.id, l.problem!]));
+  const M = "FINAL ANSWER";
+  const J = (answers: unknown[]) => JSON.stringify({ answers, note: "n" });
+  const A = (quantity: string, value: unknown, unit: string) => ({ quantity, value, unit });
+  const labelOf = (pid: string, reply: string, ask: string) => gradeReply(P[pid], parseReply(reply)).find((x) => x.quantity === ask)!;
+  const SH = "1050-ps9-w10x60-shear-stress", NA = "shear stress at neutral axis", WF = "shear stress at web-flange junction";
+  const both = (na: unknown, u: string) => [A(NA, na, u), A(WF, 1130.7, "psi")];
+
+  it("takes the last answer object after the marker: a right object followed by a correction to a wrong value fails", () => {
+    expect(labelOf(SH, `${M}\n${J(both(1277.3, "psi"))}`, NA).label).toBe("pass");
+    expect(labelOf(SH, `${M}\n${J(both(1277.3, "psi"))}\nCorrection:\n${J(both(1900, "psi"))}`, NA).label).toBe("wrong value");
+    expect(labelOf(SH, `${M}\n${J(both(1900, "psi"))}\nCorrection:\n${J(both(1277.3, "psi"))}`, NA).label).toBe("pass");
+    // an example object that names no ask does not count as the last object
+    expect(labelOf(SH, `${M}\n${J(both(1277.3, "psi"))}\nformat: ${J([A("x", 0, "psi")])}`, NA).label).toBe("pass");
+  });
+  it("without a marker, an ask with more than one candidate value fails as ambiguous, also under a near name", () => {
+    const right = J(both(1277.3, "psi"));
+    expect(labelOf(SH, `${right}\nor perhaps ${J([A(`${NA} (alt)`, 1900, "psi"), A(WF, 1130.7, "psi")])}`, NA)).toMatchObject({ label: "no answer", reason: "more than one answer" });
+    expect(labelOf(SH, `${J(both(1900, "psi"))} or ${right}`, NA).label).toBe("no answer");
+    expect(labelOf(SH, `${right} and again ${right}`, NA).label).toBe("pass");
+  });
+  it("reads lbf/in^2 and lb/in2 as psi, and a number with thousands separators", () => {
+    for (const u of ["lbf/in^2", "lb/in2", "lbf/in2", "psi"]) expect(labelOf(SH, `${M}\n${J(both(1277.3, u))}`, NA).label, u).toBe("pass");
+    expect(labelOf(SH, `${M}\n${J(both("1,277.3", "psi"))}`, NA).label).toBe("pass");
+    expect(labelOf(SH, `${M}\n${J(both("1,2773", "psi"))}`, NA).label).toBe("no answer");
+  });
+  it("reads N-m, N m, N·m, ft-lb, lb·ft and ft·lbf for a torque, and N·m or ft-lbf for an energy; never J for a torque", () => {
+    const gear = "2007-exam2a-gear-pair-px32";
+    for (const u of ["N-m", "N m", "N·m"]) expect(labelOf(gear, `${M}\n${J([A("output torque", 5.4233, u)])}`, "output torque").label, u).toBe("pass");
+    for (const u of ["ft-lb", "lb·ft", "ft·lbf", "ft-lbf", "lbf.ft"]) expect(labelOf(gear, `${M}\n${J([A("output torque", 4, u)])}`, "output torque").label, u).toBe("pass");
+    expect(labelOf(gear, `${M}\n${J([A("output torque", 5.4233, "J")])}`, "output torque").label).toBe("unit");
+    const tank = "2007-hw3-pneumatic-tank";
+    for (const [v, u] of [[850, "N·m"], [0.85, "kJ"], [850, "J"]] as const) expect(labelOf(tank, `${M}\n${J([A("isothermal fill energy", v, u)])}`, "isothermal fill energy").label, u).toBe("pass");
+    for (const u of ["lbs", "pounds", "lb", "lbf"]) expect(labelOf(tank, `${M}\n${J([A("piston force", 47, u)])}`, "piston force").label, u).toBe("pass");
+  });
+  it("reads radians, rad/sec, 1/s and, said so, Hz for an angular frequency (Hz is converted by 2 pi)", () => {
+    const b = "2002-hw1-bacteria-cantilever";
+    for (const [v, u] of [[185000, "rad/sec"], [185000, "1/s"], [185000, "rad/s"]] as const) expect(labelOf(b, `${M}\n${J([A("natural frequency", v, u), A("frequency shift", -3250, "rad/s")])}`, "natural frequency").label, u).toBe("pass");
+    const hz = labelOf(b, `${M}\n${J([A("natural frequency", 29443.7, "Hz"), A("frequency shift", -3250, "rad/s")])}`, "natural frequency");
+    expect(hz.label).toBe("pass");
+    expect(hz.unitRead).toMatch(/Hz.*2 pi/);
+    expect(labelOf(b, `${M}\n${J([A("natural frequency", 185000, "Hz"), A("frequency shift", -3250, "rad/s")])}`, "natural frequency").label).toBe("wrong value");
+    expect(labelOf("1050-ps8-aluminium-shaft-twist", `${M}\n${J([A("angle of twist", 1.06, "radians"), A("max shear stress", 236, "MPa")])}`, "angle of twist").label).toBe("pass");
+  });
+  it("reads µN/µm for N/m and MN/m^(3/2) for MPa.sqrt(m), and still refuses a wrong prefix", () => {
+    expect(labelOf("2002-hw1-afm-cantilever-stiffness", `${M}\n${J([A("stiffness", 0.11, "µN/µm")])}`, "stiffness").label).toBe("pass");
+    expect(labelOf("2002-hw1-afm-cantilever-stiffness", `${M}\n${J([A("stiffness", 0.11, "mN/mm2")])}`, "stiffness").label).toBe("unit");
+    expect(labelOf("2002-hw1-afm-cantilever-stiffness", `${M}\n${J([A("stiffness", 0.11, "N/m")])}`, "stiffness").label).toBe("pass");
+    expect(labelOf("2002-hw1-afm-cantilever-stiffness", `${M}\n${J([A("stiffness", 0.0011, "N/m")])}`, "stiffness").label).toBe("wrong value");
+    expect(labelOf("2002-quiz2-tank-fracture-toughness", `${M}\n${J([A("stress intensity at fracture", 161.3, "MN/m^(3/2)")])}`, "stress intensity at fracture").label).toBe("pass");
+    expect(labelOf("2002-quiz2-tank-fracture-toughness", `${M}\n${J([A("stress intensity at fracture", 161.3, "MPa")])}`, "stress intensity at fracture").label).toBe("unit");
   });
 });

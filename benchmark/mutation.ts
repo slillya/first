@@ -416,15 +416,26 @@ async function worker(): Promise<void> {
 interface Worker {
   send(job: Job): Promise<JobResult>;
   close(): void;
+  /** Ends the process at once (on every exit path of a run, also after an error). */
+  kill(): void;
 }
 interface Ready {
   baseProblems: Snapshot["problems"];
   discovery: { bench: Record<string, { n: number; shapes: string[]; fields: string[] }>; catalog: Record<string, { n: number; shapes: string[]; fields: string[] }> };
 }
 
+/** Every worker process started and not yet ended: all are killed when a run ends, however it ends. */
+const LIVE = new Set<{ kill(signal?: NodeJS.Signals): boolean }>();
+const killWorkers = () => {
+  for (const c of LIVE) c.kill("SIGKILL");
+  LIVE.clear();
+};
+
 function startWorker(copy: string): Promise<{ w: Worker; ready: Ready }> {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, ["--import", "tsx", join(copy, "benchmark", "mutation.ts"), "--worker"], { cwd: copy, stdio: ["pipe", "pipe", "inherit"] });
+    LIVE.add(child);
+    child.on("exit", () => LIVE.delete(child));
     const pending = new Map<number, (r: JobResult) => void>();
     let next = 1;
     let readyDone = false;
@@ -441,6 +452,7 @@ function startWorker(copy: string): Promise<{ w: Worker; ready: Ready }> {
               child.stdin!.write(JSON.stringify({ id, job }) + "\n");
             }),
             close: () => child.stdin!.end(),
+            kill: () => void child.kill("SIGKILL"),
           },
           ready: o,
         });
@@ -470,7 +482,21 @@ export async function runMutation(opts: { log?: (s: string) => void } = {}): Pro
     const ws = started.map((s) => s.w);
 
     // the instrumented copy must give the statuses of the real tree
-    const real = JSON.parse(execFileSync(process.execPath, ["--import", "tsx", join("benchmark", "run.ts"), "--json"], { cwd: ROOT, maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] }).toString().replace(/^[^{]*/, "")) as {
+    let realText: string;
+    try {
+      realText = execFileSync(process.execPath, ["--import", "tsx", join("benchmark", "run.ts"), "--json"], { cwd: ROOT, maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"], timeout: 120_000 }).toString();
+    } catch (e) {
+      // run.ts exits non-zero when a problem fails: say which, instead of leaving workers running
+      realText = String((e as { stdout?: Buffer }).stdout ?? "");
+      let failing: string[] = [];
+      try {
+        failing = (JSON.parse(realText.replace(/^[^{]*/, "")) as { results: { id: string; status: string }[] }).results.filter((r) => r.status === "fail").map((r) => r.id);
+      } catch {
+        // no usable output
+      }
+      throw new Error(failing.length ? `mutation: the benchmark has failing problems (${failing.join(", ")}); the evidence is made only from a passing benchmark. Fix or mark them first.` : `mutation: the benchmark run failed: ${(e as Error).message.split("\n")[0]}`);
+    }
+    const real = JSON.parse(realText.replace(/^[^{]*/, "")) as {
       results: { id: string; status: string }[];
     };
     for (const r of real.results) {
@@ -582,6 +608,7 @@ export async function runMutation(opts: { log?: (s: string) => void } = {}): Pro
     log(`done in ${Math.round((Date.now() - t0) / 1000)} s`);
     return result;
   } finally {
+    killWorkers();
     rmSync(copy, { recursive: true, force: true });
   }
 }
@@ -615,7 +642,9 @@ async function main(): Promise<void> {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((e) => {
-    console.error(e);
+    killWorkers();
+    console.error(e instanceof Error && e.message.startsWith("mutation:") ? e.message : e);
     process.exitCode = 2;
+    process.exit(2);
   });
 }

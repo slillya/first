@@ -8,7 +8,6 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runCalc } from "../../src/eng/catalog";
-import { SECTION_C, type Section } from "../../src/eng/snapfit";
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), "second-examples");
 export const SECOND_FILES = ["A/derive.py", "A/examples.json", "A/left-out.json", "B/derive.py", "B/examples.json", "B/left-out.json", "C/derive.py", "C/examples.json", "C/left-out.json"].map((f) => join("benchmark", "reference", "second-examples", f));
@@ -29,20 +28,35 @@ export interface Ruling {
   map?: Record<string, string>;
   /** The case is expected to be refused by the function. */
   refused?: true;
-  /** The author took these section constants from the rounded values the description stated; the case agrees when the catalog runs with them (and only then). */
-  roundedSectionC?: Partial<Record<Section, number>>;
+  /**
+   * The author took a section constant from the rounded value the description stated (rounded) where the catalog uses the exact one (exact,
+   * written out here again, not read from the catalog). The plain run must give, for each result named in `power`, the author's value times
+   * (rounded / exact) ^ power, at the case's tolerance: the result is proportional to the constant (power 1), to its inverse (-1) or to its
+   * square root (0.5). A result not named there must agree with the author's value as it stands.
+   */
+  rounding?: { rounded: number; exact: number; power: Record<string, number> };
 }
 
 const LEAD = "Lead's ruling (round 6, part C)";
 const IT_TWO = "fits.gradeForTolerance now returns two results, no `value`: `required` (the coarsest IT grade whose tolerance is at most the band: what a process must hold) and `containing` (the finest grade whose tolerance is at least the band: the class the band falls in). The author's `value` is mapped to the one the case asks";
-const C4 = `${LEAD} C4: the catalog now uses the exact section constants 4(4 ln 2 - 2.5) = 1.090355 and (8/27)(1.5 + ln 4) = 0.855198; the author took the rounded 1.09 and 0.86 that the argument description stated (the Bayer guide's values). The case agrees with the catalog run on those rounded constants, so the difference is the rounding only`;
-const ROUND = { "taper-thickness": 1.09, "taper-width": 0.86 };
+const C4 = `${LEAD} C4: the catalog now uses the exact section constants 4(4 ln 2 - 2.5) = 1.090355 and (8/27)(1.5 + ln 4) = 0.855198; the author took the rounded 1.09 and 0.86 that the argument description stated (the Bayer guide's values). The plain run must give the author's value times (rounded/exact)^p of the result, so the difference is the rounding only`;
+// Exact constants, worked here independently of the catalog: thickness taper 4(4 ln 2 - 2.5) = 4 * 0.27258872 = 1.0903549; width taper (8/27)(1.5 + ln 4) = 0.2962963 * 2.8862944 = 0.8551983.
+const EXACT_T = 4 * (4 * Math.LN2 - 2.5);
+const EXACT_W = (8 / 27) * (1.5 + Math.log(4));
+// Thickness taper, rounded 1.09: r = 1.09 / 1.0903549 = 0.99967452. Strain is proportional to the constant (author's value x r: 0.0073228068 x r = 0.0073204234),
+// the thickness that gives a strain to its inverse (9.1488787 / r = 9.1518574), the force, deflection-linked results and the strain ratio to the constant.
+const TT = { rounded: 1.09, exact: EXACT_T };
+// Width taper, rounded 0.86: r = 0.86 / 0.8551983 = 1.00561469. Strain (author's 0.0085859458 x r = 0.0086341532) is proportional to the constant;
+// the least length (9.3505570 x sqrt(r) = 9.3767705) to its square root.
+const TW = { rounded: 0.86, exact: EXACT_W };
 export const RULINGS: Record<string, Ruling> = {
-  "snapfit.strainAtRoot::taper-thickness option": { ruling: C4, roundedSectionC: ROUND },
-  "snapfit.strainAtRoot::taper-width option with Q": { ruling: C4, roundedSectionC: ROUND },
-  "snapfit.thicknessForStrain::taper-thickness with Q": { ruling: C4, roundedSectionC: ROUND },
-  "snapfit.minLengthForStrain::taper-width option": { ruling: C4, roundedSectionC: ROUND },
-  "snapfit.analyzeSnap::taper-thickness, permanent self-locking hook (return 85 deg)": { ruling: C4, roundedSectionC: ROUND },
+  "snapfit.strainAtRoot::taper-thickness option": { ruling: C4, rounding: { ...TT, power: { value: 1 } } },
+  "snapfit.strainAtRoot::taper-width option with Q": { ruling: C4, rounding: { ...TW, power: { value: 1 } } },
+  "snapfit.thicknessForStrain::taper-thickness with Q": { ruling: C4, rounding: { ...TT, power: { value: -1 } } },
+  "snapfit.minLengthForStrain::taper-width option": { ruling: C4, rounding: { ...TW, power: { value: 0.5 } } },
+  // C: the constant itself, 1.09 against 1.0903549: the plain run gives author's x (1/r) = 1.09 x 1.00032559 = 1.0903549; strain, P, W and the strain ratio x r;
+  // the least length x sqrt(r) (11.1905924 x 0.99983724 = 11.1887711); the greatest thickness x (1/r) (11.9588571 x 1.00032559 = 11.9627508).
+  "snapfit.analyzeSnap::taper-thickness, permanent self-locking hook (return 85 deg)": { ruling: C4, rounding: { ...TT, power: { C: -1, strain: 1, P: 1, W: 1, strainRatio: 1, minLength: 0.5, maxThickness: -1 } } },
   "fits.gradeForTolerance::engineering reading (IT <= available)": { ruling: `${LEAD} C1: ${IT_TWO}; this case is the engineering reading (IT <= available): value -> required (IT7, 25 um <= 30 um at 40 mm).`, map: { value: "required" } },
   "fits.gradeForTolerance::summary reading (IT >= wanted)": { ruling: `${LEAD} C1: ${IT_TWO}; this case is the summary reading (IT >= wanted): value -> containing (IT8, 39 um, the class 30 um falls in at 40 mm).`, map: { value: "containing" } },
   "fits.gradeForTolerance::tolerance equals IT7 exactly": { ruling: `${LEAD} C1: ${IT_TWO}; a band equal to a table value (25 um at 40 mm) gives 7 in both readings: value -> containing (required is 7 as well).`, map: { value: "containing" } },
@@ -76,19 +90,15 @@ export interface CaseOutcome {
 
 const relErr = (got: number, want: number) => (want === 0 ? Math.abs(got) : Math.abs(got - want) / Math.abs(want));
 
-function evaluate(c: SecondCase, ruling: Ruling | undefined, rounded: boolean): CaseOutcome {
+function evaluate(c: SecondCase, ruling: Ruling | undefined): CaseOutcome {
   const key = `${c.id}::${c.case}`;
   const out: CaseOutcome = { key, id: c.id, group: c.group, status: "agrees", compared: 0, agree: 0, ruled: 0, refused: 0, detail: [] };
   let results: Record<string, unknown> | null = null;
   let refusal = "";
-  const saved = { ...SECTION_C };
   try {
-    if (rounded) Object.assign(SECTION_C, ruling!.roundedSectionC);
     results = Object.fromEntries(Object.entries(runCalc(c.id, c.args).results).map(([k, v]) => [k, v.value]));
   } catch (e) {
     refusal = (e as Error).message.split("\n")[0];
-  } finally {
-    Object.assign(SECTION_C, saved);
   }
   if (results === null) {
     if (ruling?.refused) return { ...out, status: "ruled", refused: 1, detail: [] };
@@ -103,9 +113,17 @@ function evaluate(c: SecondCase, ruling: Ruling | undefined, rounded: boolean): 
       continue;
     }
     out.compared++;
-    if (relErr(got, want) <= c.tolerance) {
-      if (mapped || rounded) out.ruled++;
-      else out.agree++;
+    const power = ruling?.rounding?.power[name];
+    if (mapped) {
+      // a renamed result needs the ruling to be found at all
+      if (relErr(got, want) <= c.tolerance) out.ruled++;
+      else out.detail.push(`${name} (as ${mapped}): got ${got}, expected ${want} (tolerance ${c.tolerance})`);
+    } else if (relErr(got, want) <= c.tolerance) out.agree++;
+    else if (power !== undefined && ruling?.rounding) {
+      // the plain run must give exactly what the stated cause gives: the author's value times (rounded / exact) ^ power
+      const expected = want * Math.pow(ruling.rounding.rounded / ruling.rounding.exact, power);
+      if (relErr(got, expected) <= c.tolerance) out.ruled++;
+      else out.detail.push(`${name}: got ${got}; the author's ${want} with the rounded constant would be ${expected} (tolerance ${c.tolerance})`);
     } else out.detail.push(`${name}: got ${got}, expected ${want} (tolerance ${c.tolerance})`);
   }
   return { ...out, status: out.detail.length ? "differs" : out.ruled > 0 ? "ruled" : "agrees" };
@@ -113,14 +131,7 @@ function evaluate(c: SecondCase, ruling: Ruling | undefined, rounded: boolean): 
 
 export function runSecondCase(c: SecondCase): CaseOutcome {
   const ruling = RULINGS[`${c.id}::${c.case}`];
-  if (ruling?.roundedSectionC) {
-    // the plain run must differ (the ruling is still needed), the run on the rounded constants must agree
-    const plain = evaluate(c, undefined, false);
-    const rounded = evaluate(c, ruling, true);
-    if (plain.status === "agrees") return { ...plain, detail: ["a ruling is listed but the case agrees without it"], status: "differs" };
-    return rounded.status === "differs" ? { ...rounded, detail: ["also differs on the rounded constants: " + rounded.detail.join("; ")] } : { ...rounded, ruled: rounded.compared, agree: 0 };
-  }
-  const out = evaluate(c, ruling, false);
+  const out = evaluate(c, ruling);
   if (ruling && !ruling.refused && out.status === "agrees") return { ...out, status: "differs", detail: ["a ruling is listed but the case agrees without it"] };
   return out;
 }

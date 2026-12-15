@@ -19,7 +19,7 @@
 //                           (nonFinite), and a declaration no probe produces fails too.
 // None of P1 to P4 can catch a wrong coefficient or a prefix error within one dimension; the unit labels are confirmed only where an
 // independent declaration exists (benchmark/unitlabels.ts).
-import { CALCS, CalcError, runCalc, runCalcDef, type CalcArg, type CalcDef, type CalcProperty } from "../src/eng/catalog";
+import { CALCS, CalcError, describeDomain, runCalc, runCalcDef, type CalcArg, type CalcDef, type CalcProperty } from "../src/eng/catalog";
 import { callTool, createTools, defaultEnv } from "../server/mcp/tools";
 import { BASES, scaleFactor, type ScaleFactors } from "./dimensions";
 import { convert, knownUnits, toCanonical, fromCanonical, unitDimension } from "./units";
@@ -144,7 +144,32 @@ function scaleDeep(v: unknown, unit: string, fields: Record<string, string> | un
   return v;
 }
 
-export function checkDimensionalScaling(calcs: CalcDef[] = CALCS, trials = 3): CheckResult & { adjusted: Record<string, string[]> } {
+const outsideDomain = (x: number, d: { min?: number; max?: number; exclusiveMin?: number; exclusiveMax?: number }): boolean =>
+  (d.exclusiveMin !== undefined && !(x > d.exclusiveMin)) || (d.min !== undefined && !(x >= d.min)) || (d.exclusiveMax !== undefined && !(x < d.exclusiveMax)) || (d.max !== undefined && !(x <= d.max));
+
+/** The first scaled argument that a declared range excludes (a number, or a field of an object or list), or undefined. A whole-number limit is not a range and is left to the call. */
+function leavesRange(c: CalcDef, args: Record<string, unknown>): string | undefined {
+  for (const [k, v] of Object.entries(args)) {
+    const a = c.args[k];
+    if (!a) continue;
+    if (typeof v === "number" && outsideDomain(v, a)) return `${k} = ${v.toPrecision(5)} (declared ${describeDomain(a)})`;
+    const items = Array.isArray(v) ? v : [v];
+    for (const it of items)
+      if (it && typeof it === "object" && a.fieldDomains)
+        for (const [f, d] of Object.entries(a.fieldDomains)) {
+          const x = (it as Record<string, unknown>)[f];
+          if (typeof x === "number" && outsideDomain(x, d)) return `${k}.${f} = ${x.toPrecision(5)} (declared ${describeDomain(d)})`;
+        }
+  }
+  return undefined;
+}
+
+/** Scale-factor sets tried for one trial: the first is the seeded one; a set that takes a scaled argument out of its declared range is replaced by the next of this sequence. */
+export const SCALE_SETS = 20;
+
+export function checkDimensionalScaling(calcs: CalcDef[] = CALCS, trials = 3): CheckResult & { adjusted: Record<string, string[]>; replaced: number; replacedEntries: string[] } {
+  let replaced = 0;
+  const replacedEntries = new Set<string>();
   const failures: Failure[] = [];
   const adjusted: Record<string, string[]> = {};
   const exempt: Record<string, string[]> = {};
@@ -164,16 +189,31 @@ export function checkDimensionalScaling(calcs: CalcDef[] = CALCS, trials = 3): C
       continue;
     }
     for (let t = 0; t < trials; t++) {
-      const s = randomScales(hash(c.id) + t * 101, c.scaling?.kind === "gravity");
-      if (c.scaling?.kind === "fixed-base") s[c.scaling.base] = 1;
-      const extra = c.scaling?.kind === "variable-dimension" ? c.scaling : undefined;
-      const factorOf = (name: string) => (extra && extra.quantities.includes(name) ? extra.factor(s, { ...c.example.args, ...plain }) : 1);
-      const label = BASES.map((b) => `${b}=${s[b].toPrecision(4)}`).join(" ");
-      const args: Record<string, unknown> = {};
-      for (const [k, v] of Object.entries(c.example.args)) {
-        const scaled = scaleDeep(v, c.args[k].unit, c.args[k].fields, s);
-        args[k] = typeof scaled === "number" ? scaled * factorOf(k) : scaled;
+      let s!: ScaleFactors;
+      let factorOf!: (name: string) => number;
+      let args: Record<string, unknown> = {};
+      let out: string | undefined;
+      for (let attempt = 0; attempt < SCALE_SETS; attempt++) {
+        s = randomScales(hash(c.id) + t * 101 + attempt * 1000003, c.scaling?.kind === "gravity");
+        if (c.scaling?.kind === "fixed-base") s[c.scaling.base] = 1;
+        const extra = c.scaling?.kind === "variable-dimension" ? c.scaling : undefined;
+        const sNow = s;
+        factorOf = (name: string) => (extra && extra.quantities.includes(name) ? extra.factor(sNow, { ...c.example.args, ...plain }) : 1);
+        args = {};
+        for (const [k, v] of Object.entries(c.example.args)) {
+          const scaled = scaleDeep(v, c.args[k].unit, c.args[k].fields, s);
+          args[k] = typeof scaled === "number" ? scaled * factorOf(k) : scaled;
+        }
+        out = leavesRange(c, args);
+        if (!out) break;
+        replaced++;
+        replacedEntries.add(c.id);
       }
+      if (out) {
+        failures.push({ id: c.id, message: `P2: none of ${SCALE_SETS} scale-factor sets keeps every scaled argument inside its declared range: ${out}` });
+        continue;
+      }
+      const label = BASES.map((b) => `${b}=${s[b].toPrecision(4)}`).join(" ");
       let got: Record<string, unknown>;
       try {
         got = resultsOf(c.id, args);
@@ -188,7 +228,7 @@ export function checkDimensionalScaling(calcs: CalcDef[] = CALCS, trials = 3): C
       }
     }
   }
-  return { tested, exempt, failures, adjusted };
+  return { tested, exempt, failures, adjusted, replaced, replacedEntries: [...replacedEntries].sort() };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

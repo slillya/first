@@ -10,6 +10,7 @@ Usage (from anywhere):
     python3 -I benchmark/reference/derive.py            # recompute and compare with the JSON, exit 1 on any mismatch
     python3 -I benchmark/reference/derive.py --write    # rewrite the output values and cross-check results in the JSON
     python3 -I benchmark/reference/derive.py --print    # also print every value (for review)
+    python3 -I benchmark/reference/derive.py --json     # print the recomputed values as JSON, with the interpreter's path and version
 
 Units: inputs are read in the unit written beside each value in the JSON, which is either the
 canonical set (mm, N, MPa, N.mm, kg, s, degC) or SI base units where the case says so. Each case
@@ -1648,6 +1649,15 @@ def main(argv):
     with open(table) as fh:
         doc = json.load(fh)
     ids = [c["id"] for c in doc["cases"]]
+    if "--json" in argv:
+        # recomputed values only, no verdict: the caller (pipeline/scoreboard.ts) compares them with the stored ones itself
+        res = {}
+        for c in doc["cases"]:
+            if c["id"] in REG:
+                out, cross = REG[c["id"]]({x["name"]: x["value"] for x in c["inputs"]})
+                res[c["id"]] = {"outputs": out, "cross": cross}
+        print(json.dumps({"interpreter": sys.executable, "version": sys.version.split()[0], "cases": res}))
+        return 0
     problems = []
     for cid in ids:
         if cid not in REG:

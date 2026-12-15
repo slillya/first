@@ -273,13 +273,35 @@ describe("the named weakly-keyed functions and fields in the real evidence", () 
 });
 
 describe("V2 needs a confirmed published key", () => {
-  it("while no key is confirmed against its source the page has V2 0, and every published key is not audited", () => {
-    // the honest state until the independent audit lands: change these counts when the audit is imported (benchmark/reference/audit-import.ts)
+  it("the manifest counts add up, and V2 is exactly what the confirmed keys check (computed from the manifest, not typed)", () => {
+    // before the audit import every key is not audited and V2 is 0; after it the confirmed keys decide. Nothing here is typed in.
     expect(g.manifest.problems).toEqual([]);
     expect(g.manifest.total).toBe(58);
     expect(g.manifest.notAudited + g.manifest.confirmed + g.manifest.differs).toBe(58);
-    if (g.manifest.confirmed === 0) expect(g.calculations.filter((c) => c.grade === "V2")).toEqual([]);
-    expect(g.calculations.filter((c) => Object.values(c.results).some((r) => r.unaudited)).length).toBeGreaterThan(90);
+    const v2 = g.calculations.filter((c) => c.grade === "V2").length;
+    const unaudited = g.calculations.filter((c) => c.grade !== "V2" && Object.values(c.results).every((r) => r.grade === "V2" || r.unaudited) && Object.values(c.results).some((r) => r.unaudited)).length;
+    if (g.manifest.confirmed === 0) expect(v2).toBe(0);
+    // every calculation a published key checks is V2 (confirmed) or unaudited (not confirmed): together they are what the all-confirmed reading gives
+    expect(v2 + unaudited).toBe(gc.calculations.filter((c) => c.grade === "V2").length);
+    expect(gc.calculations.filter((c) => c.grade === "V2").length).toBeGreaterThan(90);
+  });
+  it("a suspect problem (the source's own solution is wrong) gives no V2 and no 'checked by a published key', whatever its audit says", () => {
+    const suspects = g.loaded.flatMap((l) => (l.problem?.keyOrigin === "published" && l.problem.keySuspect ? [l.problem.id] : []));
+    expect(suspects.length).toBe(3);
+    const m = JSON.parse(JSON.stringify(readManifest()!));
+    for (const e of m.entries) e.audit.state = "confirmed";
+    const r = checkManifest(g.loaded, m);
+    expect(r.suspect).toEqual([...suspects].sort());
+    expect(r.confirmed).toBe(58);
+    for (const id of suspects) expect(r.usable.get(id), id).toBe("not-audited");
+    // a kill list that names a suspect problem does not grade
+    const ev = JSON.parse(JSON.stringify(evidence)) as Evidence;
+    ev.functions.archardDepth.whole.up = [suspects[0]];
+    ev.functions.archardDepth.whole.down = [suspects[0]];
+    const e = gradeEntries(ev, [findCalc("wear.archardDepth")!], r.usable)[0];
+    expect(e.grade).not.toBe("V2");
+    // and a problem that is marked suspect never passes, so it can never be in a kill list of the evidence
+    for (const id of suspects) for (const f of Object.values(evidence.functions)) for (const u of [f.whole, ...Object.values(f.fields)]) expect([...u.up, ...u.down], id).not.toContain(id);
   });
   it("the same evidence with every published key confirmed gives the V2 entries the evidence supports", () => {
     expect(gc.calculations.filter((c) => c.grade === "V2").length).toBeGreaterThan(90);
@@ -294,7 +316,8 @@ describe("V2 needs a confirmed published key", () => {
     expect(checkManifest(g.loaded, m2).problems.join(" ")).toContain("no-such-problem");
   });
   it("the audit importer maps the auditor's states, refuses an unknown id, a changed problem and a changed key, and writes nothing on a refusal", () => {
-    const m = readManifest()!;
+    // start from a manifest in which nothing is audited, whatever the committed one says
+    const m = { ...readManifest()!, entries: readManifest()!.entries.map((e) => ({ ...e, audit: { state: "not-audited" as const, by: null, on: null, note: "" } })) };
     const probs = g.loaded.flatMap((l) => (l.problem?.keyOrigin === "published" ? [l.problem] : []));
     const p = probs[0];
     const a = p.asks[0];

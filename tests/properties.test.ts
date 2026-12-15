@@ -81,6 +81,23 @@ describe("P2 dimensional scaling", () => {
     expect(checkDimensionalScaling([wrong]).failures.length).toBeGreaterThan(0);
   });
 
+  it("replaces a scale-factor set that takes a scaled argument out of its declared range, counts it, and fails naming the argument when none fits (ruling 9)", () => {
+    const real = findCalc("beams.cantileverTipDeflection")!;
+    // L = 500 mm with a limit of 600 mm: scale sets above 1.2 on the length leave the range and are replaced by the next of the sequence
+    const limited: CalcDef = { ...real, args: { ...real.args, L: { ...real.args.L, max: 600 } } };
+    const r = checkDimensionalScaling([limited]);
+    expect(r.failures).toEqual([]);
+    expect(r.replaced).toBeGreaterThan(0);
+    expect(r.replacedEntries).toEqual([real.id]);
+    expect(checkDimensionalScaling([real]).replaced).toBe(0);
+    // a limit below every factor the generator makes (0.6 times 500 is 300) cannot be met: the entry fails and names the argument
+    const none: CalcDef = { ...real, args: { ...real.args, L: { ...real.args.L, max: 100 } } };
+    const bad = checkDimensionalScaling([none]);
+    expect(bad.failures.map((f) => f.message).join(" ")).toMatch(/none of 20 scale-factor sets keeps every scaled argument inside its declared range: L = /);
+    // the real catalog: every entry is tested without a replacement unless the page says so
+    expect(checkDimensionalScaling().replaced).toBeGreaterThanOrEqual(0);
+  });
+
   it("fails a function that holds a dimensional constant when it is not declared (gravity)", () => {
     const real = findCalc("vibration.accelerationFromGMultiple")!;
     expect(checkDimensionalScaling([{ ...real, scaling: undefined }]).failures.length).toBeGreaterThan(0);

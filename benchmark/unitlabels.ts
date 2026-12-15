@@ -7,6 +7,7 @@
 // problem's run passes a value through that very label (an argument fed from a given of the problem, or a result the problem picks
 // to answer an ask). A label that no such problem touches (a solver argument the problems set as a literal, a result they never pick)
 // is confirmed on the weaker basis even when the solver is run by a published-key problem.
+import { unitDimension } from "./units";
 import type { CalcDef } from "../src/eng/catalog";
 import { SOLVERS } from "./solvers";
 import type { LoadedFile } from "./runner";
@@ -53,6 +54,8 @@ export type Basis = "published-run" | "other-run" | "not-run";
 export interface LabelStatus {
   kind: "argument" | "result";
   name: string;
+  /** The unit the catalog writes. */
+  unit: string;
   /** The solver declares this very label and agrees; null when nothing declares it. */
   basis: Basis | null;
 }
@@ -63,7 +66,7 @@ export interface UnitLabelReport {
   /** The confirmed entries by the best basis among their confirmed labels. */
   byBasis: { "published-run": number; "other-run": number; "not-run": number };
   /** Labels (numeric arguments and results with a unit): all, confirmed by a declaration, and the confirmed ones by the basis of the label itself. */
-  labelCounts: { total: number; confirmed: number; byBasis: { "published-run": number; "other-run": number; "not-run": number } };
+  labelCounts: { total: number; confirmed: number; byBasis: { "published-run": number; "other-run": number; "not-run": number }; /** Of the published-run labels: those in an angle, a count or a dimensionless unit, where a wrong prefix cannot show. */ publishedBlind: number };
   /** Entries by how many of their labels are confirmed (on any basis), and on the published-run basis. */
   entryCounts: { any: { all: number; some: number; none: number }; published: { all: number; some: number; none: number } };
   complete: number;
@@ -73,6 +76,13 @@ export interface UnitLabelReport {
 }
 
 // A catalog labels a count "count" where a solver, which predates that unit, writes "1" (a plain number): the same quantity.
+const blind = (u: string): boolean => {
+  try {
+    return ["angle", "dimensionless", "count"].includes(unitDimension(u));
+  } catch {
+    return false;
+  }
+};
 const plain = (u: string) => (u === "count" ? "1" : u);
 
 export function unitLabelCoverage(calcs: CalcDef[], solvers = SOLVERS, runs: SolverRuns = {}): UnitLabelReport {
@@ -95,7 +105,7 @@ export function unitLabelCoverage(calcs: CalcDef[], solvers = SOLVERS, runs: Sol
         if (plain(a.unit) !== plain(s.args[n])) mismatches.push({ id: c.id, message: `argument ${n} is labelled ${a.unit}; the solver declares ${s.args[n]}` });
         else {
           argsConfirmed++;
-          labels.push({ kind: "argument", name: n, basis: basisOf(run?.publishedArgs, run?.otherArgs, n) });
+          labels.push({ kind: "argument", name: n, unit: a.unit, basis: basisOf(run?.publishedArgs, run?.otherArgs, n) });
         }
       }
       for (const [n, r] of numericResults) {
@@ -104,12 +114,12 @@ export function unitLabelCoverage(calcs: CalcDef[], solvers = SOLVERS, runs: Sol
         if (plain(r.unit) !== plain(declared)) mismatches.push({ id: c.id, message: `result ${n} is labelled ${r.unit}; the solver declares ${declared}` });
         else {
           resultsConfirmed++;
-          labels.push({ kind: "result", name: n, basis: basisOf(run?.publishedResults, run?.otherResults, n) });
+          labels.push({ kind: "result", name: n, unit: r.unit, basis: basisOf(run?.publishedResults, run?.otherResults, n) });
         }
       }
     }
-    for (const [n] of numericArgs) if (!labels.some((l) => l.kind === "argument" && l.name === n)) labels.push({ kind: "argument", name: n, basis: null });
-    for (const [n] of numericResults) if (!labels.some((l) => l.kind === "result" && l.name === n)) labels.push({ kind: "result", name: n, basis: null });
+    for (const [n, a] of numericArgs) if (!labels.some((l) => l.kind === "argument" && l.name === n)) labels.push({ kind: "argument", name: n, unit: a.unit, basis: null });
+    for (const [n, r] of numericResults) if (!labels.some((l) => l.kind === "result" && l.name === n)) labels.push({ kind: "result", name: n, unit: r.unit, basis: null });
     const best = (ls: LabelStatus[]): Basis | null => (ls.some((l) => l.basis === "published-run") ? "published-run" : ls.some((l) => l.basis === "other-run") ? "other-run" : ls.some((l) => l.basis === "not-run") ? "not-run" : null);
     entries.push({ id: c.id, labels, args: numericArgs.length, argsConfirmed, results: numericResults.length, resultsConfirmed, source: s ? name : null, basis: best(labels) });
   }
@@ -130,7 +140,7 @@ export function unitLabelCoverage(calcs: CalcDef[], solvers = SOLVERS, runs: Sol
       "other-run": entries.filter((e) => e.basis === "other-run").length,
       "not-run": entries.filter((e) => e.basis === "not-run").length,
     },
-    labelCounts: { total: all.length, confirmed: all.filter((l) => l.basis !== null).length, byBasis: { "published-run": countBasis("published-run"), "other-run": countBasis("other-run"), "not-run": countBasis("not-run") } },
+    labelCounts: { total: all.length, confirmed: all.filter((l) => l.basis !== null).length, byBasis: { "published-run": countBasis("published-run"), "other-run": countBasis("other-run"), "not-run": countBasis("not-run") }, publishedBlind: all.filter((l) => l.basis === "published-run" && blind(l.unit)).length },
     entryCounts: { any: share((l) => l.basis !== null), published: share((l) => l.basis === "published-run") },
     complete: entries.filter((e) => some(e) && e.argsConfirmed === e.args && e.resultsConfirmed === e.results).length,
     unconfirmed: entries.filter((e) => !some(e)).map((e) => e.id),

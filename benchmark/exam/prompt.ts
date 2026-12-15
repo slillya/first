@@ -8,7 +8,7 @@ const MARKER_LINE = /^[ \t>*#_`]*FINAL ANSWER[ \t:*_`\r]*$/gim;
 /** Only the last this-many characters of a reply are searched for the answer. */
 export const MAX_ANSWER_CHARS = 20_000;
 /** A value given as a string is accepted only if the whole string matches this. */
-export const STRICT_NUMBER = /^[+-]?\d+(\.\d+)?([eE][+-]?\d+)?$/;
+export const STRICT_NUMBER = /^[+-]?(\d+|\d{1,3}(,\d{3})+)(\.\d+)?([eE][+-]?\d+)?$/;
 
 export const ANSWER_JSON_SCHEMA = {
   type: "object",
@@ -167,8 +167,8 @@ function toReply(o: unknown, repaired = false): ParsedReply | null {
     let value: number | null = null;
     let len: ModelAnswer["lenient"];
     if (typeof a.value === "number" && Number.isFinite(a.value)) value = a.value;
-    else if (typeof a.value === "string" && STRICT_NUMBER.test(a.value.trim()) && Number.isFinite(Number(a.value.trim()))) {
-      value = Number(a.value.trim());
+    else if (typeof a.value === "string" && STRICT_NUMBER.test(a.value.trim()) && Number.isFinite(Number(a.value.trim().replace(/,/g, "")))) {
+      value = Number(a.value.trim().replace(/,/g, ""));
       len = "numeric-string";
       lenient.add("numeric-string");
     }

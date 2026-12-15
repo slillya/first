@@ -10,6 +10,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { CALCS } from "../src/eng/catalog";
+import { SECTION_C } from "../src/eng/snapfit";
 import { gradeEntries } from "../benchmark/reference/evidence";
 import { loadLeftOut, loadSecondCases, RULINGS, runSecondCase, secondExamples, SECOND_FILES, type SecondCase } from "../benchmark/reference/second";
 import { verifiedEvidence } from "../benchmark/mutation";
@@ -80,6 +81,29 @@ describe("every case through the catalog at its own tolerance", () => {
     const o = runSecondCase({ ...c, case: "planted", expect: { value: c.expect.value * 1.01 }, tolerance: 1e-6 });
     expect(o.status).toBe("differs");
     expect(o.detail[0]).toMatch(/got .* expected/);
+  });
+  it("a ruling holds the plain run to the exact result it allows: a wrong exact constant shows as a difference (ruling 6)", () => {
+    const thick = cases.filter((x) => RULINGS[`${x.id}::${x.case}`]?.rounding && /thickness/.test(x.case));
+    expect(thick.length).toBeGreaterThan(1);
+    for (const c of thick) expect(runSecondCase(c).status, c.case).toBe("ruled");
+    const saved = SECTION_C["taper-thickness"];
+    try {
+      SECTION_C["taper-thickness"] = 1.25;
+      for (const c of thick) expect(runSecondCase(c).status, `${c.case} with the constant 1.25`).toBe("differs");
+      // the rounded value itself is not allowed either: the plain run must be the exact constant's result
+      SECTION_C["taper-thickness"] = 1.09;
+      for (const c of thick) expect(runSecondCase(c).status, `${c.case} with the rounded constant`).toBe("differs");
+    } finally {
+      SECTION_C["taper-thickness"] = saved;
+    }
+  });
+  it("counts as agreeing a result that needs no ruling, also inside a ruled case; only the results that need it are ruled", () => {
+    const c = cases.find((x) => x.id === "snapfit.analyzeSnap" && RULINGS[`${x.id}::${x.case}`])!;
+    const o = runSecondCase(c);
+    expect(o.status).toBe("ruled");
+    expect(o.agree).toBeGreaterThan(0);
+    expect(o.ruled).toBeGreaterThan(0);
+    expect(o.agree + o.ruled).toBe(o.compared);
   });
   it("a ruled case is ruled, with the counts the page prints", () => {
     const r = secondExamples();
