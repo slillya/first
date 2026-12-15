@@ -122,12 +122,12 @@ function recognizeWithin(mesh: ReviewMesh, opts: RecognizeOptions, budget: Budge
   const features: Feature[] = [];
   budget.stage = "recognize: holes and shafts";
   const roundFeats = cylinders(ctx);
-  features.push(...roundFeats);
+  for (const f of roundFeats) features.push(f);
   budget.stage = "recognize: cantilevers";
   const cantilevers = findCantilevers(ctx, pairs);
-  features.push(...cantilevers);
+  for (const f of cantilevers) features.push(f);
   budget.stage = "recognize: thin walls";
-  features.push(...thinWalls(ctx, pairs, cantilevers));
+  for (const f of thinWalls(ctx, pairs, cantilevers)) features.push(f);
 
   // Second tier: bosses, same-part pairs, ribs, inside corners, voids.
   const byFace = new Map<number, number[]>();
@@ -147,7 +147,8 @@ function recognizeWithin(mesh: ReviewMesh, opts: RecognizeOptions, budget: Budge
     shafts: roundFeats.filter((f): f is ShaftFeature => f.type === "shaft"),
     cantilevers,
   };
-  features.push(...bossesAndPairs(fin), ...ribs(fin), ...insideCorners(fin), ...voids(fin));
+  // Loops, not push(...list): a list of 100,000+ features (voids of a triangle soup) overflows the call stack.
+  for (const list of [bossesAndPairs(fin), ribs(fin), insideCorners(fin), voids(fin)]) for (const f of list) features.push(f);
 
   const out: PartFeatures = {
     bbox: { min: roundVec(m.bbox.min), max: roundVec(m.bbox.max) },

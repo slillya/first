@@ -76,7 +76,13 @@ export function draftAnalysis(inp: DirectionInput, pull: Vec3): DraftAnalysis {
     else {
       // A cone coaxial with the pull has one angle on every facet.
       const as = f.tris.map((t) => deg(Math.asin(Math.min(1, Math.abs(dot(triNormal(m, t), pull))))));
-      if (Math.max(...as) - Math.min(...as) <= 0.5) draft = as.reduce((a, x) => a + x, 0) / as.length;
+      // A loop, not Math.max(...as): spreading a face of 100,000+ triangles overflows the call stack.
+      let hi = -Infinity, lo = Infinity;
+      for (const a of as) {
+        hi = Math.max(hi, a);
+        lo = Math.min(lo, a);
+      }
+      if (hi - lo <= 0.5) draft = as.reduce((a, x) => a + x, 0) / as.length;
     }
     if (draft == null || draft >= limit) return;
     const { center, area } = faceCentroid(m, f.tris);

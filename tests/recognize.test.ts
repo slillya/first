@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Shape3D } from "replicad";
 import { recognize } from "../src/review/recognize";
-import { parseSTL, reviewMeshFromSTL } from "../src/review/mesh/segment";
+import { parseSTL, reviewMeshFromSTL, segmentMesh } from "../src/review/mesh/segment";
 import type { CantileverFeature, Feature, HoleFeature, PartFeatures, ShaftFeature, ThinWallFeature } from "../src/review/types";
 import * as F from "./fixtures/parts";
 
@@ -318,6 +318,28 @@ describe("direction analyses (B-rep mesh and STL)", () => {
     const side = recognize(F.meshOfShape(F.pinPlate()), { buildDirection: [1, 0, 0] });
     expect(side.overhangs!.faces.length).toBeGreaterThan(0);
   });
+});
+
+describe("large inputs", () => {
+  it("a curved face of 200,000 triangles goes through the default draft analysis without a stack overflow", () => {
+    // Torus R 30, r 10: one smooth face. Math.max(...angles) over its triangles used to throw a RangeError.
+    const nu = 1000, nv = 100;
+    const P = (i: number, j: number) => {
+      const u = (2 * Math.PI * i) / nu, v = (2 * Math.PI * j) / nv;
+      return [(30 + 10 * Math.cos(v)) * Math.cos(u), (30 + 10 * Math.cos(v)) * Math.sin(u), 10 * Math.sin(v)];
+    };
+    const pos: number[] = [];
+    for (let i = 0; i < nu; i++)
+      for (let j = 0; j < nv; j++) {
+        const a = P(i, j), b = P(i + 1, j), c = P(i + 1, j + 1), d = P(i, j + 1);
+        pos.push(...a, ...b, ...c, ...a, ...c, ...d);
+      }
+    const positions = new Float32Array(pos);
+    const indices = Uint32Array.from({ length: positions.length / 3 }, (_, i) => i);
+    const r = recognize(segmentMesh(positions, indices));
+    expect(r.draft!.faces).toHaveLength(0);
+    expect(r.features).toHaveLength(0);
+  }, 60_000);
 });
 
 describe("STL parsing", () => {
