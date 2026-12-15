@@ -11,6 +11,8 @@ import type { Feature, PartFeatures } from "../../../src/review/types";
 import type { ManifestEntry } from "../../collect/types";
 import { type AnalysisEngine, InProcessEngine } from "../engine";
 import { stlTriangleCount } from "../analysis";
+import { type BodyLoader, bodyLoader, rawResolver } from "../../counts/bodies";
+import { type Holding, holdingOf, recordCounts } from "../../counts/ingest";
 import type { Counts, HandlerResult, IngestContext, IngestHandler } from "../types";
 import { httpUrl, pathExt } from "../util";
 
@@ -18,7 +20,7 @@ export { stlTriangleCount };
 export type { StepLoader } from "../analysis";
 
 /** Version of the model analysis. Bump it when the metrics change: models are then analysed again. */
-export const MODEL_VERSION = 2;
+export const MODEL_VERSION = 3;
 
 /** Only licenses that allow the file to be used at all: no unknown, undeclared or all-rights-reserved model is analysed. */
 export const MODEL_LICENSE_CLASSES = ["public-domain", "open", "open-noncommercial"] as const;
@@ -127,16 +129,44 @@ export interface ModelInput {
   /** File name or path, for the format. */
   file: string;
   bytes: Uint8Array;
+  /** Content hash of the bytes. With `counts` it is what the seen-before counts key the file by. */
+  sha256?: string;
+  /** Where the connector says the file was found. Without it the file is stored as before and nothing is counted (package 99 part B). */
+  counts?: Holding | null;
 }
 
 const msg = (e: unknown): string => (e instanceof Error ? e.message : String(e)).split("\n")[0].slice(0, 300);
 
 export class ModelAnalyzer {
-  /** `timeoutMs` is the time budget of one model, for engines that can stop an analysis. */
+  private loaders = new WeakMap<IngestContext, BodyLoader>();
+
+  /**
+   * `timeoutMs` is the time budget of one model, for engines that can stop an analysis.
+   * `bodyOf` rebuilds bodies for the shape classes of the seen-before counts; by default it reads the stored raw files of the data folder.
+   */
   constructor(
     readonly engine: AnalysisEngine = new InProcessEngine(),
     readonly timeoutMs = 30_000,
+    readonly bodyOf?: BodyLoader,
   ) {}
+
+  private loaderFor(ctx: IngestContext): BodyLoader {
+    if (this.bodyOf) return this.bodyOf;
+    let l = this.loaders.get(ctx);
+    if (!l) {
+      const addresses = async (fileId: number | undefined, sha: string): Promise<string[]> =>
+        (await ctx.kb.db.all<{ item_url: string }>("SELECT h.item_url FROM count_holdings h JOIN count_files f ON f.file_id = h.file_id WHERE f.sha256 = ?", [sha])).map((r) => r.item_url).filter(Boolean);
+      l = bodyLoader(rawResolver(ctx.root, ctx.manifest, addresses));
+      this.loaders.set(ctx, l);
+    }
+    return l;
+  }
+
+  /** The counts rows of a model the recogniser refused (limit, time, memory, error): a row with the reason, no holes, no shape. */
+  private async countRefused(ctx: IngestContext, m: ModelInput, format: "stl" | "step" | null, reason: string): Promise<void> {
+    if (!m.counts || !m.sha256 || !format) return;
+    await recordCounts(ctx.kb.db, { sha256: m.sha256, format, ok: false, reason }, m.counts, { force: ctx.force });
+  }
 
   close(): Promise<void> {
     return this.engine.close();
@@ -172,14 +202,17 @@ export class ModelAnalyzer {
     const format = modelFormat(m.file);
     const skipped = async (error: string, triangles: number | null): Promise<HandlerResult> => {
       await this.store(ctx, m, format, triangles, error, [], "skipped");
+      await this.countRefused(ctx, m, format, error);
       return { counts: { models: 1, model_errors: 1 }, detail: error, status: "skipped" };
     };
     const retryable = async (kind: "timeout" | "memory", error: string): Promise<HandlerResult> => {
       await this.store(ctx, m, format, null, error, [], kind);
+      await this.countRefused(ctx, m, format, error);
       return { counts: { models: 1, model_errors: 1 }, detail: error, status: kind };
     };
     const failed = async (error: string, triangles: number | null): Promise<HandlerResult> => {
       await this.store(ctx, m, format, triangles, error, [], null);
+      await this.countRefused(ctx, m, format, error);
       return { counts: { models: 1, model_errors: 1 }, detail: error, status: "error" };
     };
     try {
@@ -214,12 +247,17 @@ export class ModelAnalyzer {
     const obs: Array<[string, Metrics]> = [["part", partMetrics(r.part, r.triangles)], ...r.part.features.map((f): [string, Metrics] => [f.type, featureMetrics(f)])];
     await this.store(ctx, m, format, r.triangles, null, obs, "ok");
     const counts: Counts = { models: 1, observations: obs.length };
+    if (m.counts && m.sha256) {
+      const w = await recordCounts(ctx.kb.db, { sha256: m.sha256, format, ok: true, holes: r.holes, dims: r.dims, shapeKey: r.shapeKey, bytes: m.bytes }, m.counts, { force: ctx.force, bodyOf: this.loaderFor(ctx) });
+      if (w.written) counts.count_files = 1;
+    }
     return { counts, detail: `${r.triangles} triangles, analysed in ${r.seconds} s` };
   }
 
   /** A file that is not read at all, for example because it is over the size limit. */
   async skipUnread(ctx: IngestContext, m: Omit<ModelInput, "bytes">, reason: string): Promise<HandlerResult> {
     await this.store(ctx, { ...m, bytes: new Uint8Array() }, modelFormat(m.file), null, reason, [], "skipped");
+    await this.countRefused(ctx, { ...m, bytes: new Uint8Array() }, modelFormat(m.file), reason);
     return { counts: { models: 1, model_errors: 1 }, detail: reason, status: "skipped" };
   }
 }
@@ -235,7 +273,8 @@ export function createModelsHandler(analyzer: ModelAnalyzer = new ModelAnalyzer(
     licenseClasses: [...MODEL_LICENSE_CLASSES],
     matches: (e: ManifestEntry) => e.path.startsWith("models/") || modelFormat(e.path) !== null,
     async ingest(ctx, e, body) {
-      return analyzer.analyze(ctx, { id: modelIdOf(e), source: e.source, uri: e.url, title: e.title || path.basename(String(e.meta?.path ?? e.url)), license: e.license, file: e.path, bytes: body });
+      // A downloaded model is counted under the origin its entry declares (meta.originKind); entries that declare none are stored as before.
+      return analyzer.analyze(ctx, { id: modelIdOf(e), source: e.source, uri: e.url, title: e.title || path.basename(String(e.meta?.path ?? e.url)), license: e.license, file: e.path, bytes: body, sha256: e.sha256, counts: holdingOf(e, e.url) });
     },
   };
 }

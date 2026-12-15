@@ -48,6 +48,25 @@ export function summariseIssues(json: unknown): Array<{ number: number; title: s
     }));
 }
 
+/** The seed's route (browse unless it says catalogue or search:<query>), as the counts expect it. */
+const ROUTE = /^(browse|catalogue|search:.+)$/;
+
+/**
+ * What the seen-before counts need to know about where a file came from (package 99 part B). The origin is the account (owner), never
+ * owner/repo: one author with five repositories is one origin. A repository seed is a list of hand-picked repositories, so it is an
+ * author reached by browsing, with a source class that says so.
+ */
+export function countsMeta(seed: Seed, owner: string): Record<string, unknown> {
+  return {
+    owner,
+    originKind: "author",
+    route: typeof seed.route === "string" && ROUTE.test(seed.route) ? seed.route : "browse",
+    sourceClass: seed.sourceClass || "open-hardware (hand-picked)",
+    process: seed.process || "unknown",
+    domain: seed.domain || "unknown",
+  };
+}
+
 export function createOpenHardware(cfg: OpenHardwareConfig = {}): Connector {
   const api = cfg.apiBase ?? API;
   const rawBase = cfg.rawBase ?? "https://raw.githubusercontent.com";
@@ -82,7 +101,7 @@ export function createOpenHardware(cfg: OpenHardwareConfig = {}): Connector {
         const files = cadFilesFromTree(parseJson(tree));
         ctx.log.info(`${owner}/${repo}: ${files.length} CAD files, license ${license}`);
 
-        if (ctx.options["clone-depth"]) await cloneRepo(ctx, owner, repo, Number(ctx.options["clone-depth"]), license, note);
+        if (ctx.options["clone-depth"]) await cloneRepo(ctx, owner, repo, Number(ctx.options["clone-depth"]), license, note, countsMeta(seed, owner));
 
         // Commits touching the first few CAD files, then their details (message, date, files).
         const shas = new Set<string>();
@@ -103,7 +122,7 @@ export function createOpenHardware(cfg: OpenHardwareConfig = {}): Connector {
           }
           for (const f of files.slice(0, maxModels)) {
             const url = `${rawBase}/${owner}/${repo}/${encodeURIComponent(meta.defaultBranch)}/${f.split("/").map(encodeURIComponent).join("/")}`;
-            await ctx.fetch(url, { license, licenseNote: note, kind: "model", meta: { kind: "model", owner, repo, path: f } });
+            await ctx.fetch(url, { license, licenseNote: note, kind: "model", meta: { kind: "model", repo, path: f, ...countsMeta(seed, owner) } });
           }
         }
       }
@@ -111,7 +130,7 @@ export function createOpenHardware(cfg: OpenHardwareConfig = {}): Connector {
   };
 }
 
-async function cloneRepo(ctx: CollectContext, owner: string, repo: string, depth: number, license: string, licenseNote: string) {
+async function cloneRepo(ctx: CollectContext, owner: string, repo: string, depth: number, license: string, licenseNote: string, counts: Record<string, unknown> = {}) {
   if (!Number.isInteger(depth) || depth < 1) {
     ctx.log.warn("--clone-depth needs a positive integer");
     return;
@@ -145,7 +164,7 @@ async function cloneRepo(ctx: CollectContext, owner: string, repo: string, depth
       licenseNote,
       robots: "unknown",
       status: 200,
-      meta: { kind: "clone", depth, head },
+      meta: { kind: "clone", repo, depth, head, ...counts },
     });
     ctx.log.info(`cloned   ${url} at ${head}`);
   } catch (e) {

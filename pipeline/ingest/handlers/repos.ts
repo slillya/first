@@ -8,6 +8,7 @@ import { lstat, readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { safeJoin } from "../../collect/store";
 import type { ManifestEntry } from "../../collect/types";
+import { addHolding, holdingOf, storedFile } from "../../counts/ingest";
 import { recordProvenance } from "../provenance";
 import type { Counts, IngestContext, IngestHandler } from "../types";
 import { CLONE_DIR, metaKind } from "../util";
@@ -67,11 +68,13 @@ export function createReposHandler(analyzer: ModelAnalyzer): IngestHandler {
         const info = await lstat(file);
         if (!info.isFile()) continue;
         const fileUrl = `${e.url}#${rel}`;
-        const input = { source: e.source, uri: fileUrl, title: `${full}/${rel}`, license: e.license, file: rel };
+        // Where the seen-before counts say this file was found: the clone entry's own declaration (origin, route, strata).
+        const holding = holdingOf(e, fileUrl);
+        const input = { source: e.source, uri: fileUrl, title: `${full}/${rel}`, license: e.license, file: rel, counts: holding };
         // Over the size limit: say so without reading the file.
         if (info.size > ctx.limits.maxModelBytes) {
           const id = `${e.source}:${createHash("sha256").update(`${fileUrl}:${info.size}`).digest("hex").slice(0, 16)}`;
-          add(await analyzer.skipUnread(ctx, { ...input, id }, `skipped: ${info.size} bytes exceeds the size limit of ${ctx.limits.maxModelBytes}`));
+          add(await analyzer.skipUnread(ctx, { ...input, id, sha256: `unread:${id.slice(e.source.length + 1)}` }, `skipped: ${info.size} bytes exceeds the size limit of ${ctx.limits.maxModelBytes}`));
           continue;
         }
         const bytes = await readFile(file);
@@ -81,9 +84,12 @@ export function createReposHandler(analyzer: ModelAnalyzer): IngestHandler {
         await recordProvenance(ctx.kb.db, { ...e, sha256: sha }, { url: fileUrl });
         if (!ctx.force && (await analyzer.known(ctx, id))) {
           counts.models_known = (counts.models_known ?? 0) + 1;
+          // The same bytes found again, here or in another repository: the file is not read again, the holding is added.
+          const have = holding ? await storedFile(ctx.kb.db, sha) : null;
+          if (holding && have) await addHolding(ctx.kb.db, have.fileId, holding);
           continue;
         }
-        add(await analyzer.analyze(ctx, { ...input, id, bytes }));
+        add(await analyzer.analyze(ctx, { ...input, id, bytes, sha256: sha }));
       }
       await walkFileHistory(ctx, dir, files);
       return { counts, detail: files.length > MAX_FILES ? `only the first ${MAX_FILES} of ${files.length} CAD files were analysed` : `${files.length} CAD files in the working tree` };

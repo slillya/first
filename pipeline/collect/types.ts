@@ -45,6 +45,15 @@ export interface Seed {
   dataset?: string;
   /** Free-form extras (search query, category name). */
   query?: string;
+  /**
+   * How the item was reached, for the seen-before counts: "browse" (the default for a list of repositories), "catalogue", or
+   * "search:<query text>" when the entry stands for a search. Recorded in the manifest meta of model and clone entries.
+   */
+  route?: string;
+  /** Class of source ("open-hardware (hand-picked)"), process and domain of the items this seed leads to. Default "unknown". */
+  sourceClass?: string;
+  process?: string;
+  domain?: string;
 }
 
 export interface FetchRequestOptions {

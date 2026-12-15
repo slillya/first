@@ -1,12 +1,14 @@
 // Pack the knowledge database for fast reading and measure it.
 //   npm run bundle -- [--data <dir>] [--keep-float] [--ann-threshold N] [--synthetic N --data <dir> [--overwrite]]
 //   npm run bundle -- [--data <dir>] --verify      check the vector file against the hash recorded at build time
+// The seen-before counts are built first when files have been counted (pipeline/counts); --no-counts leaves that step out.
 // Also: --dim N (synthetic vector dimension), --seed N, --ncentroids N, --no-measure.
 import { buildBundle, type BundleReport } from "../knowledge/bundle/build";
 import { dataPaths, intFlag, parseFlags, strFlag } from "../knowledge/bundle/paths";
 import { createSyntheticDatabase } from "../knowledge/bundle/synthetic";
 import { existsSync, mkdirSync } from "node:fs";
 import { openBundle } from "../knowledge/bundle/reader";
+import { runCountsStep } from "./counts/run";
 
 const mb = (b: number) => (b / 1048576).toFixed(1) + " MB";
 
@@ -39,7 +41,7 @@ export function formatReport(r: BundleReport): string {
 
 export async function runBundle(argv: string[], log: (s: string) => void = console.log): Promise<number> {
   try {
-    const f = parseFlags(argv, ["keep-float", "no-measure", "overwrite", "verify"]);
+    const f = parseFlags(argv, ["keep-float", "no-measure", "overwrite", "verify", "no-counts"]);
     const paths = dataPaths(strFlag(f, "data"));
     if (f.verify === true) {
       const b = openBundle(paths.db);
@@ -64,6 +66,7 @@ export async function runBundle(argv: string[], log: (s: string) => void = conso
       await createSyntheticDatabase(paths.db, { chunks: synthetic, dim: intFlag(f, "dim", 384), seed, overwrite: f.overwrite === true, log: (s) => log(`  ${s}`) });
       log(`created in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
     }
+    if (f["no-counts"] !== true) await runCountsStep(paths.dir, paths.db, (s) => log(`  ${s}`));
     const report = await buildBundle(paths.db, {
       keepFloat: f["keep-float"] === true,
       annThreshold: intFlag(f, "ann-threshold"),

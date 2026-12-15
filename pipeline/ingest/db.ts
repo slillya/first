@@ -13,6 +13,11 @@ export const COLLECTED_SQL_PATH = fileURLToPath(new URL("../../knowledge/collect
 
 export const collectedSql = (): string => readFileSync(COLLECTED_SQL_PATH, "utf8");
 
+/** The seen-before counts tables (package 99 part B). */
+export const COUNTS_SQL_PATH = fileURLToPath(new URL("../../knowledge/counts.sql", import.meta.url));
+
+export const countsSql = (): string => readFileSync(COUNTS_SQL_PATH, "utf8");
+
 /** Add the collected-data tables to an open store. Safe to call on every run. */
 export async function initCollected(kb: KnowledgeStore): Promise<void> {
   await kb.db.exec(collectedSql());
@@ -28,6 +33,7 @@ export async function initCollected(kb: KnowledgeStore): Promise<void> {
     await kb.db.run("INSERT INTO ingested (sha256, source, url, handler, handler_version, status, detail, rows_written, attempts, ingested_at) SELECT sha256, source, url, handler, handler_version, status, detail, rows_written, attempts, ingested_at FROM ingested_old");
     await kb.db.run("DROP TABLE ingested_old");
   }
+  await kb.db.exec(countsSql());
 }
 
 /** Open (creating if needed) <data>/dezeigner.sqlite with the knowledge schema and the collected tables. */

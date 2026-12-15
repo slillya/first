@@ -22,6 +22,8 @@ import { PAYLOAD_CAP, cappedPart } from "../../src/review/runner";
 import type { Vec3 } from "../../src/review/types";
 import { getProcess } from "../../src/eng/processes";
 import { ReviewEngine } from "./review-engine";
+import { seenBefore } from "./seen-before";
+import { WorkerEngine } from "../../pipeline/ingest/engine";
 
 export interface ToolEnv {
   /** Folder holding dezeigner.sqlite. Default: DEZEIGNER_DATA, else ./data. */
@@ -589,6 +591,14 @@ async function reviewFile(env: ToolEnv, engine: ReviewEngine, a: Record<string, 
   });
 }
 
+const seenBeforeFile = async (env: ToolEnv, engine: WorkerEngine, a: Record<string, unknown>): Promise<ToolResult> => {
+  const unitSystem = a.unitSystem as "inch" | "metric" | undefined;
+  const part = await readPart(env, a.path as string);
+  const body = await seenBefore({ dataDir: env.dataDir, timeoutMs: env.reviewTimeoutMs, maxTriangles: env.maxStlTriangles, engine }, part, { unitSystem, maxKeys: a.maxKeys as number | undefined, matchShape: a.matchShape as boolean | undefined });
+  if (!body.ok) return fail(body.error, body.extra);
+  return ok({ notice: COLLECTED_NOTICE, ...folderInfo(env), file: { name: part.name, format: part.format, bytes: part.bytes.length }, ...body.body });
+};
+
 /** Run part reviews one at a time: the child process holds a single WebAssembly kernel. */
 function serialised(): <T>(fn: () => Promise<T>) => Promise<T> {
   let queue: Promise<unknown> = Promise.resolve();
@@ -603,6 +613,8 @@ function serialised(): <T>(fn: () => Promise<T>) => Promise<T> {
 
 export function createTools(env: ToolEnv = defaultEnv()): ToolDef[] {
   const engine = new ReviewEngine();
+  const countsEngine = new WorkerEngine();
+  process.once("exit", () => void countsEngine.close());
   const queued = serialised();
   return [
     {
@@ -672,6 +684,28 @@ export function createTools(env: ToolEnv = defaultEnv()): ToolDef[] {
         queued(async () => {
           try {
             return await reviewFile(env, engine, a);
+          } catch (e) {
+            if (e instanceof ToolError) return fail(e.message);
+            throw e;
+          }
+        }),
+    },
+    {
+      name: "part_seen_before",
+      description: "How often the standard sizes of a part's holes have been seen in the collected CAD files, and what collected has the same shape. One block per distinct hole size: what the hole is (a count key, never a guess about intent), then the collected share with its interval and the allowance for holes of no standard size that land in the size's window by chance, then the depth of blind holes in hole diameters. Figures are of what has been collected (it over-represents projects that publish CAD files), never of all parts made, and a figure is withheld when possible same-author pairs have not been reviewed. Holes read from an STL mesh are not counted yet. The file must be a .step, .stp or .stl inside the working folder or the data folder; the same file and time limits as part_review apply. Without a built counts table the result says available:false. Lengths in mm.",
+      inputSchema: schema(
+        {
+          path: S("Path to the part file, relative to the working folder or absolute"),
+          unitSystem: S("Override the unit system the part's dimensions suggest", { enum: ["inch", "metric"] }),
+          maxKeys: I("Most blocks returned, default 20", { minimum: 1, maximum: 100 }),
+          matchShape: { type: "boolean", description: "Also look for collected parts of the same shape (default true)" },
+        },
+        ["path"],
+      ),
+      handler: (a) =>
+        queued(async () => {
+          try {
+            return await seenBeforeFile(env, countsEngine, a);
           } catch (e) {
             if (e instanceof ToolError) return fail(e.message);
             throw e;
