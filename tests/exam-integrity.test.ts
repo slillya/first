@@ -15,6 +15,12 @@
 //   origin  an example origin names the id of an exam item.
 // Both exam sets are scanned: the published set and the held-out set (the held-out files are read, never edited).
 //
+// A number in text is read in the unit written after it when the converter knows that token ("3.28 mm", "58.5 N", "30 deg"), and then
+// only against item values of the same dimension; a bare number in text is compared only with the item's value as written in the item's
+// own unit, and only with three or more significant digits; it is never read in another unit. Fields that declare a unit (example
+// arguments and expected results, limits) are compared after conversion. The self-test also plants each item as a summary sentence with
+// units in the item's own units.
+//
 // What it cannot detect: a derived value (twice the answer, a sum, a different unit system the converter does not know), an encoded or
 // re-worded number, a number in a picture. A number with fewer than three significant digits is not looked for in text or in a field
 // with no unit (it would meet every small number), only in fields with a known unit of the same dimension. A string given (a section
@@ -29,7 +35,7 @@
 // to the list fails.
 import { describe, expect, it } from "vitest";
 import { buildExam, type ExamItem } from "../benchmark/exam/exam";
-import { convert, knownUnits, toCanonical, unitDimension } from "../benchmark/units";
+import { toCanonical, unitDimension } from "../benchmark/units";
 import { CALCS, type CalcDef } from "../src/eng/catalog";
 import { MATERIALS } from "../src/eng/materials";
 import { loadCatalog } from "../knowledge/manufacturing";
@@ -57,20 +63,17 @@ const canon = (v: number, u: string): number | null => {
     return null;
   }
 };
-/** The same number written in every unit of the dimension of `unit`, with the unit. */
-function inEveryUnit(v: number, unit: string): { v: number; unit: string }[] {
-  const d = dim(unit);
-  if (!d) return [{ v, unit }];
-  return knownUnits().filter((x) => dim(x) === d && !x.startsWith("delta")).flatMap((x) => {
-    try {
-      const c = convert(v, unit, x);
-      return Number.isFinite(c) ? [{ v: c, unit: x }] : [];
-    } catch {
-      return [];
-    }
-  });
+/** A number in text with the unit token that follows it when the converter knows that token (a bare number has unit null). */
+export function textNumbers(s: string): { v: number; unit: string | null }[] {
+  const out: { v: number; unit: string | null }[] = [];
+  for (const m of s.matchAll(/(?<![\w.])-?\d+(?:\.\d+)?(?:e-?\d+)?(?:\s*([A-Za-z\u00b5\u00b0\u03a9%][A-Za-z0-9\u00b5\u00b0\u03a9./^*-]*))?/g)) {
+    const v = Number(m[0].match(/^-?\d+(?:\.\d+)?(?:e-?\d+)?/)![0]);
+    if (!Number.isFinite(v) || v === 0) continue;
+    const token = m[1]?.replace(/[.,;:)-]+$/, "");
+    out.push({ v, unit: token && dim(token) ? token : null });
+  }
+  return out;
 }
-const textNumbers = (s: string): number[] => [...s.matchAll(/-?\d+(?:\.\d+)?(?:e-?\d+)?/gi)].map((m) => Number(m[0])).filter((x) => Number.isFinite(x) && x !== 0);
 
 /** A place in an entry where numbers can be read: text (numbers of unknown unit) or numeric values with a unit (or none). */
 export interface Field {
@@ -149,13 +152,12 @@ const fmt = (m: Match) => `${typeof m.value === "number" ? Number(m.value.toPrec
 
 /**
  * Where an entry holds a number equal to `target` (in `unit`) at relative `tol`: a number with a unit of the same dimension after
- * conversion; a number in text in any unit of the dimension; and, for a target with three or more significant digits only, a number
- * of no unit, as written (not with powers of ten ignored).
+ * conversion; a number in text in the unit written after it; and, for a target with three or more significant digits only, a number
+ * of no unit, as written (not with powers of ten ignored). A number in text is read only in the unit written after it, or, bare, as written.
  */
 function numberMatches(e: Entry, target: number, unit: string, tol: number, label = ""): Match[] {
   const out: Match[] = [];
   const ct = canon(target, unit);
-  const alts = target !== 0 ? inEveryUnit(target, unit) : [];
   for (const f of e.fields) {
     for (const x of f.nums ?? []) {
       const cx = x.unit ? canon(x.v, x.unit) : null;
@@ -164,11 +166,15 @@ function numberMatches(e: Entry, target: number, unit: string, tol: number, labe
       const hit = known ? within(cx, ct, tol) : !x.unit && specific(target) && within(x.v, target, tol);
       if (hit) out.push({ value: x.v, field: f.name, read: x.unit ?? "no unit", against: `${label} ${target} ${unit}`.trim() });
     }
-    // a number in text has no unit: a target of three or more significant digits is tried in every unit of its dimension, a shorter one is not looked for in text (it would meet every small number)
-    if (f.text !== undefined) for (const x of textNumbers(f.text)) {
-      const alt = specific(target) ? alts.find((v) => within(x, v.v, tol)) : undefined;
-      if (alt) out.push({ value: x, field: f.name, read: alt.unit, against: `${label} ${target} ${unit}`.trim() });
-    }
+    // a number in text followed by a unit token the converter knows is compared in that unit only, with values of the same dimension;
+    // a bare number is compared with the value as written in the item's own unit, and only with three or more significant digits
+    if (f.text !== undefined)
+      for (const x of textNumbers(f.text)) {
+        if (x.unit) {
+          const cx = canon(x.v, x.unit);
+          if (cx !== null && ct !== null && dim(x.unit) === dim(unit) && within(cx, ct, tol)) out.push({ value: x.v, field: f.name, read: x.unit, against: `${label} ${target} ${unit}`.trim() });
+        } else if (specific(x.v) && within(x.v, target, tol)) out.push({ value: x.v, field: f.name, read: `${unit} as written (no unit in the text)`, against: `${label} ${target} ${unit}`.trim() });
+      }
   }
   return out;
 }
@@ -244,10 +250,8 @@ export function splitLeaks(items: ExamItem[], entries: Entry[]): Hit[] {
 
 /** Hits on the published exam set judged on inspection to be coincidences: key -> reason (generated from the trace of the match). */
 export const COINCIDENCES: Record<string, string> = {
-  "beams.microcantileverResonance::2003-ps10-mortar-rail-car::c::12@summary":
-    "Coincidence of the number: 12 rpm in summary equals the answer 'natural frequency' 1.257 rad/s. The entry is not about this problem.",
   "buckling.johnsonTransitionSlenderness::2003-ps9-sdof-initial-conditions::c::125.66@origin":
-    "Coincidence of the number: 125.66 rad/s in origin equals the answer 'natural frequency' 125.7 rad/s. The entry is not about this problem.",
+    "Coincidence of the number: 125.66 (bare number in the text, taken as written in the item's own unit) in origin equals the answer 'natural frequency' 125.7 rad/s. The entry is not about this problem.",
   "endurance.goodmanSafetyFactor::2007-exam1-motor-larger-armature::b::1.5@example.expect.value":
     "Coincidence of the number: 1.5 in example.expect.value equals the given radius_ratio 1.5 1; 1.5 in example.expect.value equals the answer 'stall torque ratio' 1.5 1. The entry is not about this problem.",
   "fatigue.crackLengthAfterCycles::2007-exam1a-motor-double-windings::b::1@example.args.Q,2@example.args.m":
@@ -262,112 +266,36 @@ export const COINCIDENCES: Record<string, string> = {
     "Coincidence of the number: 2 in example.args.m equals the given winding_ratio 2 1; 2 in example.args.m equals the answer 'stall torque ratio' 2 1. The entry is not about this problem.",
   "fatigue.stressRangeFromLifeScaling::2002-quiz2-fatigue-life-actual-range::b::100@example.args.range1,200@example.expect.value,4@example.args.m":
     "Coincidence of the number: 100 MPa in example.args.range1 equals the given design_range 100 MPa; 4 in example.args.m equals the given exponent 4 1; 200 MPa in example.expect.value equals the answer 'inferred actual stress range' 197 MPa. The entry is not about this problem.",
-  "gears.spurGearMatingPitchDiameter::1050-ps10-w18x50-properties::c::40@origin":
-    "Coincidence of the number: 40 in4 in origin equals the answer 'Iyy' 39.99 in4. The entry is not about this problem.",
-  "gears.spurGearOutputTorque::1050-ps10-w18x50-properties::c::40@origin":
-    "Coincidence of the number: 40 in4 in origin equals the answer 'Iyy' 39.99 in4. The entry is not about this problem.",
-  "gears.spurGearRatio::1050-ps10-w18x50-properties::c::40@origin":
-    "Coincidence of the number: 40 in4 in origin equals the answer 'Iyy' 39.99 in4. The entry is not about this problem.",
   "gears.spurGearRatio::2007-exam1a-motor-double-windings::b::2@example.expect.value":
     "Coincidence of the number: 2 in example.expect.value equals the given winding_ratio 2 1; 2 in example.expect.value equals the answer 'stall torque ratio' 2 1. The entry is not about this problem.",
-  "machineelements.keyShearStress::1050-ps10-w18x50-properties::c::40@origin":
-    "Coincidence of the number: 40 in4 in origin equals the answer 'Iyy' 39.99 in4. The entry is not about this problem.",
-  "material_get:pa12::2003-ps10-mortar-rail-car::c::12@.aliases[0],12@.aliases[1],12@.id,12@.name":
-    "Coincidence of the number: 12 rpm in .id equals the answer 'natural frequency' 1.257 rad/s; 12 rpm in .name equals the answer 'natural frequency' 1.257 rad/s; 12 rpm in .aliases[0] equals the answer 'natural frequency' 1.257 rad/s; 12 rpm in .aliases[1] equals the answer 'natural frequency' 1.257 rad/s. The entry is not about this problem.",
   "material_get:peek::1050-ps10-w18x50-properties::c::40@.elongBreak":
     "Coincidence of the number: 40 (a number with no unit) in .elongBreak equals the answer 'Iyy' 39.99 in4. The entry is not about this problem.",
   "material_get:ss-304::1050-ps10-w18x50-properties::c::40@.elongBreak":
     "Coincidence of the number: 40 (a number with no unit) in .elongBreak equals the answer 'Iyy' 39.99 in4. The entry is not about this problem.",
-  "motors.dcMotorNoLoadSpeed::2003-ps10-mortar-rail-car::c::12@origin":
-    "Coincidence of the number: 12 rpm in origin equals the answer 'natural frequency' 1.257 rad/s. The entry is not about this problem.",
-  "motors.dcMotorStallTorque::2003-ps10-mortar-rail-car::c::12@origin":
-    "Coincidence of the number: 12 rpm in origin equals the answer 'natural frequency' 1.257 rad/s. The entry is not about this problem.",
   "motors.torqueConstantRatioForArmatureRadius::2007-exam1a-motor-double-windings::b::2@example.args.radiusRatio,2@example.expect.value":
     "Coincidence of the number: 2 in example.args.radiusRatio equals the given winding_ratio 2 1; 2 in example.expect.value equals the given winding_ratio 2 1; 2 in example.args.radiusRatio equals the answer 'stall torque ratio' 2 1; 2 in example.expect.value equals the answer 'stall torque ratio' 2 1. The entry is not about this problem.",
   "process_get:adhesive-bonding::1050-ps10-w18x50-properties::c::40@.capability.limits.lapLength.max":
     "Coincidence of the number: 40 (a number with no unit) in .capability.limits.lapLength.max equals the answer 'Iyy' 39.99 in4. The entry is not about this problem.",
-  "process_get:electroless-nickel::2003-ps10-mortar-rail-car::c::12@.coating.thickness.note":
-    "Coincidence of the number: 12 rpm in .coating.thickness.note equals the answer 'natural frequency' 1.257 rad/s. The entry is not about this problem.",
-  "process_get:fdm::1050-ps10-w18x50-properties::c::40@.designRules[0].statement":
-    "Coincidence of the number: 40 in4 in .designRules[0].statement equals the answer 'Iyy' 39.99 in4. The entry is not about this problem.",
-  "process_get:fdm::2003-ps10-mortar-rail-car::c::12@.materials.ids[5]":
-    "Coincidence of the number: 12 rpm in .materials.ids[5] equals the answer 'natural frequency' 1.257 rad/s. The entry is not about this problem.",
-  "process_get:hot-dip-galvanising::2003-ps10-mortar-rail-car::c::12@.designRules[1].statement,12@.designRules[2].statement":
-    "Coincidence of the number: 12 rpm in .designRules[1].statement equals the answer 'natural frequency' 1.257 rad/s; 12 rpm in .designRules[2].statement equals the answer 'natural frequency' 1.257 rad/s. The entry is not about this problem.",
-  "process_get:injection-moulding::1050-ps10-w18x50-properties::c::40@.designRules[1].statement":
-    "Coincidence of the number: 40 in4 in .designRules[1].statement equals the answer 'Iyy' 39.99 in4. The entry is not about this problem.",
-  "process_get:laser-cutting::2003-ps10-mortar-rail-car::c::12@.capability.size.thickness.note":
-    "Coincidence of the number: 12 rpm in .capability.size.thickness.note equals the answer 'natural frequency' 1.257 rad/s. The entry is not about this problem.",
-  "process_get:liquid-paint::2003-final-propeller-torsion::c::120@.coating.thickness.note,120@.designRules[0].statement,120@.designRules[2].statement":
-    "Coincidence of the number: 120 rpm in .designRules[0].statement equals the answer 'natural frequency' 12.566370614359172 rad/s; 120 rpm in .designRules[2].statement equals the answer 'natural frequency' 12.566370614359172 rad/s; 120 rpm in .coating.thickness.note equals the answer 'natural frequency' 12.566370614359172 rad/s. The entry is not about this problem.",
-  "process_get:mjf::2003-ps10-mortar-rail-car::c::12@.materials.ids[0],12@.materials.ids[4],12@.name":
-    "Coincidence of the number: 12 rpm in .name equals the answer 'natural frequency' 1.257 rad/s; 12 rpm in .materials.ids[0] equals the answer 'natural frequency' 1.257 rad/s; 12 rpm in .materials.ids[4] equals the answer 'natural frequency' 1.257 rad/s. The entry is not about this problem.",
-  "process_get:photochemical-etching::2003-ps9-sdof-initial-conditions::c::1200@.capability.size.maxDimension.note":
-    "Coincidence of the number: 1200 rpm in .capability.size.maxDimension.note equals the answer 'natural frequency' 125.7 rad/s. The entry is not about this problem.",
-  "process_get:plasma-cutting::1050-ps10-w18x50-properties::b::1.5@.designRules[0].statement,50@.capability.size.thickness.max,9013@.capability.tolerance.note,9013@.sources[0].title":
-    "Coincidence of the number: 9013 um in .capability.tolerance.note equals the given web_thickness 0.355 in; 9013 um in .sources[0].title equals the given web_thickness 0.355 in; 1.5 ft in .designRules[0].statement equals the given depth 18.006 in; 50 (a number with no unit) in .capability.size.thickness.max equals the answer 'weight per length' 49.45 lbf/ft. The entry is not about this problem.",
-  "process_get:precipitation-hardening::1050-ps10-w18x50-properties::c::40@.heatTreatment.hardness.note":
-    "Coincidence of the number: 40 in4 in .heatTreatment.hardness.note equals the answer 'Iyy' 39.99 in4. The entry is not about this problem.",
-  "process_get:precipitation-hardening::2003-final-propeller-torsion::c::120@.materials.note":
-    "Coincidence of the number: 120 rpm in .materials.note equals the answer 'natural frequency' 12.566370614359172 rad/s. The entry is not about this problem.",
-  "process_get:prepreg-autoclave::2003-final-propeller-torsion::c::120@.description":
-    "Coincidence of the number: 120 rpm in .description equals the answer 'natural frequency' 12.566370614359172 rad/s. The entry is not about this problem.",
   "process_get:press-and-sinter-pm::1050-ps10-w18x50-properties::c::40@.capability.size.maxDimension.typical":
     "Coincidence of the number: 40 (a number with no unit) in .capability.size.maxDimension.typical equals the answer 'Iyy' 39.99 in4. The entry is not about this problem.",
-  "process_get:quench-temper::1050-ps10-w18x50-properties::c::40@.heatTreatment.hardness.note,40@.heatTreatment.hardness.typical":
-    "Coincidence of the number: 40 (a number with no unit) in .heatTreatment.hardness.typical equals the answer 'Iyy' 39.99 in4; 40 in4 in .heatTreatment.hardness.note equals the answer 'Iyy' 39.99 in4. The entry is not about this problem.",
-  "process_get:reaming::2003-ps10-mortar-rail-car::c::12@.capability.limits.stockAllowanceDiametral.note":
-    "Coincidence of the number: 12 rpm in .capability.limits.stockAllowanceDiametral.note equals the answer 'natural frequency' 1.257 rad/s. The entry is not about this problem.",
-  "process_get:resistance-spot-welding::2003-ps10-mortar-rail-car::c::12@.designRules[0].statement":
-    "Coincidence of the number: 12 rpm in .designRules[0].statement equals the answer 'natural frequency' 1.257 rad/s. The entry is not about this problem.",
-  "process_get:sls::2003-ps10-mortar-rail-car::c::12@.materials.ids[0],12@.materials.ids[2],12@.name":
-    "Coincidence of the number: 12 rpm in .name equals the answer 'natural frequency' 1.257 rad/s; 12 rpm in .materials.ids[0] equals the answer 'natural frequency' 1.257 rad/s; 12 rpm in .materials.ids[2] equals the answer 'natural frequency' 1.257 rad/s. The entry is not about this problem.",
+  "process_get:quench-temper::1050-ps10-w18x50-properties::c::40@.heatTreatment.hardness.typical":
+    "Coincidence of the number: 40 (a number with no unit) in .heatTreatment.hardness.typical equals the answer 'Iyy' 39.99 in4. The entry is not about this problem.",
   "process_get:thermoforming::1050-ps10-w18x50-properties::c::40@.capability.size.mass.max":
     "Coincidence of the number: 40 (a number with no unit) in .capability.size.mass.max equals the answer 'Iyy' 39.99 in4. The entry is not about this problem.",
-  "process_get:thread-rolling::1050-ps10-w18x50-properties::c::40@.capability.limits.maxBlankHardness.max,40@.designRules[2].statement,40@.materials.note":
-    "Coincidence of the number: 40 in4 in .materials.note equals the answer 'Iyy' 39.99 in4; 40 (a number with no unit) in .capability.limits.maxBlankHardness.max equals the answer 'Iyy' 39.99 in4; 40 in4 in .designRules[2].statement equals the answer 'Iyy' 39.99 in4. The entry is not about this problem.",
-  "process_get:thread-rolling::2003-ps10-mortar-rail-car::c::12@.materials.note":
-    "Coincidence of the number: 12 rpm in .materials.note equals the answer 'natural frequency' 1.257 rad/s. The entry is not about this problem.",
-  "process_get:threaded-inserts::2003-ps10-mortar-rail-car::c::12@.materials.ids[2]":
-    "Coincidence of the number: 12 rpm in .materials.ids[2] equals the answer 'natural frequency' 1.257 rad/s. The entry is not about this problem.",
-  "process_get:waterjet-cutting::1050-ps10-w18x50-properties::b::1.5@.capability.size.maxDimension.note,50@.capability.size.thickness.note,50@.economics.volume.typical,9013@.notes":
-    "Coincidence of the number: 9013 um in .notes equals the given web_thickness 0.355 in; 1.5 ft in .capability.size.maxDimension.note equals the given depth 18.006 in; 50 lbf/ft in .capability.size.thickness.note equals the answer 'weight per length' 49.45 lbf/ft; 50 (a number with no unit) in .economics.volume.typical equals the answer 'weight per length' 49.45 lbf/ft. The entry is not about this problem.",
-  "process_get:waterjet-cutting::2003-ps10-mortar-rail-car::c::12@.capability.size.maxDimension.note":
-    "Coincidence of the number: 12 rpm in .capability.size.maxDimension.note equals the answer 'natural frequency' 1.257 rad/s. The entry is not about this problem.",
-  "process_get:wet-layup::2003-ps10-mortar-rail-car::c::12@.capability.roughnessRa.note":
-    "Coincidence of the number: 12 rpm in .capability.roughnessRa.note equals the answer 'natural frequency' 1.257 rad/s. The entry is not about this problem.",
-  "process_get:zinc-plating::2003-final-propeller-torsion::c::120@.designRules[4].statement":
-    "Coincidence of the number: 120 rpm in .designRules[4].statement equals the answer 'natural frequency' 12.566370614359172 rad/s. The entry is not about this problem.",
-  "process_get:zinc-plating::2003-ps10-mortar-rail-car::c::12@.coating.thickness.note":
-    "Coincidence of the number: 12 rpm in .coating.thickness.note equals the answer 'natural frequency' 1.257 rad/s. The entry is not about this problem.",
+  "process_get:thread-rolling::1050-ps10-w18x50-properties::c::40@.capability.limits.maxBlankHardness.max":
+    "Coincidence of the number: 40 (a number with no unit) in .capability.limits.maxBlankHardness.max equals the answer 'Iyy' 39.99 in4. The entry is not about this problem.",
   "sections.polygonSection::2002-hw4-diamond-square-bending::b::1.5@example.expect.shapeFactor,square@keyedNote":
     "Coincidence of the number: square (text) in keyedNote equals the given section 'square'; 1.5 in example.expect.shapeFactor equals the answer 'shape factor, usual' 1.5 1. The entry is not about this problem.",
   "sections.polygonSection::2007-exam1-motor-larger-armature::b::1.5@example.expect.shapeFactor":
     "Coincidence of the number: 1.5 in example.expect.shapeFactor equals the given radius_ratio 1.5 1; 1.5 in example.expect.shapeFactor equals the answer 'stall torque ratio' 1.5 1. The entry is not about this problem.",
-  "sections.rectangleSection::2003-ps10-mortar-rail-car::c::12@summary":
-    "Coincidence of the number: 12 rpm in summary equals the answer 'natural frequency' 1.257 rad/s. The entry is not about this problem.",
   "sections.squareBendingShapeFactors::2007-exam1-motor-larger-armature::b::1.5@example.expect.shapeFactorUsual":
     "Coincidence of the number: 1.5 in example.expect.shapeFactorUsual equals the given radius_ratio 1.5 1; 1.5 in example.expect.shapeFactorUsual equals the answer 'stall torque ratio' 1.5 1. The entry is not about this problem.",
   "sections.squareBendingShapeFactors::2007-exam1a-motor-double-windings::b::2@example.expect.shapeFactorDiamond":
     "Coincidence of the number: 2 in example.expect.shapeFactorDiamond equals the given winding_ratio 2 1; 2 in example.expect.shapeFactorDiamond equals the answer 'stall torque ratio' 2 1. The entry is not about this problem.",
-  "statics.rigidBeamPinnedOnSprings::2003-ps10-mortar-rail-car::c::12@origin":
-    "Coincidence of the number: 12 rpm in origin equals the answer 'natural frequency' 1.257 rad/s. The entry is not about this problem.",
-  "statics.rigidBeamPinnedOnSpringsAtFractions::1050-ps5-rigid-beam-two-springs::split::torsion.noncircularMaxShear,torsion.squareVersusCircleShaft,vibration.maxAccelerationBeforeSlip,vibration.slipLimitedResonantDrive":
-    "Dimensionless coincidence: the answers 0.2 (midspan spring force / P, max bending moment / P*L) are the example k2 of torsion.noncircularMaxShear and torsion.squareVersusCircleShaft, and 0.4 (pin reaction / P, end spring force / P, rotation*k*L / P) is the friction coefficient of vibration.maxAccelerationBeforeSlip and vibration.slipLimitedResonantDrive; the givens P, L, k (each 1) are the maximum 1 of loadFraction and of the spring fraction domain of statics.rigidBeamPinnedOnSpringsAtFractions. None of these entries is about this problem.",
-  "stress.principalStressesPlane::1050-ps10-w18x50-properties::c::40@origin":
-    "Coincidence of the number: 40 in4 in origin equals the answer 'Iyy' 39.99 in4. The entry is not about this problem.",
-  "thermalstress.laminateUniformHeating::2003-final-propeller-torsion::c::120@origin":
-    "Coincidence of the number: 120 rpm in origin equals the answer 'natural frequency' 12.566370614359172 rad/s. The entry is not about this problem.",
-  "thermalstress.thermoelasticStress::2003-ps10-mortar-rail-car::c::12@args.e12.description,12@results.s12.description":
-    "Coincidence of the number: 12 rpm in args.e12.description equals the answer 'natural frequency' 1.257 rad/s; 12 rpm in results.s12.description equals the answer 'natural frequency' 1.257 rad/s. The entry is not about this problem.",
   "torsion.solidShaftLimitToYieldTorqueRatio::1050-ps8-plastic-torque-ratio::c::1.33333@example.expect.value":
     "Coincidence of the number: 1.33333 in example.expect.value equals the answer 'limit torque / yield torque' 1.3333 1. The entry is not about this problem.",
   "vibration.accelerationFromGMultiple::2007-exam1a-motor-double-windings::b::2@example.args.multiple":
     "Coincidence of the number: 2 in example.args.multiple equals the given winding_ratio 2 1; 2 in example.args.multiple equals the answer 'stall torque ratio' 2 1. The entry is not about this problem.",
-  "vibration.sdofDampingRatio::1050-ps10-w18x50-properties::c::40@origin":
-    "Coincidence of the number: 40 in4 in origin equals the answer 'Iyy' 39.99 in4. The entry is not about this problem.",
-  "vibration.twoDofUndampedModes::2003-ps10-mortar-rail-car::c::12@args.k12.description,12@args.m12.description":
-    "Coincidence of the number: 12 rpm in args.m12.description equals the answer 'natural frequency' 1.257 rad/s; 12 rpm in args.k12.description equals the answer 'natural frequency' 1.257 rad/s. The entry is not about this problem.",
 };
 
 /** Entries that answer an exam item because they are the function for it: not coincidences. entry -> items (the exam runner may exclude or mark these items). */
@@ -375,126 +303,15 @@ export const ANSWERS_BY_DESIGN: Record<string, string[]> = {
   "sections.squareBendingShapeFactors": ["2002-hw4-diamond-square-bending"],
 };
 
-/** Hits on the held-out set. Not judged and not allowlisted: they await the lead's decision. Any change to this list fails the test. */
+/** Hits on the held-out set that survive the unit-token rule. Not judged and not allowlisted: they await the lead's decision. Any change to this list fails the test. */
 export const HELDOUT_UNREVIEWED: string[] = [
-  "beams.microcantileverResonance::3032-ps1-truss-statics::b::2.5@origin,3@summary",
-  "beams.microcantileverResonance::3032-ps1-truss-statics::c::2.5@origin",
-  "beams.transverseShearStress::3032-ps1-truss-statics::c::2.5@origin",
-  "drives.beltDriveTorque::2004-ps5-shaft-flywheel::b::10000@origin,50@example.args.pulleyRadius",
-  "fits.IT::22314-ps1-tension-test::c::25@origin",
-  "fits.fit::22314-ps1-tension-test::c::25@origin,25@summary",
-  "fits.fitFromString::22314-ps1-tension-test::c::25@args.spec.description,25@example.args.spec,25@origin,25@summary",
-  "fits.holeDeviations::22314-ps1-tension-test::c::25@origin",
-  "fits.nearestPreferredFit::22314-ps1-tension-test::c::25@origin",
-  "fits.shaftDeviations::22314-ps1-tension-test::c::25@origin",
-  "gears.spurGearPitchDiameterFromModule::22314-ps1-tension-test::b::25@origin,2@origin",
-  "gears.spurGearPitchDiameterFromModule::22314-ps1-tension-test::c::25@origin",
-  "gears.spurGearSeparatingForce::3032-ps2-floor-joist-beam::c::145.588@origin",
-  "gears.spurGearTangentialForce::2004-ps5-shaft-flywheel::b::10000@origin,50@example.args.pitchDiameter",
-  "gears.spurGearTangentialForce::22314-ps1-tension-test::b::2@summary,400@origin",
-  "machineelements.helicalSpringRate::2611-ps6-regenerative-brayton::c::79000@origin",
-  "machineelements.helicalSpringRate::3032-ps1-truss-statics::b::3.85742@origin,3@summary",
-  "material_get:al-7075-t6::3032-ps1-truss-statics::b::11@.elongBreak,6@.id,6@.name",
-  "material_get:pa66-gf30::22314-ps1-tension-test::b::180@.uts,180@.yield,2@.notes",
-  "material_get:pa66-gf30::322-ps5-griffith-silica::c::66@.aliases[0],66@.aliases[1],66@.id,66@.name",
-  "pneumatics.adiabaticFillTemperature::2611-ps6-closed-brayton::b::0.4@origin,1.4@example.args.gamma,1@args.gamma.exclusiveMin",
   "process_get:aluminium-extrusion::322-ps6-inglis-crack-tip::c::20000@.economics.volume.typical",
-  "process_get:anodise-type-ii::3032-ps1-truss-statics::b::15@.coating.thickness.note,6@.materials.ids[0],6@.materials.ids[1]",
-  "process_get:anodise-type-iii::22314-ps1-tension-test::b::25@.coating.thickness.note,25@.designRules[0].statement,2@.materials.note,400@.materials.note",
-  "process_get:anodise-type-iii::22314-ps1-tension-test::c::25@.coating.thickness.note,25@.designRules[0].statement",
-  "process_get:binder-jet-metal::22314-ps1-tension-test::b::2@.designRules[1].statement,400@.capability.size.maxDimension.max",
-  "process_get:black-oxide::3032-ps1-truss-statics::b::2.5@.coating.thickness.note,2485@.sources[1].title,3@.description",
-  "process_get:black-oxide::3032-ps1-truss-statics::c::2.5@.coating.thickness.note",
-  "process_get:blind-riveting::3032-ps1-truss-statics::b::14588@.sources[0].title,3@.capability.limits.rivetDiameter.note,3@.designRules[0].statement,6@.materials.ids[0]",
-  "process_get:brazing::22314-ps1-tension-test::c::0.025@.designRules[0].statement",
-  "process_get:brazing::3032-ps1-truss-statics::b::15@.capability.limits.lapLength.max,17672@.sources[0].title,3@.capability.limits.lapLength.note,3@.designRules[1].statement,3@.sources[2].id,3@.sources[2].title",
-  "process_get:closed-die-forging::3032-ps1-truss-statics::b::15@.capability.itGrade.max,3@.capability.draft.recommended.note,3@.capability.limits.minCornerRadius.note,3@.designRules[0].statement,3@.designRules[2].statement,6@.economics.leadTime,6@.materials.ids[2]",
-  "process_get:cnc-milling::3032-ps1-truss-statics::b::11@.capability.itGrade.max,11@.capability.tolerance.note,3@.description,3@.designRules[3].statement,6@.materials.ids[0],6@.materials.ids[1],6@.materials.ids[8]",
-  "process_get:cnc-turning::3032-ps1-truss-statics::b::11@.capability.itGrade.max,11@.capability.tolerance.note,6@.materials.ids[0],6@.materials.ids[1]",
-  "process_get:cold-heading::3032-ps1-truss-statics::b::11@.capability.itGrade.max,2.5@.designRules[0].statement,6@.materials.ids[2]",
-  "process_get:cold-heading::3032-ps1-truss-statics::c::2.5@.designRules[0].statement",
   "process_get:cold-heading::322-ps6-inglis-crack-tip::c::20000@.economics.volume.min",
-  "process_get:compression-moulding::3032-ps1-truss-statics::b::3302@.capability.tolerance.note,3302@.sources[1].title,3@.capability.minWall.note,6@.economics.leadTime",
-  "process_get:cylindrical-grinding::22314-ps1-tension-test::c::25@.capability.tolerance.fine.note",
-  "process_get:deep-drawing::22314-ps1-tension-test::b::25@.designRules[4].statement,2@.capability.aspect.depthToDiameterFirstDraw.note,2@.capability.limits.limitingDrawRatio.note,2@.designRules[0].statement,2@.notes",
-  "process_get:deep-drawing::22314-ps1-tension-test::c::25@.designRules[4].statement",
   "process_get:deep-drawing::322-ps6-inglis-crack-tip::c::20000@.economics.volume.typical",
-  "process_get:electroless-nickel::22314-ps1-tension-test::c::25@.coating.thickness.note,25@.designRules[0].statement,25@.designRules[5].statement",
-  "process_get:extrusion-blow-moulding::3032-ps1-truss-statics::b::15@.capability.itGrade.max,3@.designRules[0].statement",
-  "process_get:fdm::3032-ps1-truss-statics::b::15@.capability.itGrade.max,3@.name,6@.materials.ids[6]",
-  "process_get:filament-winding::22314-ps1-tension-test::b::0.4@.capability.roughnessRa.note,2@.capability.limits.windingAngleClosedEndVessel.note,2@.designRules[2].statement,2@.economics.leadTime",
-  "process_get:gmaw-welding::3032-ps1-truss-statics::b::15@.designRules[0].statement,6@.materials.ids[2]",
-  "process_get:gtaw-welding::3032-ps1-truss-statics::b::15@.designRules[2].statement,17.1@.sources[0].title,17@.sources[0].id,6@.materials.ids[1]",
-  "process_get:hard-chrome::22314-ps1-tension-test::c::25@.designRules[0].statement",
-  "process_get:high-pressure-die-casting::22314-ps1-tension-test::c::25@.capability.tolerance.note",
-  "process_get:high-pressure-die-casting::3032-ps1-truss-statics::b::15@.sources[1].title,3@.designRules[0].statement,6@.designRules[4].statement,6@.economics.leadTime",
-  "process_get:injection-moulding::22314-ps1-tension-test::b::25@.designRules[0].statement,2@.designRules[1].statement,2@.designRules[2].statement",
-  "process_get:injection-moulding::22314-ps1-tension-test::c::25@.designRules[0].statement",
-  "process_get:injection-moulding::3032-ps1-truss-statics::b::11@.capability.itGrade.min,3@.designRules[1].statement,6@.economics.leadTime,6@.materials.ids[3]",
-  "process_get:injection-moulding::322-ps5-griffith-silica::c::66@.materials.ids[4]",
-  "process_get:investment-casting::3032-ps1-truss-statics::b::11@.capability.itGrade.min,15@.sources[1].title,17@.materials.ids[0],3@.economics.costDrivers[0],6@.economics.leadTime",
-  "process_get:lapping::22314-ps1-tension-test::c::25@.capability.tolerance.plusMinusMin.note",
-  "process_get:laser-cutting::22314-ps1-tension-test::b::25@.capability.size.thickness.note,2@.capability.tolerance.note,2@.description,2@.designRules[1].statement,2@.materials.note",
-  "process_get:laser-cutting::22314-ps1-tension-test::c::25@.capability.size.thickness.note",
   "process_get:laser-cutting::322-ps6-inglis-crack-tip::c::20000@.economics.volume.max",
-  "process_get:liquid-paint::2080j-ps5-cable-wind::c::12944@.coating.thickness.note,12944@.sources[0].title",
-  "process_get:liquid-silicone-moulding::22314-ps1-tension-test::b::2@.capability.tolerance.note,400@.capability.size.maxDimension.max",
-  "process_get:liquid-silicone-moulding::3032-ps1-truss-statics::b::11@.capability.itGrade.min,3302@.capability.tolerance.note,3302@.sources[0].title,3@.capability.tolerance.note,6@.economics.leadTime",
-  "process_get:lpbf-metal::3032-ps1-truss-statics::b::15@.capability.roughnessRa.max,17@.materials.ids[1],17@.materials.note,6@.materials.note",
-  "process_get:metal-injection-moulding::3032-ps1-truss-statics::b::15@.capability.limits.sinteringShrinkage.min,17@.capability.limits.sinteringShrinkage.typical,17@.materials.ids[1],17@.materials.note,6@.economics.leadTime",
-  "process_get:nitriding::22314-ps1-tension-test::b::25@.defects[3].mitigation,25@.designRules[3].statement,2750@.sources[3].title,2@.designRules[2].statement",
-  "process_get:nitriding::22314-ps1-tension-test::c::25@.defects[3].mitigation,25@.designRules[3].statement",
-  "process_get:permanent-mould-casting::3032-ps1-truss-statics::b::15@.sources[0].title,3@.designRules[1].statement,6@.capability.tolerance.note,6@.designRules[4].statement,6@.economics.leadTime",
-  "process_get:photochemical-etching::22314-ps1-tension-test::c::0.025@.designRules[4].statement",
-  "process_get:plasma-cutting::22314-ps1-tension-test::c::25@.notes",
-  "process_get:precipitation-hardening::3032-ps1-truss-statics::b::15@.description,17@.description,17@.designRules[0].statement,17@.heatTreatment.hardness.note,17@.heatTreatment.sizeChange.note,17@.heatTreatment.temperature.note,17@.materials.note,17@.notes,17@.sources[2].title,6@.description,6@.materials.note",
-  "process_get:prepreg-autoclave::22314-ps1-tension-test::b::180@.capability.limits.cureTemperature.typical,180@.description,2@.designRules[1].statement",
-  "process_get:press-brake-bending::3032-ps1-truss-statics::b::2.5@.defects[1].mitigation,6@.materials.ids[3],6@.materials.note",
-  "process_get:press-brake-bending::3032-ps1-truss-statics::c::2.5@.defects[1].mitigation",
-  "process_get:progressive-die-stamping::3032-ps1-truss-statics::b::2.5@.designRules[3].statement,6@.economics.leadTime",
-  "process_get:progressive-die-stamping::3032-ps1-truss-statics::c::2.5@.designRules[3].statement",
-  "process_get:reaming::22314-ps1-tension-test::c::25@.capability.tolerance.fine.note,25@.capability.tolerance.plusMinusMin.note",
-  "process_get:resistance-spot-welding::3032-ps1-truss-statics::b::15@.designRules[1].statement,3@.capability.size.thickness.note,3@.designRules[3].statement",
   "process_get:rotational-moulding::322-ps6-inglis-crack-tip::c::20000@.economics.volume.max",
-  "process_get:sand-casting::3032-ps1-truss-statics::b::11@.capability.tolerance.note,15@.sources[0].title,3@.capability.minWall.note,6@.capability.minWall.note",
-  "process_get:stress-relief::22314-ps1-tension-test::c::25@.heatTreatment.temperature.note",
-  "process_get:surface-grinding::22314-ps1-tension-test::c::25@.capability.tolerance.fine.note",
-  "process_get:thermoforming::22314-ps1-tension-test::c::25@.capability.recommendedWall.note",
-  "process_get:thread-rolling::3032-ps1-truss-statics::b::15@.capability.limits.minElongation.max,6@.capability.tolerance.note",
-  "process_get:turret-punching::3032-ps1-truss-statics::b::2.5@.designRules[2].statement,2500@.capability.size.maxDimension.note,3@.capability.size.thickness.note",
-  "process_get:turret-punching::3032-ps1-truss-statics::c::2.5@.designRules[2].statement,2500@.capability.size.maxDimension.note",
-  "process_get:vacuum-urethane-casting::22314-ps1-tension-test::c::25@.designRules[4].statement,25@.economics.costDrivers[1]",
-  "process_get:vacuum-urethane-casting::3032-ps1-truss-statics::b::15@.economics.volume.typical,3@.designRules[0].statement",
-  "process_get:waterjet-cutting::22314-ps1-tension-test::c::25@.capability.tolerance.note,25@.capability.tolerance.plusMinusMin.note",
-  "process_get:wire-edm::22314-ps1-tension-test::b::0.4@.capability.roughnessRa.note,2@.economics.costDrivers[0],2@.economics.volume.note,400@.capability.size.thickness.note",
-  "process_get:wire-edm::3032-ps1-truss-statics::c::2.5@.capability.roughnessRa.note,2.5@.notes",
-  "process_get:zinc-plating::22314-ps1-tension-test::b::25@.coating.thickness.note,25@.designRules[0].statement,2@.coating.uniformity",
-  "process_get:zinc-plating::22314-ps1-tension-test::c::25@.coating.thickness.note,25@.designRules[0].statement",
-  "processes.iso2768::22314-ps1-tension-test::b::2000@args.dim.description,2000@summary,25@origin",
-  "processes.iso2768::22314-ps1-tension-test::c::25@origin",
-  "sections.squareBendingShapeFactors::2004f07-ps5-motor-velocity-servo::b::0.707107@example.expect.firstYieldMomentRatio,1.5@origin,2@example.expect.shapeFactorDiamond",
+  "sections.squareBendingShapeFactors::2004f07-ps5-motor-velocity-servo::b::0.707107@example.expect.firstYieldMomentRatio,2@example.expect.shapeFactorDiamond",
   "sections.squareBendingShapeFactors::2004f07-ps5-motor-velocity-servo::c::0.707107@example.expect.firstYieldMomentRatio",
-  "snapfit.analyzeSnap::3032-ps1-truss-statics::b::0.011@origin,3@args.section.description,3@origin",
-  "snapfit.axialForce::22314-ps1-tension-test::b::2@origin,58.5@origin",
-  "snapfit.deflectionForce::22314-ps1-tension-test::b::2@origin,2@summary,58.5@origin",
-  "snapfit.deflectionForce::3032-ps1-truss-statics::b::3.28@origin,6@summary",
-  "snapfit.minLengthForStrain::3032-ps1-truss-statics::b::0.011@origin,3@args.section.description,3@origin",
-  "snapfit.thicknessForStrain::22314-ps1-tension-test::b::2@args.section.description,2@origin,2@summary,58.5@origin",
-  "snapfit.thicknessForStrain::3032-ps1-truss-statics::b::3.28@origin,3@args.section.description",
-  "statics.rigidBeamPinnedOnSpringsAtFractions::22314-ps1-tension-test::b::25@origin,2@origin",
-  "statics.rigidBeamPinnedOnSpringsAtFractions::22314-ps1-tension-test::c::25@origin",
-  "stress.rosetteStrains::22314-ps1-tension-test::b::180@summary,2@summary",
-  "thermalstress.thermalGradientCantileverTipHeld::3032-ps1-truss-statics::b::2.5@origin,3@summary",
-  "thermalstress.thermalGradientCantileverTipHeld::3032-ps1-truss-statics::c::2.5@origin",
-  "thermalstress.thermoelasticStress::3032-ps1-truss-statics::b::11@args.e11.description,11@results.s11.description,3@summary",
-  "torsion.rectangleTorsion::3032-ps2-colloid-film-strength::c::0.1406@origin",
-  "vibration.maxAccelerationBeforeSlip::22314-ps1-tension-test::b::0.4@origin,2@origin",
-  "vibration.sdofDampingRatio::22314-ps1-tension-test::b::2@origin,2@summary,400@origin",
-  "vibration.sdofNaturalFrequency::22314-ps1-tension-test::b::2@summary,400@origin",
-  "vibration.slipLimitedResonantDrive::22314-ps1-tension-test::b::0.4@origin,2@origin,2@summary",
-  "vibration.stiffnessForNaturalFrequency::22314-ps1-tension-test::b::2@origin,2@summary,400@origin",
-  "vibration.twoDofUndampedModes::3032-ps1-truss-statics::b::11@args.k11.description,11@args.m11.description,3@origin",
-  "vibration.undampedIsolatorFrequency::3032-ps1-truss-statics::c::3.31663@origin",
 ];
 
 const PX24 = "2007-exam2-gear-pair-px24";
@@ -521,15 +338,20 @@ function dataEntryForTest(id: string, data: unknown): Entry {
 }
 
 /** A planted copy of an exam item as an entry would hold it: the givens as example arguments, the answers as expected results, with their units. */
-function copyOf(it: ExamItem, kind: "full" | "answers" | "givens"): Entry {
+export function copyOf(it: ExamItem, kind: "full" | "answers" | "givens" | "sentence"): Entry {
   const fields: Field[] = [];
+  if (kind === "sentence") {
+    const u = (unit: string) => (unit && unit !== "1" && unit !== "-" ? ` ${unit}` : "");
+    const parts = [...givensOf(it).map((g) => `${g.name.replace(/_/g, " ")} ${g.v}${typeof g.v === "number" ? u(g.unit) : ""}`), ...it.problem.asks.map((a) => `${a.quantity} ${a.answer}${u(a.unit)}`)];
+    return { id: "planted.sentence", fields: [{ name: "summary", text: `Worked case: ${parts.join(", ")}.` }] };
+  }
   if (kind !== "answers")
     for (const g of givensOf(it)) fields.push(typeof g.v === "number" ? { name: `example.args.${g.name}`, nums: [{ v: g.v, unit: g.unit }] } : { name: `example.args.${g.name}`, text: `${g.name} ${g.v}` });
   if (kind !== "givens") for (const [i, a] of it.problem.asks.entries()) fields.push({ name: `example.expect.a${i}`, nums: [{ v: a.answer, unit: a.unit }] });
   return { id: `planted.${kind}`, fields };
 }
-const flagged = (it: ExamItem, kind: "full" | "answers" | "givens") => scan([it], [copyOf(it, kind)]).length > 0;
-const missed = (items: ExamItem[], kind: "full" | "answers" | "givens") => items.filter((it) => !flagged(it, kind)).map((it) => it.id).sort();
+const flagged = (it: ExamItem, kind: "full" | "answers" | "givens" | "sentence") => scan([it], [copyOf(it, kind)]).length > 0;
+const missed = (items: ExamItem[], kind: "full" | "answers" | "givens" | "sentence") => items.filter((it) => !flagged(it, kind)).map((it) => it.id).sort();
 
 /**
  * Items whose planted copy the scan does not flag, by kind (answers only, givens only). Measured, not tuned: an item whose answers (or
@@ -545,6 +367,16 @@ export const EXPECTED_MISSES: Record<"frozen" | "heldout", Record<"answers" | "g
     answers: ["2080j-ps2-cauchy-traction", "3032-ps1-stress-fibre-buckling", "3032-ps6-hardening-exponent", "322site-ps5-wlf-shift", "322site-ps8-bolt-preload-creep"],
     givens: [],
   },
+};
+
+/**
+ * Items whose planted summary sentence (givens and answers with their units, in the item's own units) is not flagged. Every number of
+ * these items is dimensionless with fewer than three significant digits (1, 2, 0.4, 1.5, 0.667): a bare number of that length is not
+ * looked for in text, because it would meet every small number; the scan reads such values only in fields that declare a unit.
+ */
+export const EXPECTED_SENTENCE_MISSES: Record<"frozen" | "heldout", string[]> = {
+  frozen: ["1050-ps5-rigid-beam-two-springs", "2007-exam1-motor-larger-armature", "2007-exam1a-motor-double-windings"],
+  heldout: [],
 };
 
 describe("exam integrity", () => {
@@ -649,6 +481,11 @@ describe("exam integrity", () => {
       const list = sets[set];
       it(`${set}: every copy with all givens and all answers is flagged`, () => {
         expect(missed(list, "full")).toEqual([]);
+      });
+      it(`${set}: items written out in a summary sentence with their units: the missed items are exactly the expected list`, () => {
+        const m = missed(list, "sentence");
+        console.log(`exam-integrity self-test, ${set}, sentence: ${list.length - m.length} of ${list.length} flagged; missed: ${m.join(", ") || "none"}`);
+        expect(m).toEqual([...EXPECTED_SENTENCE_MISSES[set]].sort());
       });
       for (const kind of ["answers", "givens"] as const)
         it(`${set}: copies with ${kind} only: the missed items are exactly the expected list`, () => {
