@@ -50,6 +50,7 @@ export function solidShaftFullyPlasticTorque(R: number, tauY: number): number {
  * For a square this gives J = 0.1406 s^4 and tau_max = T / (0.208 s^3).
  */
 export function rectangleTorsion(a: number, b: number): { J: number; tauPerTorque: number } {
+  if (!(a > 0 && b > 0)) throw new Error(`rectangleTorsion: both sides must be > 0; got a = ${a}, b = ${b}`);
   const [L, S] = a >= b ? [a, b] : [b, a];
   let s1 = 0;
   let s2 = 0;

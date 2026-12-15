@@ -23,12 +23,11 @@ export function surfaceFactor(Sut: number, finish: SurfaceFinish): number {
   return a * Sut ** b;
 }
 
-/** Size factor kb for a round bar in bending or torsion: 1.24 d^-0.107 (2.79-51 mm), 1.51 d^-0.157 (51-254 mm), 1 below 2.79 mm. d in mm. */
+/** Size factor kb for a round bar in bending or torsion: 1.24 d^-0.107 (2.79-51 mm), 1.51 d^-0.157 (51-254 mm); throws outside 2.79 to 254 mm. d in mm. */
 export function sizeFactor(d: number): number {
-  if (d < 2.79) return 1;
+  if (!(d >= 2.79 && d <= 254)) throw new Error(`sizeFactor: d = ${d} mm is outside the valid range 2.79 to 254 mm`);
   if (d <= 51) return 1.24 * d ** -0.107;
-  if (d <= 254) return 1.51 * d ** -0.157;
-  throw new Error("sizeFactor: diameter above 254 mm is outside the correlation");
+  return 1.51 * d ** -0.157;
 }
 
 /** Load factor kc: 1 bending, 0.85 axial, 0.59 torsion. */
@@ -50,22 +49,27 @@ export function marinEnduranceLimit(SePrime: number, k: { ka?: number; kb?: numb
   return SePrime * (k.ka ?? 1) * (k.kb ?? 1) * (k.kc ?? 1) * (k.kd ?? 1) * (k.ke ?? 1) * (k.kf ?? 1);
 }
 
-/** Modified Goodman safety factor: 1/n = sa/Se + sm/Sut. */
+/**
+ * Modified Goodman safety factor: 1/n = sa/Se + sm/Sut. For a compressive mean stress (sm < 0) the result
+ * is Se/sa: a compressive mean does not reduce the fatigue strength in these criteria. First-cycle yield in
+ * compression must be checked separately.
+ */
 export function goodmanSafetyFactor(sa: number, sm: number, Se: number, Sut: number): number {
-  return 1 / (sa / Se + sm / Sut);
+  return 1 / (sa / Se + Math.max(sm, 0) / Sut);
 }
 
-/** Soderberg safety factor: 1/n = sa/Se + sm/Sy. */
+/** Soderberg safety factor: 1/n = sa/Se + sm/Sy; Se/sa for sm < 0 (check first-cycle compressive yield separately). */
 export function soderbergSafetyFactor(sa: number, sm: number, Se: number, Sy: number): number {
-  return 1 / (sa / Se + sm / Sy);
+  return 1 / (sa / Se + Math.max(sm, 0) / Sy);
 }
 
 /**
  * Gerber safety factor from n sa/Se + (n sm/Sut)^2 = 1:
- * n = (1/2)(Sut/sm)^2 (sa/Se) [ -1 + sqrt(1 + (2 sm Se / (Sut sa))^2) ]; n = Se/sa when sm = 0.
+ * n = (1/2)(Sut/sm)^2 (sa/Se) [ -1 + sqrt(1 + (2 sm Se / (Sut sa))^2) ]; n = Se/sa when sm <= 0
+ * (a compressive mean stress does not reduce the fatigue strength here; check first-cycle compressive yield separately).
  */
 export function gerberSafetyFactor(sa: number, sm: number, Se: number, Sut: number): number {
-  if (sm === 0) return Se / sa;
+  if (sm <= 0) return Se / sa;
   return 0.5 * (Sut / sm) ** 2 * (sa / Se) * (-1 + Math.sqrt(1 + ((2 * sm * Se) / (Sut * sa)) ** 2));
 }
 

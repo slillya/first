@@ -55,7 +55,7 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "Toughness unit MPa*sqrt(m) not in the unit table; the toughness answer is carried as a number noted in the label. Bending is taken about the axis that puts the 60 mm dimension in the bending direction (depth 60 mm, width 12 mm), which reproduces the published 555 MPa; the other orientation gives 2778 MPa, above the yield strength, so it cannot be intended. The toughness ask unit was labelled MPa and is now MPa.sqrt(m).",
+  "notes": "Toughness unit MPa*sqrt(m) not in the unit table; the toughness answer is carried as a number noted in the label. Bending is taken in the 60 mm direction (depth 60 mm, width 12 mm): an edge crack 14 mm long on the tension side cannot lie across the 12 mm dimension, so the 60 mm side is the depth. The toughness ask unit was labelled MPa and is now MPa.sqrt(m).",
   "solver": {
     "fn": "edgeCrackBendingFracture",
     "args": {

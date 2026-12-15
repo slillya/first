@@ -28,7 +28,7 @@
     },
     "da0": {
       "value": 1e-05,
-      "unit": "1"
+      "unit": "mm"
     },
     "dK0": {
       "value": 20,
@@ -63,7 +63,7 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "Crack growth constants and toughness are dimensionless numbers in MPa, mm and MPa*sqrt(m). Given added: the 50000 cycle checkpoint (statement text only). Unit labels of K_Ic and dK0 set to MPa.sqrt(m); da0 stays a bare number in mm/cycle.",
+  "notes": "Crack growth constants and toughness are dimensionless numbers in MPa, mm and MPa*sqrt(m). Given added: the 50000 cycle checkpoint (statement text only). Unit labels of K_Ic and dK0 set to MPa.sqrt(m); da0 is entered in mm and means mm per cycle.",
   "solver": {
     "fn": "fatigueLifeDesignStress",
     "args": {

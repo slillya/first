@@ -25,6 +25,14 @@ export function bendingStressFromCurvature(E: number, c: number, radiusOfCurvatu
   return (E * c) / radiusOfCurvature;
 }
 
+/**
+ * Peak stress in a round wire of radius c wound on a drum of radius R (drum surface): the wire axis lies at
+ * R + c, so sigma = E c / (R + c).
+ */
+export function wireOnDrumStress(E: number, wireRadius: number, drumRadius: number): number {
+  return bendingStressFromCurvature(E, wireRadius, drumRadius + wireRadius);
+}
+
 /** Transverse shear stress tau = V Q / (I t): V in N, Q in mm^3, I in mm^4, t (width at the cut) in mm. */
 export function transverseShearStress(V: number, Q: number, I: number, t: number): number {
   return (V * Q) / (I * t);

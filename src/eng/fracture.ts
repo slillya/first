@@ -6,6 +6,7 @@
 
 /** Stress intensity factor K = Q sigma sqrt(pi a), K in MPa*sqrt(m) for sigma in MPa and a in mm. */
 export function stressIntensityFactor(sigma: number, aMm: number, Q: number): number {
+  if (!(aMm >= 0)) throw new Error(`stressIntensityFactor: crack length a must be >= 0 mm; got ${aMm}`);
   return Q * sigma * Math.sqrt((Math.PI * aMm) / 1000);
 }
 
@@ -16,6 +17,7 @@ export function fractureStress(Kc: number, aMm: number, Q: number): number {
 
 /** Critical crack length at a given stress: a_c = (1/pi) (Kc / (Q sigma))^2. Returns mm. */
 export function criticalCrackLength(Kc: number, sigma: number, Q: number): number {
+  if (!(sigma > 0)) throw new Error(`criticalCrackLength: stress sigma must be > 0 MPa; got ${sigma}`);
   return (1000 * (Kc / (Q * sigma)) ** 2) / Math.PI;
 }
 

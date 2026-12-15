@@ -32,6 +32,8 @@ export function johnsonTransitionSlenderness(E: number, Sy: number): number {
 
 /** Johnson parabola critical stress for a short column: sigma_cr = Sy - (Sy^2 / (4 pi^2 E)) (K L / r)^2. */
 export function johnsonCriticalStress(Sy: number, E: number, slenderness: number): number {
+  if (!(slenderness >= 0 && slenderness <= johnsonTransitionSlenderness(E, Sy)))
+    throw new Error(`johnsonCriticalStress: slenderness ${slenderness} must be between 0 and the transition value sqrt(2 pi^2 E / Sy) = ${johnsonTransitionSlenderness(E, Sy)}; use Euler above it`);
   return Sy - ((Sy * Sy) / (4 * Math.PI ** 2 * E)) * slenderness ** 2;
 }
 

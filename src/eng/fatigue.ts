@@ -62,6 +62,7 @@ function rateConstant(g: GrowthInput): number {
  * da / (C (Q dSigma sqrt(pi a))^m), N = (a0^(1-m/2) - af^(1-m/2)) / ((m/2 - 1) k), or ln(af/a0)/k for m = 2.
  */
 export function cyclesToGrowCrack(a0: number, af: number, g: GrowthInput): number {
+  if (!(a0 > 0 && af > a0)) throw new Error(`cyclesToGrowCrack: need 0 < a0 < af (mm); got a0 = ${a0}, af = ${af}`);
   const k = rateConstant(g);
   const q = g.m / 2;
   if (Math.abs(q - 1) < 1e-12) return Math.log(af / a0) / k;

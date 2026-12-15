@@ -15,7 +15,7 @@ import {
 } from "../src/eng/torsion";
 import { iSectionProperties, iSectionFirstMoments, weightPerLength, rectangleSection, squareBendingShapeFactors } from "../src/eng/sections";
 import {
-  bendingStress, bendingStressSymmetric, bendingStressFromCurvature, bendingStressRatioSameMoment, transverseShearStress,
+  bendingStress, bendingStressSymmetric, wireOnDrumStress, bendingStressRatioSameMoment, transverseShearStress,
   simplySupportedUniformMaxMoment, simplySupportedUniformMaxShear, rectangularCantileverTipStiffness,
   cantileverLoadFromTwoGauges, microcantileverResonance,
 } from "../src/eng/beams";
@@ -145,10 +145,10 @@ export const MECHANICS_SOLVERS: Record<string, SolverDef> = {
 
   // src/eng/beams.ts
   wireOnDrumBendingStress: {
-    // wire of radius c on drums of two radii
+    // wire of radius c on drums of two surface radii (curvature radius = drum radius + c)
     run: (a) => ({
-      drumA: bendingStressFromCurvature(n(a, "E"), n(a, "c"), n(a, "radiusA")),
-      drumB: bendingStressFromCurvature(n(a, "E"), n(a, "c"), n(a, "radiusB")),
+      drumA: wireOnDrumStress(n(a, "E"), n(a, "c"), n(a, "radiusA")),
+      drumB: wireOnDrumStress(n(a, "E"), n(a, "c"), n(a, "radiusB")),
     }),
     args: { E: "MPa", c: "mm", radiusA: "mm", radiusB: "mm" },
     result: { "*": "MPa" },
@@ -289,12 +289,13 @@ export const MECHANICS_SOLVERS: Record<string, SolverDef> = {
       const aCheck = crackLengthAfterCycles(n(a, "a0"), n(a, "checkCycles"), { deltaSigma: sigmaMax, Q: n(a, "Q"), C, m: n(a, "m") });
       return { sigmaMax, aCheck, KCheck: stressIntensityFactor(sigmaMax, aCheck, n(a, "Q")) };
     },
-    args: { a0: "mm", Q: "1", da0: "1", dK0: K, m: "1", Kc: K, life: "1", checkCycles: "1" },
+    // da0 is a growth rate: mm per cycle, declared as a length "mm" so conversion stays on
+    args: { a0: "mm", Q: "1", da0: "mm", dK0: K, m: "1", Kc: K, life: "1", checkCycles: "1" },
     result: { sigmaMax: "MPa", aCheck: "mm", KCheck: K },
   },
   parisFitFourPoints: {
     run: (a) => fitParisLaw([n(a, "dK1"), n(a, "dK2"), n(a, "dK3"), n(a, "dK4")], [n(a, "r1"), n(a, "r2"), n(a, "r3"), n(a, "r4")]),
-    // growth rates in metres per cycle, so C comes out in m/cycle per (MPa.sqrt(m))^m
+    // growth rates are a length per cycle, declared "m" so C comes out in m/cycle per (MPa.sqrt(m))^m
     args: { dK1: K, dK2: K, dK3: K, dK4: K, r1: "m", r2: "m", r3: "m", r4: "m" },
     result: { m: "1", C: "1" },
   },
@@ -305,7 +306,7 @@ export const MECHANICS_SOLVERS: Record<string, SolverDef> = {
       const predicted = cyclesToGrowCrack(n(a, "a0"), n(a, "af"), { deltaSigma: n(a, "deltaSigma"), Q: n(a, "Q"), C, m });
       return { predicted, inferredRange: stressRangeFromLifeScaling(n(a, "deltaSigma"), predicted, n(a, "actualCycles"), m) };
     },
-    args: { a0: "mm", af: "mm", deltaSigma: "MPa", Q: "1", m: "1", dK0: K, da0: "mm", actualCycles: "1" },
+    args: { a0: "mm", af: "mm", deltaSigma: "MPa", Q: "1", m: "1", dK0: K, da0: "mm" /* length per cycle */, actualCycles: "1" },
     result: { predicted: "1", inferredRange: "MPa" },
   },
 
@@ -340,7 +341,7 @@ export const NOT_EXTERNALLY_VERIFIED: string[] = [
   // thermalstress.ts
   "constrainedBarThermalStress", "biaxiallyConstrainedThermalStress",
   // fatigue.ts
-  "parisConstantsFromTwoPoints",
+  "parisConstantsFromTwoPoints", "laminateUniformHeating",
   // plasticity.ts
   "elasticTensionCapacity",
   // buckling.ts
@@ -349,3 +350,11 @@ export const NOT_EXTERNALLY_VERIFIED: string[] = [
   "unmodifiedEnduranceLimit", "surfaceFactor", "sizeFactor", "loadFactor", "reliabilityFactor", "marinEnduranceLimit",
   "goodmanSafetyFactor", "soderbergSafetyFactor", "gerberSafetyFactor", "minerDamage",
 ];
+
+/** Functions exercised by a key only in part: what is keyed and what is not. */
+export const PARTLY_VERIFIED: Record<string, string> = {
+  solidShaftYieldTorque: "Only the ratio Tp/Ty = 4/3 is keyed; the absolute torque is not.",
+  solidShaftFullyPlasticTorque: "Only the ratio Tp/Ty = 4/3 is keyed; the absolute torque is not.",
+  polygonSection: "Only the shape factor Z/S and one S ratio (square on its corner against flat) are keyed.",
+  thermalGradientCantileverTipHeld: "Only rootStress is keyed; tipForce and freeTipDeflection are not.",
+};

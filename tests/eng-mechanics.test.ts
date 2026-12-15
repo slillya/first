@@ -15,7 +15,7 @@ import {
 } from "../src/eng/torsion";
 import { rectangleSection, iSectionProperties, iSectionFirstMoments, weightPerLength, polygonSection, squareVertices, squareBendingShapeFactors } from "../src/eng/sections";
 import {
-  bendingStress, bendingStressSymmetric, bendingStressFromCurvature, bendingStressRatioSameMoment, transverseShearStress,
+  bendingStress, bendingStressSymmetric, bendingStressFromCurvature, wireOnDrumStress, bendingStressRatioSameMoment, transverseShearStress,
   simplySupportedUniformMaxMoment, simplySupportedUniformMaxShear, cantileverTipDeflection, cantileverUniformTipDeflection,
   simplySupportedCentreLoadDeflection, simplySupportedUniformDeflection, fixedFixedCentreLoadDeflection, cantileverTipStiffness,
   rectangularCantileverTipStiffness, cantileverSurfaceStrain, cantileverLoadFromTwoGauges, microcantileverResonance,
@@ -40,7 +40,7 @@ import {
   unmodifiedEnduranceLimit, surfaceFactor, sizeFactor, loadFactor, reliabilityFactor, marinEnduranceLimit, goodmanSafetyFactor,
   soderbergSafetyFactor, gerberSafetyFactor, minerDamage,
 } from "../src/eng/endurance";
-import { NOT_EXTERNALLY_VERIFIED } from "../benchmark/solvers-mechanics";
+import { NOT_EXTERNALLY_VERIFIED, PARTLY_VERIFIED } from "../benchmark/solvers-mechanics";
 
 const near = (a: number, b: number, rel = 1e-6) => expect(Math.abs(a - b)).toBeLessThanOrEqual(rel * Math.max(Math.abs(b), 1e-300));
 
@@ -612,7 +612,6 @@ describe("endurance and fatigue failure", () => {
     near(unmodifiedEnduranceLimit(1800), 700);
     near(surfaceFactor(600, "machined"), 0.82788, 1e-4);
     near(sizeFactor(20), 0.89994, 1e-4);
-    near(sizeFactor(2), 1);
     near(sizeFactor(100), 1.51 * 100 ** -0.157, 1e-12);
     near(loadFactor("axial"), 0.85);
     near(reliabilityFactor(95), 0.868);
@@ -651,8 +650,38 @@ describe("endurance and fatigue failure", () => {
 });
 
 describe("keys", () => {
-  it("lists only function names that exist in src/eng modules", () => {
-    expect(NOT_EXTERNALLY_VERIFIED.length).toBeGreaterThan(20);
+  it("every name on the verification lists is a function exported by src/eng", async () => {
+    const mods = await Promise.all(
+      ["statics", "stress", "torsion", "sections", "beams", "thermalstress", "fracture", "fatigue", "plasticity", "basic", "buckling", "endurance"].map((m) => import(`../src/eng/${m}`)),
+    );
+    const all: Record<string, unknown> = Object.assign({}, ...mods);
     expect(new Set(NOT_EXTERNALLY_VERIFIED).size).toBe(NOT_EXTERNALLY_VERIFIED.length);
+    for (const n of [...NOT_EXTERNALLY_VERIFIED, ...Object.keys(PARTLY_VERIFIED)]) expect(typeof all[n], n).toBe("function");
+    for (const n of Object.keys(PARTLY_VERIFIED)) expect(NOT_EXTERNALLY_VERIFIED).not.toContain(n);
+  });
+});
+
+describe("compressive mean stress and range guards", () => {
+  it("a compressive mean stress gives Se/sa in all three criteria, continuous at sm = 0", () => {
+    near(goodmanSafetyFactor(100, -300, 200, 400), 2);
+    near(soderbergSafetyFactor(100, -300, 200, 400), 2);
+    near(gerberSafetyFactor(100, -100, 200, 400), 2);
+    near(goodmanSafetyFactor(100, -1e-9, 200, 400), goodmanSafetyFactor(100, 0, 200, 400), 1e-6);
+    near(soderbergSafetyFactor(100, -1e-9, 200, 300), soderbergSafetyFactor(100, 0, 200, 300), 1e-6);
+    near(gerberSafetyFactor(100, 1e-9, 200, 400), gerberSafetyFactor(100, 0, 200, 400), 1e-6);
+  });
+  it("guards throw with the argument and valid range", () => {
+    expect(() => johnsonCriticalStress(250, 2e5, 300)).toThrow(/slenderness.*between 0 and/);
+    expect(() => cyclesToGrowCrack(10, 3, { deltaSigma: 100, Q: 1, C: 1e-9, m: 4 })).toThrow(/0 < a0 < af/);
+    expect(() => cyclesToGrowCrack(0, 3, { deltaSigma: 100, Q: 1, C: 1e-9, m: 4 })).toThrow(/0 < a0 < af/);
+    expect(() => stressIntensityFactor(100, -1, 1)).toThrow(/crack length a/);
+    expect(() => criticalCrackLength(50, 0, 1)).toThrow(/sigma must be > 0/);
+    expect(() => rectangleTorsion(0, 1)).toThrow(/both sides must be > 0/);
+    expect(() => sizeFactor(2)).toThrow(/2.79 to 254/);
+    expect(() => sizeFactor(300)).toThrow(/2.79 to 254/);
+  });
+  it("wire on a drum uses the neutral-axis radius R + c (derived here)", () => {
+    // E = 200000, c = 1, R = 99: 200000 x 1/100 = 2000 MPa
+    near(wireOnDrumStress(200000, 1, 99), 2000);
   });
 });
