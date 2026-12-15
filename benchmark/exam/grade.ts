@@ -84,40 +84,38 @@ const matchesFor = (p: Problem, r: ParsedReply, a: Ask) => {
 
 const within = (x: number, y: number, tol: number) => Math.abs(x - y) <= tol * Math.max(Math.abs(x), Math.abs(y)) * (1 + EDGE_SLACK);
 
-function gradeOne(p: Problem, r: ParsedReply): AskGrade[] {
-  return p.asks.map((a) => {
-    const miss = (label: AskLabel, extra: Partial<AskGrade> = {}): AskGrade => ({ quantity: a.quantity, label, actual: null, error: null, ...extra });
-    const ms = matchesFor(p, r, a);
-    if (!ms.length || ms.some((m) => m.value === null)) return miss("no answer");
-    // The same quantity given twice with different values has no answer.
-    if (ms.length > 1) {
-      const reads = ms.map((m) => read(a, m));
-      const first = reads[0];
-      const same = reads.every((x) => (x === "unit" || first === "unit" ? x === first : within(x.actual, first.actual, a.tolerance)));
-      if (!same) return miss("no answer", { reason: "conflicting values" });
-    }
-    const m = ms[0];
-    const rd = read(a, m);
-    if (rd === "unit") return miss("unit", { unitGiven: m.unit, unitRead: normaliseUnit(m.unit) });
-    const c = compare(a.answer, rd.actual, a.tolerance * (1 + EDGE_SLACK));
-    return { quantity: a.quantity, label: c.pass ? "pass" : "wrong value", actual: rd.actual, error: Number.isFinite(c.error) ? c.error : null, unitGiven: m.unit, unitRead: rd.unitRead };
-  });
+/** One ask graded against one candidate reply. `byName` forbids the one-ask fallback to a differently named answer. */
+function gradeAsk(p: Problem, r: ParsedReply, a: Ask, byName = false): AskGrade {
+  const miss = (label: AskLabel, extra: Partial<AskGrade> = {}): AskGrade => ({ quantity: a.quantity, label, actual: null, error: null, ...extra });
+  const ms = byName ? r.answers.filter((x) => norm(x.quantity) === norm(a.quantity)) : matchesFor(p, r, a);
+  if (!ms.length || ms.some((m) => m.value === null)) return miss("no answer");
+  // The same quantity given twice with different values has no answer.
+  if (ms.length > 1) {
+    const reads = ms.map((m) => read(a, m));
+    const first = reads[0];
+    const same = reads.every((x) => (x === "unit" || first === "unit" ? x === first : within(x.actual, first.actual, a.tolerance)));
+    if (!same) return miss("no answer", { reason: "conflicting values" });
+  }
+  const m = ms[0];
+  const rd = read(a, m);
+  if (rd === "unit") return miss("unit", { unitGiven: m.unit, unitRead: normaliseUnit(m.unit) });
+  const c = compare(a.answer, rd.actual, a.tolerance * (1 + EDGE_SLACK));
+  return { quantity: a.quantity, label: c.pass ? "pass" : "wrong value", actual: rd.actual, error: Number.isFinite(c.error) ? c.error : null, unitGiven: m.unit, unitRead: rd.unitRead };
 }
 
 export function gradeReply(p: Problem, reply: ParsedReply | null): AskGrade[] {
   if (!reply) return p.asks.map((a) => ({ quantity: a.quantity, label: "no answer" as const, actual: null, error: null }));
-  if (!reply.alternatives.length) return gradeOne(p, reply);
-  // No marker and several candidates: the one that holds the asked quantities, or all of them if they agree.
-  let set = [...reply.alternatives, reply];
-  const holding = set.filter((r) => p.asks.every((a) => r.answers.some((x) => norm(x.quantity) === norm(a.quantity))));
-  if (holding.length >= 1) set = holding;
-  if (set.length === 1) return gradeOne(p, set[0]);
-  const graded = set.map((r) => gradeOne(p, r));
-  const agree = p.asks.every((a, i) => {
-    const xs = graded.map((g) => g[i].actual);
-    if (xs.every((x) => x === null)) return graded.every((g) => g[i].label === graded[0][i].label);
-    return xs.every((x) => x !== null) && xs.every((x) => within(x as number, xs[0] as number, a.tolerance));
+  if (!reply.alternatives.length) return p.asks.map((a) => gradeAsk(p, reply, a));
+  // No marker and several candidates: each ask is decided on its own from the candidates that name it.
+  const cands = [...reply.alternatives, reply];
+  return p.asks.map((a) => {
+    const named = cands.filter((r) => r.answers.some((x) => norm(x.quantity) === norm(a.quantity))).map((r) => gradeAsk(p, r, a, true));
+    if (named.length === 0) return { quantity: a.quantity, label: "no answer" as const, actual: null, error: null };
+    if (named.length === 1) return named[0];
+    const xs = named.map((g) => g.actual);
+    const none = xs.every((x) => x === null);
+    const agree = none || (xs.every((x) => x !== null) && xs.every((x, i) => xs.every((y, j) => i === j || within(x as number, y as number, a.tolerance))));
+    if (agree) return named[named.length - 1];
+    return { quantity: a.quantity, label: "no answer" as const, actual: null, error: null, reason: "more than one answer" as const };
   });
-  if (agree) return graded[graded.length - 1];
-  return p.asks.map((a) => ({ quantity: a.quantity, label: "no answer" as const, actual: null, error: null, reason: "more than one answer" as const }));
 }

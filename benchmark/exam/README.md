@@ -72,10 +72,10 @@ and size-capped, never evaluated, never put in a shell command.
 The prompt asks for the line `FINAL ANSWER`, then the answer as one JSON object on the lines after it, and nothing after that object.
 The grader takes the first balanced object after the LAST such line and ignores the rest, so a corrected final answer beats a draft and an example
 after the answer is not read. Without the marker, every balanced `{...}` block in the text that has the answer shape is a candidate (no quote-state scan over
-the prose, so an inch mark such as 2" does no harm): one candidate holding the asked quantities is graded; several are graded only if they agree at each ask's
-tolerance, otherwise the problem is `no answer` with reason `more than one answer`. The result line records whether the marker was used (`marker`). A quantity given twice
+the prose, so an inch mark such as 2" does no harm): each ask is decided on its own from the candidates that name it: one candidate is graded; several are graded (the last) only if their values agree within that ask's
+tolerance, otherwise that ask is `no answer` with reason `more than one answer` (so a later partial correction of one ask is not lost, and the other asks keep their single value). The result line records whether the marker was used (`marker`). A quantity given twice
 in the chosen object with different values is `no answer` (reason `conflicting values`). Claude Code returns the object through its schema, so there the marker is not used.
-A long reply is searched in its last 20,000 characters. A value given as a string is trimmed and accepted only if it is then a decimal number; the result
+A reply over 20,000 characters is searched only in its last 20,000 characters, so an answer placed before that much trailing text is not found. A value given as a string is trimmed and accepted only if it is then a decimal number; the result
 line records `lenient: ["numeric-string"]` and the summary counts such problems. Unit spellings are normalised before the lookup (N·m, N*m, Nm, °C, µm, mm², mm^2,
 %, percent, MPa·m^0.5, MPa√m ...); a unit of another dimension is still a `unit` miss. A temperature-difference ask (`delta_K`, `delta_degC`, `delta_degF`)
 accepts K, degC or degF as a difference on the same scale; the result line keeps the unit as given and as read. An answer exactly at the tolerance edge passes (relative slack 1e-9).
@@ -98,6 +98,7 @@ Entry rules, for the package that fills it:
 - The Claude Code flags are checked against its help text only; nothing has been run through a real login. The shape of its JSON result (`result`, `structured_output`, `num_turns`, `total_cost_usd`, `usage`, `is_error`)
   is likewise assumed; the stub in the tests follows that assumption. The JSON output does not list tool calls, so for `claude-code` the tool-call
   list is recorded as null and only the turn count is known.
+- A reply over 20,000 characters is searched only in its last 20,000, so an answer placed before that much trailing text is not found.
 - The integrity test (`tests/exam-integrity.test.ts`) is a tripwire against copied answers; it cannot catch an encoded one.
 - Two frozen items can be answered by reading a catalog entry (the solid-shaft limit to yield torque ratio, and the square's bending shape factors), so with tools they measure lookup, not calculation.
   The held-out set is the guard against both.

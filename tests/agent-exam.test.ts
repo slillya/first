@@ -847,3 +847,33 @@ describe("unit spellings", () => {
     expect(gradeReply(mk("N.m", 10), parseReply({ answers: [{ quantity: "q", value: 10, unit: "N·m" }] }))[0]).toMatchObject({ unitGiven: "N·m", unitRead: "N.m" });
   });
 });
+
+describe("no marker: each ask is decided on its own", () => {
+  const p = { ...exam[0].problem, asks: [{ quantity: "stress", unit: "MPa", answer: 100, tolerance: 0.02 }, { quantity: "moment", unit: "N.m", answer: 50, tolerance: 0.02 }] } as any;
+  const O = (...a: [string, number, string][]) => JSON.stringify({ answers: a.map(([quantity, value, unit]) => ({ quantity, value, unit })), note: "n" });
+  const labels = (text: string) => gradeReply(p, parseReply(text)).map((g) => g.label);
+  const full = (s: number, m: number) => O(["stress", s, "MPa"], ["moment", m, "N.m"]);
+  it("a later partial correction of one ask makes that ask no answer and leaves the other graded", () => {
+    const g = gradeReply(p, parseReply(full(100, 50) + "\n" + O(["stress", 150, "MPa"])));
+    expect(g.map((x) => x.label)).toEqual(["no answer", "pass"]);
+    expect(g[0].reason).toBe("more than one answer");
+  });
+  it("the mirror: a wrong full answer, then a partial with the right value", () => {
+    expect(labels(full(150, 50) + "\n" + O(["stress", 100, "MPa"]))).toEqual(["no answer", "pass"]);
+    expect(labels(full(150, 60) + "\n" + O(["stress", 100, "MPa"]))).toEqual(["no answer", "wrong value"]);
+  });
+  it("two full candidates that agree pass, and two that differ in one ask only lose that ask", () => {
+    expect(labels(full(100, 50) + "\n" + full(101, 50.5))).toEqual(["pass", "pass"]);
+    expect(labels(full(100, 50) + "\n" + full(100, 80))).toEqual(["pass", "no answer"]);
+  });
+  it("a partial candidate that repeats the same value within tolerance passes", () => {
+    expect(labels(full(100, 50) + "\n" + O(["stress", 101, "MPa"]))).toEqual(["pass", "pass"]);
+  });
+  it("one readable and one unit error for the same ask conflict; an ask no candidate names is no answer", () => {
+    expect(gradeReply(p, parseReply(full(100, 50) + "\n" + O(["stress", 100, "mm"])))[0]).toMatchObject({ label: "no answer", reason: "more than one answer" });
+    expect(labels(O(["stress", 100, "MPa"]) + "\n" + O(["stress", 100, "MPa"]))).toEqual(["pass", "no answer"]);
+  });
+  it("the marker path is unchanged: the object after the last marker alone counts", () => {
+    expect(labels(full(150, 60) + "\nFINAL ANSWER\n" + full(100, 50))).toEqual(["pass", "pass"]);
+  });
+});
