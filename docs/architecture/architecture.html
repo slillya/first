@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Napkin CAD design reviewer: architecture</title>
+<style>
+@page { size: 11in 8.5in; margin: 0 }
+* { box-sizing: border-box; margin: 0; padding: 0 }
+html, body { background: #fff }
+body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, "Liberation Sans", sans-serif; color: #1f2937; font-size: 10pt; line-height: 1.35; -webkit-print-color-adjust: exact; print-color-adjust: exact }
+.page { width: 11in; height: 8.5in; padding: 0.5in; position: relative; overflow: hidden; page-break-after: always; break-after: page; display: flex; flex-direction: column }
+.page:last-child { page-break-after: auto; break-after: auto }
+h1 { font-size: 20pt; line-height: 1.15; color: #1f2937; font-weight: 700 }
+.sub { font-size: 10.5pt; color: #475569; margin-top: 4px }
+.head { border-bottom: 2px solid #0f766e; padding-bottom: 8px; margin-bottom: 12px }
+.foot { margin-top: auto; display: flex; justify-content: space-between; font-size: 9.5pt; color: #6b7280; border-top: 1px solid #e5e7eb; padding-top: 5px }
+.box { border: 1px solid #94a3b8; border-radius: 8px; padding: 8px 10px; background: #fff; font-size: 10pt }
+.box b { display: block; font-size: 11pt; color: #0f766e; margin-bottom: 3px }
+.box p + p { margin-top: 4px }
+.sec { background: #f8fafc; border-color: #cbd5e1; color: #1f2937 }
+.tag { display: inline-block; font-size: 9.5pt; border: 1px solid #94a3b8; border-radius: 10px; padding: 1px 9px; color: #475569; background: #fff }
+.tag.amber { color: #b45309; border-color: #b45309 }
+/* page 1 */
+.flow { display: flex; align-items: stretch }
+.flow .box { width: 172px; flex: none; border-color: #0f766e; border-width: 1.5px; padding: 10px }
+.flow .num { font-size: 9.5pt; color: #6b7280; margin-bottom: 2px }
+.flow .gap { width: 24px; flex: none; display: flex; align-items: center; justify-content: center }
+.loop { position: relative; height: 90px; margin-top: 2px }
+.loop svg { position: absolute; left: 0; top: 0 }
+.loop .lab { position: absolute; left: 0; width: 600px; top: 14px; font-size: 10pt; color: #1f2937 }
+.ex { margin-top: 34px; border: 1px solid #94a3b8; border-left: 4px solid #b45309; border-radius: 8px; padding: 12px 16px; background: #fff }
+.ex h2 { font-size: 11pt; color: #b45309; margin-bottom: 6px }
+.ex .t { font-weight: 700; font-size: 11pt }
+.ex p { margin-top: 6px }
+.cap { font-size: 9.5pt; color: #6b7280; margin-top: 5px }
+/* page 2 */
+.p2 { display: flex; gap: 22px; flex: 1; min-height: 0 }
+.diag { width: 740px; flex: none }
+.band { border: 1px solid #cbd5e1; border-radius: 10px; padding: 6px 10px 8px; background: #fff }
+.bh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 8px }
+.bh h3 { font-size: 11pt; color: #1f2937; font-weight: 700 }
+.bh h3 span { color: #6b7280; font-weight: 400 }
+.row { display: grid; gap: 6px }
+.c4 { grid-template-columns: repeat(4, 1fr) } .c3 { grid-template-columns: repeat(3, 1fr) } .c2 { grid-template-columns: 1fr 1fr }
+.row .box { border-color: #0f766e; padding: 6px 9px }
+.row .box.s { border-color: #475569 }
+.garrow { height: 18px; position: relative }
+.garrow svg { position: absolute; left: 0; top: 0 }
+.garrow .rl { position: absolute; right: 56px; top: 4px; font-size: 9.5pt; color: #6b7280 }
+.stack { flex: 1; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; background: #f8fafc; align-self: flex-start }
+.stack h3 { font-size: 11pt; margin-bottom: 6px; color: #0f766e }
+.stack dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px }
+.stack dt { font-weight: 700; font-size: 10pt }
+.stack dd { font-size: 10pt; color: #1f2937 }
+/* page 3 */
+.p3 { display: flex; gap: 28px; flex: 1; min-height: 0 }
+.p3 > div { flex: 1; min-width: 0 }
+h2.col { font-size: 12pt; color: #0f766e; margin-bottom: 8px }
+ol.k { list-style: none; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden }
+ol.k li { display: flex; gap: 10px; padding: 6px 12px; border-bottom: 1px solid #e5e7eb; font-size: 10pt }
+ol.k li:last-child { border-bottom: 0 }
+ol.k li i { font-style: normal; font-weight: 700; color: #0f766e; width: 18px; text-align: right; flex: none }
+.note { margin-top: 12px; border: 1px solid #475569; border-radius: 8px; padding: 9px 12px; background: #f8fafc }
+.cards .box { margin-bottom: 9px }
+.cards .box:last-child { margin-bottom: 0 }
+.run { margin-top: 14px }
+.run h2 { font-size: 11pt; color: #1f2937; margin-bottom: 6px }
+.run .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.status { font-size: 9.5pt; color: #6b7280; margin-top: 10px; margin-bottom: 8px }
+</style></head><body>
+
+<!-- PAGE 1 -->
+<div class="page">
+  <div class="head"><h1>What it does</h1>
+  <p class="sub">Import or draw a part, press Review, get the feedback a senior designer would give, with the numbers and the source.</p></div>
+
+  <div class="flow">
+    <div class="box"><div class="num">1</div><b>Part in</b><p>STEP, STL or a part drawn in Napkin CAD</p><p>Material, process and finish chosen by the user</p></div>
+    <div class="gap"><svg width="24" height="12" viewBox="0 0 24 12"><path d="M1 6H19" stroke="#94a3b8" stroke-width="1.2" fill="none"/><path d="M18 2.5L23 6L18 9.5Z" fill="#94a3b8"/></svg></div>
+    <div class="box"><div class="num">2</div><b>See</b><p>Geometry recognizer measures holes, pins, walls, snap tabs</p><p>Perception model names the part and finds similar ones</p></div>
+    <div class="gap"><svg width="24" height="12" viewBox="0 0 24 12"><path d="M1 6H19" stroke="#94a3b8" stroke-width="1.2" fill="none"/><path d="M18 2.5L23 6L18 9.5Z" fill="#94a3b8"/></svg></div>
+    <div class="box"><div class="num">3</div><b>Calculate</b><p>Tested functions: snap-fit strain and force, ISO fits, press fits, wear, and the wider machine-design set</p><p>The language model never does this maths itself</p></div>
+    <div class="gap"><svg width="24" height="12" viewBox="0 0 24 12"><path d="M1 6H19" stroke="#94a3b8" stroke-width="1.2" fill="none"/><path d="M18 2.5L23 6L18 9.5Z" fill="#94a3b8"/></svg></div>
+    <div class="box"><div class="num">4</div><b>Recall</b><p>Rules with citations</p><p>Expert cases on similar features</p><p>Process limits and this shop's measured capability</p></div>
+    <div class="gap"><svg width="24" height="12" viewBox="0 0 24 12"><path d="M1 6H19" stroke="#94a3b8" stroke-width="1.2" fill="none"/><path d="M18 2.5L23 6L18 9.5Z" fill="#94a3b8"/></svg></div>
+    <div class="box"><div class="num">5</div><b>Review</b><p>Findings ranked by severity, each with the numbers, the fix and the source</p><p>Engineer agrees, disagrees or adds what was missed</p></div>
+  </div>
+
+  <div class="loop">
+    <svg width="960" height="90" viewBox="0 0 960 90">
+      <defs><marker id="m1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#94a3b8"/></marker></defs>
+      <path d="M870 0V56H674V4" fill="none" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#m1)"/>
+    </svg>
+    <div class="lab" style="width:620px;top:22px">Every expert response becomes a case, a candidate rule or a calibration point. Agreement with experts is the score the system is tuned against.</div>
+  </div>
+
+  <div class="ex">
+    <h2>Example finding</h2>
+    <p class="t">Snap tab over-strained (error)</p>
+    <p>ABS, L 8.0 mm, t 1.5 mm, hook 1.2 mm: root strain 4.2% against 1.1% permissible for repeated use</p>
+    <p>Fix: lengthen to at least 15.7 mm, or thin to 0.39 mm, or taper the arm</p>
+    <p>Source: Bayer, Snap-Fit Joints for Plastics</p>
+  </div>
+  <p class="cap">Illustrative numbers from the formula eps = 1.5 t y / L^2.</p>
+
+  <div class="foot"><span>Napkin CAD design reviewer: architecture mockup</span><span>Page 1 of 3</span></div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page">
+  <div class="head"><h1>How it is put together</h1></div>
+  <div class="p2">
+    <div class="diag">
+      <div class="band">
+        <div class="bh"><h3>A. App <span>(browser, phone or laptop)</span></h3><span class="tag">Preact, three.js, OpenCascade (WASM) in a web worker</span></div>
+        <div class="row c4">
+          <div class="box s">Napkin CAD: sketch, features, assemblies</div>
+          <div class="box s">Import STEP / STL</div>
+          <div class="box s">Review panel: findings, dispositions</div>
+          <div class="box s">Part properties and revision history</div>
+        </div>
+      </div>
+      <div class="garrow"><svg width="740" height="26" viewBox="0 0 740 26"><defs><marker id="m2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#94a3b8"/></marker></defs><path d="M370 1V15" stroke="#94a3b8" stroke-width="1.4" fill="none" marker-end="url(#m2)"/></svg></div>
+      <div class="band">
+        <div class="bh"><h3>B. Understanding <span>(runs in the browser worker and in Node)</span></h3></div>
+        <div class="row c4">
+          <div class="box"><b>Geometry recognizer</b>Welded mesh, ray casting, face fitting</div>
+          <div class="box"><b>Perception model</b>Renders views, embeds them, names and matches (open joint-embedding vision model via ONNX)</div>
+          <div class="box"><b>Engineering core</b>Unit-tested calculations</div>
+          <div class="box"><b>Rule engine</b>Features x material x process -&gt; findings</div>
+        </div>
+      </div>
+      <div class="garrow"><svg width="740" height="26" viewBox="0 0 740 26"><path d="M370 1V15" stroke="#94a3b8" stroke-width="1.4" fill="none" marker-end="url(#m2)"/></svg></div>
+      <div class="band">
+        <div class="bh"><h3>C. Reasoning</h3><span class="tag">The model reasons and explains; it does not measure or calculate</span></div>
+        <div class="row c2">
+          <div class="box">Language model with tools: get features, check snap-fit, check fit, look up material, search knowledge</div>
+          <div class="box s">Replaceable: Claude through the API, or a local open-weight model through an OpenAI-compatible endpoint</div>
+        </div>
+      </div>
+      <div class="garrow"><svg width="740" height="26" viewBox="0 0 740 26"><path d="M300 1V15" stroke="#94a3b8" stroke-width="1.4" fill="none" marker-end="url(#m2)"/><path d="M672 17V3" stroke="#94a3b8" stroke-width="1.4" fill="none" marker-end="url(#m2)"/></svg><span class="rl" style="right:80px">retrieval</span></div>
+      <div class="band">
+        <div class="bh"><h3>D. Knowledge and records <span>(SQLite locally, Cloudflare D1 in production)</span></h3></div>
+        <div class="row c3">
+          <div class="box">Typed tables: materials, ISO 286, process limits</div>
+          <div class="box">Rules: seed, candidate, verified, with citations and sign-off</div>
+          <div class="box">Reference passages: full-text + vector search</div>
+          <div class="box">Cases: expert judgements, retrieved by similarity</div>
+          <div class="box">Manufacturing catalog: about 70 processes</div>
+          <div class="box">PLM: items, revisions, BOM, changes, inspections, tests, failures</div>
+        </div>
+      </div>
+    </div>
+    <div class="stack">
+      <h3>Stack</h3>
+      <dl>
+        <dt>Language</dt><dd>TypeScript end to end</dd>
+        <dt>UI</dt><dd>Preact, three.js</dd>
+        <dt>CAD kernel</dt><dd>OpenCascade via replicad (WASM)</dd>
+        <dt>Server</dt><dd>Cloudflare Worker, or Vite dev server on a laptop</dd>
+        <dt>Database</dt><dd>SQLite (node:sqlite), D1 in production</dd>
+        <dt>Search</dt><dd>FTS5 full-text + embeddings</dd>
+        <dt>Vision</dt><dd>DINOv2 or SigLIP through ONNX; JEPA-family and 3D encoders plug into the same interface</dd>
+        <dt>Tests</dt><dd>Vitest, Playwright</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="foot"><span>Napkin CAD design reviewer: architecture mockup</span><span>Page 2 of 3</span></div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page">
+  <div class="head"><h1>How it learns, and how we know it is right</h1></div>
+  <div class="p3">
+    <div>
+      <h2 class="col">Knowledge comes in from</h2>
+      <ol class="k">
+        <li><i>1</i>Expert review in the app</li>
+        <li><i>2</i>Interviews the system asks for</li>
+        <li><i>3</i>Change history (ECOs, redlines)</li>
+        <li><i>4</i>Quality and field failures</li>
+        <li><i>5</i>Vendor DFM feedback</li>
+        <li><i>6</i>Inspection and test results</li>
+        <li><i>7</i>Standards and public handbooks</li>
+        <li><i>8</i>Supplier catalogs and datasheets</li>
+        <li><i>9</i>Simulation as a second opinion</li>
+        <li><i>10</i>Teardowns and licensed model datasets</li>
+      </ol>
+      <div class="note">Nothing from the internet or from a document is trusted on arrival. It enters as a candidate and is promoted only after a check or a named sign-off.</div>
+    </div>
+    <div>
+      <h2 class="col">Three scoreboards</h2>
+      <div class="cards">
+        <div class="box"><b>Maths</b>PE-style worked problems with published answer keys, organised by the NCEES Machine Design and Materials specification. The calculation library must reproduce the keys.</div>
+        <div class="box"><b>Seeing</b>Fixture parts with known dimensions. Recognizer targets: diameters within 1%, lengths within 5%, thickness within 3%.</div>
+        <div class="box"><b>Judgement</b>Held-out expert reviews. Score = agreement on findings, severity and fix, reported per expert.</div>
+      </div>
+      <div class="run">
+        <h2>Where it runs</h2>
+        <div class="two">
+          <div class="box s">Cloud session: build, tests, deterministic benchmark</div>
+          <div class="box s"><span class="tag amber" style="margin-bottom:4px">runs on your MacBook</span><br>Your MacBook: the app, the local database, the agent exam with your API key, local vision and language models</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="status">Status: plan and reference data are written; the engineering core and knowledge base are committed; recognizer, catalog, PLM and expert capture are being built.</p>
+  <div class="foot" style="margin-top:0"><span>Napkin CAD design reviewer: architecture mockup</span><span>Page 3 of 3</span></div>
+</div>
+</body></html>
