@@ -109,7 +109,7 @@ describe("mutation evidence", () => {
   });
 });
 
-const unit = (o: Partial<Unit> = {}): Unit => ({ up: [], down: [], refUp: [], refDown: [], catalog: {}, ...o });
+const unit = (o: Partial<Unit> = {}): Unit => ({ up: [], down: [], refUp: [], refDown: [], noAnswerUp: [], noAnswerDown: [], catalog: {}, ...o });
 const fake = (fnName: string, id: string, u: Partial<Unit>, shape: "number" | "record" = "number", field = "value"): Evidence => ({
   method: {},
   inputsHash: "x",
