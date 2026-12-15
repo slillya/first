@@ -99,8 +99,8 @@ describe("scoreboard command", () => {
 
   it("prints the second-author examples: cases, calculations, results compared, agree, ruled, and what rests on its author's example alone", () => {
     const x = json.grades.secondExamples;
-    expect(x.cases).toBe(155);
-    expect(x.calculations).toBe(96);
+    expect(x.cases).toBe(200);
+    expect(x.calculations).toBe(113);
     expect(x.differing).toEqual([]);
     expect(x.compared).toBe(x.agree + x.ruled);
     expect(x.leftOut.length).toBe(7);

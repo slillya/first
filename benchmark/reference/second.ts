@@ -1,6 +1,6 @@
-// Second-author examples: independent worked examples for calculations that no published key checks. Two authors saw only each entry's
+// Second-author examples: independent worked examples for calculations that no published key checks. Authors saw only each entry's
 // interface (id, title, summary, arguments, results), never its code or its first example, and derived the cases from first principles
-// (benchmark/reference/second-examples/{A,B}/derive.py writes examples.json; the files are copied byte for byte and never edited).
+// (benchmark/reference/second-examples/{A,B,C}/derive.py writes examples.json; the files are copied byte for byte and never edited).
 // Each case is run through the catalog in this process and each expected result compared at the case's own relative tolerance.
 // A case that differs, or is refused, is listed in RULINGS with the lead's ruling; anything else that differs is a difference.
 // No grade is raised by a second example: it is reported beside the grade (secondExample).
@@ -11,10 +11,10 @@ import { runCalc } from "../../src/eng/catalog";
 import { SECTION_C, type Section } from "../../src/eng/snapfit";
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), "second-examples");
-export const SECOND_FILES = ["A/derive.py", "A/examples.json", "A/left-out.json", "B/derive.py", "B/examples.json", "B/left-out.json"].map((f) => join("benchmark", "reference", "second-examples", f));
+export const SECOND_FILES = ["A/derive.py", "A/examples.json", "A/left-out.json", "B/derive.py", "B/examples.json", "B/left-out.json", "C/derive.py", "C/examples.json", "C/left-out.json"].map((f) => join("benchmark", "reference", "second-examples", f));
 
 export interface SecondCase {
-  group: "A" | "B";
+  group: "A" | "B" | "C";
   id: string;
   case: string;
   args: Record<string, unknown>;
@@ -51,17 +51,17 @@ export const RULINGS: Record<string, Ruling> = {
 
 type Raw = Omit<SecondCase, "group">;
 export function loadSecondCases(): SecondCase[] {
-  return (["A", "B"] as const).flatMap((g) => (JSON.parse(readFileSync(join(DIR, g, "examples.json"), "utf8")) as Raw[]).map((c) => ({ ...c, group: g })));
+  return (["A", "B", "C"] as const).flatMap((g) => (JSON.parse(readFileSync(join(DIR, g, "examples.json"), "utf8")) as Raw[]).map((c) => ({ ...c, group: g })));
 }
-export function loadLeftOut(): { id: string; reason: string; group: "A" | "B" }[] {
-  return (["A", "B"] as const).flatMap((g) => (JSON.parse(readFileSync(join(DIR, g, "left-out.json"), "utf8")) as { id: string; reason: string }[]).map((x) => ({ ...x, group: g })));
+export function loadLeftOut(): { id: string; reason: string; group: "A" | "B" | "C" }[] {
+  return (["A", "B", "C"] as const).flatMap((g) => (JSON.parse(readFileSync(join(DIR, g, "left-out.json"), "utf8")) as { id: string; reason: string }[]).map((x) => ({ ...x, group: g })));
 }
 
 export type CaseStatus = "agrees" | "ruled" | "differs";
 export interface CaseOutcome {
   key: string;
   id: string;
-  group: "A" | "B";
+  group: "A" | "B" | "C";
   status: CaseStatus;
   /** Expected results the run produced a number for and that were compared (after any mapping). */
   compared: number;

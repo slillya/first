@@ -1,0 +1,885 @@
+[
+ {
+  "id": "cutting.cuttingSpeed",
+  "case": "1/4 in tool, 18000 rpm",
+  "args": {
+   "D": 6.35,
+   "n": 18000.0
+  },
+  "expect": {
+   "value": 359.08404030531335
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Edge speed v = omega r = (2 pi n/60 rad/s)(D/2). v = 2pi*18000.0/60 * 6.35e-3/2 = 5.98473 m/s = 359.084 m/min. In interface units Vc = pi D[mm] n[rpm]/1000.",
+  "note": ""
+ },
+ {
+  "id": "cutting.cuttingSpeed",
+  "case": "1/8 in tool, 23500 rpm",
+  "args": {
+   "D": 3.175,
+   "n": 23500.0
+  },
+  "expect": {
+   "value": 234.4020818659684
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Edge speed v = omega r = (2 pi n/60 rad/s)(D/2). v = 2pi*23500.0/60 * 3.175e-3/2 = 3.9067 m/s = 234.402 m/min. In interface units Vc = pi D[mm] n[rpm]/1000.",
+  "note": ""
+ },
+ {
+  "id": "cutting.speedForSurfaceSpeed",
+  "case": "aluminium, 8 mm",
+  "args": {
+   "Vc": 420.0,
+   "D": 8.0
+  },
+  "expect": {
+   "value": 16711.269024649013
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Invert v = pi D n_s (n_s in rev/s): n_s = v/(pi D); rpm = 60 n_s. v = 420.0/60 m/s, D = 8.0 mm -> n = 16711.3 rpm (= 1000 Vc/(pi D)).",
+  "note": ""
+ },
+ {
+  "id": "cutting.speedForSurfaceSpeed",
+  "case": "plywood, 12 mm",
+  "args": {
+   "Vc": 310.0,
+   "D": 12.0
+  },
+  "expect": {
+   "value": 8223.00539308126
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Invert v = pi D n_s (n_s in rev/s): n_s = v/(pi D); rpm = 60 n_s. v = 310.0/60 m/s, D = 12.0 mm -> n = 8223.01 rpm (= 1000 Vc/(pi D)).",
+  "note": ""
+ },
+ {
+  "id": "cutting.feedRate",
+  "case": "three flutes",
+  "args": {
+   "fz": 0.13,
+   "z": 3,
+   "n": 17500.0
+  },
+  "expect": {
+   "value": 6825.000000000001
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Table advances fz for every tooth pass; z passes per revolution, n/60 rev/s. vf = 0.13 mm * 3 * 17500.0/60 1/s = 0.11375 m/s = 6825 mm/min.",
+  "note": ""
+ },
+ {
+  "id": "cutting.feedRate",
+  "case": "single flute",
+  "args": {
+   "fz": 0.09,
+   "z": 1,
+   "n": 19700.0
+  },
+  "expect": {
+   "value": 1772.9999999999998
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Table advances fz for every tooth pass; z passes per revolution, n/60 rev/s. vf = 0.09 mm * 1 * 19700.0/60 1/s = 0.02955 m/s = 1773 mm/min.",
+  "note": ""
+ },
+ {
+  "id": "cutting.maxChipThickness",
+  "case": "narrow side cut (ae < D/2)",
+  "args": {
+   "fz": 0.11,
+   "ae": 1.3,
+   "D": 8.0
+  },
+  "expect": {
+   "value": 0.08115995009855538
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "h(phi) = fz sin phi; side cut covers 0..phi_e, cos phi_e = 1 - 2ae/D = 0.675, phi_e = 47.5458 deg. phi_e < 90 deg so h_max = fz sin phi_e = 2 fz sqrt((ae/D)(1-ae/D)) = 0.08116 mm.",
+  "note": "Chip model: successive tooth paths are circles of radius R=D/2 displaced by fz; radial gap between them at angle phi from the tangent-to-feed point is fz sin(phi) + O(fz^2/R) (exact gap = R + fz sin phi - sqrt(R^2 - fz^2 cos^2 phi)). Reading: cut lies against one side of the cutter (as the summary's formula implies). If the cut were centred on the cutter axis the arc would straddle phi = 90 deg and h_max = fz = 0.11 mm for every ae."
+ },
+ {
+  "id": "cutting.maxChipThickness",
+  "case": "exactly half the diameter",
+  "args": {
+   "fz": 0.11,
+   "ae": 4.0,
+   "D": 8.0
+  },
+  "expect": {
+   "value": 0.11
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "h(phi) = fz sin phi; side cut covers 0..phi_e, cos phi_e = 1 - 2ae/D = 0, phi_e = 90 deg. arc reaches 90 deg so h_max = fz = 0.11 mm.",
+  "note": "Chip model: successive tooth paths are circles of radius R=D/2 displaced by fz; radial gap between them at angle phi from the tangent-to-feed point is fz sin(phi) + O(fz^2/R) (exact gap = R + fz sin phi - sqrt(R^2 - fz^2 cos^2 phi)). Reading: cut lies against one side of the cutter (as the summary's formula implies). If the cut were centred on the cutter axis the arc would straddle phi = 90 deg and h_max = fz = 0.11 mm for every ae."
+ },
+ {
+  "id": "cutting.maxChipThickness",
+  "case": "wide side cut (D/2 < ae < D)",
+  "args": {
+   "fz": 0.11,
+   "ae": 6.1,
+   "D": 8.0
+  },
+  "expect": {
+   "value": 0.11
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "h(phi) = fz sin phi; side cut covers 0..phi_e, cos phi_e = 1 - 2ae/D = -0.525, phi_e = 121.668 deg. arc reaches 90 deg so h_max = fz = 0.11 mm.",
+  "note": "Chip model: successive tooth paths are circles of radius R=D/2 displaced by fz; radial gap between them at angle phi from the tangent-to-feed point is fz sin(phi) + O(fz^2/R) (exact gap = R + fz sin phi - sqrt(R^2 - fz^2 cos^2 phi)). Reading: cut lies against one side of the cutter (as the summary's formula implies). If the cut were centred on the cutter axis the arc would straddle phi = 90 deg and h_max = fz = 0.11 mm for every ae."
+ },
+ {
+  "id": "cutting.maxChipThickness",
+  "case": "full slot",
+  "args": {
+   "fz": 0.11,
+   "ae": 8.0,
+   "D": 8.0
+  },
+  "expect": {
+   "value": 0.11
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "h(phi) = fz sin phi; side cut covers 0..phi_e, cos phi_e = 1 - 2ae/D = -1, phi_e = 180 deg. arc reaches 90 deg so h_max = fz = 0.11 mm.",
+  "note": "Chip model: successive tooth paths are circles of radius R=D/2 displaced by fz; radial gap between them at angle phi from the tangent-to-feed point is fz sin(phi) + O(fz^2/R) (exact gap = R + fz sin phi - sqrt(R^2 - fz^2 cos^2 phi)). Reading: cut lies against one side of the cutter (as the summary's formula implies). If the cut were centred on the cutter axis the arc would straddle phi = 90 deg and h_max = fz = 0.11 mm for every ae."
+ },
+ {
+  "id": "cutting.feedPerToothForChipThickness",
+  "case": "narrow side cut (ae < D/2)",
+  "args": {
+   "h": 0.07,
+   "ae": 0.9,
+   "D": 6.0
+  },
+  "expect": {
+   "value": 0.0980196058819607
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Invert h_max = fz * s with s = sin(phi_e) for ae < D/2, s = 1 otherwise; cos phi_e = 1 - 2ae/D, s = 0.714143; fz = h/s = 0.0980196 mm.",
+  "note": "Chip model: successive tooth paths are circles of radius R=D/2 displaced by fz; radial gap between them at angle phi from the tangent-to-feed point is fz sin(phi) + O(fz^2/R) (exact gap = R + fz sin phi - sqrt(R^2 - fz^2 cos^2 phi)). Side-cut reading; a centred cut would give fz = h for every ae."
+ },
+ {
+  "id": "cutting.feedPerToothForChipThickness",
+  "case": "exactly half the diameter",
+  "args": {
+   "h": 0.07,
+   "ae": 3.0,
+   "D": 6.0
+  },
+  "expect": {
+   "value": 0.07
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Invert h_max = fz * s with s = sin(phi_e) for ae < D/2, s = 1 otherwise; cos phi_e = 1 - 2ae/D, s = 1; fz = h/s = 0.07 mm.",
+  "note": "Chip model: successive tooth paths are circles of radius R=D/2 displaced by fz; radial gap between them at angle phi from the tangent-to-feed point is fz sin(phi) + O(fz^2/R) (exact gap = R + fz sin phi - sqrt(R^2 - fz^2 cos^2 phi)). Side-cut reading; a centred cut would give fz = h for every ae."
+ },
+ {
+  "id": "cutting.feedPerToothForChipThickness",
+  "case": "wide side cut (D/2 < ae < D)",
+  "args": {
+   "h": 0.07,
+   "ae": 4.7,
+   "D": 6.0
+  },
+  "expect": {
+   "value": 0.07
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Invert h_max = fz * s with s = sin(phi_e) for ae < D/2, s = 1 otherwise; cos phi_e = 1 - 2ae/D, s = 1; fz = h/s = 0.07 mm.",
+  "note": "Chip model: successive tooth paths are circles of radius R=D/2 displaced by fz; radial gap between them at angle phi from the tangent-to-feed point is fz sin(phi) + O(fz^2/R) (exact gap = R + fz sin phi - sqrt(R^2 - fz^2 cos^2 phi)). Side-cut reading; a centred cut would give fz = h for every ae."
+ },
+ {
+  "id": "cutting.feedPerToothForChipThickness",
+  "case": "full slot",
+  "args": {
+   "h": 0.07,
+   "ae": 6.0,
+   "D": 6.0
+  },
+  "expect": {
+   "value": 0.07
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Invert h_max = fz * s with s = sin(phi_e) for ae < D/2, s = 1 otherwise; cos phi_e = 1 - 2ae/D, s = 1; fz = h/s = 0.07 mm.",
+  "note": "Chip model: successive tooth paths are circles of radius R=D/2 displaced by fz; radial gap between them at angle phi from the tangent-to-feed point is fz sin(phi) + O(fz^2/R) (exact gap = R + fz sin phi - sqrt(R^2 - fz^2 cos^2 phi)). Side-cut reading; a centred cut would give fz = h for every ae."
+ },
+ {
+  "id": "cutting.meanChipThickness",
+  "case": "narrow side cut (ae < D/2)",
+  "args": {
+   "fz": 0.12,
+   "ae": 1.7,
+   "D": 10.0
+  },
+  "expect": {
+   "value": 0.04800126689885995
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "h_m = (1/phi_e) int_0^phi_e fz sin phi dphi = fz(1 - cos phi_e)/phi_e, cos phi_e = 1 - 2ae/D. phi_e = 0.849978 rad -> h_m = 0.0480013 mm. Same as removed area per tooth ae*fz over arc length R phi_e.",
+  "note": "Chip model: successive tooth paths are circles of radius R=D/2 displaced by fz; radial gap between them at angle phi from the tangent-to-feed point is fz sin(phi) + O(fz^2/R) (exact gap = R + fz sin phi - sqrt(R^2 - fz^2 cos^2 phi)). Mean is the arithmetic mean over the angle of the engaged arc (not over time or over a revolution). Side-cut reading; a centred cut would give 0.119417 mm."
+ },
+ {
+  "id": "cutting.meanChipThickness",
+  "case": "exactly half the diameter",
+  "args": {
+   "fz": 0.085,
+   "ae": 5.0,
+   "D": 10.0
+  },
+  "expect": {
+   "value": 0.05411268065124441
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "h_m = (1/phi_e) int_0^phi_e fz sin phi dphi = fz(1 - cos phi_e)/phi_e, cos phi_e = 1 - 2ae/D. phi_e = 1.5708 rad -> h_m = 0.0541127 mm. Same as removed area per tooth ae*fz over arc length R phi_e.",
+  "note": "Chip model: successive tooth paths are circles of radius R=D/2 displaced by fz; radial gap between them at angle phi from the tangent-to-feed point is fz sin(phi) + O(fz^2/R) (exact gap = R + fz sin phi - sqrt(R^2 - fz^2 cos^2 phi)). Mean is the arithmetic mean over the angle of the engaged arc (not over time or over a revolution). Side-cut reading; a centred cut would give 0.081169 mm."
+ },
+ {
+  "id": "cutting.meanChipThickness",
+  "case": "wide side cut (D/2 < ae < D)",
+  "args": {
+   "fz": 0.12,
+   "ae": 7.6,
+   "D": 10.0
+  },
+  "expect": {
+   "value": 0.08613332443924383
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "h_m = (1/phi_e) int_0^phi_e fz sin phi dphi = fz(1 - cos phi_e)/phi_e, cos phi_e = 1 - 2ae/D. phi_e = 2.11765 rad -> h_m = 0.0861333 mm. Same as removed area per tooth ae*fz over arc length R phi_e.",
+  "note": "Chip model: successive tooth paths are circles of radius R=D/2 displaced by fz; radial gap between them at angle phi from the tangent-to-feed point is fz sin(phi) + O(fz^2/R) (exact gap = R + fz sin phi - sqrt(R^2 - fz^2 cos^2 phi)). Mean is the arithmetic mean over the angle of the engaged arc (not over time or over a revolution). Side-cut reading; a centred cut would give 0.10564 mm."
+ },
+ {
+  "id": "cutting.meanChipThickness",
+  "case": "full slot",
+  "args": {
+   "fz": 0.145,
+   "ae": 10.0,
+   "D": 10.0
+  },
+  "expect": {
+   "value": 0.0923098669932993
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "h_m = (1/phi_e) int_0^phi_e fz sin phi dphi = fz(1 - cos phi_e)/phi_e, cos phi_e = 1 - 2ae/D. phi_e = 3.14159 rad -> h_m = 0.0923099 mm. Same as removed area per tooth ae*fz over arc length R phi_e.",
+  "note": "Chip model: successive tooth paths are circles of radius R=D/2 displaced by fz; radial gap between them at angle phi from the tangent-to-feed point is fz sin(phi) + O(fz^2/R) (exact gap = R + fz sin phi - sqrt(R^2 - fz^2 cos^2 phi)). Mean is the arithmetic mean over the angle of the engaged arc (not over time or over a revolution). Side-cut reading; a centred cut would give 0.0923099 mm."
+ },
+ {
+  "id": "cutting.removalRate",
+  "case": "side cut",
+  "args": {
+   "ae": 4.2,
+   "ap": 7.5,
+   "vf": 3150.0
+  },
+  "expect": {
+   "value": 99225.00000000003
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Volume swept per unit time = cross-section of the cut (ae x ap) times the feed speed. Q = 4.2e-3 * 7.5e-3 * 3150.0e-3/60 = 1.65375e-06 m^3/s = 99225 mm^3/min.",
+  "note": ""
+ },
+ {
+  "id": "cutting.removalRate",
+  "case": "slot, shallow",
+  "args": {
+   "ae": 6.35,
+   "ap": 3.2,
+   "vf": 1840.0
+  },
+  "expect": {
+   "value": 37388.8
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Volume swept per unit time = cross-section of the cut (ae x ap) times the feed speed. Q = 6.35e-3 * 3.2e-3 * 1840.0e-3/60 = 6.23147e-07 m^3/s = 37388.8 mm^3/min.",
+  "note": ""
+ },
+ {
+  "id": "cutting.specificCuttingForce",
+  "case": "aluminium-like data",
+  "args": {
+   "kc1": 700.0,
+   "mc": 0.25,
+   "h": 0.083
+  },
+  "expect": {
+   "value": 1304.1529164659055
+  },
+  "tolerance": 1e-09,
+  "basis": "empirical law as stated: Kienzle kc = kc1 h^-mc",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "kc = kc1 * (h/1 mm)^-mc = 700.0 * 0.083^-0.25 = 1304.15 N/mm^2. Checks: h = 1 mm gives kc1; mc = 0 gives kc1; h < 1 mm raises kc for mc > 0.",
+  "note": "Law cannot be derived; applied exactly as stated with h in mm."
+ },
+ {
+  "id": "cutting.specificCuttingForce",
+  "case": "plywood-like data",
+  "args": {
+   "kc1": 48.0,
+   "mc": 0.37,
+   "h": 0.17
+  },
+  "expect": {
+   "value": 92.46452361099185
+  },
+  "tolerance": 1e-09,
+  "basis": "empirical law as stated: Kienzle kc = kc1 h^-mc",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "kc = kc1 * (h/1 mm)^-mc = 48.0 * 0.17^-0.37 = 92.4645 N/mm^2. Checks: h = 1 mm gives kc1; mc = 0 gives kc1; h < 1 mm raises kc for mc > 0.",
+  "note": "Law cannot be derived; applied exactly as stated with h in mm."
+ },
+ {
+  "id": "cutting.specificCuttingForce",
+  "case": "mc = 0 limit (kc = kc1)",
+  "args": {
+   "kc1": 820.0,
+   "mc": 0.0,
+   "h": 0.06
+  },
+  "expect": {
+   "value": 820.0
+  },
+  "tolerance": 1e-09,
+  "basis": "empirical law as stated: Kienzle kc = kc1 h^-mc",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "kc = kc1 * (h/1 mm)^-mc = 820.0 * 0.06^-0.0 = 820 N/mm^2. Checks: h = 1 mm gives kc1; mc = 0 gives kc1; h < 1 mm raises kc for mc > 0.",
+  "note": "Law cannot be derived; applied exactly as stated with h in mm."
+ },
+ {
+  "id": "cutting.cuttingPower",
+  "case": "aluminium",
+  "args": {
+   "kc": 1350.0,
+   "Q": 24800.0
+  },
+  "expect": {
+   "value": 0.558
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "kc is force per chip area = energy per removed volume (N/m^2 = J/m^3). P = kc Q = 1350.0e6 Pa * 24800.0e-9/60 m^3/s = 558 W = 0.558 kW. Interface units: P[kW] = kc * 1e6 * Q * 1e-9 / 60 / 1e3 = kc Q / 6e7.",
+  "note": ""
+ },
+ {
+  "id": "cutting.cuttingPower",
+  "case": "plywood",
+  "args": {
+   "kc": 95.0,
+   "Q": 612000.0
+  },
+  "expect": {
+   "value": 0.969
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "kc is force per chip area = energy per removed volume (N/m^2 = J/m^3). P = kc Q = 95.0e6 Pa * 612000.0e-9/60 m^3/s = 969 W = 0.969 kW. Interface units: P[kW] = kc * 1e6 * Q * 1e-9 / 60 / 1e3 = kc Q / 6e7.",
+  "note": ""
+ },
+ {
+  "id": "cutting.spindlePowerNeeded",
+  "case": "typical drive",
+  "args": {
+   "cuttingPowerKw": 0.73,
+   "efficiency": 0.83
+  },
+  "expect": {
+   "value": 0.8795180722891567
+  },
+  "tolerance": 1e-09,
+  "basis": "definition",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Efficiency = power reaching the cut / power the spindle delivers, so P_spindle = Pc/eta = 0.879518 kW.",
+  "note": ""
+ },
+ {
+  "id": "cutting.spindlePowerNeeded",
+  "case": "lossless limit",
+  "args": {
+   "cuttingPowerKw": 1.37,
+   "efficiency": 1.0
+  },
+  "expect": {
+   "value": 1.37
+  },
+  "tolerance": 1e-09,
+  "basis": "definition",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Efficiency = power reaching the cut / power the spindle delivers, so P_spindle = Pc/eta = 1.37 kW.",
+  "note": ""
+ },
+ {
+  "id": "cutting.spindlePowerAvailable",
+  "case": "2.2 kW / 24000 rpm at 17300",
+  "args": {
+   "ratedPowerKw": 2.2,
+   "n": 17300.0,
+   "ratedSpeedRpm": 24000.0
+  },
+  "expect": {
+   "value": 1.5858333333333332
+  },
+  "tolerance": 1e-09,
+  "basis": "empirical law as stated: constant-torque spindle model",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Constant torque T = P_r/omega_r = 0.875352 N.m below rated speed; P = T omega = P_r n/n_r = 1.58583 kW.",
+  "note": ""
+ },
+ {
+  "id": "cutting.spindlePowerAvailable",
+  "case": "3.7 kW / 18000 rpm at 9400",
+  "args": {
+   "ratedPowerKw": 3.7,
+   "n": 9400.0,
+   "ratedSpeedRpm": 18000.0
+  },
+  "expect": {
+   "value": 1.9322222222222225
+  },
+  "tolerance": 1e-09,
+  "basis": "empirical law as stated: constant-torque spindle model",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Constant torque T = P_r/omega_r = 1.96291 N.m below rated speed; P = T omega = P_r n/n_r = 1.93222 kW.",
+  "note": ""
+ },
+ {
+  "id": "cutting.spindlePowerAvailable",
+  "case": "at rated speed",
+  "args": {
+   "ratedPowerKw": 1.5,
+   "n": 24000.0,
+   "ratedSpeedRpm": 24000.0
+  },
+  "expect": {
+   "value": 1.4999999999999998
+  },
+  "tolerance": 1e-09,
+  "basis": "empirical law as stated: constant-torque spindle model",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Constant torque T = P_r/omega_r = 0.596831 N.m below rated speed; P = T omega = P_r n/n_r = 1.5 kW.",
+  "note": ""
+ },
+ {
+  "id": "cutting.spindleTorque",
+  "case": "1.65 kW at 14300 rpm",
+  "args": {
+   "powerKw": 1.65,
+   "n": 14300.0
+  },
+  "expect": {
+   "value": 1.1018419137131217
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "differs: rounded constant (9549 vs 60000/(2 pi) = 9549.296586; summary is -3.106e-05 relative, i.e. about 3.1e-5 low)",
+  "derivation": "P = T omega, omega = 2 pi n/60 -> T = 60000 P[kW]/(2 pi n) = 9549.2965855 P/n = 1.1018419 N.m.",
+  "note": "Expected value uses the exact constant; an implementation using 9549 will be low by 3.1e-5 relative, which exceeds tolerance 1e-9."
+ },
+ {
+  "id": "cutting.spindleTorque",
+  "case": "0.42 kW at 21800 rpm",
+  "args": {
+   "powerKw": 0.42,
+   "n": 21800.0
+  },
+  "expect": {
+   "value": 0.1839772736658607
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "differs: rounded constant (9549 vs 60000/(2 pi) = 9549.296586; summary is -3.106e-05 relative, i.e. about 3.1e-5 low)",
+  "derivation": "P = T omega, omega = 2 pi n/60 -> T = 60000 P[kW]/(2 pi n) = 9549.2965855 P/n = 0.18397727 N.m.",
+  "note": "Expected value uses the exact constant; an implementation using 9549 will be low by 3.1e-5 relative, which exceeds tolerance 1e-9."
+ },
+ {
+  "id": "cutting.tangentialForce",
+  "case": "aluminium",
+  "args": {
+   "cuttingPowerKw": 0.87,
+   "Vc": 377.0
+  },
+  "expect": {
+   "value": 138.46153846153845
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "P = F v -> F = P/v = 0.87e3 W / (377.0/60 m/s) = 138.462 N (= 60000 Pc/Vc).",
+  "note": "This is the power-equivalent tangential force at the tool periphery: the time-mean of the sum over teeth in cut, not the peak force on one tooth (peak on one tooth would be kc ap h_max)."
+ },
+ {
+  "id": "cutting.tangentialForce",
+  "case": "plywood",
+  "args": {
+   "cuttingPowerKw": 2.31,
+   "Vc": 512.0
+  },
+  "expect": {
+   "value": 270.703125
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "P = F v -> F = P/v = 2.31e3 W / (512.0/60 m/s) = 270.703 N (= 60000 Pc/Vc).",
+  "note": "This is the power-equivalent tangential force at the tool periphery: the time-mean of the sum over teeth in cut, not the peak force on one tooth (peak on one tooth would be kc ap h_max)."
+ },
+ {
+  "id": "cutting.toolDeflection",
+  "case": "1/4 in carbide, default core ratio",
+  "args": {
+   "force": 63.0,
+   "overhang": 28.0,
+   "elasticModulus": 600000.0,
+   "diameter": 6.35
+  },
+  "expect": {
+   "value": 0.023502680164064
+  },
+  "tolerance": 1e-09,
+  "basis": "textbook formula: end-loaded cantilever (Euler-Bernoulli)",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Cantilever, end load: EI y'' = F(L - x) -> tip deflection F L^3/(3 E I); round section I = pi d^4/64, d = 0.8 * 6.35 mm. delta = 0.0235027 mm.",
+  "note": "Core ratio default 0.8 is a convention as stated, applied uniformly over the whole overhang (shank between collet and flutes also taken at the core diameter). If the load acted at the centre of an axial engagement ap instead of the tip, deflection at the load point would be F a^3/(3EI) with a = L - ap/2. Shear deformation and collet compliance ignored."
+ },
+ {
+  "id": "cutting.toolDeflection",
+  "case": "1/8 in carbide, core ratio 0.73",
+  "args": {
+   "force": 17.0,
+   "overhang": 19.0,
+   "elasticModulus": 580000.0,
+   "diameter": 3.175,
+   "coreRatio": 0.73
+  },
+  "expect": {
+   "value": 0.04730687041428169
+  },
+  "tolerance": 1e-09,
+  "basis": "textbook formula: end-loaded cantilever (Euler-Bernoulli)",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Cantilever, end load: EI y'' = F(L - x) -> tip deflection F L^3/(3 E I); round section I = pi d^4/64, d = 0.73 * 3.175 mm. delta = 0.0473069 mm.",
+  "note": "Core ratio default 0.8 is a convention as stated, applied uniformly over the whole overhang (shank between collet and flutes also taken at the core diameter). If the load acted at the centre of an axial engagement ap instead of the tip, deflection at the load point would be F a^3/(3EI) with a = L - ap/2. Shear deformation and collet compliance ignored."
+ },
+ {
+  "id": "cutting.toolDeflection",
+  "case": "6 mm, core ratio given as 0.8 explicitly",
+  "args": {
+   "force": 41.0,
+   "overhang": 33.0,
+   "elasticModulus": 620000.0,
+   "diameter": 6.0,
+   "coreRatio": 0.8
+  },
+  "expect": {
+   "value": 0.03040030101740248
+  },
+  "tolerance": 1e-09,
+  "basis": "textbook formula: end-loaded cantilever (Euler-Bernoulli)",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Cantilever, end load: EI y'' = F(L - x) -> tip deflection F L^3/(3 E I); round section I = pi d^4/64, d = 0.8 * 6.0 mm. delta = 0.0304003 mm.",
+  "note": "Core ratio default 0.8 is a convention as stated, applied uniformly over the whole overhang (shank between collet and flutes also taken at the core diameter). If the load acted at the centre of an axial engagement ap instead of the tip, deflection at the load point would be F a^3/(3EI) with a = L - ap/2. Shear deformation and collet compliance ignored."
+ },
+ {
+  "id": "cutting.vacuumSlidingHoldDown",
+  "case": "large sheet, holds",
+  "args": {
+   "friction": 0.37,
+   "effectiveVacuumKpa": 63.0,
+   "sealedAreaMm2": 240000.0,
+   "safetyFactor": 1.8,
+   "lateralForce": 140.0
+  },
+  "expect": {
+   "capacity": 3107.9999999999995,
+   "ratio": 22.199999999999996
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Clamp force N = dp A = 63.0e3 Pa * 240000.0e-6 m^2 = 15120 N; Coulomb limit mu N; capacity = mu N / S = 3108 N; ratio = capacity/F = 22.2.",
+  "note": "Part weight neglected (normal force from vacuum only), as the summary implies."
+ },
+ {
+  "id": "cutting.vacuumSlidingHoldDown",
+  "case": "small part, slides",
+  "args": {
+   "friction": 0.42,
+   "effectiveVacuumKpa": 54.0,
+   "sealedAreaMm2": 10200.0,
+   "safetyFactor": 2.5,
+   "lateralForce": 115.0
+  },
+  "expect": {
+   "capacity": 92.53439999999999,
+   "ratio": 0.804646956521739
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Clamp force N = dp A = 54.0e3 Pa * 10200.0e-6 m^2 = 550.8 N; Coulomb limit mu N; capacity = mu N / S = 92.5344 N; ratio = capacity/F = 0.804647.",
+  "note": "Part weight neglected (normal force from vacuum only), as the summary implies."
+ },
+ {
+  "id": "cutting.vacuumLiftingHoldDown",
+  "case": "small part, up-cut",
+  "args": {
+   "effectiveVacuumKpa": 58.0,
+   "sealedAreaMm2": 10200.0,
+   "safetyFactor": 2.3,
+   "axialPull": 47.0
+  },
+  "expect": {
+   "capacity": 257.2173913043478,
+   "ratio": 5.472710453283996
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Pressure x area: dp A = 58.0e3 Pa * 10200.0e-6 m^2; /S -> capacity 257.217 N; ratio 5.47271.",
+  "note": "Part weight neglected."
+ },
+ {
+  "id": "cutting.vacuumLiftingHoldDown",
+  "case": "strip part, marginal",
+  "args": {
+   "effectiveVacuumKpa": 41.0,
+   "sealedAreaMm2": 3600.0,
+   "safetyFactor": 1.6,
+   "axialPull": 88.0
+  },
+  "expect": {
+   "capacity": 92.24999999999999,
+   "ratio": 1.0482954545454544
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Pressure x area: dp A = 41.0e3 Pa * 3600.0e-6 m^2; /S -> capacity 92.25 N; ratio 1.0483.",
+  "note": "Part weight neglected."
+ },
+ {
+  "id": "cutting.millingCut",
+  "case": "aluminium narrow side cut, kc given, rating given",
+  "args": {
+   "D": 6.0,
+   "z": 3,
+   "n": 18000.0,
+   "fz": 0.035,
+   "ae": 1.2,
+   "ap": 4.5,
+   "efficiency": 0.81,
+   "kc": 820.0,
+   "ratedPowerKw": 2.2,
+   "ratedSpeedRpm": 24000.0
+  },
+  "expect": {
+   "surfaceSpeed": 339.29200658769764,
+   "feedRate": 1890.0,
+   "maxChipThickness": 0.028,
+   "meanChipThickness": 0.015097673026041269,
+   "removalRate": 10206.0,
+   "specificCuttingForce": 820.0,
+   "cuttingPower": 0.139482,
+   "spindlePowerNeeded": 0.1722,
+   "tangentialForce": 24.66583308038194,
+   "toolTorque": 0.07399749924114582,
+   "powerAvailable": 1.65,
+   "availableToNeededRatio": 9.581881533101045
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "likely",
+  "summaryCheck": "summary gives no formula",
+  "derivation": "Vc = omega D/2; vf = fz z n; h_max = fz sin(phi_e) or fz; h_m = fz(1 - cos phi_e)/phi_e; Q = ae ap vf; kc given or kc1 h_m^-mc; Pc = kc Q (energy per volume); P_sp = Pc/eta; Ft = Pc/v; T = Pc/omega; P_av = P_r n/n_r; ratio = P_av/P_sp.",
+  "note": "Side-cut reading of the engagement arc (cos phi_e = 1 - 2ae/D). tangentialForce = Pc/v (time-mean, power-equivalent force at the periphery); toolTorque = Pc/omega with exact 60/(2 pi) (= Ft D/2), not 9549 and not spindle power over speed. availableToNeededRatio = available / spindlePowerNeeded (efficiency included)."
+ },
+ {
+  "id": "cutting.millingCut",
+  "case": "plywood full slot, kc1 and mc given, no rating",
+  "args": {
+   "D": 9.525,
+   "z": 3,
+   "n": 16500.0,
+   "fz": 0.21,
+   "ae": 9.525,
+   "ap": 6.8,
+   "efficiency": 0.78,
+   "kc1": 52.0,
+   "mc": 0.34
+  },
+  "expect": {
+   "surfaceSpeed": 493.7405554198059,
+   "feedRate": 10394.999999999998,
+   "maxChipThickness": 0.21,
+   "meanChipThickness": 0.13369015219719207,
+   "removalRate": 673284.15,
+   "specificCuttingForce": 103.06935104664105,
+   "cuttingPower": 1.1565826735081555,
+   "spindlePowerNeeded": 1.48279829936943,
+   "tangentialForce": 140.54944372857085,
+   "toolTorque": 0.6693667257573188
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "likely",
+  "summaryCheck": "summary gives no formula",
+  "derivation": "Vc = omega D/2; vf = fz z n; h_max = fz sin(phi_e) or fz; h_m = fz(1 - cos phi_e)/phi_e; Q = ae ap vf; kc given or kc1 h_m^-mc; Pc = kc Q (energy per volume); P_sp = Pc/eta; Ft = Pc/v; T = Pc/omega; P_av = P_r n/n_r; ratio = P_av/P_sp.",
+  "note": "Side-cut reading of the engagement arc (cos phi_e = 1 - 2ae/D). tangentialForce = Pc/v (time-mean, power-equivalent force at the periphery); toolTorque = Pc/omega with exact 60/(2 pi) (= Ft D/2), not 9549 and not spindle power over speed. kc taken at the MEAN chip thickness as the summary says; at the max chip thickness it would be 88.3993 N/mm^2 (and power, force, torque scale by 0.857668). No spindle rating: powerAvailable and availableToNeededRatio are null and left out of expect."
+ },
+ {
+  "id": "cutting.millingCut",
+  "case": "MDF wide side cut, kc1 and mc given, rating given",
+  "args": {
+   "D": 12.0,
+   "z": 3,
+   "n": 14200.0,
+   "fz": 0.17,
+   "ae": 8.3,
+   "ap": 11.5,
+   "efficiency": 0.86,
+   "kc1": 61.0,
+   "mc": 0.29,
+   "ratedPowerKw": 3.7,
+   "ratedSpeedRpm": 18000.0
+  },
+  "expect": {
+   "surfaceSpeed": 535.3273881717007,
+   "feedRate": 7242.000000000001,
+   "maxChipThickness": 0.17,
+   "meanChipThickness": 0.11972650001288103,
+   "removalRate": 691248.9000000001,
+   "specificCuttingForce": 112.88978653238568,
+   "cuttingPower": 1.3005823460291075,
+   "spindlePowerNeeded": 1.5123050535222178,
+   "tangentialForce": 145.77049948491995,
+   "toolTorque": 0.8746229969095197,
+   "powerAvailable": 2.9188888888888886,
+   "availableToNeededRatio": 1.9300926635738485
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "likely",
+  "summaryCheck": "summary gives no formula",
+  "derivation": "Vc = omega D/2; vf = fz z n; h_max = fz sin(phi_e) or fz; h_m = fz(1 - cos phi_e)/phi_e; Q = ae ap vf; kc given or kc1 h_m^-mc; Pc = kc Q (energy per volume); P_sp = Pc/eta; Ft = Pc/v; T = Pc/omega; P_av = P_r n/n_r; ratio = P_av/P_sp.",
+  "note": "Side-cut reading of the engagement arc (cos phi_e = 1 - 2ae/D). tangentialForce = Pc/v (time-mean, power-equivalent force at the periphery); toolTorque = Pc/omega with exact 60/(2 pi) (= Ft D/2), not 9549 and not spindle power over speed. kc taken at the MEAN chip thickness as the summary says; at the max chip thickness it would be 101.976 N/mm^2 (and power, force, torque scale by 0.903327). availableToNeededRatio = available / spindlePowerNeeded (efficiency included)."
+ },
+ {
+  "id": "cutting.millingCut",
+  "case": "acrylic exactly half diameter, kc given, rating given",
+  "args": {
+   "D": 4.0,
+   "z": 1,
+   "n": 21500.0,
+   "fz": 0.08,
+   "ae": 2.0,
+   "ap": 3.4,
+   "efficiency": 0.74,
+   "kc": 145.0,
+   "ratedPowerKw": 1.5,
+   "ratedSpeedRpm": 24000.0
+  },
+  "expect": {
+   "surfaceSpeed": 270.1769682087222,
+   "feedRate": 1720.0000000000002,
+   "maxChipThickness": 0.08,
+   "meanChipThickness": 0.05092958178940651,
+   "removalRate": 11696.000000000002,
+   "specificCuttingForce": 145.0,
+   "cuttingPower": 0.028265333333333337,
+   "spindlePowerNeeded": 0.0381963963963964,
+   "tangentialForce": 6.277070955544354,
+   "toolTorque": 0.012554141911088708,
+   "powerAvailable": 1.34375,
+   "availableToNeededRatio": 35.18002028397565
+  },
+  "tolerance": 1e-09,
+  "basis": "derived",
+  "confidence": "likely",
+  "summaryCheck": "summary gives no formula",
+  "derivation": "Vc = omega D/2; vf = fz z n; h_max = fz sin(phi_e) or fz; h_m = fz(1 - cos phi_e)/phi_e; Q = ae ap vf; kc given or kc1 h_m^-mc; Pc = kc Q (energy per volume); P_sp = Pc/eta; Ft = Pc/v; T = Pc/omega; P_av = P_r n/n_r; ratio = P_av/P_sp.",
+  "note": "Side-cut reading of the engagement arc (cos phi_e = 1 - 2ae/D). tangentialForce = Pc/v (time-mean, power-equivalent force at the periphery); toolTorque = Pc/omega with exact 60/(2 pi) (= Ft D/2), not 9549 and not spindle power over speed. availableToNeededRatio = available / spindlePowerNeeded (efficiency included)."
+ }
+]

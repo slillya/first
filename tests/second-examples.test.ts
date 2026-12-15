@@ -23,16 +23,19 @@ const SHA256: Record<string, string> = {
   "B/derive.py": "4ed9922567b65fa4739601dc951e9e99078583ec65a32774791b617b40a4b4f2",
   "B/examples.json": "df8edef49dcaacfefd2162ba8d89463b7f34981832a838c2be4fb050528cd1f0",
   "B/left-out.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "C/derive.py": "63fad4a0c922df5a7bdfe8615a7b86b7f0514f9a9b9532d3414ba518be48a430",
+  "C/examples.json": "b3d846ea3fe13cc92428e92267cd6fb951266df00aa71ac565251f949d037add",
+  "C/left-out.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
 };
 const dir = (f: string) => join(ROOT, "benchmark", "reference", "second-examples", f);
 const python = spawnSync("python3", ["-I", "-c", "pass"]);
 const havePython = !python.error && python.status === 0;
 
 describe("the second-author files are the authors' files, byte for byte", () => {
-  it("lists exactly the six files", () => expect(SECOND_FILES.length).toBe(Object.keys(SHA256).length));
+  it("lists exactly the nine files", () => expect(SECOND_FILES.length).toBe(Object.keys(SHA256).length));
   for (const [f, sha] of Object.entries(SHA256))
     it(`${f} has the recorded sha256`, () => expect(createHash("sha256").update(readFileSync(dir(f))).digest("hex")).toBe(sha));
-  for (const g of ["A", "B"])
+  for (const g of ["A", "B", "C"])
     it.skipIf(!havePython)(`python3 -I derive.py in a temporary copy reproduces ${g}/examples.json and ${g}/left-out.json byte for byte`, () => {
       const tmp = mkdtempSync(join(tmpdir(), "second-"));
       try {
@@ -49,11 +52,12 @@ describe("the second-author files are the authors' files, byte for byte", () => 
 
 describe("every case through the catalog at its own tolerance", () => {
   const cases = loadSecondCases();
-  it("has 155 cases for 96 calculations from two groups, and 7 calculations left out", () => {
-    expect(cases.length).toBe(155);
+  it("has 200 cases for 113 calculations from three groups, and 7 calculations left out", () => {
+    expect(cases.length).toBe(200);
     expect(cases.filter((c) => c.group === "A").length).toBe(88);
     expect(cases.filter((c) => c.group === "B").length).toBe(67);
-    expect(new Set(cases.map((c) => c.id)).size).toBe(96);
+    expect(cases.filter((c) => c.group === "C").length).toBe(45);
+    expect(new Set(cases.map((c) => c.id)).size).toBe(113);
     expect(loadLeftOut().map((x) => x.id).sort()).toEqual(["fits.nearestPreferredFit", "fits.processITGrades", "materials.permissibleStrain", "processes.processTolerance", "snapfit.rootCompliance", "snapfit.rootKt", "wear.pvLimit"]);
     for (const c of cases) expect(CALCS.some((x) => x.id === c.id), c.id).toBe(true);
   });
@@ -80,7 +84,7 @@ describe("every case through the catalog at its own tolerance", () => {
   it("a ruled case is ruled, with the counts the page prints", () => {
     const r = secondExamples();
     expect(r.differing).toEqual([]);
-    expect(r.calculations).toBe(96);
+    expect(r.calculations).toBe(113);
     expect(r.compared).toBe(r.agree + r.ruled);
     expect(r.refused).toBe(1);
     expect(r.cases.filter((c) => c.status === "ruled").map((c) => c.key).sort()).toEqual(Object.keys(RULINGS).sort());
