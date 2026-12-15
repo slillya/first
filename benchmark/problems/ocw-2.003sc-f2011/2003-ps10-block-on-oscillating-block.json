@@ -1,0 +1,52 @@
+{
+  "id": "2003-ps10-block-on-oscillating-block",
+  "topic": "V.E",
+  "source": {
+    "id": "ocw-2.003sc-f2011",
+    "title": "MIT OpenCourseWare 2.003SC Engineering Dynamics, Fall 2011, problem sets with solutions",
+    "url": "https://ocw.mit.edu/courses/2-003sc-engineering-dynamics-fall-2011/resources/mit2_003scf11_pset10sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 10, problem 5 (solution mit2_003scf11_pset10sol)"
+  },
+  "statement": "A 1 kg block rests on a 10 kg block that is on rollers, tied to a wall by a spring of 250 N/m, with 5 percent damping ratio overall. The friction coefficient between the blocks is 0.35. A harmonic force drives the large block. Find the largest acceleration (in g) before the small block slips, and the largest force amplitude when driven at the natural frequency of the combined system.",
+  "givens": {
+    "m_small": {
+      "value": 1,
+      "unit": "kg"
+    },
+    "M_large": {
+      "value": 10,
+      "unit": "kg"
+    },
+    "k": {
+      "value": 250,
+      "unit": "N/m"
+    },
+    "zeta": {
+      "value": 0.05,
+      "unit": "1"
+    },
+    "mu": {
+      "value": 0.35,
+      "unit": "1"
+    },
+    "g": {
+      "value": 9.81,
+      "unit": "m/s2"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "max acceleration / g",
+      "unit": "1",
+      "answer": 0.35,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "max force at resonance",
+      "unit": "N",
+      "answer": 3.77,
+      "tolerance": 0.02
+    }
+  ]
+}

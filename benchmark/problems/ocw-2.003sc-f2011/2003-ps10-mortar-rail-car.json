@@ -1,0 +1,60 @@
+{
+  "id": "2003-ps10-mortar-rail-car",
+  "topic": "V.E",
+  "source": {
+    "id": "ocw-2.003sc-f2011",
+    "title": "MIT OpenCourseWare 2.003SC Engineering Dynamics, Fall 2011, problem sets with solutions",
+    "url": "https://ocw.mit.edu/courses/2-003sc-engineering-dynamics-fall-2011/resources/mit2_003scf11_pset10sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 10, problem 6 (solution mit2_003scf11_pset10sol)"
+  },
+  "statement": "A rail car and mortar of 10000 kg sit on a suspension of stiffness 15791 N/m with a damper of 251.33 N.s/m. A 25 kg shell leaves the mortar at 150 m/s. Find the natural frequency and damping ratio, the recoil speed of the car, and the ratio of two vibration peaks five periods apart (later over earlier).",
+  "givens": {
+    "M": {
+      "value": 10000,
+      "unit": "kg"
+    },
+    "k": {
+      "value": 15791,
+      "unit": "N/m"
+    },
+    "R": {
+      "value": 251.33,
+      "unit": "N.s/m"
+    },
+    "shell_mass": {
+      "value": 25,
+      "unit": "kg"
+    },
+    "shell_speed": {
+      "value": 150,
+      "unit": "m/s"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "natural frequency",
+      "unit": "rad/s",
+      "answer": 1.257,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "damping ratio",
+      "unit": "1",
+      "answer": 0.01,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "car recoil speed",
+      "unit": "m/s",
+      "answer": 0.375,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "peak ratio after five periods",
+      "unit": "1",
+      "answer": 0.73,
+      "tolerance": 0.02
+    }
+  ]
+}

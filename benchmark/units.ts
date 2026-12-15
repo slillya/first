@@ -6,7 +6,7 @@
 export type Dimension =
   | "length" | "area" | "volume" | "inertia4" | "force" | "stress" | "moment" | "power" | "angle"
   | "angularSpeed" | "temperature" | "mass" | "time" | "dimensionless" | "stiffness" | "torsionalStiffness"
-  | "density" | "frequency" | "velocity" | "acceleration" | "energy" | "cte" | "wearRate";
+  | "density" | "frequency" | "velocity" | "acceleration" | "energy" | "cte" | "wearRate" | "massInertia" | "damping";
 
 interface UnitDef {
   dim: Dimension;
@@ -19,7 +19,7 @@ export const CANONICAL: Record<Dimension, string> = {
   length: "mm", area: "mm2", volume: "mm3", inertia4: "mm4", force: "N", stress: "MPa", moment: "N.mm",
   power: "W", angle: "deg", angularSpeed: "rad/s", temperature: "degC", mass: "kg", time: "s",
   dimensionless: "1", stiffness: "N/mm", torsionalStiffness: "N.mm/rad", density: "kg/m3", frequency: "Hz",
-  velocity: "mm/s", acceleration: "mm/s2", energy: "N.mm", cte: "1/K", wearRate: "mm3/N.m",
+  velocity: "mm/s", acceleration: "mm/s2", energy: "N.mm", cte: "1/K", wearRate: "mm3/N.m", massInertia: "kg.m2", damping: "N.s/m",
 };
 
 const IN = 25.4, FT = 304.8, LBF = 4.4482216152605, KIP = 1000 * LBF, PSI = 0.0068947572931683613;
@@ -139,6 +139,10 @@ add(["in/s2"], "acceleration", IN);
 add(["ft/s2"], "acceleration", FT);
 
 add(["mm3/N.m"], "wearRate", 1);
+add(["kg.m2"], "massInertia", 1);
+add(["kg.mm2"], "massInertia", 1e-6);
+add(["N.s/m"], "damping", 1);
+add(["N.s/mm"], "damping", 1000);
 add(["1/K"], "cte", 1);
 add(["1/degC"], "cte", 1);
 add(["1/degF"], "cte", 9 / 5);

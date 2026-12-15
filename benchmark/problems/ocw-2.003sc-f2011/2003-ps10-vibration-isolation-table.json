@@ -1,0 +1,51 @@
+{
+  "id": "2003-ps10-vibration-isolation-table",
+  "topic": "V.E",
+  "source": {
+    "id": "ocw-2.003sc-f2011",
+    "title": "MIT OpenCourseWare 2.003SC Engineering Dynamics, Fall 2011, problem sets with solutions",
+    "url": "https://ocw.mit.edu/courses/2-003sc-engineering-dynamics-fall-2011/resources/mit2_003scf11_pset10sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 10, problem 2 (solution mit2_003scf11_pset10sol)"
+  },
+  "statement": "An optical table on soft supports is modelled as a one-degree-of-freedom system with negligible damping. The floor vibrates vertically at 30 Hz. Find the table's natural frequency so its motion is 12 dB below the floor's (x/y = 10^(-12/20) = 0.25 exactly in the source). Then, with 10 percent damping and the frequency ratio 2.24, find the transmissibility |x/y|.",
+  "givens": {
+    "floor_frequency": {
+      "value": 30,
+      "unit": "Hz"
+    },
+    "attenuation": {
+      "value": 12,
+      "unit": "1"
+    },
+    "damping_ratio": {
+      "value": 0.1,
+      "unit": "1"
+    },
+    "frequency_ratio": {
+      "value": 2.24,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "natural frequency",
+      "unit": "Hz",
+      "answer": 13.39,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "natural frequency angular",
+      "unit": "rad/s",
+      "answer": 84.15,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "transmissibility with 10 percent damping",
+      "unit": "1",
+      "answer": 0.274,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "The source takes 12 dB as x/y = 0.25 and solves 1/(r^2-1) = 0.25, r = sqrt5."
+}

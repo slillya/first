@@ -1,0 +1,61 @@
+{
+  "id": "2003-ps10-cart-rod-two-dof",
+  "topic": "V.E",
+  "source": {
+    "id": "ocw-2.003sc-f2011",
+    "title": "MIT OpenCourseWare 2.003SC Engineering Dynamics, Fall 2011, problem sets with solutions",
+    "url": "https://ocw.mit.edu/courses/2-003sc-engineering-dynamics-fall-2011/resources/mit2_003scf11_pset10sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 10, problem 1 (solution mit2_003scf11_pset10sol)"
+  },
+  "statement": "A uniform rod of length 2 m and mass 0.5 kg hangs from a frictionless pivot at its end, mounted on a 1 kg cart. The cart rolls horizontally and is tied to a wall by a spring of 10 N/m (damping can be ignored). Using the equations linearised for small swing, with g = 9.81 m/s^2, find both undamped natural frequencies and, for each mode, the ratio of rod angle to cart displacement.",
+  "givens": {
+    "m_cart": {
+      "value": 1,
+      "unit": "kg"
+    },
+    "m_rod": {
+      "value": 0.5,
+      "unit": "kg"
+    },
+    "rod_length": {
+      "value": 2,
+      "unit": "m"
+    },
+    "spring": {
+      "value": 10,
+      "unit": "N/m"
+    },
+    "g": {
+      "value": 9.81,
+      "unit": "m/s2"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "first natural frequency",
+      "unit": "rad/s",
+      "answer": 2.158,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "second natural frequency",
+      "unit": "rad/s",
+      "answer": 3.746,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "angle/displacement ratio, mode 1",
+      "unit": "1",
+      "answer": 1.295,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "angle/displacement ratio, mode 2",
+      "unit": "1",
+      "answer": -1.5749,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Second frequency is printed as 3.747 in the worked text and 3.746 in the summary (3.746 recorded). Mode-2 ratio is negative (rod swings against the cart). Ratio is rod angle in rad per metre of cart travel."
+}

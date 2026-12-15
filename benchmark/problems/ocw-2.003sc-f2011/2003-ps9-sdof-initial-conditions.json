@@ -1,0 +1,72 @@
+{
+  "id": "2003-ps9-sdof-initial-conditions",
+  "topic": "V.E",
+  "source": {
+    "id": "ocw-2.003sc-f2011",
+    "title": "MIT OpenCourseWare 2.003SC Engineering Dynamics, Fall 2011, problem sets with solutions",
+    "url": "https://ocw.mit.edu/courses/2-003sc-engineering-dynamics-fall-2011/resources/mit2_003scf11_pset9_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 9, problem 4 (solution mit2_003scf11_pset9_sol)"
+  },
+  "statement": "A single-degree-of-freedom oscillator has mass 0.633 kg, spring 10000 N/m and damping ratio 0.05. It is released with initial displacement 0.1 m and initial velocity 10 m/s. Write the free response as x = A*exp(-zeta*wn*t)*cos(wd*t - phi) and find wn, A and phi. Also give the ratio of damped to undamped frequency for damping ratios 0.05, 0.10 and 0.20.",
+  "givens": {
+    "M": {
+      "value": 0.633,
+      "unit": "kg"
+    },
+    "K": {
+      "value": 10000,
+      "unit": "N/m"
+    },
+    "zeta": {
+      "value": 0.05,
+      "unit": "1"
+    },
+    "x0": {
+      "value": 0.1,
+      "unit": "m"
+    },
+    "v0": {
+      "value": 10,
+      "unit": "m/s"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "natural frequency",
+      "unit": "rad/s",
+      "answer": 125.7,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "amplitude",
+      "unit": "m",
+      "answer": 0.131,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "phase",
+      "unit": "rad",
+      "answer": 0.7,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "wd/wn at zeta 0.05",
+      "unit": "1",
+      "answer": 0.999,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "wd/wn at zeta 0.10",
+      "unit": "1",
+      "answer": 0.995,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "wd/wn at zeta 0.20",
+      "unit": "1",
+      "answer": 0.98,
+      "tolerance": 0.02
+    }
+  ]
+}

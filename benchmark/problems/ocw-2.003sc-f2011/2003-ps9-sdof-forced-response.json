@@ -1,0 +1,63 @@
+{
+  "id": "2003-ps9-sdof-forced-response",
+  "topic": "V.E",
+  "source": {
+    "id": "ocw-2.003sc-f2011",
+    "title": "MIT OpenCourseWare 2.003SC Engineering Dynamics, Fall 2011, problem sets with solutions",
+    "url": "https://ocw.mit.edu/courses/2-003sc-engineering-dynamics-fall-2011/resources/mit2_003scf11_pset9_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 9, problem 5 (solution mit2_003scf11_pset9_sol)"
+  },
+  "statement": "The same oscillator (mass 0.633 kg, spring 10000 N/m, damping ratio 0.05) is driven by a 10 N harmonic force at frequency ratios 0.5, 1.0 and 3.0. Find the steady-state displacement amplitude at each, and the phase lag at 0.5 and at 3.0.",
+  "givens": {
+    "M": {
+      "value": 0.633,
+      "unit": "kg"
+    },
+    "K": {
+      "value": 10000,
+      "unit": "N/m"
+    },
+    "zeta": {
+      "value": 0.05,
+      "unit": "1"
+    },
+    "F0": {
+      "value": 10,
+      "unit": "N"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "amplitude at r = 0.5",
+      "unit": "m",
+      "answer": 0.00133,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "amplitude at r = 1.0",
+      "unit": "m",
+      "answer": 0.01,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "amplitude at r = 3.0",
+      "unit": "m",
+      "answer": 0.000124,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "phase at r = 0.5",
+      "unit": "rad",
+      "answer": 0.067,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "phase at r = 3.0",
+      "unit": "rad",
+      "answer": 3.1,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "The phase at r = 1.0 is missing from the extracted solution text and is not recorded."
+}

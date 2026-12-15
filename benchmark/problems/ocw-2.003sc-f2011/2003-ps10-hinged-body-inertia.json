@@ -1,0 +1,44 @@
+{
+  "id": "2003-ps10-hinged-body-inertia",
+  "topic": "V.E",
+  "source": {
+    "id": "ocw-2.003sc-f2011",
+    "title": "MIT OpenCourseWare 2.003SC Engineering Dynamics, Fall 2011, problem sets with solutions",
+    "url": "https://ocw.mit.edu/courses/2-003sc-engineering-dynamics-fall-2011/resources/mit2_003scf11_pset10sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 10, problem 4 (solution mit2_003scf11_pset10sol)"
+  },
+  "statement": "A body is hinged at one point and held horizontal by springs. A static 10 N force applied 0.4 m from the pivot turns it 0.005 rad, and its measured natural frequency is 5.0 Hz. Find the equivalent torsional spring rate and the mass moment of inertia about the pivot.",
+  "givens": {
+    "force": {
+      "value": 10,
+      "unit": "N"
+    },
+    "arm": {
+      "value": 0.4,
+      "unit": "m"
+    },
+    "static_rotation": {
+      "value": 0.005,
+      "unit": "rad"
+    },
+    "natural_frequency": {
+      "value": 5.0,
+      "unit": "Hz"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "torsional stiffness",
+      "unit": "N.m/rad",
+      "answer": 800,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "moment of inertia",
+      "unit": "kg.m2",
+      "answer": 0.811,
+      "tolerance": 0.02
+    }
+  ]
+}

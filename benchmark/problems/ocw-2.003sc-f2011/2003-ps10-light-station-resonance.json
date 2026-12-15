@@ -1,0 +1,45 @@
+{
+  "id": "2003-ps10-light-station-resonance",
+  "topic": "V.E",
+  "source": {
+    "id": "ocw-2.003sc-f2011",
+    "title": "MIT OpenCourseWare 2.003SC Engineering Dynamics, Fall 2011, problem sets with solutions",
+    "url": "https://ocw.mit.edu/courses/2-003sc-engineering-dynamics-fall-2011/resources/mit2_003scf11_pset10sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 10, problem 3 (solution mit2_003scf11_pset10sol)"
+  },
+  "statement": "A steel tower with equivalent end mass 2.73e5 kg has a first bending frequency of 1.0 Hz and 1 percent of critical damping. A person pushes it horizontally in step with its motion at resonance until the acceleration amplitude reaches 0.003 g. Find the displacement amplitude and the force amplitude needed.",
+  "givens": {
+    "mass": {
+      "value": 273000.0,
+      "unit": "kg"
+    },
+    "natural_frequency": {
+      "value": 1.0,
+      "unit": "Hz"
+    },
+    "damping_ratio": {
+      "value": 0.01,
+      "unit": "1"
+    },
+    "acceleration_amplitude_g": {
+      "value": 0.003,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "displacement amplitude",
+      "unit": "m",
+      "answer": 0.00075,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "force amplitude",
+      "unit": "N",
+      "answer": 161.67,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Published displacement 0.00075 m is rounded from 0.000746; force 161.67 N (36.33 lbf)."
+}
