@@ -107,3 +107,31 @@ describe("import edge cases", () => {
     await expect(importAsset("stl", new ArrayBuffer(10))).rejects.toThrow(/no triangles/);
   });
 });
+
+describe("STL triangle count is strict", () => {
+  const binary = (declared: number, triangles: number, header = "", extra = 0) => {
+    const buf = new Uint8Array(84 + triangles * 50 + extra);
+    buf.set(new TextEncoder().encode(header.slice(0, 80)));
+    new DataView(buf.buffer).setUint32(80, declared, true);
+    return buf.buffer as ArrayBuffer;
+  };
+
+  it("refuses a binary STL whose header says one triangle but whose body holds thousands, with 'endfacet' in the header and a spare byte", async () => {
+    const data = binary(1, MAX_STL_TRIANGLES + 1000, "solid x endfacet endfacet", 1);
+    await expect(importAsset("stl", data)).rejects.toThrow(/triangles; the limit/);
+  });
+
+  it("refuses a file that is both a binary STL and ASCII facets", async () => {
+    const data = binary(3, 3, "solid both");
+    new Uint8Array(data).set(new TextEncoder().encode("vertex 0 0 0 vertex 1 0 0 vertex 0 1 0"), 90);
+    await expect(importAsset("stl", data)).rejects.toThrow(/ambiguous/);
+  });
+
+  it("counts an ASCII STL by its vertex lines and refuses one without 'solid' at the start", async () => {
+    const facet = "facet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\nendloop\nendfacet\n";
+    const ascii = (n: number) => new TextEncoder().encode(`solid t\n${facet.repeat(n)}endsolid t\n`).buffer as ArrayBuffer;
+    await expect(importAsset("stl", ascii(MAX_STL_TRIANGLES + 1))).rejects.toThrow(/triangles; the limit/);
+    const noSolid = new TextEncoder().encode(facet.repeat(3)).buffer as ArrayBuffer;
+    await expect(importAsset("stl", noSolid)).rejects.toThrow(/no triangles/);
+  });
+});
