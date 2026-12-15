@@ -209,11 +209,13 @@ export async function buildCounts(db: SqlDriver, opts: BuildOptions = {}): Promi
     }
 
     // ---- repost sites that a person has confirmed: their copies are folded into the author's design ----
-    const authors = designs.filter((d) => kindOf.get(d.origin) === "author" && originReviews.get(d.origin) !== "repost-site");
-    const folded = new Set<Design>();
     const siteOrigins = new Set<string>();
     for (const [origin, decision] of originReviews) if (decision === "repost-site") siteOrigins.add(origin);
-    for (const d of designs.filter((x) => siteOrigins.has(x.origin))) {
+    const assemble = (fold: boolean) => {
+    const own = designs.map((d) => ({ ...d, files: [...d.files], routes: new Set(d.routes) }));
+    const authors = own.filter((d) => kindOf.get(d.origin) === "author" && originReviews.get(d.origin) !== "repost-site");
+    const folded = new Set<(typeof own)[number]>();
+    for (const d of own.filter((x) => fold && siteOrigins.has(x.origin))) {
       for (const cls of [...d.classes].sort((a, b) => a - b)) {
         const cand = authors.filter((a) => a.classes.has(cls));
         if (!cand.length) continue;
@@ -227,7 +229,7 @@ export async function buildCounts(db: SqlDriver, opts: BuildOptions = {}): Promi
         break;
       }
     }
-    const kept = designs.filter((d) => !folded.has(d)).sort((a, b) => byText(a.id, b.id));
+    const kept = own.filter((d) => !folded.has(d)).sort((a, b) => byText(a.id, b.id));
 
     // ---- the collection ----
     const originNames = [...new Set(kept.map((d) => d.origin))].sort(byText);
@@ -254,6 +256,15 @@ export async function buildCounts(db: SqlDriver, opts: BuildOptions = {}): Promi
       }
     }
     const collection: Collection = { origins, designs: designRows, sightings };
+    return { kept, designRows, sightings, collection };
+    };
+    // The pairs of a confirmed repost site are read before its copies are folded away: they are different authors, and no longer open.
+    if (siteOrigins.size) {
+      for (const l of possiblyOneAuthor(assemble(false).collection)) {
+        if ((siteOrigins.has(l.a) || siteOrigins.has(l.b)) && !linkReviews.some((r) => (r.a === l.a && r.b === l.b) || (r.a === l.b && r.b === l.a)) && !newReviews.some((r) => r.a === l.a && r.b === l.b)) newReviews.push({ a: l.a, b: l.b });
+      }
+    }
+    const { kept, designRows, sightings, collection } = assemble(true);
     // A geometry with no counted hole gets no rows: meshes are not counted yet (open question Q2), and nothing else could be said.
     const strataCounts = UNIT_SYSTEMS.map((u) => ({ geometry, unitSystem: u, designs: designRows.filter((d) => d.stratum.unitSystem === u).length, origins: new Set(designRows.filter((d) => d.stratum.unitSystem === u).map((d) => groups.get(d.origin) ?? d.origin)).size }));
     report.strata.push(...strataCounts);
@@ -266,10 +277,6 @@ export async function buildCounts(db: SqlDriver, opts: BuildOptions = {}): Promi
     const links = possiblyOneAuthor(collection);
     const reposts = possibleRepostSites(links);
     for (const r of reposts) if (!report.repostCandidates.some((x) => x.origin === r.origin)) report.repostCandidates.push(r);
-    for (const l of links) {
-      const siteLink = siteOrigins.has(l.a) || siteOrigins.has(l.b);
-      if (siteLink && !linkReviews.some((r) => (r.a === l.a && r.b === l.b) || (r.a === l.b && r.b === l.a))) newReviews.push({ a: l.a, b: l.b });
-    }
     // reviews the confirmed repost sites imply: their pairs are different authors, so they no longer count as open
     const implied = newReviews.map((p) => ({ a: p.a, b: p.b, decision: "different" as const }));
     const reviewed = [...linkReviews, ...implied.filter((r) => !linkReviews.some((x) => (x.a === r.a && x.b === r.b) || (x.a === r.b && x.b === r.a)))];

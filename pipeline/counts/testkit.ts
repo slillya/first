@@ -1,7 +1,7 @@
 // Fixtures for the tests of the seen-before counts wiring: files that are boxes (closed meshes, so they have real shape keys and
 // bodies without the STEP kernel), with the holes the test says they have. Nothing here touches the network or real data.
 import { createHash } from "node:crypto";
-import { bodyOfMesh, shapeKeyOfMesh } from "../../src/identity";
+import { bodyOfMesh, shapeKeyOfMesh, type Body } from "../../src/identity";
 import { unitSystemEvidence } from "../../src/standards";
 import type { KnowledgeStore } from "../../knowledge/store";
 import { openBundleStore } from "../ingest/db";
@@ -65,10 +65,13 @@ function stlPositions(bytes: Uint8Array): Float32Array {
 
 /** A body loader over bytes held in memory (by hash): the files of a test are STL boxes whatever their format column says. */
 export function memoryBodies(store: Map<string, Uint8Array>): BodyLoader {
+  const made = new Map<string, Body>();
   return async (f, own) => {
     const bytes = own ?? store.get(f.sha256);
     if (!bytes) return null;
-    return bodyOfMesh({ positions: stlPositions(bytes) });
+    let b = made.get(f.sha256);
+    if (!b) made.set(f.sha256, (b = bodyOfMesh({ positions: stlPositions(bytes) })));
+    return b;
   };
 }
 
@@ -76,13 +79,57 @@ export const holding = (origin: string, extra: Partial<Holding> = {}): Holding =
   origin, originKind: "author", source: "test", route: "browse", itemUrl: `https://example.test/${origin}`, sourceClass: "unknown", process: "unknown", domain: "unknown", ...extra,
 });
 
+const loaders = new WeakMap<Map<string, Uint8Array>, BodyLoader>();
+
 /** Write one fake file under a holding, with the shape classes of the memory bodies. Returns the file id. */
 export async function addFake(kb: KnowledgeStore, bodies: Map<string, Uint8Array>, spec: FakeSpec, h: Holding): Promise<number> {
   const { file, bytes } = fakeFile(spec);
   bodies.set(file.sha256, bytes);
-  const r = await recordCounts(kb.db, file, h, { bodyOf: memoryBodies(bodies) });
+  const r = await recordCounts(kb.db, file, h, { bodyOf: loaders.get(bodies) ?? loaders.set(bodies, memoryBodies(bodies)).get(bodies)! });
   return r.fileId;
 }
 
 /** The unit system the evidence gives a part with these dimensions (what the tables will say). */
 export const pInchOf = (dims: number[]): number => unitSystemEvidence(dims);
+
+export interface WorldDesign {
+  /** The part: designs with the same part number are the same shape (a repost, or a part two origins share). */
+  part: number;
+  origin: string;
+  /** Holds the size key hole-size/5.1054. */
+  key?: boolean;
+  /** Holes of no standard size, mm. */
+  offsize?: number[];
+  route?: string;
+  tag?: string;
+  format?: FileFormat;
+  /** Further holes (diameters, mm), after the key and the off-size holes. */
+  more?: (number | { d: number; depth: number })[];
+  originKind?: "author" | "site";
+  sourceClass?: string;
+  /** Dimensions for the unit-system evidence (default round inches: the part is judged as inch). */
+  dims?: number[];
+}
+
+/** The same shape for the same part number, a different one for every other. */
+export const boxOfPart = (part: number): [number, number, number] => [20 + part, 30 + 2 * part, 40 + 3 * part];
+export const INCH_DIMS = [25.4, 12.7, 6.35, 50.8, 3.175, 76.2];
+
+/** Ingest a list of designs, one file each, in the order given. Returns the file ids. */
+export async function addWorld(kb: KnowledgeStore, bodies: Map<string, Uint8Array>, designs: WorldDesign[], tagPrefix = ""): Promise<number[]> {
+  const ids: number[] = [];
+  let i = 0;
+  for (const d of designs) {
+    i++;
+    ids.push(await addFake(kb, bodies, {
+      box: boxOfPart(d.part), tag: d.tag ?? `${tagPrefix}${d.origin}-${i}`, holes: [...(d.key ? [5.1054] : []), ...(d.offsize ?? []), ...(d.more ?? [])], dims: d.dims ?? INCH_DIMS, ...(d.format ? { format: d.format } : {}),
+    }, holding(d.origin, { route: d.route ?? "browse", originKind: d.originKind ?? "author", ...(d.sourceClass ? { sourceClass: d.sourceClass } : {}) })));
+  }
+  return ids;
+}
+
+/** The count_stats rows of one key as plain objects, without the build id. */
+export async function statsOf(kb: KnowledgeStore, key = "hole-size/5.1054", where = ""): Promise<Record<string, unknown>[]> {
+  const rows = await kb.db.all<Record<string, unknown>>(`SELECT * FROM count_stats WHERE key = ? ${where} ORDER BY geometry, stratum, statistic, q`, [key]);
+  return rows.map((r) => ({ ...r, build_id: 0 }));
+}
