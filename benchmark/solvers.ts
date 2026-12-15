@@ -5,33 +5,16 @@
 import * as eng from "../src/eng";
 import { convert } from "./units";
 import type { Problem } from "./schema";
+import { objectArg, positional, type ArgValues, type SolverDef } from "./solver-types";
+import { MACHINES_SOLVERS } from "./solvers-machines";
+import { MECHANICS_SOLVERS } from "./solvers-mechanics";
 
-export type ArgValues = Record<string, unknown>;
+export type { ArgValues, SolverDef } from "./solver-types";
 
-export interface SolverDef {
-  run: (args: ArgValues) => unknown;
-  /** Unit the function expects for each numeric argument, by parameter name. */
-  args: Record<string, string>;
-  /**
-   * Unit each result field is returned in. Keys are dotted result paths; a field
-   * is matched by its full path, then by its first segment. "*" is the default
-   * for a bare numeric result or any field not listed.
-   */
-  result: Record<string, string>;
-}
-
-/** Positional wrapper: call fn with args taken in the order of `names`. */
-const positional = (fn: (...a: never[]) => unknown, names: string[]) => (args: ArgValues) => {
-  for (const n of names) if (!(n in args)) throw new Error(`missing argument "${n}"`);
-  return (fn as (...a: unknown[]) => unknown)(...names.map((n) => args[n]));
-};
-
-/** Single options-object wrapper. */
-const objectArg = (fn: (o: never) => unknown) => (args: ArgValues) => (fn as (o: unknown) => unknown)(args);
 
 const SNAP_RESULT = { strain: "1", C: "1", Q: "1", P: "N", W: "N", retention: "N", strainRatio: "1", minLength: "mm", maxThickness: "mm", Kt: "1", permissibleStrain: "1" };
 
-export const SOLVERS: Record<string, SolverDef> = {
+const CORE_SOLVERS: Record<string, SolverDef> = {
   // src/eng/snapfit.ts
   thicknessForStrain: { run: positional(eng.thicknessForStrain, ["eps", "y", "L", "section"]), args: { eps: "1", y: "mm", L: "mm" }, result: { "*": "mm" } },
   strainAtRoot: { run: positional(eng.strainAtRoot, ["t", "y", "L", "section"]), args: { t: "mm", y: "mm", L: "mm" }, result: { "*": "1" } },
@@ -73,6 +56,19 @@ export const SOLVERS: Record<string, SolverDef> = {
     result: { t: "mm", P: "N", W: "N" },
   },
 };
+
+/** Every solver by name. A name defined in two modules is a mistake, so it throws at load. */
+function mergeSolvers(...sets: Record<string, SolverDef>[]): Record<string, SolverDef> {
+  const out: Record<string, SolverDef> = {};
+  for (const set of sets)
+    for (const [name, def] of Object.entries(set)) {
+      if (name in out) throw new Error(`solver "${name}" is defined twice`);
+      out[name] = def;
+    }
+  return out;
+}
+
+export const SOLVERS: Record<string, SolverDef> = mergeSolvers(CORE_SOLVERS, MECHANICS_SOLVERS, MACHINES_SOLVERS);
 
 /** Resolve a problem's argument map to concrete values in the units the solver declares. */
 export function resolveArgs(p: Problem): ArgValues {
