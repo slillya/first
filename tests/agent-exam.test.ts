@@ -1,0 +1,466 @@
+// The agent exam: the frozen set, the leak guard, grading, the three clients against stubs, resume and the summary.
+// No network and no real login: Claude Code is a stub script, the two API clients talk to local stub servers.
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { createServer, type IncomingMessage, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { main, parseArgs } from "../benchmark/agent";
+import { anthropicExamClient } from "../benchmark/exam/clients/anthropic";
+import { ALLOWED_TOOLS, BUILTIN_DISALLOWED, DISALLOWED_TOOLS, buildCommand, childEnv, claudeCodeExamClient, insideRepo, mcpConfig } from "../benchmark/exam/clients/claude-code";
+import { openaiExamClient } from "../benchmark/exam/clients/openai";
+import { ClientError } from "../benchmark/exam/clients/types";
+import { REPO_ROOT, buildExam, drift, freeze, readFrozen, type ExamItem } from "../benchmark/exam/exam";
+import { gradeReply } from "../benchmark/exam/grade";
+import { parseReply, userPrompt } from "../benchmark/exam/prompt";
+import { runExam } from "../benchmark/exam/run";
+import { resultFile, readResults, summary, type ResultLine } from "../benchmark/exam/results";
+import { EXAM_TOOLS, ToolRunner } from "../benchmark/exam/tools";
+
+const root = mkdtempSync(join(tmpdir(), "agent-exam-test-"));
+afterAll(() => rmSync(root, { recursive: true, force: true }));
+const exam = buildExam();
+const byId = new Map(exam.map((i) => [i.id, i]));
+const correct = (item: ExamItem) => item.problem.asks.map((a) => ({ quantity: a.quantity, value: a.answer, unit: a.unit }));
+const replyFor = (id: string, mutate?: (a: { quantity: string; value: number; unit: string }) => unknown) =>
+  JSON.stringify({ answers: correct(byId.get(id)!).map((a) => (mutate ? mutate(a) : a)), note: "stub" });
+const idOf = (text: string) => /Problem (\S+)/.exec(text)?.[1] ?? "";
+const say = (lines: string[]) => (l: string) => void lines.push(l);
+
+// ---- the stub standing in for the Claude Code executable ----------------------------------------------
+const stubPath = join(root, "stub-claude.mjs");
+const answersPath = join(root, "answers.json");
+const stubLog = join(root, "stub-log.jsonl");
+const FLAGS = ["--print", "--output-format", "--json-schema", "--max-turns", "--model", "--mcp-config", "--strict-mcp-config", "--allowedTools", "--disallowedTools"];
+writeFileSync(
+  stubPath,
+  `#!/usr/bin/env node
+import { appendFileSync, readFileSync, readdirSync } from "node:fs";
+const a = process.argv.slice(2);
+const mode = process.env.STUB_MODE || "ok";
+if (a.includes("--version")) { console.log("9.9.9 (stub)"); process.exit(0); }
+if (a.includes("--help")) {
+  const flags = ${JSON.stringify(FLAGS)}.filter((f) => f !== process.env.STUB_MISSING);
+  console.log("Usage: claude [options]\\nOptions:\\n" + flags.map((f) => "  " + f + " <value>  stub").join("\\n"));
+  process.exit(0);
+}
+const prompt = readFileSync(0, "utf8");
+const id = /Problem (\\S+)/.exec(prompt)?.[1];
+appendFileSync(process.env.STUB_LOG, JSON.stringify({ id, args: a, cwd: process.cwd(), entries: readdirSync(process.cwd()), hasKey: "ANTHROPIC_API_KEY" in process.env, hasToken: "ANTHROPIC_AUTH_TOKEN" in process.env }) + "\\n");
+const answers = JSON.parse(readFileSync(process.env.STUB_ANSWERS, "utf8"))[id] || [];
+const out = (o) => console.log(JSON.stringify({ type: "result", subtype: "success", is_error: false, num_turns: 3, total_cost_usd: 0.01, usage: { input_tokens: 10, output_tokens: 5 }, ...o }));
+if (mode === "hang") { setTimeout(() => {}, 20000); }
+else if (mode === "malformed") console.log("{not json");
+else if (mode === "limit") out({ is_error: true, subtype: "error_during_execution", result: "5-hour usage limit reached. Resets at 3pm." });
+else if (mode === "noanswer") out({ structured_output: { answers: [], note: "" }, result: "" });
+else if (mode === "wrongvalue") out({ structured_output: { answers: answers.map((x) => ({ ...x, value: x.value * 3 + 1 })), note: "" }, result: "" });
+else if (mode === "wrongunit") out({ structured_output: { answers: answers.map((x) => ({ ...x, unit: x.unit === "s" ? "kg" : "s" })), note: "" }, result: "" });
+else if (mode === "text") out({ result: JSON.stringify({ answers, note: "in text" }) });
+else out({ structured_output: { answers, note: "" }, result: "" });
+`,
+);
+chmodSync(stubPath, 0o755);
+writeFileSync(answersPath, JSON.stringify(Object.fromEntries(exam.map((i) => [i.id, correct(i)]))));
+const stubEnv = (mode: string, extra: Record<string, string> = {}) => ({ ...process.env, STUB_MODE: mode, STUB_ANSWERS: answersPath, STUB_LOG: stubLog, ...extra }) as Record<string, string>;
+const stubLines = () => (existsSync(stubLog) ? readFileSync(stubLog, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []);
+const resetLog = () => rmSync(stubLog, { force: true });
+
+describe("the frozen exam", () => {
+  it("is built from published, passing, non-suspect problems and matches benchmark/exam/frozen-exam.json", () => {
+    expect(exam.length).toBeGreaterThan(30);
+    for (const i of exam) {
+      expect(i.problem.keyOrigin).toBe("published");
+      expect(i.problem.keySuspect).toBeUndefined();
+    }
+    expect(drift(exam, readFrozen())).toEqual([]);
+    expect(readFrozen()!.setSha256).toBe(freeze(exam).setSha256);
+  });
+  it("reports drift when a problem is added, removed or changed", () => {
+    const f = freeze(exam);
+    expect(drift(exam.slice(1), f)[0]).toMatch(/no longer in the exam|added|changed/);
+    expect(drift(exam, { ...f, items: f.items.slice(1) })[0]).toMatch(/added to the bank/);
+    expect(drift([{ ...exam[0], sha256: "x" }, ...exam.slice(1)], f)[0]).toMatch(/changed/);
+    expect(drift(exam, null)[0]).toMatch(/missing/);
+  });
+  it("shows the model only the statement, givens with units and the asks' names and units", () => {
+    for (const i of exam) {
+      expect(Object.keys(i.shown).sort()).toEqual(["asks", "givens", "id", "statement"]);
+      for (const a of i.shown.asks) expect(Object.keys(a).sort()).toEqual(["quantity", "unit"]);
+      const text = userPrompt(i.shown);
+      for (const word of ["tolerance", "solver", "keySuspect", i.problem.source.url]) expect(text).not.toContain(word);
+    }
+  });
+});
+
+describe("keys are unreachable for claude-code", () => {
+  const cmd = buildCommand({ bin: "claude", cwd: join(tmpdir(), "x"), mcpConfigPath: "/tmp/mcp.json", model: "sonnet", maxTurns: 7 });
+  const arg = (flag: string) => cmd.args[cmd.args.indexOf(flag) + 1];
+  it("allows exactly the eight tools, in the project server's namespace", () => {
+    const allowed = arg("--allowedTools").split(",");
+    expect(allowed).toEqual(EXAM_TOOLS.map((t) => `mcp__dezeigner__${t}`));
+    expect(allowed).toEqual(ALLOWED_TOOLS);
+    expect(allowed.length).toBe(8);
+    for (const w of ["bench_run", "part_review", "kb_search", "kb_rules", "kb_stats"]) expect(allowed.join()).not.toContain(w);
+  });
+  it("allows no file, shell, search, web or agent tool and disallows them by name", () => {
+    const allowed = arg("--allowedTools").split(",");
+    const disallowed = arg("--disallowedTools").split(",");
+    for (const t of ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "WebFetch", "WebSearch", "NotebookEdit", "Task"]) {
+      expect(allowed).not.toContain(t);
+      expect(disallowed).toContain(t);
+    }
+    for (const t of BUILTIN_DISALLOWED) expect(allowed).not.toContain(t);
+    expect(disallowed).toEqual(DISALLOWED_TOOLS);
+    expect(allowed.every((t) => t.startsWith("mcp__dezeigner__"))).toBe(true);
+    expect(cmd.args).toContain("--strict-mcp-config");
+  });
+  it("runs in a folder outside the repository, and the prompt is not on the command line", () => {
+    expect(insideRepo(cmd.cwd)).toBe(false);
+    expect(insideRepo(join(REPO_ROOT, "benchmark"))).toBe(true);
+    expect(insideRepo(REPO_ROOT)).toBe(true);
+    expect(cmd.args.join(" ")).not.toContain("Problem ");
+  });
+  it("starts the project's server by absolute path", () => {
+    const c = mcpConfig(REPO_ROOT) as any;
+    const s = c.mcpServers.dezeigner;
+    expect(s.command.startsWith("/")).toBe(true);
+    expect(s.args.every((x: string) => x.startsWith("/") || x.startsWith("--"))).toBe(true);
+    expect(s.args.some((x: string) => x.endsWith("server/mcp/server.ts"))).toBe(true);
+  });
+  it("a no-tools command has no MCP configuration and still disallows the built-ins", () => {
+    const c = buildCommand({ bin: "claude", cwd: "/x", mcpConfigPath: null, maxTurns: 3 });
+    expect(c.args).not.toContain("--mcp-config");
+    expect(c.args).not.toContain("--allowedTools");
+    expect(c.args).toContain("--disallowedTools");
+  });
+  it("the spawned process sees an empty temporary working folder and no API key variables", async () => {
+    resetLog();
+    const lines: string[] = [];
+    const client = claudeCodeExamClient({ bin: stubPath, env: stubEnv("ok", { ANTHROPIC_API_KEY: "k", ANTHROPIC_AUTH_TOKEN: "t" }), say: say(lines) });
+    try {
+      await client.preflight!({ tools: true });
+      await client.run("sys", userPrompt(exam[0].shown), { tools: true, maxTurns: 5, timeoutMs: 30_000 });
+    } finally {
+      client.dispose();
+    }
+    const [l] = stubLines();
+    expect(insideRepo(l.cwd)).toBe(false);
+    expect(l.entries).toEqual([]);
+    expect(l.hasKey).toBe(false);
+    expect(l.hasToken).toBe(false);
+    expect(l.args).toContain("--strict-mcp-config");
+    expect(lines.filter((x) => x.includes("subscription login")).length).toBe(1);
+    expect(childEnv({ ANTHROPIC_API_KEY: "k", A: "b" }).env).toEqual({ A: "b" });
+  });
+});
+
+describe("tools offered", () => {
+  it("are the eight, and bench_run, part_review and the kb tools are refused", async () => {
+    const r = new ToolRunner();
+    expect(r.definitions.map((d) => d.name)).toEqual([...EXAM_TOOLS]);
+    for (const n of ["bench_run", "part_review", "kb_search", "kb_rules", "kb_stats", "nothing"]) {
+      const x = await r.call(n, {});
+      expect(x.isError, n).toBe(true);
+    }
+    const u = await r.call("unit_convert", { value: 1, from: "in", to: "mm" });
+    expect(u.isError).toBe(false);
+    expect(JSON.parse(u.text).value ?? u.text).toBeTruthy();
+  });
+});
+
+describe("parsing and grading", () => {
+  const item = exam.find((i) => i.problem.asks.length === 1 && i.problem.asks[0].unit === "mm") ?? exam.find((i) => i.problem.asks.length === 1)!;
+  const ask = item.problem.asks[0];
+  const reply = (value: unknown, unit: string) => parseReply(JSON.stringify({ answers: [{ quantity: ask.quantity, value, unit }], note: "" }));
+  it("parses plain, fenced and prose-wrapped JSON and refuses the rest", () => {
+    const o = JSON.stringify({ answers: [{ quantity: "q", value: 1, unit: "mm" }], note: "n" });
+    expect(parseReply(o)!.answers[0].value).toBe(1);
+    expect(parseReply("```json\n" + o + "\n```")!.answers[0].unit).toBe("mm");
+    expect(parseReply("Here you go: " + o + " done")!.note).toBe("n");
+    expect(parseReply("no json at all")).toBeNull();
+    expect(parseReply('{"answers":"x"}')).toBeNull();
+    expect(parseReply("x".repeat(30_000))).toBeNull();
+    expect(parseReply({ answers: [{ quantity: "q", value: "12", unit: "mm" }] })!.answers[0].value).toBeNull();
+    expect(parseReply({ answers: new Array(100).fill({ quantity: "q", value: 1, unit: "mm" }) })).toBeNull();
+  });
+  it("passes the key, converts the model's unit and labels the misses", () => {
+    expect(gradeReply(item.problem, reply(ask.answer, ask.unit))[0].label).toBe("pass");
+    if (ask.unit === "mm") {
+      expect(gradeReply(item.problem, reply(ask.answer / 1000, "m"))[0].label).toBe("pass");
+      expect(gradeReply(item.problem, reply(ask.answer / 25.4, "in"))[0].label).toBe("pass");
+    }
+    expect(gradeReply(item.problem, reply(ask.answer * 1.5 + 1, ask.unit))[0].label).toBe("wrong value");
+    expect(gradeReply(item.problem, reply(ask.answer, ask.unit === "s" ? "kg" : "s"))[0].label).toBe("unit");
+    expect(gradeReply(item.problem, reply(ask.answer, "furlongs"))[0].label).toBe("unit");
+    expect(gradeReply(item.problem, reply("a lot", ask.unit))[0].label).toBe("no answer");
+    expect(gradeReply(item.problem, reply(null, ask.unit))[0].label).toBe("no answer");
+    expect(gradeReply(item.problem, parseReply('{"answers":[],"note":"I am sure I am right"}'))[0].label).toBe("no answer");
+    expect(gradeReply(item.problem, null)[0].label).toBe("no answer");
+  });
+  it("matches answers to asks by name and grades every ask of a multi-ask problem", () => {
+    const multi = exam.find((i) => i.problem.asks.length > 1)!;
+    const asks = multi.problem.asks;
+    const swapped = parseReply({ answers: [...correct(multi)].reverse() })!;
+    expect(gradeReply(multi.problem, swapped).every((g) => g.label === "pass")).toBe(true);
+    const half = parseReply({ answers: [correct(multi)[0]] })!;
+    const g = gradeReply(multi.problem, half);
+    expect(g.length).toBe(asks.length);
+    expect(g[0].label).toBe("pass");
+    expect(g[1].label).toBe("no answer");
+  });
+});
+
+describe("claude-code client against the stub", () => {
+  const two = exam.slice(0, 2);
+  async function runMode(mode: string, timeoutMs = 30_000) {
+    resetLog();
+    const out = mkdtempSync(join(root, "out-"));
+    const client = claudeCodeExamClient({ bin: stubPath, env: stubEnv(mode) });
+    const lines: string[] = [];
+    try {
+      const o = await runExam({ client, items: two, mode: "tools", out, resume: false, maxTurns: 5, timeoutMs, say: say(lines) });
+      return { o, lines, rows: [...readResults(o.file).values()] };
+    } finally {
+      client.dispose();
+    }
+  }
+  it("scores a correct answer, structured or in text", async () => {
+    for (const mode of ["ok", "text"]) {
+      const { rows } = await runMode(mode);
+      expect(rows.map((r) => r.pass)).toEqual([true, true]);
+      expect(rows[0].turns).toBe(3);
+      expect(rows[0].costUsd).toBe(0.01);
+      expect(rows[0].client).toBe("claude-code");
+    }
+  });
+  it("labels a wrong value, a wrong unit, no answer, a time-out and malformed output", async () => {
+    const miss = async (mode: string, t?: number) => (await runMode(mode, t)).rows.map((r) => r.miss);
+    expect(await miss("wrongvalue")).toEqual(["wrong value", "wrong value"]);
+    expect(await miss("wrongunit")).toEqual(["unit", "unit"]);
+    expect(await miss("noanswer")).toEqual(["no answer", "no answer"]);
+    expect(await miss("malformed")).toEqual(["client error", "client error"]);
+    expect(await miss("hang", 400)).toEqual(["time-out", "time-out"]);
+  });
+  it("stops cleanly on a usage limit, writes nothing for that problem and says how to resume", async () => {
+    const { o, lines, rows } = await runMode("limit");
+    expect(o.stoppedBy).toMatch(/usage limit/);
+    expect(rows).toEqual([]);
+    expect(lines.join("\n")).toMatch(/--resume/);
+  });
+  it("stops the whole run with the flag named when --help lacks one", async () => {
+    resetLog();
+    const lines: string[] = [];
+    const out = join(root, "out-missing");
+    const code = await main(["--client", "claude-code", "--claude-bin", stubPath, "--out", out, "--limit", "1"], { say: say(lines), env: stubEnv("ok", { STUB_MISSING: "--json-schema" }) });
+    expect(code).toBe(1);
+    expect(lines.join("\n")).toContain("--json-schema");
+    expect(stubLines()).toEqual([]);
+    expect(existsSync(out) ? readdirSync(out) : []).toEqual([]);
+  });
+  it("runs through the command, resumes without repeating finished problems and prints the table", async () => {
+    resetLog();
+    const out = join(root, "out-main");
+    const lines: string[] = [];
+    const env = stubEnv("ok", { ANTHROPIC_API_KEY: "dummy" });
+    expect(await main(["--client", "claude-code", "--claude-bin", stubPath, "--out", out, "--limit", "2"], { say: say(lines), env })).toBe(0);
+    expect(stubLines().length).toBe(2);
+    expect(lines.join("\n")).toContain("removed for the child process");
+    expect(lines.join("\n")).toMatch(/Section\s+Problems\s+Passed/);
+    const lines2: string[] = [];
+    expect(await main(["--client", "claude-code", "--claude-bin", stubPath, "--out", out, "--limit", "3", "--resume"], { say: say(lines2), env })).toBe(0);
+    const ran = stubLines().map((l) => l.id);
+    expect(ran.length).toBe(3);
+    expect(new Set(ran).size).toBe(3);
+    const file = resultFile(out, "claude-code", "default", "tools");
+    expect(readFileSync(file, "utf8").trim().split("\n").length).toBe(3);
+    // a no-tools run into the same folder adds the other mode to the table
+    const lines3: string[] = [];
+    expect(await main(["--client", "claude-code", "--claude-bin", stubPath, "--out", out, "--limit", "2", "--no-tools"], { say: say(lines3), env })).toBe(0);
+    expect(lines3.join("\n")).toMatch(/default \/ tools/);
+    expect(lines3.join("\n")).toMatch(/passed with tools/);
+    const noTools = stubLines().slice(-2);
+    for (const l of noTools) expect(l.args).not.toContain("--mcp-config");
+  });
+  it("exits 2 with a resume hint when a usage limit stops the run", async () => {
+    const lines: string[] = [];
+    const code = await main(["--client", "claude-code", "--claude-bin", stubPath, "--out", join(root, "out-limit"), "--limit", "2"], { say: say(lines), env: stubEnv("limit") });
+    expect(code).toBe(2);
+    expect(lines.join("\n")).toContain("--resume");
+  });
+});
+
+// ---- local stub servers for the API clients -----------------------------------------------------------
+function serve(handler: (body: any, req: IncomingMessage, n: number) => { status?: number; body?: unknown; headers?: Record<string, string> }) {
+  const seen: any[] = [];
+  const server: Server = createServer((req, res) => {
+    let raw = "";
+    req.on("data", (d) => (raw += d));
+    req.on("end", () => {
+      const body = raw ? JSON.parse(raw) : {};
+      seen.push({ url: req.url, auth: req.headers.authorization, apiKey: req.headers["x-api-key"], body });
+      const r = handler(body, req, seen.length);
+      res.writeHead(r.status ?? 200, { "content-type": "application/json", ...(r.headers ?? {}) });
+      res.end(JSON.stringify(r.body ?? {}));
+    });
+  });
+  return new Promise<{ url: string; seen: any[]; close: () => void }>((ok) => server.listen(0, "127.0.0.1", () => ok({ url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, seen, close: () => server.close() })));
+}
+
+describe("anthropic client against a stub server", () => {
+  const item = exam[0];
+  it("runs the tool loop: one tool call, then the answer", async () => {
+    const srv = await serve((body, _r, n) => {
+      const msgs = body.messages as any[];
+      if (n === 1)
+        return { body: { id: "m1", type: "message", role: "assistant", model: body.model, content: [{ type: "tool_use", id: "tu_1", name: "unit_convert", input: { value: 1, from: "in", to: "mm" } }], stop_reason: "tool_use", stop_sequence: null, usage: { input_tokens: 10, output_tokens: 4 } } };
+      const id = idOf(msgs[0].content);
+      return { body: { id: "m2", type: "message", role: "assistant", model: body.model, content: [{ type: "text", text: replyFor(id) }], stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 20, output_tokens: 6 } } };
+    });
+    try {
+      const client = anthropicExamClient({ baseUrl: srv.url, env: { ANTHROPIC_API_KEY: "stub-key" }, runner: new ToolRunner(), maxRetries: 0 });
+      const out = mkdtempSync(join(root, "a-"));
+      const o = await runExam({ client, items: [item], mode: "tools", out, resume: false, maxTurns: 5, timeoutMs: 20_000, say: () => undefined });
+      const [r] = [...readResults(o.file).values()];
+      expect(r.pass).toBe(true);
+      expect(r.toolCalls).toEqual(["unit_convert"]);
+      expect(r.turns).toBe(2);
+      expect(r.usage).toMatchObject({ input_tokens: 30, output_tokens: 10 });
+      expect(srv.seen[0].url).toBe("/v1/messages");
+      expect(JSON.stringify([srv.seen[0].apiKey, srv.seen[0].auth])).toContain("stub-key");
+      expect(srv.seen[0].body.tools.map((t: any) => t.name)).toEqual([...EXAM_TOOLS]);
+      const second = srv.seen[1].body.messages;
+      expect(second[second.length - 1].content[0]).toMatchObject({ type: "tool_result", tool_use_id: "tu_1" });
+      expect(JSON.stringify(srv.seen)).not.toContain("expected");
+    } finally {
+      srv.close();
+    }
+  });
+  it("sends no tools in the no-tools mode, maps 429 to a usage-limit stop and a missing key to an error", async () => {
+    const srv = await serve((body) => ({ body: { id: "m", type: "message", role: "assistant", model: body.model, content: [{ type: "text", text: replyFor(idOf(body.messages[0].content)) }], stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } } }));
+    const limited = await serve(() => ({ status: 429, body: { type: "error", error: { type: "rate_limit_error", message: "slow down" } } }));
+    try {
+      const client = anthropicExamClient({ baseUrl: srv.url, env: { ANTHROPIC_API_KEY: "k" }, runner: new ToolRunner(), maxRetries: 0 });
+      const r = await client.run("s", userPrompt(item.shown), { tools: false, maxTurns: 3, timeoutMs: 20_000 });
+      expect(r.toolCalls).toEqual([]);
+      expect(srv.seen[0].body.tools).toBeUndefined();
+      const lim = anthropicExamClient({ baseUrl: limited.url, env: { ANTHROPIC_API_KEY: "k" }, runner: new ToolRunner(), maxRetries: 0 });
+      const lines: string[] = [];
+      const o = await runExam({ client: lim, items: [item], mode: "tools", out: mkdtempSync(join(root, "al-")), resume: false, maxTurns: 3, timeoutMs: 20_000, say: say(lines) });
+      expect(o.stoppedBy).toBeTruthy();
+      expect(lines.join("\n")).toContain("--resume");
+      expect(() => anthropicExamClient({ env: {}, runner: new ToolRunner() })).toThrow(/ANTHROPIC_API_KEY/);
+    } finally {
+      srv.close();
+      limited.close();
+    }
+  });
+  it("runs through the command with a base address override", async () => {
+    const srv = await serve((body) => ({ body: { id: "m", type: "message", role: "assistant", model: body.model, content: [{ type: "text", text: replyFor(idOf(body.messages[0].content)) }], stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } } }));
+    try {
+      const lines: string[] = [];
+      const code = await main(["--client", "anthropic", "--base-url", srv.url, "--limit", "2", "--out", join(root, "out-anth"), "--no-tools"], { say: say(lines), env: { ANTHROPIC_API_KEY: "k" } });
+      expect(code).toBe(0);
+      expect(lines.join("\n")).toMatch(/anthropic \/ claude-opus-5-5 \/ no-tools/);
+      expect(srv.seen.length).toBe(2);
+    } finally {
+      srv.close();
+    }
+  });
+});
+
+describe("openai-compatible client against a stub server", () => {
+  const item = exam[0];
+  const chat = (message: unknown) => ({ body: { choices: [{ index: 0, message, finish_reason: "stop" }], usage: { prompt_tokens: 7, completion_tokens: 3 } } });
+  it("runs the tool loop with function tools", async () => {
+    const srv = await serve((body, _r, n) => {
+      if (n === 1) return chat({ role: "assistant", content: null, tool_calls: [{ id: "c1", type: "function", function: { name: "unit_convert", arguments: '{"value":1,"from":"in","to":"mm"}' } }] });
+      return chat({ role: "assistant", content: replyFor(idOf(body.messages[1].content)) });
+    });
+    try {
+      const client = openaiExamClient({ baseUrl: srv.url + "/v1/", model: "local-model", runner: new ToolRunner(), env: {} });
+      const out = mkdtempSync(join(root, "o-"));
+      const o = await runExam({ client, items: [item], mode: "tools", out, resume: false, maxTurns: 5, timeoutMs: 20_000, say: () => undefined });
+      const [r] = [...readResults(o.file).values()];
+      expect(r.pass).toBe(true);
+      expect(r.toolCalls).toEqual(["unit_convert"]);
+      expect(srv.seen[0].url).toBe("/v1/chat/completions");
+      expect(srv.seen[0].auth).toBeUndefined();
+      expect(srv.seen[0].body.tools.map((t: any) => t.function.name)).toEqual([...EXAM_TOOLS]);
+      const last = srv.seen[1].body.messages.at(-1);
+      expect(last).toMatchObject({ role: "tool", tool_call_id: "c1" });
+      expect(last.content).toContain("25.4");
+    } finally {
+      srv.close();
+    }
+  });
+  it("answers a bad tool-call argument string with a tool error to the model, not a crash", async () => {
+    const srv = await serve((body, _r, n) =>
+      n === 1 ? chat({ role: "assistant", content: null, tool_calls: [{ id: "c1", type: "function", function: { name: "bench_run", arguments: "{oops" } }] }) : chat({ role: "assistant", content: replyFor(idOf(body.messages[1].content)) }),
+    );
+    try {
+      const client = openaiExamClient({ baseUrl: srv.url, model: "m", runner: new ToolRunner(), env: {} });
+      const r = await client.run("s", userPrompt(item.shown), { tools: true, maxTurns: 4, timeoutMs: 20_000 });
+      expect(r.toolCalls).toEqual(["bench_run"]);
+      expect(srv.seen[1].body.messages.at(-1).content).toMatch(/not valid JSON/);
+    } finally {
+      srv.close();
+    }
+  });
+  it("refuses redirects, maps 429 to a usage limit and sends the key only to a safe address", async () => {
+    const redirect = await serve(() => ({ status: 302, headers: { location: "http://127.0.0.1:1/elsewhere" } }));
+    const limited = await serve(() => ({ status: 429, body: {} }));
+    try {
+      const mk = (url: string) => openaiExamClient({ baseUrl: url, model: "m", runner: new ToolRunner(), env: {} });
+      await expect(mk(redirect.url).run("s", "u", { tools: false, maxTurns: 2, timeoutMs: 5000 })).rejects.toMatchObject({ kind: "client", message: expect.stringMatching(/redirect/) });
+      await expect(mk(limited.url).run("s", "u", { tools: false, maxTurns: 2, timeoutMs: 5000 })).rejects.toMatchObject({ kind: "usage-limit" });
+      expect(() => openaiExamClient({ baseUrl: "http://example.com/v1", model: "m", apiKeyEnv: "K", env: { K: "secret" }, runner: new ToolRunner() })).toThrow(ClientError);
+      expect(() => openaiExamClient({ baseUrl: "https://example.com/v1", model: "m", apiKeyEnv: "K", env: { K: "secret" }, runner: new ToolRunner() })).not.toThrow();
+      expect(() => openaiExamClient({ baseUrl: "http://localhost:11434/v1", model: "m", apiKeyEnv: "K", env: { K: "secret" }, runner: new ToolRunner() })).not.toThrow();
+      expect(() => openaiExamClient({ baseUrl: "http://localhost:1/v1", model: "m", apiKeyEnv: "UNSET", env: {}, runner: new ToolRunner() })).toThrow(/UNSET/);
+    } finally {
+      redirect.close();
+      limited.close();
+    }
+  });
+  it("sends the key from the named variable as a bearer token", async () => {
+    const srv = await serve((body) => chat({ role: "assistant", content: replyFor(idOf(body.messages[1].content)) }));
+    try {
+      const client = openaiExamClient({ baseUrl: srv.url, model: "m", apiKeyEnv: "MY_KEY", env: { MY_KEY: "abc" }, runner: new ToolRunner() });
+      await client.run("s", userPrompt(item.shown), { tools: false, maxTurns: 2, timeoutMs: 5000 });
+      expect(srv.seen[0].auth).toBe("Bearer abc");
+      expect(srv.seen[0].body.tools).toBeUndefined();
+    } finally {
+      srv.close();
+    }
+  });
+});
+
+describe("arguments and the summary table", () => {
+  it("parses the documented flags and rejects the rest", () => {
+    const a = parseArgs(["--client", "openai", "--model", "m", "--no-tools", "--limit", "3", "--section", "II", "--problem", "a,b", "--max-turns", "4", "--out", "x", "--resume"]);
+    expect(a).toMatchObject({ client: "openai", model: "m", noTools: true, limit: 3, section: "II", problems: ["a", "b"], maxTurns: 4, out: "x", resume: true });
+    expect(() => parseArgs(["--bogus"])).toThrow(/unknown/);
+    expect(() => parseArgs(["--limit", "0"])).toThrow();
+    expect(() => parseArgs(["--model"])).toThrow(/value/);
+  });
+  it("prints a table per section with misses by label, and the other mode when present", () => {
+    const dir = mkdtempSync(join(root, "sum-"));
+    const line = (id: string, section: string, mode: "tools" | "no-tools", pass: boolean, miss?: ResultLine["miss"]): string =>
+      JSON.stringify({ id, section, mode, client: "c", model: "m", answers: null, grades: [{ quantity: "q", label: pass ? "pass" : "wrong value", actual: null, error: null }], pass, miss, turns: 1, toolCalls: [], ms: 1, at: "t" });
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(resultFile(dir, "c", "m", "tools"), [line("a", "I", "tools", true), line("b", "II", "tools", false, "unit"), line("c", "II", "tools", false, "time-out"), line("d", "II", "tools", true)].join("\n") + "\n");
+    writeFileSync(resultFile(dir, "c", "m", "no-tools"), [line("a", "I", "no-tools", false, "wrong value"), line("b", "II", "no-tools", false, "no answer")].join("\n") + "\n");
+    const s = summary(dir, "c", "m", "tools", null);
+    expect(s).toMatch(/c \/ m \/ tools/);
+    expect(s).toMatch(/c \/ m \/ no-tools/);
+    expect(s).toMatch(/II\s+3\s+1\s+0\s+1\s+0\s+0\s+1\s+0/);
+    expect(s).toMatch(/Total\s+4\s+2/);
+    expect(s).toMatch(/On the 2 problems run in both modes: 1 passed with tools, 0 without/);
+  });
+  it("skips a half-written last line when reading results", () => {
+    const f = join(root, "cut.jsonl");
+    writeFileSync(f, JSON.stringify({ id: "a", grades: [] }) + '\n{"id":"b","gra');
+    expect([...readResults(f).keys()]).toEqual(["a"]);
+  });
+});

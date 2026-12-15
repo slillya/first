@@ -1,0 +1,282 @@
+{
+  "version": 1,
+  "count": 55,
+  "setSha256": "0cdf2c37bc99c2764b98e1117bb6afca48cf8687c7a7b06f0667e1fd9a8490e7",
+  "items": [
+    {
+      "id": "1050-ps1-block-on-incline",
+      "section": "V",
+      "sha256": "450f01b5cf66a947c11ba835550f32a0f5fad18325f201b3a2a53a07331e6b92"
+    },
+    {
+      "id": "1050-ps10-w18x50-properties",
+      "section": "II",
+      "sha256": "263550e2a2eb5588c8236e09bfed466ab73a3f0c9e29b911433129378c88aaaf"
+    },
+    {
+      "id": "1050-ps10-wire-on-drum",
+      "section": "II",
+      "sha256": "558a25e498355acf0e2e254a3ee861615aa206e6156c5d2652cb4c036fbcbc35"
+    },
+    {
+      "id": "1050-ps4-stress-transform-30deg",
+      "section": "II",
+      "sha256": "670d5ef7e8aab3d312808a69ec14ab3554535b4333db1681b5721702dfea43cd"
+    },
+    {
+      "id": "1050-ps4-thin-can-stresses",
+      "section": "V",
+      "sha256": "0c5725e3b1bfe82ebbaf6fb383a9dc99105abd94a3192b5d4e5a726d908e8900"
+    },
+    {
+      "id": "1050-ps4-tube-pressure-torque",
+      "section": "II",
+      "sha256": "f4f97bd02fd7b4d4a92cd6df626f094506c0a83d21d1f3d21a28d4711806af08"
+    },
+    {
+      "id": "1050-ps5-rigid-beam-two-springs",
+      "section": "V",
+      "sha256": "02d673770e8726d4c17d3587203fd56da6c03c37d089f50d34ff80245faae41b"
+    },
+    {
+      "id": "1050-ps7-strain-rosette",
+      "section": "II",
+      "sha256": "67cb254666b8db7af6bf0be35afdf7e481e54099a46a132774bb83a17455637b"
+    },
+    {
+      "id": "1050-ps8-aluminium-shaft-twist",
+      "section": "II",
+      "sha256": "71e3372e83a0811df2a8f10492e0cbd0a2ae72ccb820bea63190aebb043e6517"
+    },
+    {
+      "id": "1050-ps8-plastic-torque-ratio",
+      "section": "II",
+      "sha256": "543e4b5a8d0da612d94059092f782f31cdc3d0994b3128cd6e50b9b9b8b4b0bf"
+    },
+    {
+      "id": "1050-ps8-square-around-circle-shaft",
+      "section": "II",
+      "sha256": "1fb50e9eee42621b8ea628b102b98e7d52e39e1f4100ee5d517d33f47aa04b4c"
+    },
+    {
+      "id": "1050-ps8-square-in-circle-shaft",
+      "section": "II",
+      "sha256": "034463a76b083f91dde06ebe1c605c17612e81c29c589a42e083541e7abcf448"
+    },
+    {
+      "id": "1050-ps9-w10x60-bending-stress",
+      "section": "II",
+      "sha256": "1e2149a35d7176264a88cd750b059c370ee6fac351a73ab148bb3dedf8d7087e"
+    },
+    {
+      "id": "1050-ps9-w10x60-shear-stress",
+      "section": "II",
+      "sha256": "0607627dc040d70fe851c08da4d5c376d2f84ed73b252d3e5ff87f9220eb09a1"
+    },
+    {
+      "id": "1050-ps9-wood-chip-i-beam",
+      "section": "II",
+      "sha256": "98cf0bb220f95b9577192b5fb69b72b269aafcde0d299932e66b317f6ac7018d"
+    },
+    {
+      "id": "2002-hw1-afm-cantilever-stiffness",
+      "section": "II",
+      "sha256": "c224f1a1b81aaed2b96051ae9363323dca5e00ba9fa482b0bb035c8e55494ccd"
+    },
+    {
+      "id": "2002-hw1-bacteria-cantilever",
+      "section": "V",
+      "sha256": "a084c41bc279176bab73f035bbd3f17d4f5bade9eab8e3a5b3c4c3bdfb2e54a5"
+    },
+    {
+      "id": "2002-hw1-cantilever-strain-gauges",
+      "section": "II",
+      "sha256": "938b7ed59659abad8af679e13c5899c4ed0f52e583fc67df1002a9966d6a1466"
+    },
+    {
+      "id": "2002-hw2-bcc-iron-density",
+      "section": "I",
+      "sha256": "85659fe5dff55339f226e5f22055f7e2800db0ea09a69fae975658089cf15103"
+    },
+    {
+      "id": "2002-hw2-thermal-gradient-cantilever",
+      "section": "II",
+      "sha256": "51b6a4901b1ddb1c447be530c7ff3714fece0d972f68af608fedcb10f274ec91"
+    },
+    {
+      "id": "2002-hw3-thermoelastic-stress-tensor",
+      "section": "II",
+      "sha256": "c061b1d31ca38611cfe5b833e0dc8f767c8a536942fcbe428b7c05eab45517b2"
+    },
+    {
+      "id": "2002-hw4-cold-rolled-bar",
+      "section": "II",
+      "sha256": "4208a407bdeaee0c2caa247f109f1c60f087ae4c29889b5fdea8bd7f79815ada"
+    },
+    {
+      "id": "2002-hw4-compression-specimen-diameter",
+      "section": "II",
+      "sha256": "9cc2651de7d54744481facd590ada8cac0b4b1500c085cbfe496c16a09984ab3"
+    },
+    {
+      "id": "2002-hw4-diamond-square-bending",
+      "section": "II",
+      "sha256": "0c849ad1d51ac4c8b968f4c87353b5d6993902736af0bc5a75dd8a28deb1401c"
+    },
+    {
+      "id": "2002-hw5-4340-bending-fracture",
+      "section": "II",
+      "sha256": "2918891b0e1612d1fea664b58ed45b110716180c895e5f42c40261f972c04869"
+    },
+    {
+      "id": "2002-hw5-7075-edge-crack-stress",
+      "section": "II",
+      "sha256": "c6b5561928d0d997788e01eeeae0b298df5bd15ac266aa184086dadacc5aa5d6"
+    },
+    {
+      "id": "2002-hw5-bridge-steel-crack-sizes",
+      "section": "II",
+      "sha256": "9afe01e27417146252fc0deef7f30cf24f03f8dbab6cfda70c467c1aafc111c6"
+    },
+    {
+      "id": "2002-hw6-fatigue-life-stress",
+      "section": "II",
+      "sha256": "b94ad83ba25f91a3742ce9847cc96943878b5c3f32144eda7c60ae41f171f902"
+    },
+    {
+      "id": "2002-hw6-paris-law-fit",
+      "section": "II",
+      "sha256": "22bc8cb416a55a642c8cbbedc5e8f6350cf488950e5da52ab6da616b31e68793"
+    },
+    {
+      "id": "2002-quiz1-tube-axial-load-pressure",
+      "section": "V",
+      "sha256": "5a5607d6ad7ead1ca108075125cfa9fb1fb67c9e89b7952432c7e4fcba51728c"
+    },
+    {
+      "id": "2002-quiz2-fatigue-life-actual-range",
+      "section": "II",
+      "sha256": "58fc2d551e09d039e850e9cb486b8fa8fd508fed12382836068c25545e130dbb"
+    },
+    {
+      "id": "2002-quiz2-part-mass",
+      "section": "I",
+      "sha256": "4cb0dbe6eaef929d7a768ad6f8218b5612a68f713af554e98a1716e8e1485e2c"
+    },
+    {
+      "id": "2002-quiz2-plastic-zone-specimen-size",
+      "section": "II",
+      "sha256": "96df764004d57086cc1f0bf9d4be2457540275b912f2cacfcec5c0e0e2c871f5"
+    },
+    {
+      "id": "2002-quiz2-tank-fracture-toughness",
+      "section": "II",
+      "sha256": "0c1736538b8a56269d4e13ed0a8a9a3794671e0ea7a02a73d3015f137fae4888"
+    },
+    {
+      "id": "2003-final-isolation-bearings",
+      "section": "V",
+      "sha256": "661b7ff4f7341b4f48b0e4914735c9b600c4bd23078e6bd8eeee54839173207f"
+    },
+    {
+      "id": "2003-final-modal-two-dof",
+      "section": "V",
+      "sha256": "f72a2837e905e5b585912389d8e18ab65a8befc1c4291846c286c71ca84ab306"
+    },
+    {
+      "id": "2003-final-propeller-torsion",
+      "section": "V",
+      "sha256": "66c8d12fa1b7f348d5191dbb6625927095761eb111d362d1a692e9de3dc0ce62"
+    },
+    {
+      "id": "2003-ps10-block-on-oscillating-block",
+      "section": "V",
+      "sha256": "fcab56e2a8122269681d86f9c65e16e1f5e439f4fb6c46203a414a1891958851"
+    },
+    {
+      "id": "2003-ps10-cart-rod-two-dof",
+      "section": "V",
+      "sha256": "59197157b489699ee17fd78de62b7ee62c6302dfe94e34144430fe3f909f89ad"
+    },
+    {
+      "id": "2003-ps10-hinged-body-inertia",
+      "section": "V",
+      "sha256": "e2a085c6eb00b7ff90b7b202a23ee6eee1e0ad34ffe1ff4a7d9ed2a8f54d805f"
+    },
+    {
+      "id": "2003-ps10-light-station-resonance",
+      "section": "V",
+      "sha256": "acbfac9f486a50303d466128222229ad7688a60fe5bc1e1637a964b4140d9445"
+    },
+    {
+      "id": "2003-ps10-mortar-rail-car",
+      "section": "V",
+      "sha256": "abcb6ab15af10019a81b2acb991eb030596272f2dcc1798b4569767e41b23051"
+    },
+    {
+      "id": "2003-ps10-vibration-isolation-table",
+      "section": "V",
+      "sha256": "d139d1d5d7a66e6299df9a0a5e221ca7bf9d6914a873563c8edb17d86a4e951c"
+    },
+    {
+      "id": "2003-ps9-sdof-forced-response",
+      "section": "V",
+      "sha256": "04a0fb370cf7e47209674aa077050ff5d0e5ea501f981edbee144f7a16c076c8"
+    },
+    {
+      "id": "2003-ps9-sdof-initial-conditions",
+      "section": "V",
+      "sha256": "78a0c5818987ef2a117ef00b96af148e2e41d9452cbf7e30913a1106bd016a46"
+    },
+    {
+      "id": "2007-exam1-bike-chain-tension",
+      "section": "IV",
+      "sha256": "396bdeabe917034845d1b3db0cb9be5ff10b6b24b4587fa103501ac55619436a"
+    },
+    {
+      "id": "2007-exam1-motor-larger-armature",
+      "section": "IV",
+      "sha256": "aeaf6ddaa44da4ea08551abc1bfb2fa9a8c4c078f1392904f88e902450f4f0f1"
+    },
+    {
+      "id": "2007-exam1a-motor-double-windings",
+      "section": "IV",
+      "sha256": "46dc2291ebfe0b30ebaea8f414507e19cfa22a77df80182c4d56b4fe4827f56f"
+    },
+    {
+      "id": "2007-exam2-gear-pair-px24",
+      "section": "IV",
+      "sha256": "9b6d735ba55254456b8b7bb4281e21ae907a1d8d8e4e553db93aac961a8fbc11"
+    },
+    {
+      "id": "2007-exam2-pneumatic-piston-force",
+      "section": "V",
+      "sha256": "64d8858dad3295f12b5b2b8d3c5d4e8bb40cac9d207aff9e8abf68d7416cf238"
+    },
+    {
+      "id": "2007-exam2a-gear-pair-px32",
+      "section": "IV",
+      "sha256": "a92cb0d648bccff096256921bd39efcdcd9b26001112d1799a762da77c185463"
+    },
+    {
+      "id": "2007-exam2a-pneumatic-end-of-stroke-pressure",
+      "section": "V",
+      "sha256": "ecf0214c28ed0369d7cc176968e56c46c1a181a944a8efdd505135f5bc3205f0"
+    },
+    {
+      "id": "2007-hw2-servo-vehicle-ramp",
+      "section": "IV",
+      "sha256": "3067dd6a9ac6d0fe8972b7ab54f0c3746d741c5a9555d6ad67abff2f1786ab0c"
+    },
+    {
+      "id": "2007-hw3-gear-separation-force",
+      "section": "IV",
+      "sha256": "5d8c0db39c7ca2dc729ea9660401d632971d7695e18c59c58c88f068c4eb4e80"
+    },
+    {
+      "id": "2007-hw3-pneumatic-tank",
+      "section": "V",
+      "sha256": "25dafeb4e317bc7e397bc5e9df65533b3a5e3ceafb8bfb8b578c42a77957a934"
+    }
+  ]
+}

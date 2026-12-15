@@ -1,0 +1,36 @@
+export type ErrorKind = "usage-limit" | "timeout" | "client" | "tool";
+
+export class ClientError extends Error {
+  constructor(
+    readonly kind: ErrorKind,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ClientError";
+  }
+}
+
+export interface RunOptions {
+  tools: boolean;
+  maxTurns: number;
+  timeoutMs: number;
+}
+
+export interface ClientRun {
+  /** Final reply: text, or a decoded object from structured output. null when the model gave none. */
+  reply: unknown;
+  turns: number;
+  /** Names of the tools called; null when the client cannot see them. */
+  toolCalls: string[] | null;
+  usage?: Record<string, number>;
+  costUsd?: number;
+}
+
+export interface ExamClient {
+  readonly name: "claude-code" | "anthropic" | "openai";
+  readonly model: string;
+  /** Checks before the first problem; throws ClientError("client") with a message naming what is missing. */
+  preflight?(opts: { tools: boolean }): Promise<void>;
+  run(system: string, user: string, opts: RunOptions): Promise<ClientRun>;
+}
+
