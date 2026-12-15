@@ -245,7 +245,10 @@ function search(a: Body, b: Body, s: number, handed: 1 | -1, tol: number): Place
   });
   refined.sort((x, y) => x.score - y.score);
   const cp = closestOf(a);
-  const exact = refined.slice(0, mode === "sphere" ? 4 : 2).map((r) => refineExact(cp, a.surface.N, fine, r.pose, 2 * grid.h, TRIM_FACTOR * tol, 18));
+  // The field cannot tell apart poses whose surfaces differ by less than its cell (about 1/64 of the diagonal):
+  // a nearly square plate turned a quarter turn scores as well as the right pose. With undefined axes several
+  // starts therefore go on to the exact fit, which separates them.
+  const exact = refined.slice(0, mode === "axes" ? 2 : 8).map((r) => refineExact(cp, a.surface.N, fine, r.pose, 2 * grid.h, TRIM_FACTOR * tol, 18));
   exact.sort((x, y) => y.inliers - x.inliers || x.rms - y.rms);
   const best = exact[0];
   return { R: best.R, t: best.t, s, cb: fb.c, mirrored: handed < 0 };
@@ -653,7 +656,13 @@ function compareInner(a: Body, b: Body, opts: CompareOptions, t0: number): Compa
   const mir = search(a, b, 1, -1, tol1);
   const fm = tryFit(mir, tol1);
   if (fm.fits) {
-    return finish(fm.x, fm.full!, "opposite-hand", `mirror image: only the mirrored alignment fits, within ${fmt(fm.full!.max)} mm; the best direct alignment leaves ${fmt(fp.quick.max)} mm`, tol1, { scale: 1 });
+    const direct = fp.full?.max ?? fp.quick.max;
+    // A direct alignment that misses by less than POLISH_RANGE tolerances means a nearly mirror-symmetric body
+    // at the edge of its tolerance: the hand is not decided by a margin that small.
+    if (direct <= POLISH_RANGE * tol1)
+      return finish(fm.x, fm.full!, "not-determined",
+        `the mirrored alignment fits within ${fmt(fm.full!.max)} mm and the direct one misses by ${fmt(direct)} mm, within ${POLISH_RANGE} tolerances (${fmt(tol1)} mm): the body is nearly mirror-symmetric at the edge of its tolerance and its hand is not decided`, tol1, { scale: 1 });
+    return finish(fm.x, fm.full!, "opposite-hand", `mirror image: only the mirrored alignment fits, within ${fmt(fm.full!.max)} mm; the best direct alignment leaves ${fmt(direct)} mm`, tol1, { scale: 1 });
   }
 
   const scaleTolRel = Math.max(ws, tol1 / ka.rmax);
