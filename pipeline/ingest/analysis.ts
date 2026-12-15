@@ -1,6 +1,7 @@
 // The recognizer run on one model's bytes, with no database. Used in this process and inside the
 // worker process (model-worker.ts), so both do exactly the same thing.
 import { createRequire } from "node:module";
+import { RecognizeTimeoutError } from "../../src/review/budget";
 import { recognize } from "../../src/review/recognize";
 import { parseSTL, segmentMesh } from "../../src/review/mesh/segment";
 import type { PartFeatures, ReviewMesh } from "../../src/review/types";
@@ -12,10 +13,18 @@ export interface EngineRequest {
   format: "stl" | "step";
   bytes: Uint8Array;
   maxTriangles: number;
+  /** The model's time limit in ms. The recognizer is given this less BUDGET_MARGIN_MS, so it stops itself before the caller's kill. */
+  timeLimitMs?: number;
 }
 
+/** What the time limit keeps for the parts outside the recognizer (reading the file, starting up, sending the result). */
+export const BUDGET_MARGIN_MS = 5000;
+/** The recognizer's budget never drops below this, however small the time limit. */
+export const MIN_BUDGET_MS = 1000;
+export const budgetFor = (timeLimitMs: number): number => Math.max(MIN_BUDGET_MS, timeLimitMs - BUDGET_MARGIN_MS);
+
 export type EngineResult =
-  | { ok: true; triangles: number; part: PartFeatures }
+  | { ok: true; triangles: number; part: PartFeatures; seconds: number }
   | { ok: false; kind: "kernel" | "limit" | "timeout" | "memory" | "error"; message: string; triangles?: number };
 
 /**
@@ -52,15 +61,18 @@ export async function openCascadeStepLoader(): Promise<StepLoader> {
  * so a failed start is remembered and the kernel is not started again for every file.
  */
 export async function analyzeBytes(req: EngineRequest, stepLoader: () => Promise<StepLoader>): Promise<EngineResult> {
+  const t0 = performance.now();
+  // One deadline for segmentation and recognition together. Without a time limit the recognizer runs unbudgeted.
+  const deadline = req.timeLimitMs ? Date.now() + budgetFor(req.timeLimitMs) : undefined;
+  let triangles: number | undefined;
   try {
     let mesh: ReviewMesh;
-    let triangles: number;
     if (req.format === "stl") {
       triangles = stlTriangleCount(req.bytes);
       if (triangles > req.maxTriangles) return { ok: false, kind: "limit", message: `${triangles} triangles exceeds the limit of ${req.maxTriangles}`, triangles };
       const { positions, indices } = parseSTL(req.bytes);
       if (!indices.length) throw new Error("the STL file has no triangles");
-      mesh = segmentMesh(positions, indices);
+      mesh = segmentMesh(positions, indices, { deadline });
     } else {
       let load: StepLoader;
       try {
@@ -73,8 +85,10 @@ export async function analyzeBytes(req: EngineRequest, stepLoader: () => Promise
       if (triangles > req.maxTriangles) return { ok: false, kind: "limit", message: `${triangles} triangles exceeds the limit of ${req.maxTriangles}`, triangles };
     }
     // The orientation of a downloaded model is unknown: skip the analyses that depend on a direction.
-    return { ok: true, triangles, part: recognize(mesh, { pullDirection: null, buildDirection: null }) };
+    const part = recognize(mesh, { pullDirection: null, buildDirection: null, deadline });
+    return { ok: true, triangles, part, seconds: Math.round(((performance.now() - t0) / 1000) * 100) / 100 };
   } catch (e) {
+    if (e instanceof RecognizeTimeoutError) return { ok: false, kind: "timeout", message: `time limit of ${Math.round((req.timeLimitMs ?? e.budgetMs) / 100) / 10} s exceeded: the analysis stopped itself during "${e.stage}" after ${(e.elapsedMs / 1000).toFixed(1)} s`, ...(typeof triangles === "number" ? { triangles } : {}) };
     return { ok: false, kind: "error", message: msg(e) };
   }
 }

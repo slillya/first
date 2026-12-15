@@ -203,7 +203,7 @@ export class ModelAnalyzer {
     retryable: (kind: "timeout" | "memory", e: string) => Promise<HandlerResult>,
   ): Promise<HandlerResult> {
     if (m.bytes.byteLength > ctx.limits.maxModelBytes) return skipped(`skipped: ${m.bytes.byteLength} bytes exceeds the size limit of ${ctx.limits.maxModelBytes}`, null);
-    const r = await this.engine.analyze({ format, bytes: m.bytes, maxTriangles: ctx.limits.maxTriangles }, ctx.limits.timeLimitMs ?? this.timeoutMs);
+    const r = await this.engine.analyze({ format, bytes: m.bytes, maxTriangles: ctx.limits.maxTriangles, timeLimitMs: ctx.limits.timeLimitMs ?? this.timeoutMs }, ctx.limits.timeLimitMs ?? this.timeoutMs);
     if (!r.ok) {
       if (r.kind === "limit") return skipped(`skipped: ${r.message}`, r.triangles ?? null);
       if (r.kind === "timeout") return retryable("timeout", `skipped: ${r.message}`);
@@ -214,7 +214,7 @@ export class ModelAnalyzer {
     const obs: Array<[string, Metrics]> = [["part", partMetrics(r.part, r.triangles)], ...r.part.features.map((f): [string, Metrics] => [f.type, featureMetrics(f)])];
     await this.store(ctx, m, format, r.triangles, null, obs, "ok");
     const counts: Counts = { models: 1, observations: obs.length };
-    return { counts };
+    return { counts, detail: `${r.triangles} triangles, analysed in ${r.seconds} s` };
   }
 
   /** A file that is not read at all, for example because it is over the size limit. */

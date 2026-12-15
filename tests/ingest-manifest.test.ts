@@ -698,9 +698,9 @@ describe("I2: the triangle count and the time budget", () => {
     expect(stlTriangleCount(plateStl)).toBe((plateStl.length - 84) / 50);
   });
 
-  it("the default triangle limit is 20,000 and an ASCII STL without endfacet is refused by it", async () => {
+  it("the default triangle limit is 200,000, and an ASCII STL without endfacet is refused by a small limit", async () => {
     const { DEFAULT_LIMITS } = await import("../pipeline/ingest/types");
-    expect(DEFAULT_LIMITS.maxTriangles).toBe(20_000);
+    expect(DEFAULT_LIMITS.maxTriangles).toBe(200_000);
     const { parent, dir, store } = await dataFolder();
     const lines = ["solid x"];
     for (let i = 0; i < 30; i++) lines.push(`vertex ${i} 0 0`, `vertex ${i} 1 0`, `vertex ${i} 0 1`);
@@ -1324,4 +1324,70 @@ describe("N7: a late event of a killed worker does not fail the next request", (
     for (let i = 0; i < 3; i++) expect((await engine.analyze(req(plateStl), 60_000)).ok).toBe(true);
     await engine.close();
   }, 120_000);
+});
+
+describe("recognizer time budget and triangle limit", () => {
+  /** n disjoint unit-ish triangles: a soup the recognizer needs real time for. */
+  const soupOf = (n: number): Buffer => {
+    const tris = new Float32Array(n * 9);
+    let s = 7;
+    const r = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+    for (let i = 0; i < n; i++) tris.set([r() * 50, r() * 50, r() * 50, r() * 50, r() * 50, r() * 50, r() * 50, r() * 50, r() * 50], i * 9);
+    return toBinaryStl(tris);
+  };
+  const stlReq = (bytes: Buffer, over: Partial<{ maxTriangles: number; timeLimitMs: number }> = {}) => ({ format: "stl" as const, bytes, maxTriangles: 1_000_000, ...over });
+
+  it("(a) a model over the limit is refused with its triangle count in the message", async () => {
+    const r = await new InProcessEngine().analyze(stlReq(soupOf(300), { maxTriangles: 100 }));
+    expect(r).toMatchObject({ ok: false, kind: "limit", triangles: 300 });
+    expect((r as { message: string }).message).toMatch(/300 triangles exceeds the limit of 100/);
+  });
+
+  it("the budget is the time limit less 5 s, and never under 1 s", async () => {
+    const { budgetFor } = await import("../pipeline/ingest/analysis");
+    expect(budgetFor(30_000)).toBe(25_000);
+    expect(budgetFor(2000)).toBe(1000);
+    expect(budgetFor(1)).toBe(1000);
+  });
+
+  it("(b) a budget overrun inside the worker is a time-out that names the stage, and the same worker takes the next model", async () => {
+    const engine = new WorkerEngine();
+    const big = soupOf(120_000); // far more than the 1 s budget a 1 ms limit is raised to
+    const r = await engine.analyze(stlReq(big, { timeLimitMs: 1 }), 120_000);
+    expect(r.ok).toBe(false);
+    expect(r).toMatchObject({ ok: false, kind: "timeout" });
+    expect((r as { message: string }).message).toMatch(/^time limit of 0 s exceeded: the analysis stopped itself during "[^"]+" after [\d.]+ s/);
+    const pid = engine.pid;
+    expect(pid).toBeTruthy();
+    const next = await engine.analyze(stlReq(plateStl, { timeLimitMs: 30_000 }), 120_000);
+    expect(next.ok).toBe(true);
+    expect(engine.pid).toBe(pid);
+    expect(engine.starts).toBe(1); // the budget fired, the kill did not
+    await engine.close();
+  }, 180_000);
+
+  it("(c) the kill is still the backstop when the worker hangs", async () => {
+    const engine = new WorkerEngine(STUB_WORKER);
+    const t0 = Date.now();
+    const r = await engine.analyze(stlReq(stalledStl("hang"), { timeLimitMs: 1500 }), 1500);
+    expect(r).toMatchObject({ ok: false, kind: "timeout" });
+    expect(Date.now() - t0).toBeLessThan(30_000);
+    const next = await engine.analyze(stlReq(plateStl), 120_000);
+    expect(next.ok).toBe(true);
+    expect(engine.starts).toBe(2);
+    await engine.close();
+  }, 120_000);
+
+  it("(d) the ledger records triangles and analysis seconds of each analysed model", async () => {
+    const { parent, dir, store } = await dataFolder();
+    await store.save({ source: "datasets", url: "http://x.test/p.stl", body: plateStl, contentType: "model/stl", license: "MIT", robots: "allowed", status: 200, kind: "model" });
+    const db = await openBundleStore(":memory:");
+    await runIngest({ root: dir, kb: db });
+    const [row] = await ledgerOf(db, "%/p.stl");
+    expect(row.detail).toMatch(new RegExp(`^${(plateStl.length - 84) / 50} triangles, analysed in [\\d.]+ s$`));
+    const [m] = await db.db.all<{ triangles: number }>("SELECT triangles FROM models");
+    expect(m.triangles).toBe((plateStl.length - 84) / 50);
+    await db.db.close();
+    await rm(parent, { recursive: true, force: true });
+  });
 });

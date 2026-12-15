@@ -31,9 +31,17 @@ export interface IngestLimits {
   timeLimitMs?: number;
 }
 
-// Segmentation time grows faster than the triangle count (2,000 disjoint triangles took 36 s), so the
-// triangle limit is low and the time limit is what really protects the run.
-export const DEFAULT_LIMITS: IngestLimits = { maxModelBytes: 50 * 1024 * 1024, maxTriangles: 20_000, timeLimitMs: 30_000 };
+// Whole analysis of one model in the worker (parse, segment, recognize, rules), seconds and peak resident memory of
+// the child, measured on the build machine on 2026-12-15 with a load average of about 11 (busy machine):
+//   triangles   many separate bodies   unwelded soup        one body, many features
+//     20,000        0.9 s / 149 MB       0.6 s / 143 MB       (51,000: 1.3 s / 158 MB)
+//    100,000        2.4 s / 315 MB       2.5 s / 363 MB       (109,000: 1.9 s / 226 MB)
+//    200,000        4.2 s / 548 MB       5.2 s / 661 MB       not measured
+//    500,000       12.4 s / 1213 MB     19.5 s / 1296 MB      not measured
+// The limit is the largest size whose worst family finishes within a third of the time limit (10 s of 30 s): 200,000.
+// At 500,000 the soup took twice that on this machine. The recognizer also stops itself 5 s before the time limit
+// (see analysis.ts), and the kill after the time limit stays as the backstop.
+export const DEFAULT_LIMITS: IngestLimits = { maxModelBytes: 50 * 1024 * 1024, maxTriangles: 200_000, timeLimitMs: 30_000 };
 
 export interface Logger {
   info(msg: string): void;
