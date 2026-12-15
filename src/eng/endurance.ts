@@ -70,7 +70,9 @@ export function soderbergSafetyFactor(sa: number, sm: number, Se: number, Sy: nu
  */
 export function gerberSafetyFactor(sa: number, sm: number, Se: number, Sut: number): number {
   if (sm <= 0) return Se / sa;
-  return 0.5 * (Sut / sm) ** 2 * (sa / Se) * (-1 + Math.sqrt(1 + ((2 * sm * Se) / (Sut * sa)) ** 2));
+  // -1 + sqrt(1 + x^2) written as x^2 / (1 + sqrt(1 + x^2)) so that a tiny mean stress does not lose precision
+  const x2 = ((2 * sm * Se) / (Sut * sa)) ** 2;
+  return (0.5 * (Sut / sm) ** 2 * (sa / Se) * x2) / (1 + Math.sqrt(1 + x2));
 }
 
 /** Miner's rule damage D = sum n_i / N_i; failure is predicted at D = 1. */
