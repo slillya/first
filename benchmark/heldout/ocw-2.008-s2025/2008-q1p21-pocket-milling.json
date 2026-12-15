@@ -1,0 +1,75 @@
+{
+  "id": "2008-q1p21-pocket-milling",
+  "topic": "VI.A",
+  "source": {
+    "id": "ocw-2.008-s2025",
+    "title": "MIT OpenCourseWare 2.008 Design and Manufacturing II, Spring 2025 (practice quiz solutions)",
+    "url": "https://ocw.mit.edu/courses/2-008-design-and-manufacturing-ii-spring-2025/resources/mit2_008_s25_quiz1_prac21_sol_pdf/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Practice quiz 1 (2021), problem 4(a)-(c)"
+  },
+  "statement": "A rectangular pocket 130 mm x 60 mm x 6 mm deep is rough-milled in 6061-T6 aluminium in a single full-depth pass with a 6 mm diameter, 3-flute end mill using a 100 % stepover (width of cut 6 mm, so the tool covers the pocket in 10 adjacent passes of 130 mm). The tool maker recommends a cutting speed of 1400 m/min (23.333 m/s) and a feed of 0.2 mm per tooth. (a) How long does the operation take if the machine could run the recommended speed? (b) The machine is actually limited to a spindle speed of 15000 rpm; how long does the pass take at that speed? (c) What power is needed at that limited spindle speed? The specific cutting energy of the alloy is 0.8 W*s/mm3 (equal to 800 MPa as N/mm2), and power = specific energy x material removal rate with MRR = width x depth x feed speed.",
+  "givens": {
+    "pocket_length": {
+      "value": 130,
+      "unit": "mm"
+    },
+    "pocket_width": {
+      "value": 60,
+      "unit": "mm"
+    },
+    "pocket_depth": {
+      "value": 6,
+      "unit": "mm"
+    },
+    "tool_diameter": {
+      "value": 6,
+      "unit": "mm"
+    },
+    "flutes": {
+      "value": 3,
+      "unit": "count"
+    },
+    "cutting_speed": {
+      "value": 23.3333,
+      "unit": "m/s"
+    },
+    "feed_per_tooth": {
+      "value": 0.2,
+      "unit": "mm"
+    },
+    "width_of_cut": {
+      "value": 6,
+      "unit": "mm"
+    },
+    "max_spindle_speed": {
+      "value": 15000,
+      "unit": "rpm"
+    },
+    "specific_energy": {
+      "value": 800,
+      "unit": "MPa"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "time at recommended speed",
+      "unit": "s",
+      "answer": 1.75,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "time at limited spindle speed",
+      "unit": "s",
+      "answer": 8.7,
+      "tolerance": 0.05
+    },
+    {
+      "quantity": "power at limited spindle speed",
+      "unit": "kW",
+      "answer": 4.32,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Recommended spindle speed N = V/(pi*D) = 74,270 rpm; feed speed = N*3*0.2 mm = 44.6 m/min; time = volume/MRR = 1.75 s. At 15000 rpm the feed speed is 9 m/min = 150 mm/s, time = 1300 mm / 150 mm/s = 8.67 s (the source states 8.7 s, two significant figures, hence tolerance 0.05), MRR = 6 x 6 x 150 = 5400 mm3/s, power = 0.8 x 5400 = 4.32 kW. The cutting speed is entered in m/s because m/min is not an accepted unit (1400 m/min = 23.333 m/s)."
+}

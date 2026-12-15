@@ -1,0 +1,53 @@
+{
+  "id": "2004f07-ps3-second-order-poles",
+  "topic": "V.G",
+  "source": {
+    "id": "ocw-2.004-f2007",
+    "title": "MIT OpenCourseWare 2.004 Systems, Modeling and Control II, Fall 2007, problem set solutions",
+    "url": "https://ocw.mit.edu/courses/2-004-systems-modeling-and-control-ii-fall-2007/resources/sol03/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 3, problem 3(d) (Nise chapter 4, problem 8)"
+  },
+  "statement": "A second-order system has transfer function T(s) = 20/(s^2 + 6s + 144). Find its undamped natural frequency, damping ratio, the real part magnitude of its poles and the imaginary part of its poles.",
+  "givens": {
+    "numerator": {
+      "value": 20,
+      "unit": "1"
+    },
+    "s_coefficient": {
+      "value": 6,
+      "unit": "1"
+    },
+    "constant": {
+      "value": 144,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "natural frequency",
+      "unit": "rad/s",
+      "answer": 12,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "damping ratio",
+      "unit": "1",
+      "answer": 0.25,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "magnitude of the real part of the poles",
+      "unit": "rad/s",
+      "answer": 3,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "imaginary part of the poles",
+      "unit": "rad/s",
+      "answer": 11.619,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Source: poles -3 +/- j11.619, omega_n^2 = 144, zeta = 6/2/sqrt(144) = 0.25, under-damped. Straightforward second-order identification; no figure is needed."
+}

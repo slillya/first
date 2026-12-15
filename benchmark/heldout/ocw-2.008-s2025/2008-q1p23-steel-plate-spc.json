@@ -1,0 +1,75 @@
+{
+  "id": "2008-q1p23-steel-plate-spc",
+  "topic": "VI.E",
+  "source": {
+    "id": "ocw-2.008-s2025",
+    "title": "MIT OpenCourseWare 2.008 Design and Manufacturing II, Spring 2025 (practice quiz solutions)",
+    "url": "https://ocw.mit.edu/courses/2-008-design-and-manufacturing-ii-spring-2025/resources/mit2_008_s25_quiz1_prac23_sol_pdf/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Practice quiz 1 (2023), problem 5(a)-(b)"
+  },
+  "statement": "A steel plate process has target thickness 100 cm with specification limits 97 cm and 103 cm. Earlier testing found Cp = 0.80 and Cpk = 0.20, with the process mean below the target (nearer the lower limit). Find (a) the process standard deviation, (b) the process mean, and (c) the fraction of non-conforming plates, assuming a normal distribution (Cpk = min(USL-mu, mu-LSL)/(3*sigma)). In a separate monitoring chart, 30 sample means are plotted, each sample mean from 16 parts; the grand mean is 10 cm and the standard deviation of individual parts is 1.6 cm. (d) Find the upper and lower 3-sigma control limits of the sample-mean chart.",
+  "givens": {
+    "LSL": {
+      "value": 97,
+      "unit": "cm"
+    },
+    "USL": {
+      "value": 103,
+      "unit": "cm"
+    },
+    "Cp": {
+      "value": 0.8,
+      "unit": "1"
+    },
+    "Cpk": {
+      "value": 0.2,
+      "unit": "1"
+    },
+    "sample_size": {
+      "value": 16,
+      "unit": "count"
+    },
+    "grand_mean": {
+      "value": 10,
+      "unit": "cm"
+    },
+    "part_std_dev": {
+      "value": 1.6,
+      "unit": "cm"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "process standard deviation",
+      "unit": "cm",
+      "answer": 1.25,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "process mean",
+      "unit": "cm",
+      "answer": 97.75,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "fraction non-conforming",
+      "unit": "1",
+      "answer": 0.27426,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "upper control limit",
+      "unit": "cm",
+      "answer": 11.2,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "lower control limit",
+      "unit": "cm",
+      "answer": 8.8,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "sigma = (103-97)/(6*0.8) = 1.25 cm; mean = 97 + 3*1.25*0.2 = 97.75 cm (the source notes 102.25 cm is an equally valid mirror solution with the same non-conforming fraction; the statement fixes the lower one); non-conforming = P(z < -0.6) + P(z > 4.2) = 0.27425 + 0.00001 = 0.27426 (exact normal values 0.27425 and 1.3e-5). Control limits = 10 +/- 3*1.6/sqrt(16) = 11.2 and 8.8 cm. Control-limit answers are loose in relative terms because of their size; they are as published."
+}

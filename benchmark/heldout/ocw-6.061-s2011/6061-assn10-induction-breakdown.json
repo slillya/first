@@ -1,0 +1,55 @@
+{
+  "id": "6061-assn10-induction-breakdown",
+  "topic": "IV.E",
+  "source": {
+    "id": "ocw-6.061-s2011",
+    "title": "MIT OpenCourseWare 6.061/6.690 Introduction to Electric Power Systems, Spring 2011, assignment solutions",
+    "url": "https://ocw.mit.edu/courses/6-061-introduction-to-electric-power-systems-spring-2011/resources/mit6_061s11_assn10_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Assignment 10, problem 1 (breakdown torque, classical formula)"
+  },
+  "statement": "A three-phase, four-pole (two pole pairs) induction motor is supplied at 480 V line-to-line, 60 Hz. Per-phase equivalent circuit (star-equivalent, referred to the stator): stator resistance 0.20 ohm and leakage reactance 1.0 ohm, rotor resistance 0.24 ohm and leakage reactance 1.2 ohm, magnetising reactance 50 ohm. Use the standard Thevenin-equivalent formula for the maximum (breakdown) torque, T_max = (3 p / (2 omega_e)) * V_th^2 / [ R_th + sqrt(R_th^2 + (X_th + X_2)^2) ], with p the number of pole pairs, omega_e the electrical angular frequency, and V_th, R_th, X_th the Thevenin voltage, resistance and reactance of the stator side seen from the rotor branch (magnetising branch treated as the shunt element; neglect core loss). Find the breakdown torque.",
+  "givens": {
+    "line_voltage": {
+      "value": 480,
+      "unit": "V"
+    },
+    "frequency": {
+      "value": 60,
+      "unit": "Hz"
+    },
+    "pole_pairs": {
+      "value": 2,
+      "unit": "1"
+    },
+    "R1": {
+      "value": 0.2,
+      "unit": "ohm"
+    },
+    "X1": {
+      "value": 1.0,
+      "unit": "ohm"
+    },
+    "R2": {
+      "value": 0.24,
+      "unit": "ohm"
+    },
+    "X2": {
+      "value": 1.2,
+      "unit": "ohm"
+    },
+    "Xm": {
+      "value": 50,
+      "unit": "ohm"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "breakdown torque",
+      "unit": "N.m",
+      "answer": 246.6,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "The published pair of numbers: a numerical search over slip including a 400 W core-loss resistance gives 246.343 N.m, the classical Thevenin formula 246.623 N.m, and the classical formula with the core branch included 246.345 N.m; the three agree within 0.12 %, so key 246.6 with tolerance 0.02 covers all. The motor's full parameter list (including the 400 W core loss and 75 W friction) comes from the MATLAB script in the solution; core loss is neglected here as in the 'classical' value. With the usual Thevenin reduction R_th = R1*Xm^2/(R1^2+(X1+Xm)^2) = 0.1922 ohm, X_th = 0.9811 ohm and V_th = (480/sqrt(3))*50/|0.2+j51| = 271.7 V per phase. The source's script writes the R_th numerator with an extra X1 factor, harmless because X1 = 1 ohm."
+}

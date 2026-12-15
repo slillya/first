@@ -1,0 +1,89 @@
+{
+  "id": "2004f07-ps9-tower-slider-modes",
+  "topic": "V.E",
+  "source": {
+    "id": "ocw-2.004-f2007",
+    "title": "MIT OpenCourseWare 2.004 Systems, Modeling and Control II, Fall 2007, problem set solutions",
+    "url": "https://ocw.mit.edu/courses/2-004-systems-modeling-and-control-ii-fall-2007/resources/sol09/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 9, problem 1(a)-(b) and the undamped case"
+  },
+  "statement": "A two-degree-of-freedom 'tower and slider' system: a tower mass m1 = 5.11 kg is attached to ground by a spring k1 = 2024 N/m and a damper b1 = 0.767 N s/m. A slider mass m2 = 0.87 kg is attached to the tower mass by a spring k2 = 185 N/m and a damper b2 = 8.9 N s/m (relative motion between slider and tower). Both masses move along one line. Find (a) the two natural frequencies of the undamped system (set b1 = b2 = 0), and for the damped system the two oscillatory modes' (b) damped frequencies, (c) natural frequencies (the pole magnitudes) and (d) damping ratios (the negative real part of a pole divided by its magnitude).",
+  "givens": {
+    "m1": {
+      "value": 5.11,
+      "unit": "kg"
+    },
+    "k1": {
+      "value": 2024,
+      "unit": "N/m"
+    },
+    "b1": {
+      "value": 0.767,
+      "unit": "N.s/m"
+    },
+    "m2": {
+      "value": 0.87,
+      "unit": "kg"
+    },
+    "k2": {
+      "value": 185,
+      "unit": "N/m"
+    },
+    "b2": {
+      "value": 8.9,
+      "unit": "N.s/m"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "lower undamped natural frequency",
+      "unit": "rad/s",
+      "answer": 13.487,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "higher undamped natural frequency",
+      "unit": "rad/s",
+      "answer": 21.518,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "slow-mode damped frequency",
+      "unit": "rad/s",
+      "answer": 13.8582,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "fast-mode damped frequency",
+      "unit": "rad/s",
+      "answer": 20.0261,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "slow-mode natural frequency",
+      "unit": "rad/s",
+      "answer": 14.4128,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "fast-mode natural frequency",
+      "unit": "rad/s",
+      "answer": 20.136,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "slow-mode damping ratio",
+      "unit": "1",
+      "answer": 0.2747,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "fast-mode damping ratio",
+      "unit": "1",
+      "answer": 0.1044,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Source: undamped eigenvalues +/- j21.5183 and +/- j13.4870; damped poles -2.1014 +/- j20.0261 and -3.9595 +/- j13.8582; omega_d = 13.8582 and 20.0261 rad/s, zeta = 0.2747 and 0.1044, omega_n = 14.4128 and 20.1360 rad/s. Equations of motion: m1 x1'' = -k1 x1 - b1 x1' - k2 (x1 - x2) - b2 (x1' - x2'), m2 x2'' = k2 (x1 - x2) + b2 (x1' - x2'); the source gives the state matrix with entries -(k1+k2)/m1 = -432.29 and -(b1+b2)/m1 = -1.892, which fixes this arrangement."
+}

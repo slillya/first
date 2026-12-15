@@ -1,0 +1,107 @@
+{
+  "id": "2611-ps6-intercooled-recuperated-gt",
+  "topic": "IV.E",
+  "source": {
+    "id": "ocw-2.611-f2006",
+    "title": "MIT OpenCourseWare 2.611/2.612 Marine Power and Propulsion, Fall 2006, problem set solutions",
+    "url": "https://ocw.mit.edu/courses/2-611-marine-power-and-propulsion-fall-2006/resources/ps6_soln/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 6, problem 5(a)-(d)"
+  },
+  "statement": "An intercooled, recuperated gas turbine has two compressor stages with pressure ratio 5 each, the air being cooled back to the 310 K inlet temperature between them. Compressors and turbine are described by polytropic (small-stage) efficiencies: 0.85 for each compressor, 0.90 for the turbine. Air before and after compression: gamma = 1.4, cp = 1.005 kJ/(kg K). Combustion gas and turbine: gamma = 1.33, cp = 1.130 kJ/(kg K). The turbine inlet temperature is 1350 K. The turbine pressure ratio equals the product of the two compressor pressure ratios times 0.90 (10 % total pressure loss in the combustor, recuperator and ducts) and the turbine exhausts to ambient. The recuperator has effectiveness 0.85 (heating the high-pressure air leaving the second compressor with turbine exhaust). The combustor burns fuel of lower heating value 43,000 kJ/kg with combustion efficiency 0.92; all enthalpies are referred to a reference temperature of 298.15 K, with fuel entering at that temperature; the turbine mass flow is (1 + f) times the air flow with f the fuel-air mass ratio. Find the temperature of the air leaving the recuperator, the fuel-air ratio, the net specific power (kW per kg/s of compressor air), the specific fuel consumption (kg of fuel per kWh) and the air flow needed for 20 MW.",
+  "givens": {
+    "T_inlet": {
+      "value": 310,
+      "unit": "K"
+    },
+    "pressure_ratio_each_stage": {
+      "value": 5,
+      "unit": "1"
+    },
+    "eta_poly_compressor": {
+      "value": 0.85,
+      "unit": "1"
+    },
+    "eta_poly_turbine": {
+      "value": 0.9,
+      "unit": "1"
+    },
+    "gamma_air": {
+      "value": 1.4,
+      "unit": "1"
+    },
+    "cp_air_kJ_per_kg_K": {
+      "value": 1.005,
+      "unit": "1"
+    },
+    "gamma_gas": {
+      "value": 1.33,
+      "unit": "1"
+    },
+    "cp_gas_kJ_per_kg_K": {
+      "value": 1.13,
+      "unit": "1"
+    },
+    "T_turbine_inlet": {
+      "value": 1350,
+      "unit": "K"
+    },
+    "pressure_loss_fraction": {
+      "value": 0.1,
+      "unit": "1"
+    },
+    "recuperator_effectiveness": {
+      "value": 0.85,
+      "unit": "1"
+    },
+    "LHV_kJ_per_kg": {
+      "value": 43000,
+      "unit": "1"
+    },
+    "eta_combustion": {
+      "value": 0.92,
+      "unit": "1"
+    },
+    "reference_temperature": {
+      "value": 298.15,
+      "unit": "K"
+    },
+    "power_required": {
+      "value": 20000,
+      "unit": "kW"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "air temperature leaving recuperator",
+      "unit": "K",
+      "answer": 652.4,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "fuel-air ratio",
+      "unit": "1",
+      "answer": 0.022,
+      "tolerance": 0.05
+    },
+    {
+      "quantity": "net specific power (kW per kg/s of air)",
+      "unit": "1",
+      "answer": 333.8,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "specific fuel consumption (kg/kWh)",
+      "unit": "1",
+      "answer": 0.234,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "air flow for 20 MW (kg/s)",
+      "unit": "1",
+      "answer": 59.92,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Source: T2 = T4 = 532.488 K (polytropic exponent (gamma-1)/(gamma*eta)), turbine ratio 22.5, T7 = 673.566 K (exponent (gamma_gas-1)/gamma_gas x eta), T5 = T4 + 0.85(T7 - T4) = 652.404 K, f = [cpp(T6-T0) - cpa(T5-T0)]/[eta_comb LHV - cpp(T6-T0)] (the source prints 0.022, two significant figures, hence tolerance 0.05; unrounded 0.02170), specific power = (1+f) cpp (T6-T7) - cpa(T2-T1) - cpa(T4-T3) = 333.755 kW per kg/s, sfc = f/spec.power = 0.234 kg/kWh, air flow = 20000/333.755 = 59.92 kg/s. No mechanical or generator losses."
+}

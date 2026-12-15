@@ -1,0 +1,53 @@
+{
+  "id": "322site-ps5-voigt-creep",
+  "topic": "I.D",
+  "source": {
+    "id": "ocw-2.75-f2001-site-3.22-sets",
+    "title": "MIT OpenCourseWare 2.75 Precision Machine Design (Fall 2001) course site, file solN.pdf, which is headed '3.22 Mechanical Properties of Materials, problem set N solutions'",
+    "url": "https://ocw.mit.edu/courses/2-75-precision-machine-design-fall-2001/resources/sol5/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 5 (solutions file sol5.pdf), problem 4 (Hertzberg 6.5), first part"
+  },
+  "statement": "A polymer is described by a Voigt (Kelvin) element, a spring of modulus E = 400 MPa in parallel with a dashpot of viscosity eta = 2e12 MPa s. It is loaded to a steady stress of 10 MPa. Find the retardation (relaxation) time tau = eta/E and the creep strain at t = tau, at t = 5 tau and at t = infinity (strain = (sigma/E)(1 - exp(-t/tau))).",
+  "givens": {
+    "E": {
+      "value": 400,
+      "unit": "MPa"
+    },
+    "eta_MPa_s": {
+      "value": 2000000000000.0,
+      "unit": "1"
+    },
+    "stress": {
+      "value": 10,
+      "unit": "MPa"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "relaxation time",
+      "unit": "s",
+      "answer": 5000000000.0,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "creep strain at t = tau",
+      "unit": "strain",
+      "answer": 0.0158,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "creep strain at t = 5 tau",
+      "unit": "strain",
+      "answer": 0.0248,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "creep strain at t = infinity",
+      "unit": "strain",
+      "answer": 0.025,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Source: tau = 5e9 s; strain(tau) = 1.58e-2, strain(5 tau) = 2.48e-2, strain(inf) = 2.5e-2. Viscosity is entered as a plain number (MPa s) because that unit is not accepted. Mapped to I.D (physical/time-dependent material properties) as the nearest sub-topic."
+}

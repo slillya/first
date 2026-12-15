@@ -1,0 +1,39 @@
+{
+  "id": "322site-ps5-wlf-shift",
+  "topic": "I.D",
+  "source": {
+    "id": "ocw-2.75-f2001-site-3.22-sets",
+    "title": "MIT OpenCourseWare 2.75 Precision Machine Design (Fall 2001) course site, file solN.pdf, which is headed '3.22 Mechanical Properties of Materials, problem set N solutions'",
+    "url": "https://ocw.mit.edu/courses/2-75-precision-machine-design-fall-2001/resources/sol5/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 5 (solutions file sol5.pdf), problem 1 (Hertzberg 6.2)"
+  },
+  "statement": "For an amorphous polymer the relaxation time at a temperature T relative to its value at the glass transition temperature Tg follows log10(t_T / t_Tg) = -17.44 (T - Tg) / (51.6 + T - Tg), with temperatures in kelvin or celsius differences. The relaxation modulus takes 300 s to fall to a certain value at Tg. At what temperature above Tg is the same decay reached in 10 s?",
+  "givens": {
+    "t_at_Tg": {
+      "value": 300,
+      "unit": "s"
+    },
+    "t_target": {
+      "value": 10,
+      "unit": "s"
+    },
+    "WLF_C1": {
+      "value": 17.44,
+      "unit": "1"
+    },
+    "WLF_C2_K": {
+      "value": 51.6,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "temperature rise above Tg",
+      "unit": "delta_K",
+      "answer": 4.77,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Source: T = Tg + 4.77 K (solving -1.4771 = -17.44 x/(51.6 + x) gives x = 4.775). The constants are the usual WLF values quoted in the problem set."
+}

@@ -1,0 +1,89 @@
+{
+  "id": "2611-ps6-closed-brayton",
+  "topic": "IV.E",
+  "source": {
+    "id": "ocw-2.611-f2006",
+    "title": "MIT OpenCourseWare 2.611/2.612 Marine Power and Propulsion, Fall 2006, problem set solutions",
+    "url": "https://ocw.mit.edu/courses/2-611-marine-power-and-propulsion-fall-2006/resources/ps6_soln/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 6, problem 3(a)-(e)"
+  },
+  "statement": "A closed-cycle gas-turbine (Brayton) engine uses a perfect gas with cp = 1.00 kJ/(kg K) and gamma = 1.4 and a flow of 60 kg/s. The compressor inlet is at 298.15 K, the compressor pressure ratio is 11 with isentropic efficiency 0.85, and the turbine inlet temperature is 1698 K. The heater has a total-pressure loss of 6 % of the compressor delivery pressure, the turbine expands to the compressor inlet pressure with isentropic efficiency 0.92, and there is no regenerator. Find the compressor exit temperature, the turbine exit temperature, the ratio of compressor power to turbine power (back-work ratio), the net power, the heat input rate and the thermal efficiency.",
+  "givens": {
+    "T1": {
+      "value": 298.15,
+      "unit": "K"
+    },
+    "pressure_ratio": {
+      "value": 11,
+      "unit": "1"
+    },
+    "eta_compressor": {
+      "value": 0.85,
+      "unit": "1"
+    },
+    "T3": {
+      "value": 1698,
+      "unit": "K"
+    },
+    "eta_turbine": {
+      "value": 0.92,
+      "unit": "1"
+    },
+    "heater_pressure_loss_fraction": {
+      "value": 0.06,
+      "unit": "1"
+    },
+    "cp_kJ_per_kg_K": {
+      "value": 1.0,
+      "unit": "1"
+    },
+    "gamma": {
+      "value": 1.4,
+      "unit": "1"
+    },
+    "mass_flow_kg_per_s": {
+      "value": 60,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "compressor exit temperature",
+      "unit": "K",
+      "answer": 643.3,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "turbine exit temperature",
+      "unit": "K",
+      "answer": 937.26,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "back-work ratio",
+      "unit": "1",
+      "answer": 0.454,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "net power",
+      "unit": "kW",
+      "answer": 24940,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "heat input rate",
+      "unit": "kW",
+      "answer": 63280,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "thermal efficiency",
+      "unit": "1",
+      "answer": 0.394,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Source: T2 = 643.301 K, T4 = 937.264 K, back-work ratio 0.454, net power 2.494e4 kW, heater duty 6.328e4 kW, efficiency 0.394. Turbine pressure ratio = 11 x (1 - 0.06) = 10.34. Mass flow is given as a plain number (kg/s) because kg/s is not an accepted unit; cp and the answers use kJ/(kg K) numerically."
+}

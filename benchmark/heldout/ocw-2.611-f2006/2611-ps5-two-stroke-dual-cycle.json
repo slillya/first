@@ -1,0 +1,97 @@
+{
+  "id": "2611-ps5-two-stroke-dual-cycle",
+  "topic": "IV.E",
+  "source": {
+    "id": "ocw-2.611-f2006",
+    "title": "MIT OpenCourseWare 2.611/2.612 Marine Power and Propulsion, Fall 2006, problem set solutions",
+    "url": "https://ocw.mit.edu/courses/2-611-marine-power-and-propulsion-fall-2006/resources/ps5_soln/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 5, problem 2(a)-(d)"
+  },
+  "statement": "A two-stroke diesel engine is modelled by an ideal air-standard dual cycle. At the start of compression the cylinder holds air at 100 kPa and 300 K in a volume of 1.0 m3. The compression ratio is 13; heat is added first at constant volume until the pressure has risen by a factor of 1.8, then at constant pressure until the volume has grown by a factor (cutoff ratio) of 1.4; the gas then expands isentropically to the initial volume and heat is rejected at constant volume. Treat the air as an ideal gas with gamma = 1.4, R = 0.286 kJ/(kg K), cp = 1.00 kJ/(kg K) and cv = 0.7143 kJ/(kg K). The engine makes one cycle per revolution at 79 rpm. Find the air mass, the heat added at constant volume, the heat added at constant pressure, the heat rejected (as a positive number), the net work per cycle and the net power.",
+  "givens": {
+    "V1": {
+      "value": 1.0,
+      "unit": "m3"
+    },
+    "p1": {
+      "value": 100,
+      "unit": "kPa"
+    },
+    "T1": {
+      "value": 300,
+      "unit": "K"
+    },
+    "compression_ratio": {
+      "value": 13,
+      "unit": "1"
+    },
+    "pressure_ratio": {
+      "value": 1.8,
+      "unit": "1"
+    },
+    "cutoff_ratio": {
+      "value": 1.4,
+      "unit": "1"
+    },
+    "gamma": {
+      "value": 1.4,
+      "unit": "1"
+    },
+    "R_kJ_per_kg_K": {
+      "value": 0.286,
+      "unit": "1"
+    },
+    "cp_kJ_per_kg_K": {
+      "value": 1.0,
+      "unit": "1"
+    },
+    "cv_kJ_per_kg_K": {
+      "value": 0.7143,
+      "unit": "1"
+    },
+    "speed": {
+      "value": 79,
+      "unit": "rpm"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "air mass",
+      "unit": "kg",
+      "answer": 1.1655,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "heat added at constant volume",
+      "unit": "J",
+      "answer": 557400,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "heat added at constant pressure",
+      "unit": "J",
+      "answer": 702300,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "heat rejected",
+      "unit": "J",
+      "answer": 470290,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "net work per cycle",
+      "unit": "J",
+      "answer": 789450,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "net power",
+      "unit": "kW",
+      "answer": 1039.4,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Source: T2 = 836.9 K, T3 = 1506 K, T4 = 2109 K, T5 = 864.9 K; Q_H1 = 557.4 kJ, Q_H2 = 702.3 kJ, Q_L = -470.29 kJ, W = 789.45 kJ per cycle, power = W x 79/60 = 1039.4 kW (the source prints this power as '1.039.4kW', a stray full stop; the value is unambiguous). Energies are asked in J because kJ is not an accepted unit. Heat rejected is asked as a positive magnitude. The source also treats a turbocharged variant, not asked here."
+}

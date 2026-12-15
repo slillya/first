@@ -1,0 +1,93 @@
+{
+  "id": "2004f07-ps3-motor-gear-load",
+  "topic": "V.G",
+  "source": {
+    "id": "ocw-2.004-f2007",
+    "title": "MIT OpenCourseWare 2.004 Systems, Modeling and Control II, Fall 2007, problem set solutions",
+    "url": "https://ocw.mit.edu/courses/2-004-systems-modeling-and-control-ii-fall-2007/resources/sol03/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 3, problem 2(a)-(b)"
+  },
+  "statement": "A DC motor is fed from a parallel arrangement of an ideal current source i_s and a resistor R = 5 ohm across the motor terminals (armature inductance and resistance neglected, so the motor current is i_s minus the resistor current, and the terminal voltage equals the back-emf Kv x motor speed). The motor has torque constant Km = 0.5 N m/A, back-emf constant Kv = 0.5 V s/rad and rotor inertia Jm = 0.1 kg m2. Through a gear pair the motor shaft turns N2/N1 = 10 times faster than the output shaft, which carries a load inertia J = 6 kg m2, is restrained by a torsional spring K = 1 N m/rad to ground and by a torsional damper b to ground. The motor sees the reflected load; the output torque is 10 times the motor torque. The input is a 1.0 A step of source current and the output is the output-shaft angle theta. Treat the system as the second-order model (J + n^2 Jm) theta'' + (b + n^2 Kv Km/R) theta' + K theta = n Km i_s with n = N2/N1. For (a) b = 9.4 N m s/rad and (b) b = 0.76 N m s/rad find the undamped natural frequency, the damping ratio, and the final output angle; also find the slower pole's decay rate for case (a) and the damped oscillation frequency for case (b).",
+  "givens": {
+    "R": {
+      "value": 5,
+      "unit": "ohm"
+    },
+    "Km": {
+      "value": 0.5,
+      "unit": "N.m/A"
+    },
+    "Kv": {
+      "value": 0.5,
+      "unit": "V.s/rad"
+    },
+    "Jm": {
+      "value": 0.1,
+      "unit": "kg.m2"
+    },
+    "gear_ratio_n": {
+      "value": 10,
+      "unit": "1"
+    },
+    "J_load": {
+      "value": 6,
+      "unit": "kg.m2"
+    },
+    "K_spring": {
+      "value": 1,
+      "unit": "N.m/rad"
+    },
+    "b_case_a_N_m_s_per_rad": {
+      "value": 9.4,
+      "unit": "1"
+    },
+    "b_case_b_N_m_s_per_rad": {
+      "value": 0.76,
+      "unit": "1"
+    },
+    "step_current_A": {
+      "value": 1.0,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "natural frequency (both cases)",
+      "unit": "rad/s",
+      "answer": 0.25,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "damping ratio, case a",
+      "unit": "1",
+      "answer": 1.8,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "damping ratio, case b",
+      "unit": "1",
+      "answer": 0.72,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "final output angle for the 1 A step",
+      "unit": "rad",
+      "answer": 5,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "slower pole decay rate, case a",
+      "unit": "rad/s",
+      "answer": 0.0758,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "damped frequency, case b",
+      "unit": "rad/s",
+      "answer": 0.1735,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Source: effective inertia 16 kg m2 so omega_n = sqrt(1/16) = 0.25 rad/s; damping term (bR + n^2 Kv Km)/(R (J + n^2 Jm)): a) 0.9 = 2*zeta*omega_n gives zeta = 1.8 with real poles -0.8242 and -0.0758 (slow pole decay rate 0.0758 s^-1, asked in rad/s); b) 0.36 gives zeta = 0.72 and poles -0.18 +/- j0.1735; steady-state gain n Km/K = 5 rad per ampere. The step current is entered as a plain number because the ampere is not an accepted unit. The statement spells out the model, reconstructed from the published transfer function because the source refers to an earlier problem for the schematic: the source's transfer function Theta/Is = (N2/N1) Km / [ (J + (N2/N1)^2 Jm) s^2 + (b + (N2/N1)^2 Kv Km / R) s + K ]."
+}

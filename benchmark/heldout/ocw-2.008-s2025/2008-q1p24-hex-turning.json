@@ -1,0 +1,79 @@
+{
+  "id": "2008-q1p24-hex-turning",
+  "topic": "VI.A",
+  "source": {
+    "id": "ocw-2.008-s2025",
+    "title": "MIT OpenCourseWare 2.008 Design and Manufacturing II, Spring 2025 (practice quiz solutions)",
+    "url": "https://ocw.mit.edu/courses/2-008-design-and-manufacturing-ii-spring-2025/resources/mit2_008_s25_quiz1_prac24_sol_pdf/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Practice quiz 1 (2024), problem 2(a)-(d)"
+  },
+  "statement": "An aluminium nozzle is turned from hexagonal bar stock whose largest (corner-to-corner) diameter is 0.5 in. In a single pass the bar is turned down to a plain cylinder of 0.30 in diameter over a length of 0.75 in. The spindle runs at 1200 rpm and the feed is 0.025 in per revolution. The area of a regular hexagon of side s is (3*sqrt(3)/2)*s^2, with s equal to half the corner-to-corner diameter. Estimate (a) the time for the pass; (b) the minimum and maximum cutting power, using the range of specific cutting energy for aluminium given below (1 W*s/mm3 equals 1000 MPa); (c) the minimum and maximum average cutting force, where force = power / (angular speed x average cutting radius) and the average cutting radius is the mean of the stock's mean radius (0.4665 times the 0.5 in corner diameter, i.e. the mean of the hexagon's apothem and circumradius) and the final radius. Use 1 in = 25.4 mm.",
+  "givens": {
+    "corner_diameter_D0": {
+      "value": 0.5,
+      "unit": "in"
+    },
+    "final_diameter_Df": {
+      "value": 0.3,
+      "unit": "in"
+    },
+    "cut_length_L": {
+      "value": 0.75,
+      "unit": "in"
+    },
+    "spindle_speed_N": {
+      "value": 1200,
+      "unit": "rpm"
+    },
+    "feed_per_rev_f": {
+      "value": 0.025,
+      "unit": "in"
+    },
+    "specific_energy_low": {
+      "value": 400,
+      "unit": "MPa"
+    },
+    "specific_energy_high": {
+      "value": 1000,
+      "unit": "MPa"
+    },
+    "stock_mean_radius_factor": {
+      "value": 0.4665,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "time for the pass",
+      "unit": "s",
+      "answer": 1.5,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "minimum cutting power",
+      "unit": "W",
+      "answer": 300,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "maximum cutting power",
+      "unit": "W",
+      "answer": 751,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "minimum average cutting force",
+      "unit": "N",
+      "answer": 491,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "maximum average cutting force",
+      "unit": "N",
+      "answer": 1226,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Material removal rate = N*f*(hexagon area - circle area) = 0.0458 in3/s (not asked because no in3/s unit is accepted). Power = specific energy x MRR, with 0.4 and 1.0 W*s/mm3 (= 400 and 1000 MPa as N/mm2). Average cutting radius r_avg = (0.4665*D0 + Df/2)/2 = (0.2333 + 0.15)/2 = 0.1916 in, as in the source (the factor 0.4665 is the mean of apothem 0.433*D0 and circumradius 0.5*D0 and is given in the source). Force = P/(N in rev/s x 2*pi*r_avg). Published values are to three significant figures (exact 300.5 W, 751 W, 491.3 N, 1226 N)."
+}

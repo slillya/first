@@ -1,0 +1,69 @@
+{
+  "id": "2004f07-ps5-motor-velocity-servo",
+  "topic": "V.G",
+  "source": {
+    "id": "ocw-2.004-f2007",
+    "title": "MIT OpenCourseWare 2.004 Systems, Modeling and Control II, Fall 2007, problem set solutions",
+    "url": "https://ocw.mit.edu/courses/2-004-systems-modeling-and-control-ii-fall-2007/resources/sol05/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 5, problems 3 and 8"
+  },
+  "statement": "A motor-driven mechanism has a speed response V(s)/Vs(s) = 0.3162/(s^2 + 2s + 2) to its supply voltage (time in seconds). The speed is controlled with unity feedback and a proportional gain K = 1, so the closed-loop transfer function from reference to speed is V/Vref = 0.3162/(s^2 + 2s + 2.3162). Treating it as a standard second-order system, find the natural frequency, damping ratio, peak time, percent overshoot and 2 % settling time (Ts = 4/(zeta*omega_n)). Also give the open-loop damping ratio.",
+  "givens": {
+    "open_loop_numerator": {
+      "value": 0.3162,
+      "unit": "1"
+    },
+    "open_loop_s_coefficient": {
+      "value": 2,
+      "unit": "1"
+    },
+    "open_loop_constant": {
+      "value": 2,
+      "unit": "1"
+    },
+    "K": {
+      "value": 1,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "closed-loop natural frequency",
+      "unit": "rad/s",
+      "answer": 1.5219,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "closed-loop damping ratio",
+      "unit": "1",
+      "answer": 0.6572,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "peak time",
+      "unit": "s",
+      "answer": 2.7383,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "percent overshoot",
+      "unit": "%",
+      "answer": 6.4677,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "settling time",
+      "unit": "s",
+      "answer": 4.0,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "open-loop damping ratio",
+      "unit": "1",
+      "answer": 0.7071,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Source: open loop poles -1 +/- j1, omega_n = sqrt(2) = 1.414 rad/s and zeta = 2/(2*1.414) = 0.7071; closed loop omega_n = sqrt(2.3162) = 1.5219 rad/s, zeta = 2/(2*1.5219) = 0.6572, Tp = pi/(omega_n sqrt(1-zeta^2)) = 2.7383 s, %OS = exp(-zeta*pi/sqrt(1-zeta^2)) x 100 = 6.4677 %, Ts = 4/(zeta*omega_n) = 4 s.  The transfer function has no zeros, so the standard second-order formulas apply directly."
+}

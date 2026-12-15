@@ -1,0 +1,81 @@
+{
+  "id": "2611-ps6-regenerative-brayton",
+  "topic": "IV.E",
+  "source": {
+    "id": "ocw-2.611-f2006",
+    "title": "MIT OpenCourseWare 2.611/2.612 Marine Power and Propulsion, Fall 2006, problem set solutions",
+    "url": "https://ocw.mit.edu/courses/2-611-marine-power-and-propulsion-fall-2006/resources/ps6_soln/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Problem set 6, problem 4"
+  },
+  "statement": "The closed-cycle Brayton engine below is fitted with a regenerator of effectiveness 0.90 that heats the compressor delivery gas with turbine exhaust gas (effectiveness = (T_after_regen - T_compressor_exit)/(T_turbine_exit - T_compressor_exit); neglect extra pressure losses). Engine data: perfect gas with cp = 1.00 kJ/(kg K) and gamma = 1.4, flow 60 kg/s, compressor inlet 298.15 K, compressor pressure ratio 11 and isentropic efficiency 0.85, turbine inlet 1698 K and isentropic efficiency 0.92, heater pressure loss 6 % of compressor delivery pressure, turbine exhausting to the compressor inlet pressure. Find the temperature of the gas entering the heater, the heat added per kg, the total heat input rate and the thermal efficiency.",
+  "givens": {
+    "T1": {
+      "value": 298.15,
+      "unit": "K"
+    },
+    "pressure_ratio": {
+      "value": 11,
+      "unit": "1"
+    },
+    "eta_compressor": {
+      "value": 0.85,
+      "unit": "1"
+    },
+    "T3": {
+      "value": 1698,
+      "unit": "K"
+    },
+    "eta_turbine": {
+      "value": 0.92,
+      "unit": "1"
+    },
+    "heater_pressure_loss_fraction": {
+      "value": 0.06,
+      "unit": "1"
+    },
+    "regenerator_effectiveness": {
+      "value": 0.9,
+      "unit": "1"
+    },
+    "cp_kJ_per_kg_K": {
+      "value": 1.0,
+      "unit": "1"
+    },
+    "gamma": {
+      "value": 1.4,
+      "unit": "1"
+    },
+    "mass_flow_kg_per_s": {
+      "value": 60,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "temperature entering the heater",
+      "unit": "K",
+      "answer": 907.87,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "heat added per kg (kJ/kg)",
+      "unit": "1",
+      "answer": 790.13,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "heat input rate",
+      "unit": "kW",
+      "answer": 47410,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "thermal efficiency",
+      "unit": "1",
+      "answer": 0.526,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Source: T5 = T2 + 0.9(T4 - T2) = 907.868 K, q_in = 790.132 kJ/kg, Q_in = 4.741e4 kW, thermal efficiency 0.526 (net work per kg unchanged from the unregenerated engine, 415.6 kJ/kg). 'Heat added per kg' is a plain number in kJ/kg (unit not accepted by the schema)."
+}

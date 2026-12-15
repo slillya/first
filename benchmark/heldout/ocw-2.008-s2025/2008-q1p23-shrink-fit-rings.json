@@ -1,0 +1,71 @@
+{
+  "id": "2008-q1p23-shrink-fit-rings",
+  "topic": "II.I",
+  "source": {
+    "id": "ocw-2.008-s2025",
+    "title": "MIT OpenCourseWare 2.008 Design and Manufacturing II, Spring 2025 (practice quiz solutions)",
+    "url": "https://ocw.mit.edu/courses/2-008-design-and-manufacturing-ii-spring-2025/resources/mit2_008_s25_quiz1_prac23_sol_pdf/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Practice quiz 1 (2023), problem 4(a)-(c)"
+  },
+  "statement": "A 5 mm thick aluminium ring of inner radius 4 cm is shrink-fitted inside an aluminium outer ring of outer radius 10 cm, so the interface radius is R = 4.5 cm. The outer ring was heated 200 K above ambient until its bore just fitted over the inner ring, then cooled back to ambient, giving a radial interference delta = alpha * R * dT. For two rings of the same material the interface pressure is p = (E/R) * delta * [ (ro^2 - R^2)(R^2 - ri^2) ] / [ 2 R^2 (ro^2 - ri^2) ], with ri the inner radius of the inner ring and ro the outer radius of the outer ring. The engaged axial length is 1.5 cm, E = 70 GPa, alpha = 20e-6 per K, static friction coefficient 0.7, kinetic friction coefficient 0.55. Find (a) the axial force needed to start pulling the rings apart (static friction, friction force = mu x p x 2*pi*R x engaged length); (b) the work to pull them completely apart, assuming sliding friction with the same interface pressure and an engaged length that shrinks linearly to zero (work = mu_k x p x pi x R x L^2); (c) the starting force if the inner ring were twice as thick (inner radius 3.5 cm, R and ro unchanged).",
+  "givens": {
+    "inner_ring_inner_radius": {
+      "value": 4,
+      "unit": "cm"
+    },
+    "interface_radius": {
+      "value": 4.5,
+      "unit": "cm"
+    },
+    "outer_ring_outer_radius": {
+      "value": 10,
+      "unit": "cm"
+    },
+    "engaged_length": {
+      "value": 1.5,
+      "unit": "cm"
+    },
+    "temperature_rise": {
+      "value": 200,
+      "unit": "delta_K"
+    },
+    "E": {
+      "value": 70,
+      "unit": "GPa"
+    },
+    "alpha": {
+      "value": 2e-05,
+      "unit": "1/K"
+    },
+    "mu_static": {
+      "value": 0.7,
+      "unit": "1"
+    },
+    "mu_kinetic": {
+      "value": 0.55,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "force to start separation",
+      "unit": "kN",
+      "answer": 83.1,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "work to separate",
+      "unit": "J",
+      "answer": 490,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "force to start separation with doubled inner-ring thickness",
+      "unit": "kN",
+      "answer": 149.3,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Source results: p = 2.80e7 Pa, F = 83.1 kN, W = 490 J, with the doubled inner ring p = 5.03e7 Pa, F = 149.3 kN. Exact evaluation gives 82.8 kN, 488 J and 149.2 kN (rounding of p in the source), all inside tolerance. The pressure formula and the work integral are stated in the question because they are the conventions the source uses. The source also evaluates a doubled outer ring (85.5 kN, 504 J), not asked here."
+}

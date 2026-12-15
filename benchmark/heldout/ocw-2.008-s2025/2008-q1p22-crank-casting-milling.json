@@ -1,0 +1,81 @@
+{
+  "id": "2008-q1p22-crank-casting-milling",
+  "topic": "VI.A",
+  "source": {
+    "id": "ocw-2.008-s2025",
+    "title": "MIT OpenCourseWare 2.008 Design and Manufacturing II, Spring 2025 (practice quiz solutions)",
+    "url": "https://ocw.mit.edu/courses/2-008-design-and-manufacturing-ii-spring-2025/resources/mit2_008_s25_quiz1_prac22_sol_pdf/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Practice quiz 1 (2022), problems 3(a) and 4(a)"
+  },
+  "statement": "Two estimates for a bicycle crank. (1) Die casting: the casting has volume 150 cm3 and surface area 260 cm2. Use Chvorinov's rule in the form solidification time = C x (V/A) for a steel die with C = 1.4 s/cm. (2) Machining it instead from a 27 cm x 16 cm x 4 cm aluminium block by rough milling with a 12 mm diameter, 3-flute end mill at 12000 rpm, 0.2 mm per tooth feed, axial depth of cut 20 mm and radial width of cut 3 mm. The finished crank has a volume of 150 cm3. Find the die-cast solidification time and the rough-milling time, with time = volume removed / material removal rate, MRR = width x depth x feed speed.",
+  "givens": {
+    "cast_volume": {
+      "value": 150,
+      "unit": "cm3"
+    },
+    "cast_surface_area": {
+      "value": 260,
+      "unit": "cm2"
+    },
+    "stock_length": {
+      "value": 27,
+      "unit": "cm"
+    },
+    "stock_width": {
+      "value": 16,
+      "unit": "cm"
+    },
+    "stock_thickness": {
+      "value": 4,
+      "unit": "cm"
+    },
+    "part_volume": {
+      "value": 150,
+      "unit": "cm3"
+    },
+    "tool_diameter": {
+      "value": 12,
+      "unit": "mm"
+    },
+    "flutes": {
+      "value": 3,
+      "unit": "count"
+    },
+    "spindle_speed": {
+      "value": 12000,
+      "unit": "rpm"
+    },
+    "feed_per_tooth": {
+      "value": 0.2,
+      "unit": "mm"
+    },
+    "depth_of_cut": {
+      "value": 20,
+      "unit": "mm"
+    },
+    "width_of_cut": {
+      "value": 3,
+      "unit": "mm"
+    },
+    "chvorinov_C_s_per_cm": {
+      "value": 1.4,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "die-cast solidification time",
+      "unit": "s",
+      "answer": 0.81,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "rough-milling time",
+      "unit": "s",
+      "answer": 219,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Casting: V/A = 150/260 = 0.577 cm; t = 1.4 x 0.577 = 0.81 s (exponent 1 on V/A, as the solution uses; the solution's typeset formula is partly garbled in the extracted text but its number 0.81 fixes the exponent). Milling: volume to remove 1728 - 150 = 1578 cm3 = 1.578e6 mm3; feed speed = 0.2 x 12000 x 3 = 7200 mm/min; MRR = 3 x 20 x 7200 = 432,000 mm3/min; t = 3.65 min = 219 s. The source's process-plan and cost-comparison parts are not asked."
+}

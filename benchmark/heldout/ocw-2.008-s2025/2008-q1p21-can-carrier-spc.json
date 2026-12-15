@@ -1,0 +1,57 @@
+{
+  "id": "2008-q1p21-can-carrier-spc",
+  "topic": "VI.E",
+  "source": {
+    "id": "ocw-2.008-s2025",
+    "title": "MIT OpenCourseWare 2.008 Design and Manufacturing II, Spring 2025 (practice quiz solutions)",
+    "url": "https://ocw.mit.edu/courses/2-008-design-and-manufacturing-ii-spring-2025/resources/mit2_008_s25_quiz1_prac21_sol_pdf/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Practice quiz 1 (2021), problem 5(a) i-iv"
+  },
+  "statement": "A plastic can carrier must snap onto aluminium cans; the producer needs fewer than 5 defective parts per 1000, a defect rate of 0.5 % in total, split equally between the two tails of a normal distribution of the diameter. The process is centred on the 60 mm target with a standard deviation of 0.1 mm. (a) Find how far the upper specification limit lies above the target (the half-width of the specification, which is symmetric). (b) Find the process capability Cp for those limits. (c) Holding the same limits, how far (mm) can the process mean rise above 60 mm before Cpk falls to 0.8? (d) What Cpk does a 'six-sigma' process have, defined as six standard deviations between the mean and the nearest specification limit?",
+  "givens": {
+    "target_diameter": {
+      "value": 60,
+      "unit": "mm"
+    },
+    "process_std_dev": {
+      "value": 0.1,
+      "unit": "mm"
+    },
+    "total_defect_fraction": {
+      "value": 0.005,
+      "unit": "1"
+    },
+    "cpk_target": {
+      "value": 0.8,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "half-width of specification (USL minus target)",
+      "unit": "mm",
+      "answer": 0.281,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "Cp",
+      "unit": "1",
+      "answer": 0.937,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "allowed upward shift of the mean",
+      "unit": "mm",
+      "answer": 0.041,
+      "tolerance": 0.05
+    },
+    {
+      "quantity": "Cpk of a six-sigma process",
+      "unit": "1",
+      "answer": 2,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Source: z = 2.81 from the normal table for 0.25 % per tail, USL = 60.281 mm, LSL = 59.719 mm, Cp = 0.562/0.6 = 0.937, new mean = USL - 3*0.1*0.8 = 60.041 mm so the shift is 0.041 mm (two significant figures, hence tolerance 0.05; with the exact quantile z = 2.807 the shift is 0.0407 mm and the half-width 0.2807 mm), Cpk = zmin/3 = 2. Defined as Cpk = min(USL-mu, mu-LSL)/(3*sigma)."
+}
