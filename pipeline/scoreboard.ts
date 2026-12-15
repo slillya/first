@@ -1,0 +1,176 @@
+// npm run scoreboard [-- --json]
+// One page that says how far each part of the system has been checked. Every figure is derived from the code, the
+// benchmark and the tests (benchmark/grades.ts, benchmark/properties.ts); nothing on it is typed in. It needs no network,
+// no database and no data drive. Exit code 1 when any built board is red (a benchmark failure, a closed-form disagreement,
+// a property failure, a grade inconsistency); the boards of master plan section 12.1 that are not built say so.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { CALCS } from "../src/eng/catalog";
+import { GRADES, ROOT, computeGrades, countByGrade, type Grade, type GradeReport } from "../benchmark/grades";
+import { checkDeclaredProperties, checkDimensionalScaling, checkToolBoundary, checkUnitInvariance, type Failure } from "../benchmark/properties";
+
+/** Boards of the plan (section 12.1) that this page builds, by number. The other rows of that table are listed as not built. */
+export const BUILT_BOARDS: Record<number, string> = { 1: "benchmark", 2: "closed-form", 11: "properties" };
+
+export interface Board {
+  number: number;
+  name: string;
+  referee: string;
+  gate: string;
+}
+
+/** The scoreboard table of section 12.1, read from the plan. */
+export function planBoards(): Board[] {
+  const text = readFileSync(join(ROOT, "docs", "dezeigner-master-plan.md"), "utf8");
+  const start = text.indexOf("### 12.1 Scoreboards");
+  const end = text.indexOf("### 12.2", start);
+  if (start < 0 || end < 0) throw new Error("scoreboard: section 12.1 not found in docs/dezeigner-master-plan.md");
+  const boards: Board[] = [];
+  for (const line of text.slice(start, end).split("\n")) {
+    const cells = line.split("|").map((c) => c.trim());
+    if (cells.length >= 5 && /^\d+$/.test(cells[1])) boards.push({ number: Number(cells[1]), name: cells[2], referee: cells[3], gate: cells[4] });
+  }
+  if (boards.length === 0) throw new Error("scoreboard: no board rows found in section 12.1 of the plan");
+  return boards;
+}
+
+export interface Scoreboard {
+  benchmark: {
+    sections: { id: string; name: string; problems: number; passed: number; failed: number; keySuspect: number; notCovered: number; publishedPassed: number }[];
+    totals: { problems: number; passed: number; failed: number; keySuspect: number; notCovered: number; publishedPassed: number };
+    failures: string[];
+    invalid: string[];
+    suspect: string[];
+  };
+  closedForm: { cases: number; schemaValid: boolean; crossChecksDone: number; crossChecksAgreeing: number; covered: number; agreeing: number; disagreements: string[] };
+  grades: {
+    calculations: { total: number; byGrade: Record<Grade, number> };
+    solvers: { total: number; byGrade: Record<Grade, number> };
+    seedRules: { total: number; byGrade: Record<Grade, number> };
+    reviewRules: { total: number; byGrade: Record<Grade, number> };
+    checks: { total: number; byGrade: Record<string, number> };
+    functions: { total: number; derivedV2: number; notExternallyVerified: number; partlyVerified: number; excluded: number };
+    inconsistencies: string[];
+  };
+  properties: {
+    P1: { name: string; tested: number; skipped: number; failing: number; failures: Failure[] };
+    P2: { name: string; tested: number; adjusted: Record<string, number>; exempt: Record<string, number>; failing: number; failures: Failure[] };
+    P3: { name: string; entries: number; statements: number; failing: number; failures: Failure[] };
+    P4: { name: string; tested: number; probes: number; errors: number; finite: number; failing: number; failures: Failure[]; acceptedNonPositive: number; negativeResults: number };
+  };
+  notBuilt: Board[];
+  red: string[];
+}
+
+export async function collect(): Promise<Scoreboard> {
+  const g: GradeReport = computeGrades();
+  const r = g.report;
+  const p1 = await checkUnitInvariance();
+  const p2 = checkDimensionalScaling();
+  const p3 = checkDeclaredProperties();
+  const p4 = checkToolBoundary();
+  const count = (xs: { grade: Grade }[]) => ({ total: xs.length, byGrade: countByGrade(xs) });
+  const cf = g.closedForm;
+  const classes = (c: string) => g.functions.filter((f) => f.classes.includes(c as never)).length;
+  const sb: Scoreboard = {
+    benchmark: {
+      sections: r.sections.map((s) => ({ id: s.id, name: s.name, problems: s.problems, passed: s.passed, failed: s.failed, keySuspect: s.keySuspect, notCovered: s.notCovered, publishedPassed: s.publishedPassed })),
+      totals: r.totals,
+      failures: r.failures.map((f) => f.id),
+      invalid: r.invalid.map((i) => `${i.file}: ${i.message}`),
+      suspect: r.keySuspect.map((k) => k.id),
+    },
+    closedForm: { cases: cf.cases, schemaValid: cf.schemaValid, crossChecksDone: cf.crossChecksDone, crossChecksAgreeing: cf.crossChecksAgreeing, covered: cf.covered, agreeing: cf.agreeing, disagreements: cf.disagreements },
+    grades: {
+      calculations: count(g.calculations),
+      solvers: count(g.solvers),
+      seedRules: count(g.seedRules),
+      reviewRules: count(g.reviewRules),
+      checks: { total: g.checks.total, byGrade: g.checks.byGrade },
+      functions: { total: g.functions.length, derivedV2: classes("derived-V2"), notExternallyVerified: classes("NOT_EXTERNALLY_VERIFIED"), partlyVerified: classes("PARTLY_VERIFIED"), excluded: classes("EXCLUDED") },
+      inconsistencies: g.inconsistencies,
+    },
+    properties: {
+      P1: { name: "unit invariance", tested: p1.tested, skipped: p1.noConvertibleArgument.length, failing: p1.failures.length, failures: p1.failures },
+      P2: { name: "dimensional scaling", tested: p2.tested, adjusted: Object.fromEntries(Object.entries(p2.adjusted).map(([k, v]) => [k, v.length])), exempt: Object.fromEntries(Object.entries(p2.exempt).map(([k, v]) => [k, v.length])), failing: p2.failures.length, failures: p2.failures },
+      P3: { name: "declared properties", entries: p3.entries, statements: p3.statements, failing: p3.failures.length, failures: p3.failures },
+      P4: { name: "tool boundary", tested: p4.tested, probes: p4.probes, errors: p4.errors, finite: p4.finite, failing: p4.failures.length, failures: p4.failures, acceptedNonPositive: p4.acceptedNonPositive.length, negativeResults: p4.negativeResults.length },
+    },
+    notBuilt: planBoards().filter((b) => !(b.number in BUILT_BOARDS)),
+    red: [],
+  };
+  const red = sb.red;
+  const t = sb.benchmark.totals;
+  if (t.failed > 0) red.push(`benchmark: ${t.failed} problem(s) fail: ${sb.benchmark.failures.join(", ")}`);
+  if (sb.benchmark.invalid.length) red.push(`benchmark: ${sb.benchmark.invalid.length} invalid problem file(s)`);
+  if (!cf.schemaValid) red.push("closed-form: the table does not validate against its schema");
+  if (cf.crossChecksAgreeing !== cf.crossChecksDone || cf.crossChecksDone !== cf.cases) red.push(`closed-form: ${cf.cases - cf.crossChecksAgreeing} case(s) without an agreeing cross-check`);
+  if (cf.agreeing !== cf.covered) red.push(`closed-form: ${cf.covered - cf.agreeing} covered case(s) disagree with their function`);
+  for (const k of ["P1", "P2", "P3", "P4"] as const) if (sb.properties[k].failing) red.push(`properties ${k}: ${sb.properties[k].failing} failure(s)`);
+  if (g.inconsistencies.length) red.push(`grades: ${g.inconsistencies.length} inconsistenc${g.inconsistencies.length === 1 ? "y" : "ies"}`);
+  return sb;
+}
+
+const pad = (s: string | number, n: number, right = false) => (right ? String(s).padStart(n) : String(s).padEnd(n));
+const grades = (by: Record<string, number>) => GRADES.filter((x) => x in by && (by[x] > 0 || x <= "V2")).map((x) => `${x} ${by[x] ?? 0}`).join("   ");
+
+export function render(sb: Scoreboard): string {
+  const L: string[] = [];
+  const t = sb.benchmark.totals;
+  L.push("SCOREBOARD: how far each part has been checked (every figure is derived; nothing is typed in)");
+  L.push("");
+  L.push("1. Benchmark by exam section (answer keys from course solutions)");
+  L.push(`${pad("Section", 42)}${pad("Probs", 7, true)}${pad("Pass", 6, true)}${pad("Fail", 6, true)}${pad("Suspect", 9, true)}${pad("Pub-pass", 10, true)}`);
+  for (const s of sb.benchmark.sections) L.push(`${pad(`${s.id}. ${s.name}`, 42)}${pad(s.problems, 7, true)}${pad(s.passed, 6, true)}${pad(s.failed, 6, true)}${pad(s.keySuspect, 9, true)}${pad(s.publishedPassed, 10, true)}`);
+  L.push(`${pad("Total", 42)}${pad(t.problems, 7, true)}${pad(t.passed, 6, true)}${pad(t.failed, 6, true)}${pad(t.keySuspect, 9, true)}${pad(t.publishedPassed, 10, true)}`);
+  L.push("Pub-pass: passing problems with a published key. Suspect keys are listed, not counted: " + (sb.benchmark.suspect.join(", ") || "none"));
+  L.push("");
+  const c = sb.closedForm;
+  L.push("2. Closed-form table");
+  L.push(`cases ${c.cases}   schema ${c.schemaValid ? "valid" : "INVALID"}   cross-checks agreeing ${c.crossChecksAgreeing}/${c.cases}   covered by a function ${c.covered}   function agrees ${c.agreeing}/${c.covered}   not covered ${c.cases - c.covered}`);
+  L.push("");
+  const g = sb.grades;
+  L.push("3. Grades (V0 entered, V1 self-consistent, V2 agrees with a published key)");
+  L.push(`calculations (${g.calculations.total})   ${grades(g.calculations.byGrade)}`);
+  L.push(`solvers (${g.solvers.total})   ${grades(g.solvers.byGrade)}`);
+  L.push(`seed rules (${g.seedRules.total})   ${grades(g.seedRules.byGrade)}`);
+  L.push(`review rules (${g.reviewRules.total})   ${grades(g.reviewRules.byGrade)}`);
+  L.push(`checks: manufacturing capability values (${g.checks.total})   ${grades(g.checks.byGrade)}`);
+  L.push("No rule is above V0 until its threshold is confirmed against two sources; V1 on a review rule only means a test exercises its code against a fixture.");
+  L.push(`exported functions of src/eng ${g.functions.total}: derived V2 ${g.functions.derivedV2}, not externally verified ${g.functions.notExternallyVerified}, partly verified ${g.functions.partlyVerified}, excluded (not calculations) ${g.functions.excluded}`);
+  L.push(g.inconsistencies.length ? `grade inconsistencies: ${g.inconsistencies.length}` : "grade inconsistencies: none (catalog keyed, verification lists and call map agree)");
+  L.push("");
+  const p = sb.properties;
+  L.push("4. Property checks (no answer key)");
+  L.push(`P1 ${p.P1.name}: tested ${p.P1.tested}   no convertible argument ${p.P1.skipped}   failing ${p.P1.failing}`);
+  const ex = Object.entries(p.P2.exempt);
+  const adj = Object.entries(p.P2.adjusted);
+  L.push(`P2 ${p.P2.name}: tested ${p.P2.tested}${adj.length ? ` (scale adjusted: ${adj.map(([k, n]) => `${k} ${n}`).join(", ")})` : ""}   exempt ${ex.reduce((a, [, n]) => a + n, 0)}${ex.length ? ` (${ex.map(([k, n]) => `${k} ${n}`).join(", ")})` : ""}   failing ${p.P2.failing}`);
+  L.push(`P3 ${p.P3.name}: entries ${p.P3.entries}   statements ${p.P3.statements}   failing ${p.P3.failing}`);
+  L.push(`P4 ${p.P4.name}: entries ${p.P4.tested}   probes ${p.P4.probes} (error ${p.P4.errors}, finite ${p.P4.finite})   failing ${p.P4.failing}   finite answers to a non-positive length-like input ${p.P4.acceptedNonPositive}, negative length-like results ${p.P4.negativeResults}`);
+  L.push("");
+  L.push("5. Other boards of the plan (section 12.1)");
+  for (const b of sb.notBuilt) L.push(`${pad(b.number, 3, true)}  ${b.name}: not built`);
+  L.push("");
+  L.push("Not checked: calculations at V1 have no independent published key; entries exempt from P2 are not scale-tested; the catalog has " + `${CALCS.length} entries.`);
+  if (sb.red.length) {
+    L.push("");
+    L.push("RED");
+    for (const x of sb.red) L.push(`  ${x}`);
+    for (const k of ["P1", "P2", "P3", "P4"] as const) for (const f of sb.properties[k].failures.slice(0, 12)) L.push(`  ${f.id}: ${f.message}`);
+    for (const x of sb.grades.inconsistencies.slice(0, 12)) L.push(`  ${x}`);
+  } else {
+    L.push("");
+    L.push("GREEN: every built board passes");
+  }
+  return L.join("\n");
+}
+
+async function main() {
+  const sb = await collect();
+  console.log(process.argv.includes("--json") ? JSON.stringify(sb, null, 2) : render(sb));
+  process.exitCode = sb.red.length ? 1 : 0;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
