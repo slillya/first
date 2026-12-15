@@ -73,7 +73,7 @@ const DOMAINS: Record<string, Record<string, Dom>> = {
   "cutting.specificCuttingForce": { kc1: P, mc: { min: 0, max: 1 }, h: P },
   "cutting.cuttingPower": { kc: P, Q: P },
   "cutting.spindlePowerNeeded": { cuttingPowerKw: P, efficiency: { exclusiveMin: 0, max: 1 } },
-  "cutting.spindlePowerAvailable": { ratedPowerKw: P, n: P, ratedSpeedRpm: P, minSpeedRpm: P },
+  "cutting.spindlePowerAvailable": { ratedPowerKw: P, n: P, ratedSpeedRpm: P, minSpeedRpm: P, baseSpeedRpm: P },
   "cutting.spindleTorque": { powerKw: P, n: P },
   "cutting.tangentialForce": { cuttingPowerKw: P, Vc: P },
   "cutting.toolDeflection": {
@@ -82,8 +82,8 @@ const DOMAINS: Record<string, Record<string, Dom>> = {
   },
   "cutting.vacuumSlidingHoldDown": { friction: N, effectiveVacuumKpa: { exclusiveMin: 0, max: 101.325 }, sealedAreaMm2: P, safetyFactor: { min: 1 }, lateralForce: P },
   "cutting.vacuumLiftingHoldDown": { effectiveVacuumKpa: { exclusiveMin: 0, max: 101.325 }, sealedAreaMm2: P, safetyFactor: { min: 1 }, axialPull: P },
-  "cutting.peakToothForce": { fz: P, ae: P, D: P, ap: P, z: COUNT, kc: P, kc1: P, mc: { min: 0, max: 1 }, forceRatio: N, helixDeg: ANGLE90 },
-  "cutting.millingCut": { D: P, z: COUNT, n: P, fz: P, ae: P, ap: P, kc: P, kc1: P, mc: { min: 0, max: 1 }, efficiency: { exclusiveMin: 0, max: 1 }, ratedPowerKw: P, ratedSpeedRpm: P, minSpeedRpm: P },
+  "cutting.peakToothForce": { fz: P, ae: P, D: P, ap: P, z: COUNT, kc: P, kc1: P, mc: { min: 0, max: 1 }, forceRatio: N, helixDeg: { min: 0, max: 60 }, runoutMm: withZero("zero is no runout") },
+  "cutting.millingCut": { D: P, z: COUNT, n: P, fz: P, ae: P, ap: P, kc: P, kc1: P, mc: { min: 0, max: 1 }, efficiency: { exclusiveMin: 0, max: 1 }, ratedPowerKw: P, ratedSpeedRpm: P, minSpeedRpm: P, baseSpeedRpm: P },
   "processes.iso2768": { dim: { min: 0.5, max: 2000 } },
   // basic
   "basic.latticeDensityCubic": { atomsPerCell: COUNT, molarMassKgPerMol: P, edgeMm: P, avogadro: P },

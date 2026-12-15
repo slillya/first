@@ -3867,6 +3867,10 @@
       "down": 0.950521985983,
       "up": 1.05205351875
      },
+     "cutting.peakToothForce.axialBound": {
+      "down": 0.950521985983,
+      "up": 1.05205351875
+     },
      "cutting.peakToothForce.radial": {
       "down": 0.950521985983,
       "up": 1.05205351875
@@ -4173,6 +4177,15 @@
        "up": 1.07
       }
      },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "chipFormulaNeglected": {
+     "catalog": {},
      "down": [],
      "noAnswerDown": [],
      "noAnswerUp": [],
@@ -5090,6 +5103,34 @@
      "refUp": [],
      "up": []
     },
+    "axialBound": {
+     "catalog": {
+      "cutting.peakToothForce.axialBound": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "feedOfProminentTooth": {
+     "catalog": {
+      "cutting.peakToothForce.feedOfProminentTooth": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
     "maxTeethInCut": {
      "catalog": {
       "cutting.peakToothForce.maxTeethInCut": {
@@ -5180,6 +5221,14 @@
    "whole": {
     "catalog": {
      "cutting.peakToothForce.axial": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.peakToothForce.axialBound": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.peakToothForce.feedOfProminentTooth": {
       "down": 0.934579439252,
       "up": 1.07
      },
@@ -8388,6 +8437,10 @@
       "down": 0.934579439252,
       "up": 1.07
      },
+     "cutting.peakToothForce.axialBound": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
      "cutting.peakToothForce.radial": {
       "down": 0.934579439252,
       "up": 1.07
@@ -10506,7 +10559,7 @@
    }
   }
  },
- "inputsHash": "27800f9255c63c45be46da2218c2c21ded6d3de7589ca09f63d1b70bf32bbc85",
+ "inputsHash": "98d2f1ee492df1dbfd8dca6d2e11e6f116cde9291f6cb356771c8a03a3fe51b6",
  "method": {
   "candidates": "every exported function of the modules of src/eng except catalog.ts, catalog/ and index.ts",
   "catalog": "ratio by which a catalog result of the entry's example changes under the mutant, when it changes by more than 1e-9 relative; mixed when its numbers do not all change by one ratio",

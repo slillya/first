@@ -49,7 +49,7 @@ function refuseIfBroken(fz: number, x: number, D: number): void {
   const t = neglectedTerm(fz, x, D);
   if (t > CHIP_FORMULA_NEGLECTED_LIMIT)
     throw new Error(
-      `the first-order chip-thinning formula has broken down: at feed per tooth fz = ${fz} mm, tool diameter D = ${D} mm and ae/D = ${x} the neglected term is ${t} of the chip thickness, above the limit ${CHIP_FORMULA_NEGLECTED_LIMIT}`,
+      `the first-order chip-thinning formula has broken down: at feed per tooth fz = ${fz} mm, tool diameter D = ${D} mm and ae/D = ${x} the neglected term is ${t} of the chip thickness, above the limit ${CHIP_FORMULA_NEGLECTED_LIMIT}; the formula overstates the chip there (a force from it would be on the safe side, a check for rubbing would not)`,
     );
 }
 
@@ -123,17 +123,23 @@ export function spindlePowerNeeded(cuttingPowerKw: number, efficiency: number): 
 /**
  * Power available at speed n from an inverter-driven spindle with constant torque up to its rated speed:
  * P = P_rated n / n_rated. Above the rated speed the model does not hold and the call is refused; so is a speed below the minimum speed, when one is given.
+ * With a base speed (below the rated speed): constant torque up to it, P = P_rated n / n_base, and constant power P_rated from the base speed to the rated speed, the top speed.
  */
-export function spindlePowerAvailable(ratedPowerKw: number, n: number, ratedSpeedRpm: number, minSpeedRpm?: number): number {
+export function spindlePowerAvailable(ratedPowerKw: number, n: number, ratedSpeedRpm: number, minSpeedRpm?: number, baseSpeedRpm?: number): number {
   positive(ratedPowerKw, "rated power P_rated");
   positive(ratedSpeedRpm, "rated speed n_rated");
   positive(n, "spindle speed n");
+  if (baseSpeedRpm !== undefined) {
+    positive(baseSpeedRpm, "base speed n_base");
+    if (!(baseSpeedRpm < ratedSpeedRpm)) throw new Error(`base speed n_base must be below the rated speed n_rated, the top speed of a spindle with constant power above its base speed (got n_base = ${baseSpeedRpm}, n_rated = ${ratedSpeedRpm})`);
+  }
   if (minSpeedRpm !== undefined) {
     positive(minSpeedRpm, "minimum speed n_min");
     if (!(minSpeedRpm < ratedSpeedRpm)) throw new Error(`minimum speed n_min must be below the rated speed n_rated (got n_min = ${minSpeedRpm}, n_rated = ${ratedSpeedRpm})`);
     if (n < minSpeedRpm) throw new Error(`spindle speed n must not be below the spindle's minimum speed n_min: below it the constant-torque model does not hold (cooling and torque fall) (got n = ${n}, n_min = ${minSpeedRpm})`);
   }
-  if (n > ratedSpeedRpm) throw new Error(`spindle speed n must not exceed the rated speed n_rated, the largest speed of this constant-torque model (got n = ${n}, n_rated = ${ratedSpeedRpm})`);
+  if (n > ratedSpeedRpm) throw new Error(`spindle speed n must not exceed the rated speed n_rated, the largest speed of this model (got n = ${n}, n_rated = ${ratedSpeedRpm})`);
+  if (baseSpeedRpm !== undefined) return n <= baseSpeedRpm ? (ratedPowerKw * n) / baseSpeedRpm : ratedPowerKw;
   return (ratedPowerKw * n) / ratedSpeedRpm;
 }
 
@@ -167,6 +173,7 @@ export function toolDeflection(
   if (Lf > overhang) throw new Error(`flute length Lf must not exceed the overhang L (got Lf = ${Lf}, L = ${overhang})`);
   const shank = shankDiameter === undefined ? diameter : positive(shankDiameter, "shank diameter");
   const clamp = atLeast(clampAllowance, "clamp allowance", 0);
+  if (clamp > 3 * shank) throw new Error(`clamp allowance must not exceed three times the diameter at the clamp (the shank diameter, or D without one): got ${clamp}, limit ${3 * shank}`);
   const d = coreRatio * diameter;
   const I = (Math.PI * d ** 4) / 64;
   const Ls = overhang - Lf + clamp;
@@ -226,6 +233,8 @@ export interface MillingCutInput {
   ratedSpeedRpm?: number;
   /** Lowest speed of the constant-torque model (with the rating): a speed below it is refused. */
   minSpeedRpm?: number;
+  /** Base speed of a spindle with constant power above it (with the rating; below the rated speed). */
+  baseSpeedRpm?: number;
 }
 
 /** What was given of kc, kc1 and mc, for the refusal text. */
@@ -248,16 +257,19 @@ function checkForceGiven(a: { kc?: number; kc1?: number; mc?: number }): boolean
  * needed are null when the spindle rating is not given. Holds no formula of its own.
  */
 export function millingCut(a: MillingCutInput): {
-  surfaceSpeed: number; feedRate: number; maxChipThickness: number; meanChipThickness: number; removalRate: number; specificCuttingForce: number;
-  cuttingPower: number; spindlePowerNeeded: number; tangentialForce: number; toolTorque: number; powerAvailable: number | null; availableToNeededRatio: number | null;
+  surfaceSpeed: number; feedRate: number; maxChipThickness: number | null; meanChipThickness: number; removalRate: number; specificCuttingForce: number;
+  cuttingPower: number; spindlePowerNeeded: number; tangentialForce: number; toolTorque: number; powerAvailable: number | null; availableToNeededRatio: number | null; chipFormulaNeglected: number;
 } {
   const hasKc = checkForceGiven(a);
   if ((a.ratedPowerKw === undefined) !== (a.ratedSpeedRpm === undefined)) throw new Error("ratedPowerKw and ratedSpeedRpm must be given together or not at all");
   if (a.minSpeedRpm !== undefined && a.ratedPowerKw === undefined) throw new Error("minSpeedRpm needs the spindle rating (ratedPowerKw and ratedSpeedRpm)");
+  if (a.baseSpeedRpm !== undefined && a.ratedPowerKw === undefined) throw new Error("baseSpeedRpm needs the spindle rating (ratedPowerKw and ratedSpeedRpm)");
   const ae = a.ae > a.D && a.ae <= a.D * (1 + ENGAGEMENT_ROUNDING) ? a.D : a.ae;
   const Vc = cuttingSpeed(a.D, a.n);
   const vf = feedRate(a.fz, a.z, a.n);
-  const hMax = maxChipThickness(a.fz, ae, a.D);
+  // the power, removal rate, mean chip and torque do not use the largest chip: a cut where its formula has broken down still gets them, with a null largest chip
+  const neglected = chipThinningNeglectedTerm(a.fz, ae, a.D);
+  const hMax = neglected > CHIP_FORMULA_NEGLECTED_LIMIT ? null : maxChipThickness(a.fz, ae, a.D);
   const hMean = meanChipThickness(a.fz, ae, a.D);
   const Q = removalRate(ae, a.ap, vf);
   const kc = hasKc ? positive(a.kc as number, "specific cutting force kc") : specificCuttingForce(a.kc1 as number, a.mc as number, hMean);
@@ -265,10 +277,11 @@ export function millingCut(a: MillingCutInput): {
   const Pn = spindlePowerNeeded(Pc, a.efficiency);
   const Ft = tangentialForce(Pc, Vc);
   const T = spindleTorque(Pc, a.n);
-  const Pa = a.ratedPowerKw === undefined ? null : spindlePowerAvailable(a.ratedPowerKw, a.n, a.ratedSpeedRpm as number, a.minSpeedRpm);
+  const Pa = a.ratedPowerKw === undefined ? null : spindlePowerAvailable(a.ratedPowerKw, a.n, a.ratedSpeedRpm as number, a.minSpeedRpm, a.baseSpeedRpm);
   return {
     surfaceSpeed: Vc, feedRate: vf, maxChipThickness: hMax, meanChipThickness: hMean, removalRate: Q, specificCuttingForce: kc,
     cuttingPower: Pc, spindlePowerNeeded: Pn, tangentialForce: Ft, toolTorque: T, powerAvailable: Pa, availableToNeededRatio: Pa === null ? null : Pa / Pn,
+    chipFormulaNeglected: neglected,
   };
 }
 
@@ -291,6 +304,8 @@ export interface PeakToothForceInput {
   forceRatio: number;
   /** Helix angle of the flutes, degrees, 0 <= helix < 90; gives the axial force. */
   helixDeg?: number;
+  /** Total indicated runout of the cutting edges, mm (the dial reading), at least 0: the most prominent tooth takes min(fz + runout, z fz). */
+  runoutMm?: number;
 }
 
 /**
@@ -299,11 +314,12 @@ export interface PeakToothForceInput {
  * the largest chip hMax: tangential = kc(hMax) ap hMax, radial = forceRatio x tangential, resultant = tangential sqrt(1 + forceRatio^2) in the plane
  * across the tool axis. teethInCut = z phi / (2 pi) with phi = 2 asin(sqrt(ae/D)) is the mean number of teeth in the cut, maxTeethInCut the whole
  * number at or above it, and resultantBound = resultant x maxTeethInCut bounds the force on tool and part when several teeth cut at once (they are not
- * all at their peak together and their forces are not parallel). axial = tangential tan(helix), a first approximation (the force taken normal to
- * the cutting edge), is null without the helix angle.
+ * all at their peak together and their forces are not parallel). axial = tangential tan(helix), an upper estimate (the chip flowing along the edge lowers the real value), and
+ * axialBound = axial x maxTeethInCut are null without the helix angle. With runoutMm the most prominent tooth has the feed min(fz + runout, z fz) (fz when z = 1)
+ * and the forces of one tooth are its; the bounds stay x maxTeethInCut (the other teeth take less). Without it the teeth share the feed equally.
  */
 export function peakToothForce(a: PeakToothForceInput): {
-  tangential: number; radial: number; resultant: number; teethInCut: number; maxTeethInCut: number; resultantBound: number; axial: number | null;
+  tangential: number; radial: number; resultant: number; teethInCut: number; maxTeethInCut: number; resultantBound: number; axial: number | null; axialBound: number | null; feedOfProminentTooth: number;
 } {
   const hasKc = checkForceGiven(a);
   positive(a.ap, "axial engagement ap");
@@ -311,14 +327,18 @@ export function peakToothForce(a: PeakToothForceInput): {
   if (a.forceRatio === undefined) throw new Error("forceRatio (radial force over tangential force on a tooth) must be given: it is cutting data and has no default");
   atLeast(a.forceRatio, "force ratio", 0);
   if (a.helixDeg !== undefined && !(Number.isFinite(a.helixDeg) && a.helixDeg >= 0 && a.helixDeg < 90)) fail("helix angle", "a finite number of at least 0 and below 90 degrees", a.helixDeg);
-  const hMax = maxChipThickness(a.fz, a.ae, a.D);
+  if (a.runoutMm !== undefined) atLeast(a.runoutMm, "runout", 0);
+  positive(a.fz, "feed per tooth fz");
+  const feed = a.runoutMm === undefined || a.z === 1 ? a.fz : Math.min(a.fz + a.runoutMm, a.z * a.fz);
+  const hMax = maxChipThickness(feed, a.ae, a.D);
   const kc = hasKc ? positive(a.kc as number, "specific cutting force kc") : specificCuttingForce(a.kc1 as number, a.mc as number, hMax);
   const tangential = kc * a.ap * hMax;
   const resultant = tangential * Math.sqrt(1 + a.forceRatio ** 2);
   const teethInCut = (a.z * 2 * Math.asin(Math.sqrt(engagement(a.ae, a.D)))) / (2 * Math.PI);
   const maxTeethInCut = Math.max(1, Math.ceil(teethInCut - 1e-9));
+  const axial = a.helixDeg === undefined ? null : tangential * Math.tan((a.helixDeg * Math.PI) / 180);
   return {
     tangential, radial: a.forceRatio * tangential, resultant, teethInCut, maxTeethInCut, resultantBound: resultant * maxTeethInCut,
-    axial: a.helixDeg === undefined ? null : tangential * Math.tan((a.helixDeg * Math.PI) / 180),
+    axial, axialBound: axial === null ? null : axial * maxTeethInCut, feedOfProminentTooth: feed,
   };
 }
