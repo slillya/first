@@ -20,6 +20,31 @@ function numbers(v: unknown): number[] {
   return [];
 }
 
+/**
+ * Entries whose results do not depend on their numerical arguments (constants) or are pure geometry: their example cannot avoid
+ * containing the answers of an exam item that asks for the same constant. One line of reason each; the test asserts none is unneeded.
+ */
+export const WHOLE_ITEM_ALLOWLIST: Record<string, string> = {
+  "sections.squareBendingShapeFactors": "pure geometry: the shape factors of a square do not depend on the size, so any example gives the item's answers",
+  "torsion.solidShaftLimitToYieldTorqueRatio": "constant: the limit-to-yield torque ratio is 4/3 for any radius and yield stress",
+  "snapfit.analyzeSnap": "coincidence, not a copy: a permissible strain of 0.011 against the item's single answer of 0.11 N/m, different quantity and unrelated givens",
+  "fits.fit": "coincidence, not a copy: a minimum clearance of 7 um against the item's single answer of 700 N; the table values of 25 H7/g6 are fixed by ISO 286",
+  "fits.nearestPreferredFit": "coincidence, not a copy: the same fit table values (7 um) against the item's single answer of 700 N",
+};
+
+/** Items every answer of which equals an expected value of one example (mantissas, 0.15%), whatever the givens. */
+export function wholeItemMatches(items: ExamItem[], calcs: CalcDef[]): string[] {
+  const out: string[] = [];
+  for (const c of calcs) {
+    const expects = Object.values(c.example.expect);
+    for (const it of items) {
+      const answers = it.problem.asks.map((a) => a.answer);
+      if (answers.every((a) => expects.some((e) => close(e, a, 0.0015)))) out.push(`${c.id}: the example's expected values contain every answer of exam item ${it.id}`);
+    }
+  }
+  return out;
+}
+
 export function examLeaks(items: ExamItem[], calcs: CalcDef[]): string[] {
   const out: string[] = [];
   for (const c of calcs) {
@@ -44,6 +69,20 @@ describe("exam integrity", () => {
 
   it("no catalog example is an exam item, and no example origin names one", () => {
     expect(examLeaks(items, CALCS)).toEqual([]);
+  });
+
+  it("no catalog example contains the whole answer set of an exam item, except the listed constants", () => {
+    const found = wholeItemMatches(items, CALCS);
+    const ids = new Set(found.map((f) => f.split(":")[0]));
+    expect(found.filter((f) => !(f.split(":")[0] in WHOLE_ITEM_ALLOWLIST))).toEqual([]);
+    expect(Object.keys(WHOLE_ITEM_ALLOWLIST).filter((id) => !ids.has(id))).toEqual([]);
+    for (const why of Object.values(WHOLE_ITEM_ALLOWLIST)) expect(why.length).toBeGreaterThan(15);
+  });
+
+  it("the whole-item check finds a planted full answer set", () => {
+    const it = items[0];
+    const planted = { id: "planted.all", example: { args: {}, expect: Object.fromEntries(it.problem.asks.map((a, i) => [`r${i}`, a.answer])), origin: "hand" } };
+    expect(wholeItemMatches([it], [planted as unknown as CalcDef])).toHaveLength(1);
   });
 
   it("the check finds a planted copy (powers of ten ignored)", () => {

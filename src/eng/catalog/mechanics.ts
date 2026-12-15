@@ -916,7 +916,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     },
     results: { strain: res("1", "Common in-plane strain"), stresses: res("MPa", "Equibiaxial in-plane stress of each layer, input order (list)"), thicknessChange: res("mm", "Change of total thickness") },
     run: (a: Args) => ({ ...laminateUniformHeating(numericRecords<{ t: number; E: number; nu: number; alpha: number }>(a.layers, "layers", ["t", "E", "nu", "alpha"]), a.dT as number) }),
-    example: { args: { layers: [{ t: 1, E: 100, nu: 0, alpha: 10e-6 }, { t: 1, E: 50, nu: 0, alpha: 20e-6 }], dT: 100 }, expect: { strain: 1.33333e-3, thicknessChange: 3e-3 }, tolerance: 1e-5, origin: T("two-layer laminate with nu = 0: eps 1.3333e-3, thickness change 3e-3", MECH, "two-layer laminate with nu = 0") },
+    example: { args: { layers: [{ t: 1, E: 100, nu: 0, alpha: 10e-6 }, { t: 1, E: 50, nu: 0, alpha: 20e-6 }], dT: 120 }, expect: { strain: 1.6e-3, thicknessChange: 3.6e-3 }, tolerance: 1e-5, origin: T("two-layer laminate with nu = 0 at dT 120: eps = (100 x 1e-5 + 50 x 2e-5) x 120 / 150 = 1.6e-3, thickness change 3.6e-3 (the test uses dT 100, results linear in dT)", MECH, "two-layer laminate with nu = 0") },
     keyed: "none",
   },
   {
@@ -1303,7 +1303,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     args: { sa: num("MPa", "Alternating stress"), sm: num("MPa", "Mean stress"), Se: num("MPa", "Endurance limit"), Sy: num("MPa", "Yield strength") },
     results: { value: res("1", "Safety factor") },
     run: scalar(soderbergSafetyFactor, ["sa", "sm", "Se", "Sy"]),
-    example: { args: { sa: 100, sm: 100, Se: 200, Sy: 400 }, expect: { value: 4 / 3 }, tolerance: 1e-9, origin: T("1/n = 0.5 + 0.25: n = 1.3333", MECH, "Goodman, Soderberg and Gerber") },
+    example: { args: { sa: 100, sm: 100, Se: 200, Sy: 300 }, expect: { value: 1.2 }, tolerance: 1e-9, origin: T("1/n = 100/200 + 100/300 = 0.8333: n = 1.2 (derived by hand; the test uses Sy 400)", MECH, "Goodman, Soderberg and Gerber") },
     keyed: "none",
   },
   {

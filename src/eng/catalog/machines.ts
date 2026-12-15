@@ -251,7 +251,7 @@ export const MACHINES_CALCS: CalcDef[] = [
     },
     results: { stallTorqueRatio: res("1", "Stall torque, new over old"), noLoadSpeedRatio: res("1", "No-load speed, new over old"), maxPowerRatio: res("1", "Maximum power, new over old") },
     run: record(dcMotorScalingRatios, ["torqueConstantRatio", "resistanceRatio", "voltageRatio"]),
-    example: { args: { torqueConstantRatio: 2 }, expect: { stallTorqueRatio: 2, noLoadSpeedRatio: 0.5, maxPowerRatio: 1 }, tolerance: 1e-9, origin: t("Kt x2 at fixed R and V: stall x2, no-load x0.5, power x1", "scaling") },
+    example: { args: { torqueConstantRatio: 3 }, expect: { stallTorqueRatio: 3, noLoadSpeedRatio: 1 / 3, maxPowerRatio: 1 }, tolerance: 1e-9, origin: t("Kt x3 at fixed R and V: stall x3, no-load x1/3, power x1 (T = Kt V / R, w0 = V / Kt, P = V^2 / 4R)", "scaling") },
     keyed: "published",
   },
   {
@@ -273,7 +273,7 @@ export const MACHINES_CALCS: CalcDef[] = [
     args: { windingRatio: num("1", "Number of windings, new over old") },
     results: { value: res("1", "Torque constant, new over old") },
     run: scalar(torqueConstantRatioForWindings, ["windingRatio"]),
-    example: { args: { windingRatio: 2 }, expect: { value: 2 }, tolerance: 1e-9, origin: t("doubling the windings doubles Kt", "scaling agrees with recomputing the motor") },
+    example: { args: { windingRatio: 3 }, expect: { value: 3 }, tolerance: 1e-9, origin: t("tripling the windings triples Kt", "scaling agrees with recomputing the motor") },
     keyed: "published",
   },
   {
@@ -377,7 +377,7 @@ export const MACHINES_CALCS: CalcDef[] = [
     results: { value: res("h", "Life in hours") },
     run: scalar(bearingL10Hours, ["l10MillionRev", "rpm"]),
     // by hand: 8e6 rev / (60 x 1000 rev/h) = 133.333 h
-    example: { args: { l10MillionRev: 8, rpm: 1000 }, expect: { value: 133.3333333 }, tolerance: 1e-8, origin: "derived by hand: 8e6 / 60000 = 133.33 h" },
+    example: { args: { l10MillionRev: 8, rpm: 1500 }, expect: { value: 88.8888889 }, tolerance: 1e-8, origin: "derived by hand: 8e6 / (60 x 1500) = 88.889 h" },
     keyed: "none",
   },
   {
