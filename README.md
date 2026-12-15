@@ -106,6 +106,14 @@ node tests/e2e/walkthrough.cjs             # phone-sized browser walkthrough (ne
 node tests/e2e/sketching.cjs               # sketch gestures: chaining, dragging, press-and-hold, arcs, clean-up
 ```
 
+## Design reviewer and data pipeline
+
+Beyond the CAD app there is a design-review engine and a data pipeline. The engine recognises features in an imported STEP or STL part and applies written rules; a local tool server (`.mcp.json`, server `dezeigner`) offers the calculations, rules and part review to Claude Code. The pipeline collects public documents and models from listed sources (`npm run collect`), turns them into a SQLite knowledge base (`npm run ingest`, `embed`, `bundle`), and a benchmark and an exam (`npm run bench`, `bench:agent`) check the calculations and a model's answers against published keys.
+
+Limits: all of it has been built and tested on a Linux machine only. No real crawl has been run, nothing has been run on a Mac, and no model has sat the exam. It certifies nothing. `npm run doctor` checks a machine and names what is missing.
+
+Start with [docs/runbook.md](docs/runbook.md) (order of work, with what is not yet proven). The plans are [docs/dezeigner-master-plan.md](docs/dezeigner-master-plan.md) and [docs/design-reviewer-plan.md](docs/design-reviewer-plan.md).
+
 ## Not done yet
 
 - Accounts, sign-in and cloud storage. Files live in one browser; there is no sync between devices yet.
