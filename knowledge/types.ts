@@ -72,6 +72,12 @@ export interface SearchHit {
   source: string | null;
   status?: RuleStatus;
   locator?: string | null;
+  /** Document the passage (or the rule's extracted quote) belongs to. */
+  documentId?: string | null;
+  /** Address of the document, when it has one. */
+  url?: string | null;
+  /** License of the document, or of the rule's source. */
+  license?: string | null;
 }
 
 /** Text embedding model. Optional: with none configured, search is full-text only. */

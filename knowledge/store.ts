@@ -219,6 +219,9 @@ export class KnowledgeStore {
 
   async deleteDocument(id: string): Promise<void> {
     const old = await this.db.all<{ id: number; text: string }>("SELECT id, text FROM chunks WHERE document_id = ?", [id]);
+    // The bundle step keeps quantised vectors in chunk_vectors: drop this document's, or they would point at chunks that no longer exist.
+    const hasVectors = await this.db.all("SELECT 1 AS x FROM sqlite_master WHERE type = 'table' AND name = 'chunk_vectors'");
+    if (hasVectors.length) await this.db.run("DELETE FROM chunk_vectors WHERE chunk_id IN (SELECT id FROM chunks WHERE document_id = ?)", [id]);
     for (const c of old) await this.db.run("INSERT INTO chunks_fts (chunks_fts, rowid, text) VALUES ('delete', ?, ?)", [c.id, c.text]);
     await this.db.run("DELETE FROM chunks WHERE document_id = ?", [id]);
     await this.db.run("DELETE FROM documents WHERE id = ?", [id]);
@@ -228,6 +231,7 @@ export class KnowledgeStore {
 
   private async ruleHits(query: string, filter: RuleFilter, qvec: Float32Array | null, limit: number): Promise<SearchHit[]> {
     const allowed = new Map((await this.listRules(filter)).map((r) => [r.id, r]));
+    const sourceLicense = new Map((await this.db.all<{ id: string; license: string }>("SELECT id, license FROM sources")).map((r) => [r.id, r.license]));
     const lists: string[][] = [];
     const fts = ftsQuery(query);
     if (fts) {
@@ -251,7 +255,7 @@ export class KnowledgeStore {
       .slice(0, limit)
       .map(([id, score]) => {
         const r = allowed.get(id)!;
-        return { kind: "rule" as const, id, title: r.title, text: r.statement, score, source: r.source, status: r.status };
+        return { kind: "rule" as const, id, title: r.title, text: r.statement, score, source: r.source, status: r.status, documentId: r.documentId ?? null, license: r.source ? sourceLicense.get(r.source) ?? null : null };
       });
   }
 
@@ -275,8 +279,8 @@ export class KnowledgeStore {
     }
     const fused = [...rrf(lists).entries()].sort((a, b) => b[1] - a[1]).slice(0, limit);
     if (!fused.length) return [];
-    const rows = await this.db.all<{ id: number; text: string; locator: string | null; title: string; source_id: string | null; document_id: string }>(
-      `SELECT c.id, c.text, c.locator, c.document_id, d.title, d.source_id FROM chunks c JOIN documents d ON d.id = c.document_id WHERE c.id IN (${fused.map(() => "?").join(",")})`,
+    const rows = await this.db.all<{ id: number; text: string; locator: string | null; title: string; source_id: string | null; document_id: string; uri: string | null; license: string }>(
+      `SELECT c.id, c.text, c.locator, c.document_id, d.title, d.source_id, d.uri, d.license FROM chunks c JOIN documents d ON d.id = c.document_id WHERE c.id IN (${fused.map(() => "?").join(",")})`,
       fused.map(([id]) => Number(id)),
     );
     const byId = new Map(rows.map((r) => [String(r.id), r]));
@@ -284,7 +288,7 @@ export class KnowledgeStore {
       .filter(([id]) => byId.has(id))
       .map(([id, score]) => {
         const r = byId.get(id)!;
-        return { kind: "chunk" as const, id, title: r.title, text: r.text, score, source: r.source_id ?? r.document_id, locator: r.locator };
+        return { kind: "chunk" as const, id, title: r.title, text: r.text, score, source: r.source_id ?? r.document_id, locator: r.locator, documentId: r.document_id, url: r.uri, license: r.license };
       });
   }
 

@@ -63,16 +63,74 @@ function decodeEntities(s: string): string {
   });
 }
 
+/** Longest HTML input read. Anything past it is ignored: a page that large is not prose. */
+export const MAX_HTML_CHARS = 4_000_000;
+
+const BLOCK_TAGS = new Set(["p", "div", "section", "article", "main", "header", "ul", "ol", "li", "dl", "dt", "dd", "table", "tr", "blockquote", "pre", "figure", "figcaption", "br", "hr"]);
+
+/**
+ * Replace every tag by what `fn` returns for it. One pass with indexOf: a "<" with no ">" after it ends
+ * the scan, so unclosed tags cost nothing extra (a regex like /<[^>]*>/ rescans to the end for each one).
+ */
+function replaceTags(s: string, fn: (tag: string) => string): string {
+  let out = "";
+  let i = 0;
+  for (;;) {
+    const lt = s.indexOf("<", i);
+    if (lt < 0) break;
+    const gt = s.indexOf(">", lt);
+    if (gt < 0) break;
+    out += s.slice(i, lt) + fn(s.slice(lt, gt + 1));
+    i = gt + 1;
+  }
+  return out + s.slice(i);
+}
+
+/**
+ * Turn each heading element into a line marked with HEADING_MARK. A heading ends at its closing tag,
+ * or at the next heading, or at the end of the input. Scans forward only, so a page full of unclosed
+ * "<h1" costs the same as any other page.
+ */
+function markHeadings(s: string): string {
+  const openRe = /<h([1-6])\b/gi;
+  let out = "";
+  let i = 0;
+  let gt = -2; // cached position of the first ">" at or after the current search point
+  for (;;) {
+    openRe.lastIndex = i;
+    const m = openRe.exec(s);
+    if (!m) break;
+    if (gt < m.index) gt = s.indexOf(">", m.index);
+    if (gt < 0) break;
+    const bodyStart = gt + 1;
+    openRe.lastIndex = bodyStart;
+    const next = openRe.exec(s);
+    const end = next ? next.index : s.length;
+    const segment = s.slice(bodyStart, end);
+    const close = new RegExp(`</h${m[1]}\\s*>`, "i").exec(segment);
+    const inner = close ? segment.slice(0, close.index) : segment;
+    out += s.slice(i, m.index) + `\n\n${HEADING_MARK}${replaceTags(inner, () => " ").replace(/\s+/g, " ").trim()}\n\n`;
+    i = close ? bodyStart + close.index + close[0].length : end;
+  }
+  return out + s.slice(i);
+}
+
 /** Tolerant HTML to text: regex based, so unclosed or malformed tags never throw. */
 export function htmlBlocks(html: string): Block[] {
-  let s = html.replace(/<!--[\s\S]*?(-->|$)/g, " ").replace(/<!\[CDATA\[[\s\S]*?(\]\]>|$)/g, " ");
+  let s = (html.length > MAX_HTML_CHARS ? html.slice(0, MAX_HTML_CHARS) : html).replace(/<!--[\s\S]*?(-->|$)/g, " ").replace(/<!\[CDATA\[[\s\S]*?(\]\]>|$)/g, " ");
   // Drop whole elements that are not content. An unclosed one is dropped to the end of the input.
   for (const tag of ["script", "style", "noscript", "template", "svg", "nav", "footer", "aside", "form", "iframe", "head"])
     s = s.replace(new RegExp(`<${tag}\\b[\\s\\S]*?(?:<\\/${tag}\\s*>|$)`, "gi"), " ");
-  s = s.replace(/<h([1-6])\b[^>]*>([\s\S]*?)(?:<\/h\1\s*>|(?=<h[1-6]\b)|$)/gi, (_m, _l, inner: string) => `\n\n${HEADING_MARK}${inner.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()}\n\n`);
-  s = s.replace(/<\/?(p|div|section|article|main|header|ul|ol|li|dl|dt|dd|table|tr|blockquote|pre|figure|figcaption|br|hr)\b[^>]*>/gi, "\n\n");
-  s = s.replace(/<\/(td|th)\s*>/gi, " ").replace(/<[^>]*>/g, "");
-  s = decodeEntities(s).replace(/[ \t\f\v ]+/g, " ").replace(/ *\n */g, "\n");
+  s = markHeadings(s);
+  s = replaceTags(s, (tag) => {
+    const m = /^<(\/?)([a-z][a-z0-9]*)/i.exec(tag);
+    if (!m) return "";
+    const name = m[2].toLowerCase();
+    if (BLOCK_TAGS.has(name)) return "\n\n";
+    if (m[1] && (name === "td" || name === "th")) return " ";
+    return "";
+  });
+  s = decodeEntities(s).replace(/[ \t\f\v\u00a0]+/g, " ").replace(/ *\n */g, "\n");
   return sections(s, (l) => (l.startsWith(HEADING_MARK) && l.length > 1 ? l.slice(1) : null));
 }
 

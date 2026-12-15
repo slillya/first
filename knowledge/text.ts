@@ -65,15 +65,20 @@ export const SYNONYMS: Record<string, string[]> = {
   push: ["mating", "force"],
 };
 
+/** Most distinct query terms used. */
+export const MAX_QUERY_TERMS = 40;
+
 export function tokenize(text: string): string[] {
   return (text.toLowerCase().match(/[a-z0-9]+(?:[.-][a-z0-9]+)*/g) ?? []).flatMap((t) => (t.includes("-") ? [t, ...t.split("-")] : [t]));
 }
 
 /** Query terms after stop words and synonym expansion, de-duplicated. Original terms first. */
 export function queryTerms(query: string): string[] {
-  const base = tokenize(query).filter((t) => !STOP.has(t));
+  // A long query is cut: every term becomes an FTS clause and a synonym lookup.
+  const base = [...new Set(tokenize(query).filter((t) => !STOP.has(t)))].slice(0, MAX_QUERY_TERMS);
   const out = new Set(base);
-  for (const t of base) for (const s of SYNONYMS[t] ?? []) out.add(s);
+  // Own properties only: "constructor", "__proto__" and "toString" are ordinary words here.
+  for (const t of base) if (Object.hasOwn(SYNONYMS, t)) for (const s of SYNONYMS[t]) out.add(s);
   return [...out];
 }
 
