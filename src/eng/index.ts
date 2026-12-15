@@ -28,3 +28,6 @@ export * from "./mechanisms";
 export * from "./machineelements";
 export * from "./pneumatics";
 export * from "./vibration";
+
+// Manufacturing.
+export * from "./cutting";

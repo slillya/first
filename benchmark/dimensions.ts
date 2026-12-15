@@ -58,6 +58,7 @@ export const DIMENSION_EXPONENTS: Record<Dimension, Exponents> = {
   molarMass: e({ F: 1, T: 2, L: -1, N: -1 }),
   perMole: e({ N: -1 }),
   bendingRigidity: e({ F: 1, L: 2 }),
+  volumeFlow: e({ L: 3, T: -1 }),
 };
 
 /** The factor a quantity of this dimension is multiplied by when the base quantities are scaled. */

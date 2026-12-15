@@ -1359,6 +1359,76 @@
     ]
    }
   },
+  "cuttingPower": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "cutting",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "cutting.cuttingPower.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.availableToNeededRatio": {
+      "down": 1.07,
+      "up": 0.934579439252
+     },
+     "cutting.millingCut.cuttingPower": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.spindlePowerNeeded": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.tangentialForce": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.toolTorque": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "cuttingSpeed": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "cutting",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "cutting.cuttingSpeed.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.surfaceSpeed": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.tangentialForce": {
+      "down": 1.07,
+      "up": 0.934579439252
+     }
+    },
+    "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
   "cyclesToGrowCrack": {
    "calledInBenchmark": true,
    "calledInCatalog": true,
@@ -1793,6 +1863,76 @@
     "up": [
      "2002-hw6-fatigue-life-stress"
     ]
+   }
+  },
+  "feedPerToothForChipThickness": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "cutting",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "cutting.feedPerToothForChipThickness.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "feedRate": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "cutting",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "cutting.feedRate.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.availableToNeededRatio": {
+      "down": 1.07,
+      "up": 0.934579439252
+     },
+     "cutting.millingCut.cuttingPower": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.feedRate": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.removalRate": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.spindlePowerNeeded": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.tangentialForce": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.toolTorque": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
    }
   },
   "fit": {
@@ -3678,6 +3818,31 @@
     ]
    }
   },
+  "maxChipThickness": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "cutting",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "cutting.maxChipThickness.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.maxChipThickness": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
   "maxCompressionSpecimenDiameter": {
    "calledInBenchmark": true,
    "calledInCatalog": true,
@@ -3819,6 +3984,31 @@
     ]
    }
   },
+  "meanChipThickness": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "cutting",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "cutting.meanChipThickness.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.meanChipThickness": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
   "microcantileverResonance": {
    "calledInBenchmark": true,
    "calledInCatalog": true,
@@ -3921,6 +4111,240 @@
     "up": [
      "2002-hw1-bacteria-cantilever"
     ]
+   }
+  },
+  "millingCut": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {
+    "availableToNeededRatio": {
+     "catalog": {
+      "cutting.millingCut.availableToNeededRatio": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "cuttingPower": {
+     "catalog": {
+      "cutting.millingCut.cuttingPower": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "feedRate": {
+     "catalog": {
+      "cutting.millingCut.feedRate": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "maxChipThickness": {
+     "catalog": {
+      "cutting.millingCut.maxChipThickness": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "meanChipThickness": {
+     "catalog": {
+      "cutting.millingCut.meanChipThickness": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "powerAvailable": {
+     "catalog": {
+      "cutting.millingCut.powerAvailable": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "removalRate": {
+     "catalog": {
+      "cutting.millingCut.removalRate": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "specificCuttingForce": {
+     "catalog": {
+      "cutting.millingCut.specificCuttingForce": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "spindlePowerNeeded": {
+     "catalog": {
+      "cutting.millingCut.spindlePowerNeeded": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "surfaceSpeed": {
+     "catalog": {
+      "cutting.millingCut.surfaceSpeed": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "tangentialForce": {
+     "catalog": {
+      "cutting.millingCut.tangentialForce": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "toolTorque": {
+     "catalog": {
+      "cutting.millingCut.toolTorque": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    }
+   },
+   "module": "cutting",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "cutting.millingCut.availableToNeededRatio": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.cuttingPower": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.feedRate": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.maxChipThickness": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.meanChipThickness": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.powerAvailable": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.removalRate": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.specificCuttingForce": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.spindlePowerNeeded": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.surfaceSpeed": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.tangentialForce": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.toolTorque": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
    }
   },
   "minLengthForStrain": {
@@ -5834,6 +6258,51 @@
     "up": []
    }
   },
+  "removalRate": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "cutting",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "cutting.millingCut.availableToNeededRatio": {
+      "down": 1.07,
+      "up": 0.934579439252
+     },
+     "cutting.millingCut.cuttingPower": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.removalRate": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.spindlePowerNeeded": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.tangentialForce": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.toolTorque": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.removalRate.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
   "requireMaterial": {
    "calledInBenchmark": false,
    "calledInCatalog": true,
@@ -7714,6 +8183,131 @@
     ]
    }
   },
+  "specificCuttingForce": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "cutting",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "cutting.specificCuttingForce.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "speedForSurfaceSpeed": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "cutting",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "cutting.speedForSurfaceSpeed.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "spindlePowerAvailable": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "cutting",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "cutting.millingCut.availableToNeededRatio": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.millingCut.powerAvailable": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.spindlePowerAvailable.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "spindlePowerNeeded": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "cutting",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "cutting.millingCut.availableToNeededRatio": {
+      "down": 1.07,
+      "up": 0.934579439252
+     },
+     "cutting.millingCut.spindlePowerNeeded": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.spindlePowerNeeded.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "spindleTorque": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "cutting",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "cutting.millingCut.toolTorque": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.spindleTorque.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
   "spurGearCentreDistance": {
    "calledInBenchmark": true,
    "calledInCatalog": true,
@@ -8327,6 +8921,31 @@
     "up": []
    }
   },
+  "tangentialForce": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "cutting",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "cutting.millingCut.tangentialForce": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.tangentialForce.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
   "thermalClearanceChange": {
    "calledInBenchmark": false,
    "calledInCatalog": true,
@@ -8745,6 +9364,27 @@
     "up": [
      "2002-quiz1-tube-axial-load-pressure"
     ]
+   }
+  },
+  "toolDeflection": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "cutting",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "cutting.toolDeflection.value": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
    }
   },
   "torqueConstantRatioForArmatureRadius": {
@@ -9180,6 +9820,114 @@
     "up": []
    }
   },
+  "vacuumLiftingHoldDown": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {
+    "capacity": {
+     "catalog": {
+      "cutting.vacuumLiftingHoldDown.capacity": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "ratio": {
+     "catalog": {
+      "cutting.vacuumLiftingHoldDown.ratio": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    }
+   },
+   "module": "cutting",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "cutting.vacuumLiftingHoldDown.capacity": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.vacuumLiftingHoldDown.ratio": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "vacuumSlidingHoldDown": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {
+    "capacity": {
+     "catalog": {
+      "cutting.vacuumSlidingHoldDown.capacity": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    },
+    "ratio": {
+     "catalog": {
+      "cutting.vacuumSlidingHoldDown.ratio": {
+       "down": 0.934579439252,
+       "up": 1.07
+      }
+     },
+     "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
+     "up": []
+    }
+   },
+   "module": "cutting",
+   "shape": "record",
+   "whole": {
+    "catalog": {
+     "cutting.vacuumSlidingHoldDown.capacity": {
+      "down": 0.934579439252,
+      "up": 1.07
+     },
+     "cutting.vacuumSlidingHoldDown.ratio": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
   "vehicleRampWheelLoads": {
    "calledInBenchmark": true,
    "calledInCatalog": true,
@@ -9446,7 +10194,7 @@
    }
   }
  },
- "inputsHash": "380e02bd7f7935bc4b3f8c27d06bc64881d23d677c09775dfdb3f990d84723c3",
+ "inputsHash": "2b9c9066672fb0269a4b798d6cf6b7dc54ae3ec8787681c2d5ee7f00266250eb",
  "method": {
   "candidates": "every exported function of the modules of src/eng except catalog.ts, catalog/ and index.ts",
   "catalog": "ratio by which a catalog result of the entry's example changes under the mutant, when it changes by more than 1e-9 relative; mixed when its numbers do not all change by one ratio",

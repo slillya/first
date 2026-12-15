@@ -7,7 +7,7 @@ export type Dimension =
   | "length" | "area" | "volume" | "inertia4" | "force" | "stress" | "moment" | "power" | "angle"
   | "angularSpeed" | "temperature" | "temperatureDifference" | "mass" | "time" | "dimensionless" | "count" | "stiffness" | "torsionalStiffness"
   | "density" | "frequency" | "velocity" | "acceleration" | "energy" | "cte" | "wearRate" | "massInertia" | "damping" | "toughness"
-  | "voltage" | "resistance" | "fluxDensity" | "motorConstant" | "pressureVelocity" | "molarMass" | "perMole" | "bendingRigidity";
+  | "volumeFlow" | "voltage" | "resistance" | "fluxDensity" | "motorConstant" | "pressureVelocity" | "molarMass" | "perMole" | "bendingRigidity";
 
 interface UnitDef {
   dim: Dimension;
@@ -21,7 +21,7 @@ export const CANONICAL: Record<Dimension, string> = {
   power: "W", angle: "deg", angularSpeed: "rad/s", temperature: "degC", temperatureDifference: "delta_K", mass: "kg", time: "s",
   dimensionless: "1", count: "count", stiffness: "N/mm", torsionalStiffness: "N.mm/rad", density: "kg/m3", frequency: "Hz",
   velocity: "mm/s", acceleration: "mm/s2", energy: "N.mm", cte: "1/K", wearRate: "mm3/N.m", massInertia: "kg.m2", damping: "N.s/m", toughness: "MPa.sqrt(m)",
-  voltage: "V", resistance: "ohm", fluxDensity: "T", motorConstant: "N.m/A", pressureVelocity: "MPa.m/s", molarMass: "kg/mol", perMole: "1/mol", bendingRigidity: "N.mm2",
+  voltage: "V", resistance: "ohm", fluxDensity: "T", motorConstant: "N.m/A", pressureVelocity: "MPa.m/s", molarMass: "kg/mol", perMole: "1/mol", bendingRigidity: "N.mm2", volumeFlow: "mm3/s",
 };
 
 const IN = 25.4, FT = 304.8, LBF = 4.4482216152605, KIP = 1000 * LBF, PSI = 0.0068947572931683613;
@@ -142,6 +142,8 @@ add(["m/s"], "velocity", 1000);
 add(["in/s"], "velocity", IN);
 add(["ft/s"], "velocity", FT);
 add(["ft/min"], "velocity", FT / 60);
+add(["mm/min"], "velocity", 1 / 60);
+add(["m/min"], "velocity", 1000 / 60);
 add(["mm/s2"], "acceleration", 1);
 add(["m/s2"], "acceleration", 1000);
 add(["in/s2"], "acceleration", IN);
@@ -170,6 +172,10 @@ add(["g/mol"], "molarMass", 1e-3);
 add(["1/mol"], "perMole", 1);
 add(["N.mm2"], "bendingRigidity", 1); // force times length squared, e.g. EI
 add(["N.m2"], "bendingRigidity", 1e6);
+// volume per time (removal rate of a cutter)
+add(["mm3/s"], "volumeFlow", 1);
+add(["mm3/min"], "volumeFlow", 1 / 60);
+add(["cm3/min"], "volumeFlow", 1000 / 60);
 
 export function unitDimension(unit: string): Dimension {
   const u = U[unit];

@@ -6,13 +6,14 @@
 // The entries live in ./catalog/*.ts, one file per group of modules.
 import { DESIGN_CALCS } from "./catalog/design";
 import { MACHINES_CALCS } from "./catalog/machines";
+import { MANUFACTURING_CALCS } from "./catalog/manufacturing";
 import { MECHANICS_CALCS } from "./catalog/mechanics";
 import { applyDomains } from "./catalog/domains";
 import type { CalcArg, CalcDef, Domain } from "./catalog/types";
 
 export type { CalcArg, CalcDef, CalcExample, CalcProperty, CalcResult, CalcScaling, Domain } from "./catalog/types";
 
-export const CALCS: CalcDef[] = [...DESIGN_CALCS, ...MECHANICS_CALCS, ...MACHINES_CALCS];
+export const CALCS: CalcDef[] = [...DESIGN_CALCS, ...MECHANICS_CALCS, ...MACHINES_CALCS, ...MANUFACTURING_CALCS];
 applyDomains(CALCS);
 
 /** Exported name -> why it is not in the catalog (loader, type guard, constant, helper, or a helper). */
