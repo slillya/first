@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ProblemSchema, SUBTOPIC_IDS, type ProblemInput } from "../benchmark/schema";
+import { SOLVERS } from "../benchmark/solvers";
 import { buildReport, compare, exitCode, loadProblems, parseProblem, runProblem } from "../benchmark/runner";
 import { convert, fromCanonical, toCanonical, unitDimension } from "../benchmark/units";
 import spec from "../benchmark/spec.json";
@@ -107,6 +108,57 @@ describe("units", () => {
     expect(() => toCanonical(1, "furlong")).toThrow(/unknown unit/);
     expect(() => convert(1, "in", "psi")).toThrow(/dimensions/);
     expect(unitDimension("hp")).toBe("power");
+  });
+});
+
+describe("solver unit handling", () => {
+  const archard = (sVal: number, sUnit: string, over: Partial<ProblemInput> = {}) =>
+    load(fixture({
+      id: "wear-1",
+      givens: { k: { value: 1e-6, unit: "mm3/N.m" }, p: { value: 2, unit: "MPa" }, s: { value: sVal, unit: sUnit } },
+      asks: [{ quantity: "depth", unit: "mm", answer: 0.002, tolerance: 0.02 }],
+      solver: { fn: "archardDepth", args: { k: "k", p: "p", s: "s" }, pick: { depth: "" } },
+      ...over,
+    }));
+  it("Archard: sliding distance given in m and in mm gives the same depth (function wants metres)", () => {
+    expect(runProblem(archard(1000, "m")).status).toBe("pass");
+    expect(runProblem(archard(1e6, "mm")).status).toBe("pass");
+    expect(runProblem(archard(1, "km")).status).toBe("pass");
+    const wrong = runProblem(archard(1000, "m", { asks: [{ quantity: "depth", unit: "mm", answer: 2, tolerance: 0.02 }] }));
+    expect(wrong.status).toBe("fail"); // the 1000x slip would have passed this
+  });
+  const speed = (rpm: { value: number; unit: string }, ans: number, ansUnit: string) =>
+    runProblem(load(fixture({
+      id: "speed-1",
+      givens: { d: { value: 50, unit: "mm" }, n: rpm },
+      asks: [{ quantity: "speed", unit: ansUnit, answer: ans, tolerance: 0.01 }],
+      solver: { fn: "surfaceSpeed", args: { d: "d", rpm: "n" }, pick: { speed: "" } },
+    })));
+  it("surface speed: answer keyed in m/s and in mm/s both pass, whatever unit the speed is given in", () => {
+    const ms = (Math.PI * 50 * 600) / 60000;
+    expect(speed({ value: 600, unit: "rpm" }, ms, "m/s").status).toBe("pass");
+    expect(speed({ value: 600, unit: "rpm" }, ms * 1000, "mm/s").status).toBe("pass");
+    expect(speed({ value: 20 * Math.PI, unit: "rad/s" }, ms, "m/s").status).toBe("pass");
+    expect(speed({ value: 600, unit: "rpm" }, ms * 1000, "m/s").status).toBe("fail");
+  });
+  it("refuses a pick whose result unit is not declared, and a pick unit that contradicts the solver", () => {
+    SOLVERS.undeclaredFixture = { run: () => 3, args: {}, result: {} };
+    const p = (pick: unknown) => runProblem(load(fixture({ givens: {}, asks: [{ quantity: "x", unit: "mm", answer: 3 }], solver: { fn: "undeclaredFixture", args: {}, pick: { x: pick as never } } })));
+    const bare = p("");
+    expect(bare.status).toBe("fail");
+    expect(bare.message).toMatch(/not declared/);
+    expect(p({ path: "", unit: "mm" }).status).toBe("pass"); // the pick declares it
+    delete SOLVERS.undeclaredFixture;
+    const conflict = runProblem(load(fixture({ asks: [{ quantity: "bearing pressure", unit: "MPa", answer: 25 }], solver: { fn: "bearingPressure", args: { load: "F", d: "d", L: "d" }, pick: { "bearing pressure": { path: "", unit: "psi" } } } })));
+    expect(conflict.status).toBe("fail");
+    expect(conflict.message).toMatch(/conflicts/);
+  });
+  it("refuses a numeric argument whose unit the solver does not declare", () => {
+    SOLVERS.noArgUnits = { run: () => 1, args: {}, result: { "*": "mm" } };
+    const r = runProblem(load(fixture({ asks: [{ quantity: "x", unit: "mm", answer: 1 }], solver: { fn: "noArgUnits", args: { a: "F" }, pick: { x: "" } } })));
+    delete SOLVERS.noArgUnits;
+    expect(r.status).toBe("fail");
+    expect(r.message).toMatch(/declares no unit/);
   });
 });
 

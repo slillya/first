@@ -4,8 +4,8 @@ import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
 import spec from "./spec.json";
 import { ProblemSchema, type Problem } from "./schema";
-import { SOLVERS, getByPath, resolveArgs } from "./solvers";
-import { fromCanonical, toCanonical, unitDimension } from "./units";
+import { SOLVERS, getByPath, resolveArgs, resultUnit } from "./solvers";
+import { convert, unitDimension } from "./units";
 
 export type Status = "pass" | "fail" | "notCovered" | "keySuspect";
 
@@ -133,7 +133,7 @@ export function runProblem(p: Problem): ProblemResult {
   if (!solver) return { ...base, status: p.keySuspect ? "keySuspect" : "fail", asks: empty, message: `no solver named "${p.solver.fn}" in benchmark/solvers.ts` };
   let result: unknown;
   try {
-    result = solver(resolveArgs(p));
+    result = solver.run(resolveArgs(p));
   } catch (e) {
     return { ...base, status: p.keySuspect ? "keySuspect" : "fail", asks: empty, message: `solver threw: ${(e as Error).message}` };
   }
@@ -142,16 +142,32 @@ export function runProblem(p: Problem): ProblemResult {
   for (const a of p.asks) {
     const pick = p.solver.pick[a.quantity];
     const path = typeof pick === "string" ? pick : pick.path;
-    // A function reports in the unit named by pick, else the canonical unit of the ask's dimension.
-    const reportedUnit = typeof pick === "object" ? pick.unit : undefined;
-    const raw = path === "" || path === "." ? result : getByPath(result, path);
-    if (typeof raw !== "number") {
-      problems.push(`"${a.quantity}": result field "${path}" is ${raw === undefined ? "missing" : "not a number"}`);
+    const declared = resultUnit(solver, path);
+    const fail = (why: string) => {
+      problems.push(`"${a.quantity}": ${why}`);
       asks.push({ quantity: a.quantity, unit: a.unit, expected: a.answer, actual: null, error: null, tolerance: a.tolerance, pass: false });
+    };
+    // The unit the function reports in must be declared: by the solver registry, or by the pick when the solver does not say. Never assumed.
+    const pickUnit = typeof pick === "object" ? pick.unit : undefined;
+    if (declared && pickUnit && declared !== pickUnit) {
+      fail(`pick unit ${pickUnit} conflicts with the unit ${declared} that solver "${p.solver.fn}" declares for "${path}"`);
       continue;
     }
-    const canonicalActual = reportedUnit ? toCanonical(raw, reportedUnit) : raw;
-    const actual = fromCanonical(canonicalActual, a.unit);
+    const reportedUnit = declared ?? pickUnit;
+    if (!reportedUnit) {
+      fail(`result unit for "${path}" is not declared by solver "${p.solver.fn}" or by the pick`);
+      continue;
+    }
+    const raw = path === "" || path === "." ? result : getByPath(result, path);
+    if (typeof raw !== "number") {
+      fail(`result field "${path}" is ${raw === undefined ? "missing" : "not a number"}`);
+      continue;
+    }
+    if (unitDimension(reportedUnit) !== unitDimension(a.unit)) {
+      fail(`result unit ${reportedUnit} and ask unit ${a.unit} differ in dimension`);
+      continue;
+    }
+    const actual = convert(raw, reportedUnit, a.unit);
     const c = compare(a.answer, actual, a.tolerance);
     asks.push({ quantity: a.quantity, unit: a.unit, expected: a.answer, actual, error: c.error, tolerance: a.tolerance, pass: c.pass });
   }
