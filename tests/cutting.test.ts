@@ -550,11 +550,13 @@ describe("round 3: axial force of all teeth, runout, spindle with a base speed, 
     expect(Math.abs(capped.chipOfProminentTooth - 2 * 0.05 * thin(0.45 / 8.1)) / capped.chipOfProminentTooth).toBeLessThan(1e-12);
     expect(cut.peakToothForce(a).chipOfProminentTooth).toBe(cut.maxChipThickness(0.05, 0.4, 8)); // no runout: the nominal largest chip
   });
-  it("one flute is no special case: the tooth cuts ae + runout deep, chip fz s'", () => {
-    // z 1, fz 0.05, ae 0.4, D 8, e 0.02: s' = 0.445015: 0.0222508 (the nominal chip is 0.0217945)
-    const r = cut.peakToothForce({ fz: 0.05, ae: 0.4, D: 8, ap: 3, z: 1, kc: 900, forceRatio: 0.3, runoutMm: 0.02 });
-    expect(r.chipOfProminentTooth).toBeCloseTo(0.0222508, 7);
-    expect(Math.abs(r.chipOfProminentTooth - 0.05 * thin(0.42 / 8.04)) / r.chipOfProminentTooth).toBeLessThan(1e-12);
+  it("one flute: no difference between teeth, so runout has no effect (fz 0.05, ae 0.4, D 8, e 0.02 gives fz s = 0.0217945)", () => {
+    // s = 2 sqrt(0.05 x 0.95) = 0.435890, fz s = 0.0217945; the arc is the nominal one
+    const a = { fz: 0.05, ae: 0.4, D: 8, ap: 3, z: 1, kc: 900, forceRatio: 0.3 };
+    const r = cut.peakToothForce({ ...a, runoutMm: 0.02 });
+    expect(r.chipOfProminentTooth).toBeCloseTo(0.0217945, 7);
+    expect(Math.abs(r.chipOfProminentTooth - 0.05 * thin(0.05)) / r.chipOfProminentTooth).toBeLessThan(1e-12);
+    expect(r).toEqual(cut.peakToothForce(a));
   });
   it("maxTeethInCut is taken from the arc of the most prominent tooth; teethInCut stays nominal", () => {
     // z 6, ae 1.92, D 8: nominal x = 0.24, phi = 2 asin(sqrt(0.24)) = 1.0245, 6 phi / (2 pi) = 0.978 -> 1 tooth;
@@ -859,7 +861,7 @@ describe("the cap of the most prominent tooth never breaks the chip formula wher
     const D = 8;
     let governed = 0;
     let largest = 0;
-    for (const z of [1, 2, 3, 4, 5, 6])
+    for (const z of [2, 3, 4, 5, 6])
       for (const x of [0.001, 0.003, 0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.45, 0.5, 0.7, 1])
         for (const fzD of [0.0005, 0.002, 0.005, 0.0123, 0.03, 0.0517, 0.1, 0.2, 0.4])
           for (const rf of [0.01, 0.1, 0.3, 1, 3, 10, 30, 100]) {
@@ -868,7 +870,7 @@ describe("the cap of the most prominent tooth never breaks the chip formula wher
             const e = rf * fz;
             if (cut.chipThinningNeglectedTerm(fz, ae, D) > cut.CHIP_FORMULA_NEGLECTED_LIMIT) continue; // refused at the nominal check
             const r = cut.peakToothForce({ fz, ae, D, ap: 1.7, z, kc: 900, forceRatio: 0.3, runoutMm: e }); // accepted: never refused because of the runout
-            const capGoverns = z === 1 || r.chipOfProminentTooth < cut.maxChipThickness(fz, ae, D) + e;
+            const capGoverns = z > 1 && r.chipOfProminentTooth < cut.maxChipThickness(fz, ae, D) + e;
             if (!capGoverns) continue;
             const t = cut.chipThinningNeglectedTerm(z * fz, ae + e, D + 2 * e);
             governed++;

@@ -323,7 +323,7 @@ export interface PeakToothForceInput {
  * Runout e = runoutMm (total indicated runout at the cutting diameter): the nominal diameter D and engagement ae are those of the least prominent tooth;
  * the most prominent tooth stands out by e, so it cuts ae + e deep on the diameter D + 2e. Its chip at angle phi is the smallest of e + fz sin(phi)
  * (against the tooth before it: the radial difference adds in full), z fz sin(phi) (against its own path one revolution earlier) and the stock wall; so
- * hMax = min(fz s + e, z fz s'), s the thinning factor of (ae, D), s' that of (ae + e, D + 2e) (a single flute: fz s'). maxTeethInCut is taken from the arc
+ * hMax = min(fz s + e, z fz s'), s the thinning factor of (ae, D), s' that of (ae + e, D + 2e) (a single flute has no difference between teeth: no effect). maxTeethInCut is taken from the arc
  * of the most prominent tooth; the bounds stay x maxTeethInCut (the other teeth take less). The worst order of teeth is assumed.
  */
 export function peakToothForce(a: PeakToothForceInput): {
@@ -337,14 +337,15 @@ export function peakToothForce(a: PeakToothForceInput): {
   if (a.helixDeg !== undefined && !(Number.isFinite(a.helixDeg) && a.helixDeg >= 0 && a.helixDeg < 90)) fail("helix angle", "a finite number of at least 0 and below 90 degrees", a.helixDeg);
   if (a.runoutMm !== undefined) atLeast(a.runoutMm, "runout", 0);
   positive(a.fz, "feed per tooth fz");
-  const e = a.runoutMm ?? 0;
+  // with one flute there is no difference between teeth (runout = largest minus smallest tooth radius): no effect
+  const e = a.z === 1 ? 0 : (a.runoutMm ?? 0);
   const hNominal = maxChipThickness(a.fz, a.ae, a.D); // fz s, s the chip-thinning factor of the cut (the check of the formula is made at fz)
   // the most prominent tooth stands out by e: it cuts ae + e deep on the diameter D + 2e
   const xProm = e > 0 ? engagement(a.ae + e, a.D + 2 * e) : engagement(a.ae, a.D);
   let hMax = hNominal;
   if (e > 0) {
     const cap = a.z * a.fz * thinningFactor(xProm);
-    hMax = a.z === 1 ? cap : Math.min(hNominal + e, cap);
+    hMax = Math.min(hNominal + e, cap);
   }
   const kc = hasKc ? positive(a.kc as number, "specific cutting force kc") : specificCuttingForce(a.kc1 as number, a.mc as number, hMax);
   const tangential = kc * a.ap * hMax;
