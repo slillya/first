@@ -46,6 +46,25 @@ export function extFor(contentType: string, url: string): string {
   return fromUrl || "bin";
 }
 
+/**
+ * Resolve a manifest path against the data root and return its real path. Refuses an empty or absolute
+ * path, a NUL, and anything that ends outside the root once symbolic links are followed. Throws with the reason.
+ * The file must exist (the real path of a missing file cannot be taken).
+ */
+export async function safeJoin(root: string, rel: string): Promise<string> {
+  if (typeof rel !== "string" || !rel) throw new Error("the manifest entry has no path");
+  if (rel.includes("\0") || path.isAbsolute(rel) || /^[a-z]:/i.test(rel)) throw new Error(`refused path "${rel.slice(0, 80)}": not relative to the data folder`);
+  const realRoot = await fs.realpath(root);
+  let real: string;
+  try {
+    real = await fs.realpath(path.resolve(realRoot, rel));
+  } catch {
+    throw new Error(`the raw file ${rel} is missing`);
+  }
+  if (real !== realRoot && !real.startsWith(realRoot + path.sep)) throw new Error(`refused path "${rel.slice(0, 80)}": it leaves the data folder`);
+  return real;
+}
+
 export function sha256Hex(b: Buffer | string): string {
   return createHash("sha256").update(b).digest("hex");
 }
@@ -119,10 +138,10 @@ export class Store {
     return (await this.load()).get(this.key(source, url));
   }
 
+  /** The stored file of an entry, or undefined when it is missing or its path leaves the data root (see safeJoin). */
   async readBody(entry: ManifestEntry): Promise<Buffer | undefined> {
-    if (!entry.path || entry.path.startsWith("/") || entry.path.includes("..")) return undefined;
     try {
-      return await fs.readFile(path.join(this.root, entry.path));
+      return await fs.readFile(await safeJoin(this.root, entry.path));
     } catch {
       return undefined;
     }
