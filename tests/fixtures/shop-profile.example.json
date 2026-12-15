@@ -1,15 +1,31 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "fictitious": true,
-  "spindle": { "ratedPowerKw": 2.2, "ratedSpeedRpm": 24000, "minSpeedRpm": 6000, "efficiency": 0.8 },
-  "collet": { "series": "ER11", "maxShankMm": 7 },
+  "spindle": { "ratedPowerKw": 2.2, "ratedSpeedRpm": 24000, "minSpeedRpm": 6000, "ratingBasis": "input", "efficiency": 0.8 },
+  "collet": { "series": "ER11", "maxShankMm": 7, "clampAllowanceMm": 5 },
   "travelsMm": { "x": 1200, "y": 800, "z": 100 },
   "limits": { "maxFeedMmMin": 6000, "maxPlungeMmMin": 1500, "maxAccelMmS2": 500 },
   "tools": [
-    { "id": "T1", "type": "upcut", "diameterMm": 6, "flutes": 2, "fluteLengthMm": 22, "stickOutMm": 30, "shankMm": 6, "material": "carbide" },
-    { "id": "T2", "type": "flat", "diameterMm": { "value": 3, "basis": "nameplate" }, "flutes": 2, "fluteLengthMm": 12, "stickOutMm": 25, "shankMm": 3.175, "material": "carbide" },
+    { "id": "T1", "type": "upcut", "diameterMm": 6, "flutes": 2, "fluteLengthMm": 22, "stickOutMm": 30, "shankMm": 6, "material": "carbide", "helixDeg": 30, "cutDirection": "up", "coreRatio": 0.5, "runoutMm": { "value": 0.02, "basis": "assumed" } },
+    { "id": "T2", "type": "flat", "diameterMm": { "value": 3, "basis": "nameplate" }, "flutes": 2, "fluteLengthMm": 12, "stickOutMm": 25, "shankMm": 3.175, "material": "carbide", "cornerRadiusMm": 0 },
     { "id": "T3", "type": "v", "diameterMm": 10, "flutes": 2, "fluteLengthMm": 10, "stickOutMm": 25, "shankMm": 6, "material": "carbide", "angleDeg": 60 }
   ],
   "holdDown": { "method": "vacuum", "effectiveVacuumKpa": { "value": 50, "basis": "assumed" }, "friction": 0.4 },
-  "controller": { "dialect": "grbl" }
+  "controller": { "dialect": "grbl" },
+  "table": {
+    "usableAreaMm": { "x": 1100, "y": 700 },
+    "spoilboard": { "material": "MDF", "thicknessMm": 18 },
+    "vacuumZones": [{ "id": "Z1", "areaMm2": 400000 }, { "id": "Z2", "areaMm2": 370000 }]
+  },
+  "machine": {
+    "positioningAccuracyMm": 0.05,
+    "perAxis": {
+      "x": { "maxFeedMmMin": 6000, "maxAccelMmS2": 500 },
+      "y": { "maxFeedMmMin": 6000, "maxAccelMmS2": 500 },
+      "z": { "maxFeedMmMin": 2000, "maxAccelMmS2": 300 }
+    }
+  },
+  "stock": [
+    { "id": "S1", "material": "birch plywood", "nominalThicknessMm": 18, "actualThicknessMm": { "value": 17.6, "basis": "measured", "on": "2026-01-15" } }
+  ]
 }
