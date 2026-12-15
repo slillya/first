@@ -1,0 +1,120 @@
+// Coverage: for every table and column of the package, how many values it holds and how many of them have an INDEPENDENT second
+// value in each of the lists (list 1 = second-author.json, list 2 = second-author-2.json, list 3 = second-author-2-ext.json).
+// A column with no second value anywhere is printed by name, so an unchecked column cannot hide. A value counts as covered when the
+// list holds a value for the same row and column, whether or not it agrees (disagreements are handled in the comparison tests).
+import { describe, it, expect } from "vitest";
+import l1 from "../src/standards/data/second-author.json";
+import l2 from "../src/standards/data/second-author-2.json";
+import {
+  NUMBER_DRILLS, LETTER_DRILLS, FRACTIONAL_DRILLS, METRIC_DRILLS, THREADS, CLEARANCE_TABLE, SOCKET_HEAD_TABLE, HEX_TABLE, FLAT_HEAD_TABLE, WASHER_TABLE,
+  PINS_TABLE, COLLET_TABLE, GAUGE_TABLES, PLYWOOD_INCH, END_MILL_TABLE, ROUTER_BIT_TABLE, COUNTERSINK_ANGLES, DRILL_POINT_ANGLES, THICKNESS_TABLES,
+  parseFraction, inchSpelling,
+} from "../src/standards";
+
+const A1 = l1 as unknown as Record<string, any>;
+const A2 = l2 as unknown as Record<string, { rows: Record<string, { value: any }> }>;
+const nominalOf = (label: string) => (label.startsWith("#") ? 0.06 + 0.013 * Number(label.slice(1)) : parseFraction(label));
+const spell = (label: string) => inchSpelling(nominalOf(label));
+
+interface Col { table: string; column: string; cells: string[]; l1?: string[]; l2?: string[]; note?: string }
+const cols: Col[] = [];
+const add = (c: Col) => cols.push(c);
+const keys = (o: object | undefined) => Object.keys(o ?? {});
+
+// drills
+add({ table: "number drills", column: "diameter", cells: NUMBER_DRILLS.map((d) => d.name), l1: keys(A1.numberDrills).map((k) => `#${k}`) });
+add({ table: "letter drills", column: "diameter", cells: LETTER_DRILLS.map((d) => d.name), l1: keys(A1.letterDrills) });
+add({ table: "fractional drills", column: "diameter", cells: FRACTIONAL_DRILLS.map((d) => d.name), l1: [] });
+add({ table: "metric drills", column: "diameter", cells: METRIC_DRILLS.map((d) => d.name), l1: [] });
+// threads
+for (const s of ["UNC", "UNF", "UNEF"] as const) {
+  const t = THREADS.filter((x) => x.series === s);
+  const tp = keys(A1[s]).map((sz) => `${sz}-${A1[s][sz]}`);
+  const tp2 = keys(A2.unifiedThreadsPerInch.rows[s]).map((sz) => `${sz}-${(A2.unifiedThreadsPerInch.rows[s] as any)[sz].value}`);
+  add({ table: `${s} threads`, column: "threads per inch", cells: t.map((x) => x.designation), l1: tp, l2: tp2 });
+  add({ table: `${s} threads`, column: "tap drill", cells: t.map((x) => x.designation), l1: keys(A1.inchTapDrillChart), l2: keys(A2.inchTapDrills.rows) });
+  add({ table: `${s} threads`, column: "stress area", cells: t.map((x) => x.designation), l1: keys(A1.stressAreaIn2) });
+}
+const mc = THREADS.filter((x) => x.series === "metric coarse"), mf = THREADS.filter((x) => x.series === "metric fine");
+add({ table: "metric coarse threads", column: "pitch", cells: mc.map((x) => x.nominal), l1: keys(A1.metricCoarsePitchMm).map((k) => `M${k}`) });
+add({ table: "metric coarse threads", column: "tap drill", cells: mc.map((x) => x.nominal), l1: keys(A1.metricTapDrillMm), l2: keys(A2.metricTapDrills.rows).filter((k) => !k.includes("x")) });
+add({ table: "metric coarse threads", column: "stress area", cells: mc.map((x) => x.nominal), l1: keys(A1.stressAreaMm2) });
+add({ table: "metric fine threads", column: "pitch", cells: mf.map((x) => x.designation) });
+add({ table: "metric fine threads", column: "tap drill", cells: mf.map((x) => x.designation), l2: keys(A2.metricTapDrills.rows).filter((k) => k.includes("x")) });
+add({ table: "metric fine threads", column: "stress area", cells: mf.map((x) => x.designation) });
+// clearance holes
+for (const [series, g1, g2, cs] of [["metric", "iso273ClearanceMm", "iso273Clearance", ["fine", "medium", "coarse"]], ["inch-asme", "inchClearanceAsmeB18_2_8_addedAfterReview", "asmeB18_2_8Clearance", ["close", "normal", "loose"]], ["inch-shop", "inchClearanceShopChart_addedAfterReview", "shopChartClearance", ["close", "free"]]] as const) {
+  const rows = CLEARANCE_TABLE.rows.filter((r) => r.series === series).map((r) => r.label);
+  for (const c of cs) add({ table: `${series} clearance holes`, column: c, cells: rows, l1: keys(g1 === "iso273ClearanceMm" ? A1[g1] : A1[g1].values), l2: keys(A2[g2].rows) });
+}
+// fasteners
+const sh = (sys: string) => SOCKET_HEAD_TABLE.rows.filter((r) => r.system === sys);
+const shHas = (sys: string, q: "headDiameter" | "headHeight" | "hexKey" | "cbDiameter" | "cbDepth") => sh(sys).filter((r) => r[q] != null).map((r) => (sys === "metric" ? r.label : r.nominal));
+for (const q of ["headDiameter", "headHeight", "hexKey", "cbDiameter", "cbDepth"] as const) {
+  add({ table: "metric socket head cap screws", column: q, cells: shHas("metric", q), l1: q === "headDiameter" ? keys(A1.shcsHeadDiaMm) : q === "hexKey" ? keys(A1.shcsHexKeyMm) : [], l2: q === "cbDiameter" || q === "cbDepth" ? [] : keys(A2.metricSocketHeadCapScrew.rows) });
+  add({ table: "inch socket head cap screws", column: q, cells: shHas("inch", q), l1: q === "headDiameter" ? keys(A1.inchShcsHeadDia).map(spell) : q === "hexKey" ? keys(A1.inchShcsKey_addedAfterReview.values).map(spell) : [], l2: q === "cbDiameter" || q === "cbDepth" ? [] : keys(A2.inchSocketHeadCapScrew.rows).map(spell) });
+}
+const hx = (sys: string, q: "nutAcrossFlats" | "boltAcrossFlats" | "nutThickness" | "boltHeadHeight") => HEX_TABLE.rows.filter((r) => r.system === sys && r[q] != null).map((r) => (sys === "metric" ? r.label : r.nominal));
+for (const q of ["nutAcrossFlats", "boltAcrossFlats", "nutThickness", "boltHeadHeight"] as const) {
+  const ac = q === "nutAcrossFlats" || q === "boltAcrossFlats";
+  add({ table: "metric hex nuts and bolt heads", column: q, cells: hx("metric", q), l1: q === "nutAcrossFlats" ? keys(A1.hexNutAcrossFlatsMm) : [], l2: ac ? keys(A2.metricHexAcrossFlats.rows) : [] });
+  add({ table: "inch hex nuts and bolt heads", column: q, cells: hx("inch", q), l1: [], l2: ac ? keys(A2.inchHexAcrossFlats.rows).map(spell) : [] });
+}
+for (const [series, q, g1, g2] of [
+  ["iso10642", "theoreticalMax", A1.flatHeadIso10642Mm_addedAfterReview.theoreticalMax, A2.metricFlatHeadSocket.rows],
+  ["iso10642", "actualMin", A1.flatHeadIso10642Mm_addedAfterReview.actualMin, A2.metricFlatHeadSocket.rows],
+  ["asme-b18.3", "theoreticalMax", A1.flatHeadInch_addedAfterReview.socketB18_3, A2.inchFlatHeadSocket82.rows],
+  ["asme-b18.6.3", "theoreticalMax", A1.flatHeadInch_addedAfterReview.machineScrewB18_6_3, A2.inchFlatHeadMachineScrew82.rows],
+] as const) {
+  const cells = FLAT_HEAD_TABLE.rows.filter((r) => r.series === series && (q === "theoreticalMax" || r.actualMin != null)).map((r) => r.label);
+  add({ table: `flat head ${series}`, column: q, cells, l1: keys(g1), l2: q === "actualMin" ? keys(g2).filter((k) => (g2 as any)[k].value.headDiameterActualMin != null) : keys(g2) });
+}
+for (const q of ["innerDiameter", "outerDiameter", "thickness"]) add({ table: "metric plain washers", column: q, cells: WASHER_TABLE.rows.map((r) => r.nominal), l2: keys(A2.metricPlainWasher.rows) });
+add({ table: "metric dowel pins", column: "diameters listed", cells: PINS_TABLE.rows.filter((r) => r.system === "metric").map((r) => String(r.diameter)), l2: (A2.metricDowelPins.rows.diameters.value as number[]).map(String) });
+add({ table: "inch dowel pins", column: "sizes listed", cells: PINS_TABLE.rows.filter((r) => r.system === "inch").map((r) => r.size), l2: (A2.inchDowelPins.rows.diameters.value as string[]).map(spell) });
+for (const q of ["minBore", "maxBore"]) add({ table: "ER collets", column: q, cells: COLLET_TABLE.rows.map((r) => r.name), l2: keys(A2.erCollets.rows) });
+// stock
+const gaugeSys: Record<string, [keyof typeof GAUGE_TABLES, string[]]> = {
+  "steel-msg": ["steel-msg", [...keys(A1.steelSheetGaugeIn), ...keys(A2.sheetGauges.rows).filter((g) => A2.sheetGauges.rows[g].value.steelManufacturersStandard != null)]],
+  galvanised: ["galvanised", keys(A2.sheetGauges.rows).filter((g) => A2.sheetGauges.rows[g].value.galvanizedSteel != null)],
+  stainless: ["stainless", keys(A2.sheetGauges.rows).filter((g) => A2.sheetGauges.rows[g].value.stainlessUSStandard != null)],
+  "aluminium-bs": ["aluminium-bs", keys(A2.sheetGauges.rows).filter((g) => A2.sheetGauges.rows[g].value.aluminiumBrownSharpe != null)],
+};
+for (const [name, [sys, have]] of Object.entries(gaugeSys)) {
+  const l1only = name === "steel-msg" ? keys(A1.steelSheetGaugeIn) : [];
+  add({ table: `sheet gauge ${name}`, column: "thickness", cells: GAUGE_TABLES[sys].rows.map((r) => String(r.gauge)), l1: l1only, l2: have.filter((g) => !l1only.includes(g) || true) });
+}
+add({ table: "plywood inch", column: "actual thickness", cells: PLYWOOD_INCH.rows.map((r) => r.size), l2: keys(A2.plywoodNominalActualInch.rows).map(spell) });
+for (const t of THICKNESS_TABLES) if (t.name !== "plywood nominal against actual (inch)") add({ table: t.name, column: "thickness", cells: t.rows.map((r) => r.size) });
+add({ table: "end mills", column: "diameter", cells: END_MILL_TABLE.rows.map((r) => `${r.system}/${r.size}`) });
+add({ table: "router bits", column: "diameter", cells: ROUTER_BIT_TABLE.rows.map((r) => `${r.system}/${r.size}`) });
+const ang = A2.countersinkAndDrillPointAngles.rows.angles.value;
+add({ table: "countersink angles", column: "angle", cells: COUNTERSINK_ANGLES.rows.map((r) => r.name), l2: ["inch flat head screw", "metric flat head screw / deburr", "aircraft flush rivet"].filter((_, i) => [ang.countersinkInch, ang.countersinkMetric, ang.countersinkAerospace][i] != null) });
+add({ table: "drill point angles", column: "angle", cells: DRILL_POINT_ANGLES.rows.map((r) => r.name), l2: ["general purpose", "split point / hard materials", "spot"] });
+
+// list 3 (the extension list) is added by its own commit; until then it covers nothing
+const EXT_COVERAGE = (_table: string, _column: string): Set<string> => new Set();
+const n = (c: Col, k: "l1" | "l2") => new Set(c[k] ?? []);
+const covered = (c: Col, k: "l1" | "l2") => c.cells.filter((x) => n(c, k).has(x)).length;
+const extCovered = (c: Col) => c.cells.filter((x) => EXT_COVERAGE(c.table, c.column).has(x)).length;
+
+describe("coverage of the package by independent lists", () => {
+  it("prints, for every table and column, the values held and the values with a second value in list 1, list 2 and list 3 (ext)", () => {
+    const lines = cols.map((c) => {
+      const a = covered(c, "l1"), b = covered(c, "l2"), e = extCovered(c);
+      const any = c.cells.filter((x) => n(c, "l1").has(x) || n(c, "l2").has(x) || EXT_COVERAGE(c.table, c.column).has(x)).length;
+      return { c, a, b, e, any, line: `${c.table.padEnd(34)} ${c.column.padEnd(18)} ${String(c.cells.length).padStart(4)} ${String(a).padStart(5)} ${String(b).padStart(5)} ${String(e).padStart(5)}   any ${String(any).padStart(4)}${c.cells.length > 0 && any === 0 ? "   <- NO independent value" : ""}` };
+    });
+    const total = lines.reduce((s, l) => s + l.c.cells.length, 0), anyT = lines.reduce((s, l) => s + l.any, 0);
+    console.log(`COVERAGE (values in the package; with a second value in list 1 / list 2 / list 3 ext)\n${"table".padEnd(34)} ${"column".padEnd(18)} ${"n".padStart(4)} ${"l1".padStart(5)} ${"l2".padStart(5)} ${"l3".padStart(5)}\n${lines.map((l) => l.line).join("\n")}\nTOTAL ${total} values; ${anyT} with at least one independent second value; ${total - anyT} with none\nCOLUMNS WITH NO INDEPENDENT VALUE: ${lines.filter((l) => l.c.cells.length > 0 && l.any === 0).map((l) => `${l.c.table}/${l.c.column}`).join("; ")}`);
+    expect(total).toBeGreaterThan(1000);
+  });
+  it("every cell a list names is a cell the package holds, or is a recorded coverage difference (no list value is dropped silently)", () => {
+    for (const c of cols) for (const k of ["l1", "l2"] as const) {
+      const missing = (c[k] ?? []).filter((x) => !c.cells.includes(x));
+      // list values with no package cell are the coverage differences (recorded in disputes.ts) or belong to another column of the same group
+      if (missing.length > 0) console.log(`list ${k} names cells the package does not hold in ${c.table}/${c.column}: ${missing.join(", ")}`);
+    }
+    expect(cols.length).toBeGreaterThan(40);
+  });
+});

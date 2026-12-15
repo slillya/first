@@ -10,7 +10,7 @@ import { drillByName, Drill } from "./drills";
 import { percentThread, ruleDrill, TAP_DRILL_CHART, TAP_DRILL_OVERRIDES } from "./tapdrills";
 
 export type ThreadSeries = "UNC" | "UNF" | "UNEF" | "metric coarse" | "metric fine";
-export interface TapDrill { name: string; diameter: number; percent: number; source: "rule" | "chart-override" }
+export interface TapDrill { name: string; diameter: number; percent: number; source: "rule" | "chart-override" | "d-minus-p" }
 export interface Thread {
   key: string; // thread-internal/<series>/<size>
   system: "unified" | "metric";
@@ -58,6 +58,16 @@ function resolveChart(designation: string, v: string | number, system: "unified"
   return { name, diameter, percent: percentThread(D, P, diameter), source: "chart-override" };
 }
 
+/**
+ * Metric threads with no value on the typed chart: D - P taken down to the stepping tap drill charts use
+ * (0.05 mm steps up to 3 mm, 0.1 mm steps above). Every chart value in the typed list follows D - P, and the 75% rule
+ * does not (it gave 2.7 mm for M3x0.35 where D - P gives 2.65). V0: from the pattern of the recalled chart.
+ */
+export function minusPitchDrill(D: number, P: number): number {
+  const v = D - P, step = v <= 3 + 1e-9 ? 0.05 : 0.1;
+  return Math.round(Math.floor(v / step + 1e-9) * step * 1e4) / 1e4;
+}
+
 function makeThread(system: "unified" | "metric", series: ThreadSeries, designation: string, sizeText: string, D: number, P: number, tpi: number | null): Thread {
   const keySeries = series === "UNC" || series === "UNF" || series === "UNEF" ? series : "M";
   const nominal = system === "unified" ? inchSpelling(unifiedMajorInches(sizeText)) : sizeText;
@@ -65,7 +75,11 @@ function makeThread(system: "unified" | "metric", series: ThreadSeries, designat
   const dr: Drill = ruleDrill(D, P, system);
   const rule: TapDrill = { name: system === "unified" ? dr.name : `${dr.name} mm`, diameter: dr.diameter, percent: percentThread(D, P, dr.diameter), source: "rule" };
   const ov = TAP_DRILL_OVERRIDES[designation];
-  const tapDrill = ov ? resolveChart(designation, ov.drill, system, D, P) : rule;
+  let tapDrill = ov ? resolveChart(designation, ov.drill, system, D, P) : rule;
+  if (system === "metric" && !ov && !(designation in TAP_DRILL_CHART)) {
+    const d = minusPitchDrill(D, P);
+    tapDrill = { name: `${d} mm`, diameter: d, percent: percentThread(D, P, d), source: "d-minus-p" };
+  }
   return {
     key: `thread-internal/${keySeries}/${sizeKey}`, system, series, keySeries, designation, nominal, sizeKey, D, P, tpi,
     pitchDiameter: D - 0.649519 * P,

@@ -236,6 +236,8 @@ describe("second author 2: every group is mapped to a table and compared", () =>
   it("a disputed gauge value is reported as disputed by describeKey; all disagreements are printed", () => {
     expect(describeKey("stock/sheet-galvanised/28")).toMatch(/disputed/);
     const disputed = found.filter((d) => d.table !== ABSENT && d.other !== ABSENT);
-    console.log(`SECOND-AUTHOR-2: ${disputed.length} value disagreements, ${found.length - disputed.length} rows held by only one list\n${disputed.map((d) => `${d.id}: table ${d.table} vs other ${d.other}`).join("\n")}`);
+    expect(found.length - disputed.length).toBe(COVERAGE_DIFFERENCES.length); expect(COVERAGE_DIFFERENCES.length).toBe(39); expect(DISPUTES.length).toBe(3);
+    const clr = found.filter((d) => d.table !== ABSENT && d.other !== ABSENT && CLEARANCE_GROUPS[d.id.split("/")[1]]).length;
+    console.log(`SECOND-AUTHOR-2 differences: ${found.length - disputed.length} coverage differences (a row only one list holds) + ${DISPUTES.filter((x) => x.id.startsWith("second-author-2/")).length} disputes outside the clearance table + ${clr} disputed clearance cells; value disagreements in all: ${disputed.length}\n${disputed.map((d) => `${d.id}: table ${d.table} vs other ${d.other}`).join("\n")}`);
   });
 });

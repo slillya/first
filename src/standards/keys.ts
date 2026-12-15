@@ -2,7 +2,7 @@
 // canonical spelling: inch sizes as decimal inches with three places ("0.250-20"; "0.190-32" for #10-32),
 // metric as "M6x1". Keys are unique and parse back exactly.
 import { THREADS, threadByKey } from "./threads";
-import { CLEARANCE_ROWS, clearanceHole, clearanceRow, ClearanceSeries } from "./clearance";
+import { CLEARANCE_ROWS, CLEARANCE_TABLE, clearanceHole, clearanceRow, ClearanceSeries } from "./clearance";
 import { SOCKET_HEAD_TABLE, FLAT_HEAD_TABLE, socketHead, flatHead, FlatHeadSeries } from "./heads";
 import { PINS_TABLE } from "./pins";
 import { NUMBER_DRILLS, LETTER_DRILLS, FRACTIONAL_DRILLS, METRIC_DRILLS, drillByName } from "./drills";
@@ -95,6 +95,10 @@ function describeKeyBody(key: string): string {
       if (!r) break;
       return `hole for a ${r.label} dowel pin (${fmt(r.diameter)})`;
     }
+    case "plain-hole": {
+      if (p.series === "nonstandard" && p.size === "any") return "plain hole of no standard size (no table: a flat density over 0.3 to 50 mm)";
+      break;
+    }
     case "drilled-hole": {
       if (p.series === "fraction") {
         const d = FRACTIONAL_DRILLS.find((x) => inchSpelling(x.inches!) === p.size);
@@ -142,12 +146,13 @@ export function keyStatusWords(key: string): string {
     const row = clearanceRow(p.series as ClearanceSeries, p.size);
     if (row && p.cls !== undefined && row.disputes && Object.hasOwn(row.disputes, p.cls)) {
       const o = row.disputes[p.cls];
-      return `this value is disputed: the table has ${fmt(o.table)} mm and ${o.others.map((x) => `${x.list} has ${fmt(x.value)} mm`).join(", ")}; unconfirmed`;
+      return `this value is disputed: the table has ${fmt(o.table)} and ${o.others.map((x) => `${x.list} has ${fmt(x.value)}`).join(", ")}; unconfirmed; table grade ${CLEARANCE_TABLE.grade}`;
     }
-    if (row) return row.status === "secondhand" || /secondhand/.test(row.basis) ? "this row agrees with one secondhand quote and is otherwise from memory, unconfirmed" : "this row is from memory, unconfirmed";
+    if (row) return row.status === "secondhand" || /secondhand/.test(row.basis) ? `this row agrees with one secondhand quote and is otherwise from memory, unconfirmed; table grade ${CLEARANCE_TABLE.grade}` : `this row is from memory, unconfirmed; table grade ${CLEARANCE_TABLE.grade}`;
   }
   const dp = disputeForKey(key);
   if (dp) return `this value is disputed: the table has ${dp.table} ${dp.unit} and a second list ${dp.other} ${dp.unit}; unconfirmed`;
+  if (p.feature === "plain-hole") return "no table: a modelling choice, V0";
   if (p.feature === "thread-internal") return "V0: the series list is from memory, unconfirmed";
   return "V0: the table is from memory or a formula, unconfirmed";
 }
