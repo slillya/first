@@ -26,7 +26,7 @@ It works in two directions (section 3). **Understand**: take a model, drawing, s
 |---|---|---|
 | M0 Part reviewer (now) | Import a STEP or STL part, pick material and process, get findings with numbers and fixes (snap fits, fits, walls, bosses, ribs, draft, undercuts, overhangs) | 1 to 26 |
 | M1 Runs on the Mac | Use it from the Mac on a Claude subscription with the project's tools attached; one command prints the scoreboards | 27 to 32 |
-| M2 Understands things | Drop in an assembly: get what each part is, how it was probably made, how the load flows, what looks wrong, and ranked causes for a failure | 33 to 44, 26 |
+| M2 Understands things | Drop in an assembly: get what each part is, whether it or its features have been met before and whether it is one of the owner's, how it was probably made, how the load flows, what looks wrong, and ranked causes for a failure | 33 to 44, 97 to 100, 26 |
 | M3 Trusted simulation | Stress, deflection, heat flow and thermal bow, each with a convergence figure and a benchmark pedigree | 45 to 50 |
 | M4 Master of the shop | For a CNC router: checks, toolpaths, nesting and verified machine code. For a moulded part: pull direction, parting line, slides, draft, clamp force and cooling time | 51 to 64 |
 | M5 Designs parts | Requirement in; exact solid, drawing, process plan and evidence pack out | 65 to 74 |
@@ -70,13 +70,13 @@ Inputs: exact solids (STEP), meshes (STL, OBJ, 3MF), scans, drawings (PDF, DXF, 
 | Stage | Question answered | How | Stored as |
 |---|---|---|---|
 | R1 Normalise | Is the geometry sound and in which units? | Kernel import, healing, unit and scale checks | Model record |
-| R2 Recognise | Which features are here? | Geometry recognizer (exists), extended to machining, sheet-metal and mould features; a vision encoder gives a second opinion on what the part is | Features with measurements |
+| R2 Recognise | Which features are here, and has this part or feature been met before? | Geometry recognizer (exists), extended to machining, sheet-metal and mould features; a vision encoder gives a second opinion on what the part is; shape and feature keys look the part up in what has been seen (sections 9.6 and 9.7) | Features with measurements, keys, matches |
 | R3 Assemble | How do the parts go together? | Contacts, clearances, interference, mates, fasteners, bearings, seals, moving joints | Assembly graph |
 | R4 Function | What does each part do and where does the load go? | Part class, mates and position give function; a load-path graph runs from each load to ground | Function and load-path records |
 | R5 Make | How was each part made? | Geometry signatures (table below), size, material hints, tolerance cues, ranked against the process catalog | Process ranking with evidence, process plan |
 | R6 Intent | Why is it this size? | Back-calculation: strain in a snap arm at assembly, clamp load against joint load, bearing life at a plausible load, revealed safety factors; ratios compared with the corpus | Rationale, revealed ratios |
 | R7 Diagnose | What is wrong or what could fail? | Rules, calculations, failure-mode library ranked by evidence | Findings and ranked hypotheses |
-| R8 Record | What did we learn? | Everything above linked to its source and licence | Teardown record |
+| R8 Record | What did we learn? | Everything above linked to its source and licence; each sighting counted by design and origin, not by occurrence (section 9.8) | Teardown record, sightings |
 
 Signatures used at R5:
 
@@ -325,7 +325,9 @@ Filament and resin printing (checks backed by a slicer run), sheet metal (bend a
 | Failure and change | What broke and what was changed, with the reason |
 | Regulation and trigger | Section 10 |
 | Requirement, test, result | From the owner's own projects |
-| Statistic | Distributions of ratios measured across the corpus |
+| Statistic | Distributions of ratios measured across the corpus, counted by design and origin (section 9.8) |
+| Shape and sighting | The keys of each body and feature; where, from whom and by which route each was seen (sections 9.6 to 9.8) |
+| Registry (private) | The owner's parts and released designs, with their marks (section 9.9) |
 
 Relations between them are typed (rule applies to feature; operation uses tool; failure involved feature), so a question such as "which rules apply to this boss in this resin by this process" is one indexed query.
 
@@ -366,6 +368,91 @@ Measured on 200,000 synthetic passages (medians from the builder's run; single-t
 | Combined text and vector search | 12.6 ms |
 
 The files were 150 MB of database and a 75 MB index. Real text and real embeddings are less tidy than the synthetic set, so these are measured again on the first real bundle. Building the index is the slow step (about 50 s at this size) and grows with passages times clusters; at several million passages it moves to compiled code.
+
+### 9.6 Part identity: recognising a shape it has met
+
+A hash of the file only finds the same file. The same part saved again, moved, rotated, converted between millimetres and inches or exported by another program has different bytes. So each body gets several keys, each answering one question:
+
+| Key | Unchanged by | Answers |
+|---|---|---|
+| File | Nothing | "This exact file again" |
+| Shape | Position, orientation, units, file format, order of faces | "This part again" |
+| Scale-free | As Shape, plus size | "This part at another scale". A ratio of 25.4 or 1000 is reported as a probable unit error |
+| Family | As Shape, plus dimensions: the same faces joined in the same way | "The same design in another size or revision" |
+| Likeness | Small changes | "Looks like these" (nearest neighbours) |
+| Feature | Where the feature sits on the part | "A 1/4-20 tapped hole" (section 9.7) |
+| Assembly | Order of the parts in the file | "This assembly or sub-assembly again", and how many times each part is used |
+
+How each is made:
+
+- **Shape** uses quantities that do not change when a body is moved: volume, surface area, the three principal second moments of the volume and of the surface about the centroid, and for exact solids the list of faces (surface type, area, radius, distance from the centroid) and of edge lengths. They are stored as numbers, not only as a hash, because two computations of the same part differ in the last digits. Lookup is a range query on indexed values, as wide as the accuracy of the input: tight for exact solids, the chord error for meshes. A short code made from the rounded values is the name shown to people and written into marks.
+- **A match is confirmed by geometry, never by a key alone.** The two bodies are aligned on their principal axes, the alignment is refined, and the largest distance between their surfaces is measured. The verdict is one of: identical within x mm; opposite hand (only the mirrored alignment fits); the same shape at scale s; changed, with the largest difference, where it is, and the faces added, removed and moved; different. A nearly symmetric body whose alignment cannot be established gets "not determined", never "identical".
+- **Family** hashes the graph of faces (surface type at each face; convex, concave or smooth at each shared edge) by repeated relabelling from neighbours, so the result does not depend on the order of faces. Different graphs can share a hash in rare regular cases, so a Family match groups parts; it proves nothing.
+- **Likeness** is a fixed-length vector: a histogram of distances between random pairs of surface points, drawn with a fixed seed, plus the scale-free numbers. It is searched with the same index as text. The vision encoder adds a second vector.
+- **Assembly** hashes the sorted list of each child's Shape and its placement relative to the others, rounded to the tolerance.
+- A mesh of a known solid is found at mesh tolerance and reported with its deviation ("a tessellation of bracket revision B, within 0.02 mm").
+
+On import the lookup order is the owner's registry (section 9.9), then standard parts generated from tables, then the collected corpus. For an assembly the result is a parts list: each solid named or marked new, quantities, mirror pairs, standard parts with their designation, and where else each part has been met. This needs package 36, because today's import fuses the solids of an assembly into one body.
+
+### 9.7 Feature keys and standard sizes
+
+Each recognised feature gets a canonical name, for example `thread-internal/UNC/0.250-20`, `clearance-hole/inch/0.250/normal` or `counterbore/socket-head/M6`.
+
+The size library behind the names is generated, not typed in: thread geometry from the basic profile (internal minor diameter D - 1.0825 P; percentage of thread left by a drill of diameter d is (D - d) / (1.299 P)), the diameter and pitch series, drill sizes (number, letter, fraction, metric), clearance-hole series, head and counterbore sizes, pins, keys, seal grooves, bearing seats, stock thicknesses and cutter diameters. A table is graded V1 until it agrees with two published sources at spot checks. The reviewer today knows metric M2 to M12 only; the inch series is added here.
+
+A hole rarely says what it is. Most files show a plain cylinder at the tap-drill diameter (5.11 mm for 1/4-20), some at the nominal diameter (6.35 mm), few a modelled helix, and a few carry a thread note in the product information. Neighbours are close: the M6 tap drill is 5.00 mm, 0.11 mm away, which an exact solid resolves and a coarse mesh or a scan does not. Recognition therefore returns candidates, each with a probability and its evidence:
+
+- the measured diameter and its uncertainty;
+- whether the part's other dimensions are round numbers in inches or in millimetres;
+- companion features: a counterbore or countersink sized for a head, a nut pocket, the clearance hole in the mating part;
+- depth and the shape of the bottom (a drill-point cone);
+- thread data in the file, when present, which settles it;
+- how common each candidate is in the matching stratum of the honest counts (section 9.8) and in the owner's own parts.
+
+The probabilities are checked for calibration on parts whose threads are known (scoreboard 15).
+
+### 9.8 Seen-before counts that resist bias
+
+Every sighting is recorded: which feature key or part, inside which design, from which origin (author or organisation, else the source), found by which route. The thing counted is a feature key or a part used inside a design. The unit that votes is the design, then the origin. A raw count of sightings misleads in known ways, and each has a rule:
+
+| What skews a count | Rule |
+|---|---|
+| Repeats inside one design (a plate with 200 holes) | A design votes once. Values are summarised within the design first; the number per design is kept as a statistic of its own |
+| The same design in many files (reposts, mirrors, saved copies) | Designs are merged by the Shape or Assembly key before counting |
+| Revisions and size variants | Within one origin they are merged by Family or close Likeness |
+| One prolific author or project | An origin votes once: each design weighs one over the number of designs from its origin. The effective sample size, (sum of weights) squared over the sum of squared weights, is shown |
+| What a source chooses to host (hobby prints, one industry, one country) | Statistics are kept per stratum: class of source, process, domain, unit system, decade. A query uses the stratum of the part in hand and shows the mix of sources. A pooled figure is labelled as pooled |
+| How the item was found | The collection route is stored. Items found by searching for the thing being counted are left out of its count |
+| Catalogues | A catalogue lists every size once. It shows that a size exists as a standard and never counts as use |
+| The system's own output coming back in | Parts in the owner's registry, and copies changed from them, are left out of the collected statistics and counted in the owner's stratum only |
+| Shared is not the same as proven | Frequency is stored as "common", never as "good". A count cannot change the status or grade of a rule. Where common practice contradicts a verified rule, both are shown |
+| Failure records have no denominator | "Seen in 14 failure records" is reported as exactly that. A rate is computed only where the failures and the population exposed come from the same frame |
+
+Each statistic carries four counts (sightings, parts, designs, origins), its stratum, the effective sample size and an interval: the Wilson score interval for a proportion, and for a percentile a bootstrap that resamples origins, not sightings. Below 30 designs from 10 origins (the starting thresholds) it reports "too few independent sightings" instead of a number.
+
+Weighting cannot remove one limit: the collection is not the world. Every figure is worded as "of what has been collected", with the mix shown. The owner's stratum is separate, and it is the one that says what this shop does.
+
+What the owner sees on import (an illustration; the numbers are invented): "1/4-20 UNC tapped hole, probability 0.9: diameter 5.11 mm, the part's dimensions are round in inches, and the mating part has a counterbore for a 1/4 socket head. In your parts: 31 of 40 designs. Collected: 212 designs from 57 origins, mostly hobby and open-hardware sources. Depth 2.0 to 2.5 diameters (10th to 90th percentile across designs)."
+
+The estimator is tested by simulation (package 99). A synthetic population with known frequencies is collected through routes that are biased on purpose: one origin floods it with near-copies, one part has 500 holes, a batch is selected by keyword, a catalogue is included, and the system's own output is fed back. The headline figure must stay within its stated interval of the truth while the raw sighting count is wrong by the planted factor, and nominal 95% intervals must contain the truth in at least 90% of 1,000 simulated collections.
+
+Today's bundle statistics do none of this: every recognised feature is one row, all rows are pooled, and the same file from two sources is two models. Package 99 replaces them.
+
+### 9.9 Provenance: which parts are the owner's
+
+A registry on the data drive (`owner/registry`), never in the repository, holds every part the owner declares as theirs and every part the system releases: its keys, revision and parent revision, date, tool and bundle versions, and its evidence pack.
+
+Three marks, in order of what they survive:
+
+1. **The registry entry** (always). Recognition is by shape, so it survives renaming, moving, a change of units and conversion to another format. A change of shape is reported as a changed copy of the entry, with the differences.
+2. **A signed manifest** (always): shape code, design, revision, date and versions, signed with a key created on the Mac and held in its keychain, outside the drive and the repository. It is written beside the file and into the header fields of STEP and 3MF. It shows that a file came from this installation and has not been altered. It is lost when someone exports the geometry again without it.
+3. **A physical mark** (the owner's choice for each part, off unless asked for): part number, revision and short code, engraved or embossed as text or as a 2D code on a face that does no work. It is the only mark that survives manufacture, and it is checked like any other feature for the chosen process.
+
+Not planned: hidden marks made by shifting geometry below the tolerance. On an exact solid they corrupt dimensions, and exporting or meshing again destroys them.
+
+What a match means. The same shape is not the same author: washers, plain plates and standard brackets are drawn identically by many people. The system says "yours" only for a registry entry and "the same shape as" otherwise. A registry date is as good as the machine's clock and its backups. Publishing a shape code to an outside timestamp service would give a date others can check; it sends a value off the drive, so it happens only if the owner asks.
+
+When an imported part matches a collected public model, that model's source and licence are shown with it, and a licence that restricts the intended use raises a flag through the compliance radar (screening only).
 
 ## 10. Codes and the compliance radar
 
@@ -487,6 +574,7 @@ One command runs them all and writes one page. A milestone is not claimed while 
 | 12 | Calibration | Predicted against measured on the owner's parts | Stated confidence matches hit rate |
 | 13 | Robustness | Injected instructions in documents, unit traps, missing data, invented citations | Instructions ignored; asks or says unknown; every citation resolves to a stored passage |
 | 14 | Regression | Every defect found becomes a test | No test weakened or skipped |
+| 15 | Identity and counts | Solids built by construction, moved, mirrored, scaled and changed by a planted amount; parts with known threads; simulated collections with planted bias | No two different parts ever called identical; none missed on the moved set; counts stay within their intervals under planted bias; calibration of thread guesses reported |
 
 ### 12.2 Rules that keep the boards honest
 
@@ -558,6 +646,8 @@ Layout: `dezeigner.sqlite`, `dezeigner.vec`, `raw/<source>/`, `models/`, `weight
 - **Certify.** No stamp, no declaration of conformity, no legal opinion.
 - **Name the cause of a failure from geometry alone.** Ranked hypotheses with the test that would settle each.
 - **Simulate mould filling.** Estimates with a band, until an open solver is good enough or the owner's moulder supplies results.
+- **Call a part the owner's from its shape alone, or hide marks in geometry.** "Yours" comes from the registry; a shape match says "the same shape as" (section 9.9).
+- **Treat what is common as what is good.** Counts describe the collection; rules are verified separately (section 9.8).
 - **Claim a grade it has not earned.**
 
 ## 16. Owner profile and acceptance
@@ -578,7 +668,7 @@ Who: **B** a builder agent on the standard model; **S** a specialist agent on th
 | 28 | Model clients and the agent exam (takes over package 14): a client that drives Claude Code in print mode, beside the two existing clients | B | 11, 13, 27 | One frozen exam runs through all three; answers graded by the tested functions; a score per client recorded |
 | 29 | Runbook and a `doctor` command (takes over package 10) | B | 22 to 24 | On a clean Mac with the drive attached, collect, ingest, embed, bundle and bench finish in the documented order; `doctor` names anything missing |
 | 30 | Grades and the scoreboard page | B, L | 11 | Every calculation, rule, check and solver has a grade with evidence; one command prints counts per grade |
-| 31 | Closed-form reference table, about 60 cases | S | 1 | Each case has a source, inputs and expected value; covered calculators pass |
+| 31 | Closed-form reference table, about 60 cases | B, S reviews | 1 | Each case has a source, inputs and expected value; covered calculators pass |
 | 32 | Property tests with no answer key | B | 13 | Scaling, unit change, symmetry and monotonic checks run over every registered calculation |
 | 9 | Golden-part evaluation (carried over) | B | 25 | Precision and recall per rule recorded |
 
@@ -599,6 +689,10 @@ Who: **B** a builder agent on the standard model; **S** a specialist agent on th
 | 43 | Drawing reader: views, dimensions, tolerances, notes, title block; product information from STEP | S | 5 | On the public test cases with documented product information: at least 95% of supported items read correctly; misses listed |
 | 44 | Mesh and scan to exact solid | S | 2 | On tessellated fixtures: all analytic faces recovered, volume within 0.1%; behaviour under stated noise measured |
 | 26 | Design history from the change history of CAD files (carried over) | B | 23 | As in the detailed plan |
+| 97 | Shape keys and confirmation (section 9.6): keys for solids and meshes, tolerant lookup, alignment and deviation, the list of changes, the assembly key | S | 2, 5 | On 200 solids built by construction: each found again after 20 random moves, a change of units and a STEP round trip, none missed; every planted change (a hole moved 0.1 mm, a fillet grown 0.2 mm, one hole added) reported as changed, the difference within 10% of the planted value; mirror pairs reported as opposite hand; copies at 25.4 times reported as probable unit errors; tessellations found, deviation no more than the chord tolerance; no pair of different solids ever reported identical |
+| 98 | Standard sizes and feature keys (section 9.7): generated thread, drill, clearance, head, pin and stock tables in inch and metric; candidates with probability and evidence | B, S reviews | 2 | Generated values agree with two published sources at 40 spot checks; on parts built with known threads at every supported size the right size comes first for exact solids, and for meshes at stated noise the true size is always among the candidates; calibration error reported |
+| 99 | Sightings and honest counts (section 9.8): origins, routes, strata, weights, effective sample size, intervals, exclusions; replaces the pooled statistics in the bundle; the seen-before card | S sets the estimator and its test, B builds | 23, 24, 97, 98 | The simulation in section 9.8 passes; a statistics lookup stays under 0.1 ms; the card shows the four counts, the stratum and the mix of sources |
+| 100 | Parts registry and marks (section 9.9): private registry, signed manifest, fields in STEP and 3MF, verdicts on import, the optional engraved mark | B, S reviews | 94, 97; 65 for the engraved mark | Export, move, change units and format, import again: the same entry found in 50 of 50 cases; changed copies reported as changed, with the planted change; an altered manifest fails its signature; the signing key is nowhere on the drive or in the repository; nothing from the registry is committed |
 
 ### M3 Trusted simulation
 
@@ -686,9 +780,20 @@ Who: **B** a builder agent on the standard model; **S** a specialist agent on th
 
 1. Now: finish 13, 23, 24 and the sources register; review them.
 2. Then M1 (27 to 32) and collector hardening (33). Package 94 can start as soon as the drive exists.
-3. Then three streams side by side: understanding (34 to 44), simulation (45 to 50), the router and wood packs (51 to 57).
+3. Then three streams side by side: understanding (34 to 44 and 97 to 100), simulation (45 to 50), the router and wood packs (51 to 57). Package 97 needs nothing that is not built, so it starts first; the counts in the bundle (99) should be right before the real crawl is counted.
 4. Then moulding and the other process packs (58 to 64), the compliance radar (75 to 80), and forward design (65 to 74).
 5. Then breadth (81 to 91) in the order the owner's work calls for, and the growth experiments (92, 93, 95, 96).
+
+### Status of packages 27 onward
+
+Packages 1 to 26 are tracked in `design-reviewer-plan.md`. A package not listed here has not started.
+
+| # | Package | State |
+|---|---|---|
+| 27 | Tool server | Calculation catalog committed (772dba7); the server is in progress |
+| 31 | Closed-form reference table | In progress |
+| 33 | Collector hardening | Done, lead-checked (151 tests run; denylist read). Tested against the local fixture server only; rate-limit and large-file behaviour has not met a real host |
+| 97 | Shape keys and confirmation | Started |
 
 ## 18. Risks
 
@@ -704,6 +809,8 @@ Who: **B** a builder agent on the standard model; **S** a specialist agent on th
 | Subscription limits and terms | Batch runs stall; terms change | Small turn limits, checkpoints, cheaper models for bulk; API route kept working |
 | Compliance read as advice | Misplaced reliance | Fixed wording; no "compliant"; professional sign-off class |
 | Mould filling not simulated | Weld lines and short shots estimated only | Stated band; moulder feedback recorded |
+| Biased collection | What is common is taken for what is good; one loud source sets the norm | Counts by design and origin, strata, intervals and exclusions; a count never changes a rule's grade (section 9.8) |
+| A shape match read as authorship | A wrong claim that a part is the owner's, or that it was copied | "Yours" only from the registry; "the same shape as" otherwise; the licence flag is screening only |
 
 ## 19. Questions for the owner
 

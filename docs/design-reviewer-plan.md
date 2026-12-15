@@ -357,7 +357,7 @@ Kept current by the lead. "Reviewed" means a second agent read the diff and test
 | 10 | README | Not started | |
 | 11 | Benchmark bank and runner | Done, reviewed, review fixes in | 8de79bf, cbeb333, 437db38 |
 | 12 | Harvest open problems | Done: 58 problems with published keys (target was 60). No open source found for section III; VI has only plan-reference fits | ae2da4c, 155b488, 4fba7bb, 989510d, 25d9399 |
-| 13 | Extend the engineering core to the exam topics | Done, lead-checked (benchmark and tests run): 68 problems, 65 pass, 0 fail, 0 not covered, 3 suspect keys with the arithmetic recorded; 55 of the passes are on published keys. 58 functions that no published key exercises are listed as not externally verified. Independent review in progress | b8d41a1, 1e5fc2d, c415fd6, c959763, 1f82714, b1cdf40, 289c7ff, 88011e0 |
+| 13 | Extend the engineering core to the exam topics | Done, lead-checked (benchmark and tests run): 68 problems, 65 pass, 0 fail, 0 not covered, 3 suspect keys with the arithmetic recorded; 55 of the passes are on published keys. 62 functions that no published key exercises are listed as not externally verified, and 4 as partly verified. Independently reviewed: no wrong formula on a keyed path and the three suspect keys confirmed by re-derivation; one case of fitting to a key (a figure taken from a published solution's intermediate step) removed; range guards, compressive mean stress and unit declarations fixed. Still open: an automatic check that the unverified lists are complete (package 30) | b8d41a1, 1e5fc2d, c415fd6, c959763, 1f82714, b1cdf40, 289c7ff, 88011e0, 7ed0ad6, e32f977, ea6febc |
 | 14 | Agent exam | Not started. Becomes package 28 in the master plan, which adds a client that drives Claude Code in print mode | |
 | 15 | Manufacturing catalog | Done: 79 entries, reviewed (three corrections). Lead-checked as one table of tolerance, IT grade, roughness, wall, coating and heat-treatment figures (one corrected). Every value is still unverified against a source; package 63 in the master plan is the verification campaign | bc8bd8f, 1b0eeec, c47ba24, 7b46a8f, dc1ac57, c312efc |
 | 16 | PLM data model | Done | afb6c59 |
@@ -366,10 +366,10 @@ Kept current by the lead. "Reviewed" means a second agent read the diff and test
 | 19 | Importers | Not started | |
 | 20 | Shop calibration | Not started | |
 | 21 | Perception model | Done (interface, software renderer, retrieval, second opinion; no weights shipped) | be07fe2 |
-| 22 | Collectors | Done, lead-checked (tests run; fetcher, robots and runner read). Hardening is package 33 in the master plan | 956e676 |
+| 22 | Collectors | Done, lead-checked (tests run; fetcher, robots and runner read). Hardening (package 33 in the master plan) is in: split time-outs, streamed large files, robots redirects, rate-limit headers, a denylist checked before any request, `all`, `doctor` and the hand-download `inbox` | 956e676, 3bbd090, 8304d27 |
 | 23 | Ingestion from the manifest | Done; tests run by the lead. Open point: search hits do not yet carry the document's address and licence. Independent review in progress | fdcb4ab |
 | 24 | Bundle step | Done; tests run by the lead. Measured by the builder on 200,000 synthetic passages (medians): rule lookup under 0.01 ms, full-text search 3.4 ms, vector search 8.7 ms with the index against 90 ms by brute force, combined search 12.6 ms; database 150 MB plus a 75 MB index file. Independent review in progress | d83f0c8 |
-| 25 | Recognizer and rule extensions | Done: exact on fixtures for exact solids and for STL. The lead's check of the chosen thresholds and severities is still open | e3012a6, a0086a8, f3b567a |
+| 25 | Recognizer and rule extensions | Done: exact on fixtures for exact solids and for STL. Lead-checked: the thresholds and severities agree with common design guidance; they stay at grade V0 until package 63 confirms each against two sources | e3012a6, a0086a8, f3b567a |
 | 26 | Design history from git | Not started | |
 
 Known gaps carried forward: STL files above 5000 triangles cannot be imported as a solid yet (a mesh-only body is needed); every catalog value is unverified; collectors other than the open-courseware one are untested against live services; no data has been collected.
