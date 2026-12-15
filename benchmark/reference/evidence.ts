@@ -2,6 +2,7 @@
 // V2 is granted by this evidence only: a catalog result is V2 when it is a direct image of a function field (or of a whole function that
 // returns a plain number) that published-key problems check in both directions. Nothing else, no call map and no list, grants it.
 import { CALCS, runCalc, type CalcDef } from "../../src/eng/catalog";
+import { secondExampleOf, type SecondExample } from "./second";
 import { FACTOR, currentInputsHash, killedBothWays, type Evidence, type Unit } from "../mutation";
 
 export type ResultGradeName = "V0" | "V1" | "V2";
@@ -24,6 +25,8 @@ export interface EntryGrade {
   /** Results with no number to mutate (text, flags) are not graded. */
   ungraded: string[];
   derivedKeyed: "published" | "plan-reference" | "none";
+  /** A second, independently derived example (benchmark/reference/second-examples): agrees, ruled (at least one case needed a ruling), differs (a case differs with no ruling), none. It raises no grade. */
+  secondExample: SecondExample;
 }
 
 export const STALE_MESSAGE = "mutation evidence is stale: run npm run mutation and commit benchmark/reference/mutation.json";
@@ -97,7 +100,7 @@ export function gradeEntries(evidence: Evidence | undefined, calcs: CalcDef[] = 
     const gs = Object.values(results).map((r) => r.grade);
     const grade: ResultGradeName = gs.length === 0 ? (reproduces ? "V1" : "V0") : gs.includes("V0") ? "V0" : gs.includes("V1") ? "V1" : "V2";
     const derivedKeyed = gs.includes("V2") ? "published" : Object.values(results).some((r) => r.refVia) ? "plan-reference" : "none";
-    return { id: c.id, grade, results, ungraded, derivedKeyed };
+    return { id: c.id, grade, results, ungraded, derivedKeyed, secondExample: secondExampleOf(c.id) };
   });
 }
 

@@ -134,11 +134,11 @@ describe("snap-fit review on recognised fixtures", () => {
     expect(s.values.permissibleStrain).toBe(0.024);
   });
 
-  it("tapered to half uses C = 1.09", () => {
+  it("tapered to half uses C = 4(4 ln 2 - 2.5) = 1.090355 (the Bayer guide rounds it to 1.09)", () => {
     const pf = features(F.taperedArm({ L: 12, b: 8, t: 2, H: 1.2, leadDeg: 30, returnDeg: 90 }, 1));
     const c = pf.features.find((f) => f.type === "cantilever") as CantileverFeature;
     const [s] = byRule(reviewPart(pf, { material: "pom", process: "im" }), "snap.strain");
-    expect(s.values.strain).toBeCloseTo((c.thicknessRoot * 1.2) / (1.09 * c.length ** 2), 6);
+    expect(s.values.strain).toBeCloseTo((c.thicknessRoot * 1.2) / (4 * (4 * Math.LN2 - 2.5) * c.length ** 2), 6);
   });
 
   it("metal arm uses yield strain", () => {

@@ -232,16 +232,67 @@ describe("electromechanical and related units", () => {
 
 describe("fits.gradeForTolerance on a table value", () => {
   it("gives IT7 for 21 um at 25 mm, whichever unit the tolerance was converted through", async () => {
-    const { gradeForTolerance } = await import("../src/eng/fits");
+    const { gradeForTolerance, gradeRequiredForTolerance } = await import("../src/eng/fits");
     const { convert } = await import("../benchmark/units");
     const ex = findCalc("fits.gradeForTolerance")!.example;
     expect(ex.args).toEqual({ size: 25, toleranceUm: 21 });
-    expect(ex.expect.value).toBe(7);
+    expect(ex.expect).toEqual({ required: 7, containing: 7 });
+    for (const unit of ["um", "mm", "cm", "m", "km"]) expect(gradeRequiredForTolerance(25, convert(convert(21, "um", unit), unit, "um")), unit).toBe(7);
     for (const unit of ["um", "mm", "cm", "m", "km"]) expect(gradeForTolerance(25, convert(convert(21, "um", unit), unit, "um")), unit).toBe(7);
     // the values a unit conversion really produces for 21 um, among them one just below 21
     for (const x of [21, 20.999999999999996, 21.000000000000004, 21 * (1 - 1e-10)]) expect(gradeForTolerance(25, x), String(x)).toBe(7);
     // the margin is a rounding allowance, not a change of grade: 21.01 um is already IT8
     expect(gradeForTolerance(25, 21.01)).toBe(8);
     expect(gradeForTolerance(25, 20.9)).toBe(7);
+    // the two questions differ off a table value: 40 mm, 30 um is held by IT7 (25 um) and falls in IT8 (39 um); 20.9 um at 25 mm needs IT6
+    expect(gradeRequiredForTolerance(40, 30)).toBe(7);
+    expect(gradeForTolerance(40, 30)).toBe(8);
+    expect(gradeRequiredForTolerance(25, 21.01)).toBe(7);
+    expect(gradeRequiredForTolerance(25, 20.9)).toBe(6);
+    expect(() => gradeRequiredForTolerance(25, 1)).toThrow(/narrower than IT4/);
+  });
+});
+
+describe("the lead's rulings on the second-author findings (round 6)", () => {
+  const calc = (id: string) => findCalc(id)!;
+  it("C1: fits.gradeForTolerance returns required and containing, and no value", () => {
+    const c = calc("fits.gradeForTolerance");
+    expect(Object.keys(c.results).sort()).toEqual(["containing", "required"]);
+    expect(c.summary).toMatch(/required.*coarsest.*at most/);
+    expect(c.summary).toMatch(/containing.*finest.*at least/);
+  });
+  it("C2: the size factor summary says that sizes below 2.79 mm and above 254 mm are refused", () => {
+    expect(calc("endurance.sizeFactor").summary).toMatch(/below 2\.79 mm and above 254 mm are refused/);
+    expect(() => runCalc("endurance.sizeFactor", { d: 2.2 })).toThrow(/outside the valid range 2\.79 to 254 mm/);
+  });
+  it("C3: the surface factor summary names the edition and the revised table; the numbers do not change", () => {
+    const s = calc("endurance.surfaceFactor").summary;
+    expect(s).toMatch(/9th and 10th editions/);
+    expect(s).toMatch(/11th edition.*lower/);
+    expect(runCalc("endurance.surfaceFactor", { Sut: 600, finish: "machined" }).results.value.value).toBeCloseTo(0.82788, 4);
+  });
+  it("C4: the snap-fit section constants are the exact integrals, and the description says the guide rounds them", async () => {
+    const { SECTION_C } = await import("../src/eng/snapfit");
+    expect(SECTION_C["taper-thickness"]).toBeCloseTo(4 * (4 * Math.log(2) - 2.5), 14);
+    expect(SECTION_C["taper-width"]).toBeCloseTo((8 / 27) * (1.5 + Math.log(4)), 14);
+    expect(SECTION_C["taper-thickness"]).toBeCloseTo(1.090355, 6);
+    expect(SECTION_C["taper-width"]).toBeCloseTo(0.855198, 6);
+    expect(calc("snapfit.analyzeSnap").args.section.description).toMatch(/rounds these to 1\.09 and 0\.86/);
+  });
+  it("C5: descriptions state what the second authors had to assume", () => {
+    expect(calc("motors.dcMotorTorqueConstantFromGeometry").args.turns.description).toMatch(/two active conductors/);
+    expect(calc("machineelements.bearingL10Life").args.kind.description).toMatch(/default ball/);
+    expect(calc("stress.principalStressesPlane").results.angle2.description).toMatch(/\(-90, 90\]/);
+    expect(calc("thermalstress.thermalGradientCantileverTipHeld").results.rootStress.description).toMatch(/compression on the warmer/);
+    expect(calc("thermalstress.laminateUniformHeating").results.thicknessChange.description).toMatch(/Poisson/);
+    expect(calc("beams.microcantileverResonance").results.omega.description).toMatch(/without the added mass/);
+    expect(calc("snapfit.analyzeSnap").results.verdict.description).toMatch(/over-strained when strain\/permissible is above 1, marginal from 0\.8/);
+    for (const id of ["endurance.goodmanSafetyFactor", "endurance.soderbergSafetyFactor", "endurance.gerberSafetyFactor"]) expect(calc(id).summary, id).toMatch(/compressive \(negative\) mean stress/);
+  });
+  it("C5: at a negative mean stress the three criteria return Se/sa (the mean is taken as zero)", () => {
+    const n = (id: string, extra: Record<string, number>) => runCalc(id, { sa: 100, sm: -50, Se: 200, ...extra }).results.value.value;
+    expect(n("endurance.goodmanSafetyFactor", { Sut: 600 })).toBe(2);
+    expect(n("endurance.soderbergSafetyFactor", { Sy: 300 })).toBe(2);
+    expect(n("endurance.gerberSafetyFactor", { Sut: 600 })).toBe(2);
   });
 });

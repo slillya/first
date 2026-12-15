@@ -1,0 +1,1821 @@
+[
+ {
+  "id": "snapfit.strainAtRoot",
+  "case": "default constant section",
+  "args": {
+   "t": 1.8,
+   "y": 1.25,
+   "L": 16.5
+  },
+  "expect": {
+   "value": 0.012396694214876032
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Root strain eps = M c/(E I) with M = P L; tip deflection y = Q P L^3 J/(E I0); eliminating P gives eps = t y/(C Q L^2), C = 2J (2/3 constant). Here C=0.6667, Q=1: eps = 1.8*1.25/(0.6667*1*16.5^2) = 0.0123967.",
+  "note": ""
+ },
+ {
+  "id": "snapfit.strainAtRoot",
+  "case": "taper-thickness option",
+  "args": {
+   "t": 2.2,
+   "y": 1.6,
+   "L": 21.0,
+   "section": "taper-thickness"
+  },
+  "expect": {
+   "value": 0.007322806798560402
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees (C=1.09 is the rounded value of the exact 1.0904)",
+  "derivation": "Root strain eps = M c/(E I) with M = P L; tip deflection y = Q P L^3 J/(E I0); eliminating P gives eps = t y/(C Q L^2), C = 2J (2/3 constant). Here C=1.09, Q=1: eps = 2.2*1.6/(1.09*1*21^2) = 0.00732281.",
+  "note": "Expect uses the interface's tabulated C=1.09 (Bayer). My exact C for this taper is 1.0904; with the exact C the strain would be 0.00732042 (rel. diff 3.3e-04)."
+ },
+ {
+  "id": "snapfit.strainAtRoot",
+  "case": "taper-width option with Q",
+  "args": {
+   "t": 1.55,
+   "y": 0.95,
+   "L": 13.0,
+   "section": "taper-width",
+   "Q": 1.18
+  },
+  "expect": {
+   "value": 0.00858594575431542
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees (C=0.86 is the rounded value of the exact 0.8552)",
+  "derivation": "Root strain eps = M c/(E I) with M = P L; tip deflection y = Q P L^3 J/(E I0); eliminating P gives eps = t y/(C Q L^2), C = 2J (2/3 constant). Here C=0.86, Q=1.18: eps = 1.55*0.95/(0.86*1.18*13^2) = 0.00858595.",
+  "note": "Expect uses the interface's tabulated C=0.86 (Bayer). My exact C for this taper is 0.8552; with the exact C the strain would be 0.00863415 (rel. diff 5.6e-03)."
+ },
+ {
+  "id": "snapfit.thicknessForStrain",
+  "case": "default constant",
+  "args": {
+   "eps": 0.021,
+   "y": 1.35,
+   "L": 17.5
+  },
+  "expect": {
+   "value": 3.175925925925926
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "From eps = t y/(C Q L^2) (cantilever beam theory, see strainAtRoot): t = eps C Q L^2/y = 0.021*0.6667*1*17.5^2/1.35 = 3.17593 mm.",
+  "note": "C taken as the interface's tabulated value 0.6667 for constant."
+ },
+ {
+  "id": "snapfit.thicknessForStrain",
+  "case": "taper-thickness with Q",
+  "args": {
+   "eps": 0.034,
+   "y": 2.4,
+   "L": 23.0,
+   "section": "taper-thickness",
+   "Q": 1.12
+  },
+  "expect": {
+   "value": 9.148878666666668
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "From eps = t y/(C Q L^2) (cantilever beam theory, see strainAtRoot): t = eps C Q L^2/y = 0.034*1.09*1.12*23^2/2.4 = 9.14888 mm.",
+  "note": "C taken as the interface's tabulated value 1.09 for taper-thickness."
+ },
+ {
+  "id": "snapfit.minLengthForStrain",
+  "case": "default constant",
+  "args": {
+   "eps": 0.018,
+   "t": 2.1,
+   "y": 1.45
+  },
+  "expect": {
+   "value": 15.929532322073992
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Strain falls with L^2: eps = t y/(C L^2); setting eps = eps_allow: L = sqrt(t y/(C eps)) = sqrt(2.1*1.45/(0.6667*0.018)) = 15.9295 mm.",
+  "note": "C = 0.6667 (interface's tabulated value for constant)."
+ },
+ {
+  "id": "snapfit.minLengthForStrain",
+  "case": "taper-width option",
+  "args": {
+   "eps": 0.026,
+   "t": 1.7,
+   "y": 1.15,
+   "section": "taper-width"
+  },
+  "expect": {
+   "value": 9.350556984548462
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Strain falls with L^2: eps = t y/(C L^2); setting eps = eps_allow: L = sqrt(t y/(C eps)) = sqrt(1.7*1.15/(0.86*0.026)) = 9.35056 mm.",
+  "note": "C = 0.86 (interface's tabulated value for taper-width)."
+ },
+ {
+  "id": "snapfit.deflectionForce",
+  "case": "default",
+  "args": {
+   "b": 7.2,
+   "t": 2.4,
+   "E": 2350.0,
+   "eps": 0.0175,
+   "L": 18.5
+  },
+  "expect": {
+   "value": 15.36518918918919
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Hooke at the root fibre: s = E eps; root moment M = s b t^2/6 = P L (tip load) => P = b t^2 E eps/(6 L) = 7.2*2.4^2*2350*0.0175/(6*18.5) = 15.3652 N.",
+  "note": ""
+ },
+ {
+  "id": "snapfit.axialForce",
+  "case": "lead angle",
+  "args": {
+   "P": 23.5,
+   "mu": 0.35,
+   "angleDeg": 28.0
+  },
+  "expect": {
+   "value": 25.457830683457036
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Force balance on the hook face (angle a from the axis): transverse P = N(cos a - mu sin a), axial W = N(sin a + mu cos a) => W = P (mu + tan a)/(1 - mu tan a) = 25.4578 N.",
+  "note": "mu tan a = 0.186 < 1, finite."
+ },
+ {
+  "id": "snapfit.axialForce",
+  "case": "return angle, steep",
+  "args": {
+   "P": 41.0,
+   "mu": 0.22,
+   "angleDeg": 63.0
+  },
+  "expect": {
+   "value": 157.4850143020575
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Force balance on the hook face (angle a from the axis): transverse P = N(cos a - mu sin a), axial W = N(sin a + mu cos a) => W = P (mu + tan a)/(1 - mu tan a) = 157.485 N.",
+  "note": "mu tan a = 0.432 < 1, finite."
+ },
+ {
+  "id": "snapfit.analyzeSnap",
+  "case": "constant, releasable (return 48 deg)",
+  "args": {
+   "L": 19.0,
+   "b": 6.5,
+   "t": 2.3,
+   "y": 1.4,
+   "E": 2300.0,
+   "mu": 0.3,
+   "leadAngleDeg": 27.0,
+   "returnAngleDeg": 48.0,
+   "permissible": {
+    "single": 0.045,
+    "repeated": 0.027
+   }
+  },
+  "expect": {
+   "C": 0.6666666666666666,
+   "Q": 1.0,
+   "strain": 0.013379501385041553,
+   "P": 9.281794357778104,
+   "W": 8.869641111916179,
+   "retention": 19.635117423285156,
+   "permissibleStrain": 0.027,
+   "strainRatio": 0.4955370883348723,
+   "minLength": 13.374935098492587,
+   "maxThickness": 4.641428571428571
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "eps = t y/(C L^2) = 0.0133795; P = b t^2 E eps/(6L) = 9.28179 N; W = P(mu+tan27)/(1-mu tan27) = 8.86964 N; retention with 48 deg = 19.6351 N; return < 80 deg -> repeated, e_p = 0.027; minLength = sqrt(t y/(C e_p)) = 13.3749 mm; maxThickness = e_p C L^2/y = 4.64143 mm.",
+  "note": "Text/boolean results expected: section 'constant', use 'repeated', selfLocking false, shortBeam false (L/t = 8.26), Kt null, verdict 'ok' presumably (ratio 0.50; thresholds for 'marginal' not stated)."
+ },
+ {
+  "id": "snapfit.analyzeSnap",
+  "case": "taper-thickness, permanent self-locking hook (return 85 deg)",
+  "args": {
+   "L": 24.0,
+   "b": 5.5,
+   "t": 2.6,
+   "y": 2.1,
+   "E": 2600.0,
+   "mu": 0.3,
+   "section": "taper-thickness",
+   "leadAngleDeg": 32.0,
+   "returnAngleDeg": 85.0,
+   "permissible": {
+    "single": 0.04,
+    "repeated": 0.025
+   }
+  },
+  "expect": {
+   "C": 1.09,
+   "Q": 1.0,
+   "strain": 0.008696483180428136,
+   "P": 5.837997472816855,
+   "W": 6.645076294367195,
+   "permissibleStrain": 0.04,
+   "strainRatio": 0.21741207951070338,
+   "minLength": 11.19059237923378,
+   "maxThickness": 11.958857142857143
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "C = 1.09 (taper to half thickness); eps = t y/(C L^2) = 0.00869648; P from root moment = b t^2 E eps/(6L) (b, t at root) = 5.838 N; W(32 deg) = 6.64508 N; return 85 >= 80 -> single, e_p = 0.04; mu tan85 = 3.43 >= 1 -> self-locking; minLength 11.1906 mm; maxThickness 11.9589 mm.",
+  "note": "Expected non-numeric: retention null, selfLocking true, use 'single', section 'taper-thickness', shortBeam false (L/t=9.2), Kt null. C=1.09 is the tabulated value; exact taper C is 1.0904. minLength/maxThickness use the section's C with Q=1."
+ },
+ {
+  "id": "snapfit.analyzeSnap",
+  "case": "rootCompliance on, short beam, no return angle",
+  "args": {
+   "L": 11.0,
+   "b": 4.8,
+   "t": 2.5,
+   "y": 0.9,
+   "E": 2100.0,
+   "mu": 0.25,
+   "leadAngleDeg": 35.0,
+   "rootCompliance": true
+  },
+  "expect": {
+   "C": 0.6666666666666666,
+   "Q": 1.3022727272727272,
+   "strain": 0.02141837220371252,
+   "P": 20.444809830816496,
+   "W": 23.549132429941814
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "likely",
+  "summaryCheck": "agrees",
+  "derivation": "Q = 1 + 1.33 t/L = 1.30227 (interface's formula); eps = t y/(C Q L^2) = 0.0214184; P = b t^2 E eps/(6L) = 3EIy/(Q L^3) = 20.4448 N; W(35 deg) = 23.5491 N.",
+  "note": "The 1.33 coefficient of Q is taken from the interface, not derived (see left-out for rootCompliance). Expected non-numeric: retention null, use 'repeated' (return angle unknown), shortBeam true (L/t = 4.4 < 5), permissibleStrain/strainRatio/verdict/minLength/maxThickness null."
+ },
+ {
+  "id": "fits.IT",
+  "case": "IT7 at 40",
+  "args": {
+   "grade": 7,
+   "size": 40.0
+  },
+  "expect": {
+   "value": 25
+  },
+  "tolerance": 0,
+  "basis": "standard table (recalled): ISO 286-1 Table 1 standard tolerances",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Size 40 mm lies in range over 30 up to and incl. 50; IT7 = 25 um. Check: i = 0.45 D^(1/3)+0.001D, D = geometric mean; 16 i = 24.98 um rounds to 25.",
+  "note": "Exact table value."
+ },
+ {
+  "id": "fits.IT",
+  "case": "IT6 at range bound 30",
+  "args": {
+   "grade": 6,
+   "size": 30.0
+  },
+  "expect": {
+   "value": 13
+  },
+  "tolerance": 0,
+  "basis": "standard table (recalled): ISO 286-1 Table 1 standard tolerances",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Size 30 mm lies in range over 18 up to and incl. 30; IT6 = 13 um. Check: i = 0.45 D^(1/3)+0.001D, D = geometric mean; 10 i = 13.07 um rounds to 13.",
+  "note": "Exact table value. Boundary size: belongs to the lower range (up to and including)."
+ },
+ {
+  "id": "fits.IT",
+  "case": "IT9 at 95",
+  "args": {
+   "grade": 9,
+   "size": 95.0
+  },
+  "expect": {
+   "value": 87
+  },
+  "tolerance": 0,
+  "basis": "standard table (recalled): ISO 286-1 Table 1 standard tolerances",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Size 95 mm lies in range over 80 up to and incl. 120; IT9 = 87 um. Check: i = 0.45 D^(1/3)+0.001D, D = geometric mean; 40 i = 86.90 um rounds to 87.",
+  "note": "Exact table value."
+ },
+ {
+  "id": "fits.IT",
+  "case": "IT11 at range bound 250",
+  "args": {
+   "grade": 11,
+   "size": 250.0
+  },
+  "expect": {
+   "value": 290
+  },
+  "tolerance": 0,
+  "basis": "standard table (recalled): ISO 286-1 Table 1 standard tolerances",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Size 250 mm lies in range over 180 up to and incl. 250; IT11 = 290 um. Check: i = 0.45 D^(1/3)+0.001D, D = geometric mean; 100 i = 289.59 um rounds to 290.",
+  "note": "Exact table value. Boundary size: belongs to the lower range (up to and including)."
+ },
+ {
+  "id": "fits.shaftDeviations",
+  "case": "g6 at 40",
+  "args": {
+   "letter": "g",
+   "grade": 6,
+   "size": 40.0
+  },
+  "expect": {
+   "upper": -9,
+   "lower": -25
+  },
+  "tolerance": 0,
+  "basis": "standard table (recalled): ISO 286-2 shaft fundamental deviations with ISO 286-1 IT",
+  "confidence": "sure",
+  "summaryCheck": "summary gives no formula",
+  "derivation": "Fundamental deviation es = -9 (g: -2.5 D^0.34 = -8.67); IT6 = 16 um; the other deviation = fundamental -/+ IT. upper -9, lower -25 um.",
+  "note": "Exact table values."
+ },
+ {
+  "id": "fits.shaftDeviations",
+  "case": "p6 at 40",
+  "args": {
+   "letter": "p",
+   "grade": 6,
+   "size": 40.0
+  },
+  "expect": {
+   "upper": 42,
+   "lower": 26
+  },
+  "tolerance": 0,
+  "basis": "standard table (recalled): ISO 286-2 shaft fundamental deviations with ISO 286-1 IT",
+  "confidence": "sure",
+  "summaryCheck": "summary gives no formula",
+  "derivation": "Fundamental deviation ei = +26; IT6 = 16 um; the other deviation = fundamental -/+ IT. upper 42, lower 26 um.",
+  "note": "Exact table values."
+ },
+ {
+  "id": "fits.shaftDeviations",
+  "case": "k6 at 40",
+  "args": {
+   "letter": "k",
+   "grade": 6,
+   "size": 40.0
+  },
+  "expect": {
+   "upper": 18,
+   "lower": 2
+  },
+  "tolerance": 0,
+  "basis": "standard table (recalled): ISO 286-2 shaft fundamental deviations with ISO 286-1 IT",
+  "confidence": "sure",
+  "summaryCheck": "summary gives no formula",
+  "derivation": "Fundamental deviation ei = +2 (k, grades 4 to 7); IT6 = 16 um; the other deviation = fundamental -/+ IT. upper 18, lower 2 um.",
+  "note": "Exact table values."
+ },
+ {
+  "id": "fits.shaftDeviations",
+  "case": "f7 at 25",
+  "args": {
+   "letter": "f",
+   "grade": 7,
+   "size": 25.0
+  },
+  "expect": {
+   "upper": -20,
+   "lower": -41
+  },
+  "tolerance": 0,
+  "basis": "standard table (recalled): ISO 286-2 shaft fundamental deviations with ISO 286-1 IT",
+  "confidence": "sure",
+  "summaryCheck": "summary gives no formula",
+  "derivation": "Fundamental deviation es = -20; IT7 = 21 um; the other deviation = fundamental -/+ IT. upper -20, lower -41 um.",
+  "note": "Exact table values."
+ },
+ {
+  "id": "fits.shaftDeviations",
+  "case": "js6 at 40",
+  "args": {
+   "letter": "js",
+   "grade": 6,
+   "size": 40.0
+  },
+  "expect": {
+   "upper": 8.0,
+   "lower": -8.0
+  },
+  "tolerance": 0,
+  "basis": "standard table (recalled): ISO 286-2 shaft fundamental deviations with ISO 286-1 IT",
+  "confidence": "sure",
+  "summaryCheck": "summary gives no formula",
+  "derivation": "Fundamental deviation es = +IT/2, ei = -IT/2; IT6 = 16 um; the other deviation = fundamental -/+ IT. upper 8, lower -8 um.",
+  "note": "Exact table values."
+ },
+ {
+  "id": "fits.shaftDeviations",
+  "case": "s6 at 25",
+  "args": {
+   "letter": "s",
+   "grade": 6,
+   "size": 25.0
+  },
+  "expect": {
+   "upper": 48,
+   "lower": 35
+  },
+  "tolerance": 0,
+  "basis": "standard table (recalled): ISO 286-2 shaft fundamental deviations with ISO 286-1 IT",
+  "confidence": "sure",
+  "summaryCheck": "summary gives no formula",
+  "derivation": "Fundamental deviation ei = +35; IT6 = 13 um; the other deviation = fundamental -/+ IT. upper 48, lower 35 um.",
+  "note": "Exact table values."
+ },
+ {
+  "id": "fits.holeDeviations",
+  "case": "H7 at 40",
+  "args": {
+   "letter": "H",
+   "grade": 7,
+   "size": 40.0
+  },
+  "expect": {
+   "upper": 25,
+   "lower": 0
+  },
+  "tolerance": 0,
+  "basis": "standard table (recalled): ISO 286-2, hole A..H rule EI = -es",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "EI = -es(shaft h) = +0; IT7 = 25 um; ES = EI + IT. upper 25, lower 0 um.",
+  "note": "Exact table values."
+ },
+ {
+  "id": "fits.holeDeviations",
+  "case": "F8 at 25",
+  "args": {
+   "letter": "F",
+   "grade": 8,
+   "size": 25.0
+  },
+  "expect": {
+   "upper": 53,
+   "lower": 20
+  },
+  "tolerance": 0,
+  "basis": "standard table (recalled): ISO 286-2, hole A..H rule EI = -es",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "EI = -es(shaft f) = +20; IT8 = 33 um; ES = EI + IT. upper 53, lower 20 um.",
+  "note": "Exact table values."
+ },
+ {
+  "id": "fits.holeDeviations",
+  "case": "G7 at 40",
+  "args": {
+   "letter": "G",
+   "grade": 7,
+   "size": 40.0
+  },
+  "expect": {
+   "upper": 34,
+   "lower": 9
+  },
+  "tolerance": 0,
+  "basis": "standard table (recalled): ISO 286-2, hole A..H rule EI = -es",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "EI = -es(shaft g) = +9; IT7 = 25 um; ES = EI + IT. upper 34, lower 9 um.",
+  "note": "Exact table values."
+ },
+ {
+  "id": "fits.holeDeviations",
+  "case": "JS6 at 40",
+  "args": {
+   "letter": "JS",
+   "grade": 6,
+   "size": 40.0
+  },
+  "expect": {
+   "upper": 8.0,
+   "lower": -8.0
+  },
+  "tolerance": 0,
+  "basis": "standard table (recalled): ISO 286-2, hole A..H rule EI = -es",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "JS: ES = +IT/2, EI = -IT/2; IT6 = 16 um; ES = EI + IT. upper 8, lower -8 um.",
+  "note": "Exact table values."
+ },
+ {
+  "id": "fits.fit",
+  "case": "40 H7/g6 clearance",
+  "args": {
+   "size": 40.0,
+   "holeCls": "H7",
+   "shaftCls": "g6"
+  },
+  "expect": {
+   "holeUpper": 25,
+   "holeLower": 0,
+   "shaftUpper": -9,
+   "shaftLower": -25,
+   "minClearance": 9,
+   "maxClearance": 50,
+   "maxInterference": 0
+  },
+  "tolerance": 0,
+  "basis": "standard table (recalled): ISO 286 deviations; clearance by definition",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Clearance = hole size - shaft size: min = EI - es = 9, max = ES - ei = 50 um -> clearance fit.",
+  "note": "Expected kind: 'clearance'."
+ },
+ {
+  "id": "fits.fit",
+  "case": "40 H7/p6 interference",
+  "args": {
+   "size": 40.0,
+   "holeCls": "H7",
+   "shaftCls": "p6"
+  },
+  "expect": {
+   "holeUpper": 25,
+   "holeLower": 0,
+   "shaftUpper": 42,
+   "shaftLower": 26,
+   "minClearance": -42,
+   "maxClearance": -1,
+   "maxInterference": 42,
+   "minInterference": 1
+  },
+  "tolerance": 0,
+  "basis": "standard table (recalled): ISO 286 deviations; clearance by definition",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Clearance = hole size - shaft size: min = EI - es = -42, max = ES - ei = -1 um -> interference fit.",
+  "note": "Expected kind: 'interference'."
+ },
+ {
+  "id": "fits.fit",
+  "case": "40 H7/k6 transition",
+  "args": {
+   "size": 40.0,
+   "holeCls": "H7",
+   "shaftCls": "k6"
+  },
+  "expect": {
+   "holeUpper": 25,
+   "holeLower": 0,
+   "shaftUpper": 18,
+   "shaftLower": 2,
+   "minClearance": -18,
+   "maxClearance": 23,
+   "maxInterference": 18
+  },
+  "tolerance": 0,
+  "basis": "standard table (recalled): ISO 286 deviations; clearance by definition",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Clearance = hole size - shaft size: min = EI - es = -18, max = ES - ei = 23 um -> transition fit.",
+  "note": "Expected kind: 'transition'."
+ },
+ {
+  "id": "fits.fitFromString",
+  "case": "size in text, 25 H7/s6",
+  "args": {
+   "spec": "25 H7/s6"
+  },
+  "expect": {
+   "holeUpper": 21,
+   "holeLower": 0,
+   "shaftUpper": 48,
+   "shaftLower": 35,
+   "minClearance": -48,
+   "maxClearance": -14,
+   "maxInterference": 48,
+   "minInterference": 14
+  },
+  "tolerance": 0,
+  "basis": "standard table (recalled): ISO 286 deviations; clearance by definition",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Clearance = hole size - shaft size: min = EI - es = -48, max = ES - ei = -14 um -> interference fit.",
+  "note": "Expected kind: 'interference'."
+ },
+ {
+  "id": "fits.fitFromString",
+  "case": "size as argument, H8/f7",
+  "args": {
+   "spec": "H8/f7",
+   "size": 25.0
+  },
+  "expect": {
+   "holeUpper": 33,
+   "holeLower": 0,
+   "shaftUpper": -20,
+   "shaftLower": -41,
+   "minClearance": 20,
+   "maxClearance": 74,
+   "maxInterference": 0
+  },
+  "tolerance": 0,
+  "basis": "standard table (recalled): ISO 286 deviations; clearance by definition",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Clearance = hole size - shaft size: min = EI - es = 20, max = ES - ei = 74 um -> clearance fit.",
+  "note": "Expected kind: 'clearance'."
+ },
+ {
+  "id": "fits.gradeForTolerance",
+  "case": "tolerance equals IT7 exactly",
+  "args": {
+   "size": 40.0,
+   "toleranceUm": 25.0
+  },
+  "expect": {
+   "value": 7
+  },
+  "tolerance": 0,
+  "basis": "standard table (recalled): ISO 286-1 Table 1",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "At 40 mm: IT7 = 25, IT8 = 39 um. Wanted 25 = IT7 -> 7 under both readings below.",
+  "note": "Equality case: same answer whichever way the comparison runs."
+ },
+ {
+  "id": "fits.gradeForTolerance",
+  "case": "summary reading (IT >= wanted)",
+  "args": {
+   "size": 40.0,
+   "toleranceUm": 30.0
+  },
+  "expect": {
+   "value": 8
+  },
+  "tolerance": 0,
+  "basis": "standard table (recalled): ISO 286-1 Table 1",
+  "confidence": "sure",
+  "summaryCheck": "differs: the summary picks the finest grade with IT >= the available tolerance, i.e. a grade whose band (39 um) is wider than the 30 um available; the engineering answer is the coarsest grade with IT <= 30, IT7",
+  "derivation": "Summary rule: finest grade with IT >= 30 um at 40 mm: IT7=25 < 30, IT8=39 >= 30 -> 8.",
+  "note": "AMBIGUITY: same args as the next case. This case follows the summary literally."
+ },
+ {
+  "id": "fits.gradeForTolerance",
+  "case": "engineering reading (IT <= available)",
+  "args": {
+   "size": 40.0,
+   "toleranceUm": 30.0
+  },
+  "expect": {
+   "value": 7
+  },
+  "tolerance": 0,
+  "basis": "standard table (recalled): ISO 286-1 Table 1",
+  "confidence": "likely",
+  "summaryCheck": "differs: see the summary-reading case",
+  "derivation": "A tolerance width of 30 um is available; the coarsest grade that fits inside it is IT7 (25 um); IT8 (39) does not fit.",
+  "note": "AMBIGUITY: argument is described as 'Tolerance width available', which supports this reading; the summary's 'at least' and 'null if even IT16 is tighter' support the other. One of the two cases must fail."
+ },
+ {
+  "id": "processes.iso2768",
+  "case": "m at 75",
+  "args": {
+   "dim": 75.0,
+   "cls": "m"
+  },
+  "expect": {
+   "value": 0.3
+  },
+  "tolerance": 0,
+  "basis": "standard table (recalled): ISO 2768-1 Table 1 linear dimensions",
+  "confidence": "sure",
+  "summaryCheck": "summary gives no formula",
+  "derivation": "ISO 2768-1 Table 1, range over 30 up to 120 mm, class m: +-0.3 mm.",
+  "note": "Exact table value."
+ },
+ {
+  "id": "processes.iso2768",
+  "case": "c at 250",
+  "args": {
+   "dim": 250.0,
+   "cls": "c"
+  },
+  "expect": {
+   "value": 1.2
+  },
+  "tolerance": 0,
+  "basis": "standard table (recalled): ISO 2768-1 Table 1 linear dimensions",
+  "confidence": "sure",
+  "summaryCheck": "summary gives no formula",
+  "derivation": "ISO 2768-1 Table 1, range over 120 up to 400 mm, class c: +-1.2 mm.",
+  "note": "Exact table value."
+ },
+ {
+  "id": "processes.iso2768",
+  "case": "f at 18",
+  "args": {
+   "dim": 18.0,
+   "cls": "f"
+  },
+  "expect": {
+   "value": 0.1
+  },
+  "tolerance": 0,
+  "basis": "standard table (recalled): ISO 2768-1 Table 1 linear dimensions",
+  "confidence": "sure",
+  "summaryCheck": "summary gives no formula",
+  "derivation": "ISO 2768-1 Table 1, range over 6 up to 30 mm, class f: +-0.1 mm.",
+  "note": "Exact table value."
+ },
+ {
+  "id": "processes.iso2768",
+  "case": "v at 4.5",
+  "args": {
+   "dim": 4.5,
+   "cls": "v"
+  },
+  "expect": {
+   "value": 0.5
+  },
+  "tolerance": 0,
+  "basis": "standard table (recalled): ISO 2768-1 Table 1 linear dimensions",
+  "confidence": "sure",
+  "summaryCheck": "summary gives no formula",
+  "derivation": "ISO 2768-1 Table 1, range over 3 up to 6 mm, class v: +-0.5 mm.",
+  "note": "Exact table value."
+ },
+ {
+  "id": "pressfit.pressFit",
+  "case": "solid steel shaft in aluminium hub",
+  "args": {
+   "d": 40.0,
+   "dOuter": 72.0,
+   "delta": 0.032,
+   "Eo": 71000.0,
+   "vo": 0.33,
+   "Ei": 206000.0,
+   "vi": 0.29
+  },
+  "expect": {
+   "p": 23.01863566998199,
+   "hubHoop": 43.57098894675161,
+   "hubRadial": -23.01863566998199,
+   "hubVonMises": 58.57673075762598
+  },
+  "tolerance": 1e-06,
+  "basis": "textbook formula: Lame thick-walled cylinders (Shigley 3-57)",
+  "confidence": "sure",
+  "summaryCheck": "summary gives no formula",
+  "derivation": "Compatibility delta/2 = u_hub(b) - u_shaft(b) with plane-stress Lame: p = delta/(d[(1/Eo)((c^2+b^2)/(c^2-b^2)+vo) + (1/Ei)((b^2+a^2)/(b^2-a^2)-vi)]) = 23.0186 MPa; hoop = p(c^2+b^2)/(c^2-b^2) = 43.571 MPa; radial -p; VM = sqrt(st^2 - st sr + sr^2) = 58.5767 MPa.",
+  "note": "No push force expected in case 1 (null). Plane stress assumed (s_z = 0), as the summary says."
+ },
+ {
+  "id": "pressfit.pressFit",
+  "case": "hollow shaft with push force",
+  "args": {
+   "d": 40.0,
+   "dOuter": 72.0,
+   "delta": 0.032,
+   "Eo": 71000.0,
+   "vo": 0.33,
+   "Ei": 206000.0,
+   "vi": 0.29,
+   "dInner": 14.0,
+   "L": 35.0,
+   "mu": 0.14
+  },
+  "expect": {
+   "p": 22.154650603019824,
+   "hubHoop": 41.935588641430385,
+   "hubRadial": -22.154650603019824,
+   "hubVonMises": 56.37810259513891,
+   "pushForce": 13641.773965149972
+  },
+  "tolerance": 1e-06,
+  "basis": "textbook formula: Lame thick-walled cylinders (Shigley 3-57)",
+  "confidence": "sure",
+  "summaryCheck": "summary gives no formula",
+  "derivation": "Compatibility delta/2 = u_hub(b) - u_shaft(b) with plane-stress Lame: p = delta/(d[(1/Eo)((c^2+b^2)/(c^2-b^2)+vo) + (1/Ei)((b^2+a^2)/(b^2-a^2)-vi)]) = 22.1547 MPa; hoop = p(c^2+b^2)/(c^2-b^2) = 41.9356 MPa; radial -p; VM = sqrt(st^2 - st sr + sr^2) = 56.3781 MPa; push = mu p pi d L = 13641.8 N.",
+  "note": "No push force expected in case 1 (null). Plane stress assumed (s_z = 0), as the summary says."
+ },
+ {
+  "id": "wear.checkPV",
+  "case": "pom, pv only",
+  "args": {
+   "p": 1.8,
+   "v": 0.37,
+   "material": "pom"
+  },
+  "expect": {
+   "pv": 0.6659999999999999
+  },
+  "tolerance": 1e-06,
+  "basis": "definition",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "PV = p v = 1.8 MPa * 0.37 m/s = 0.666 MPa.m/s.",
+  "note": "limit/ratio/ok not given: the PV limit is a tabulated value I am not sure of (see left-out wear.pvLimit)."
+ },
+ {
+  "id": "wear.thermalClearanceChange",
+  "case": "cooling, Al hole on steel shaft",
+  "args": {
+   "D": 38.0,
+   "cteHole": 23.1,
+   "cteShaft": 11.7,
+   "dT": -47.0
+  },
+  "expect": {
+   "value": -0.0203604
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Hole bore grows by D alpha_h dT, shaft by D alpha_s dT (free expansion scales every length); dC = D (alpha_h - alpha_s) dT = 38 mm*(23.1-11.7)e-6/K*-47 K = -0.0203604 mm.",
+  "note": ""
+ },
+ {
+  "id": "wear.thermalClearanceChange",
+  "case": "heating, steel hole on brass shaft",
+  "args": {
+   "D": 52.0,
+   "cteHole": 11.5,
+   "cteShaft": 19.2,
+   "dT": 65.0
+  },
+  "expect": {
+   "value": -0.026025999999999997
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Hole bore grows by D alpha_h dT, shaft by D alpha_s dT (free expansion scales every length); dC = D (alpha_h - alpha_s) dT = 52 mm*(11.5-19.2)e-6/K*65 K = -0.026026 mm.",
+  "note": ""
+ },
+ {
+  "id": "wear.archardDepth",
+  "case": "default",
+  "args": {
+   "k": 4.2e-06,
+   "p": 3.5,
+   "s": 1850.0
+  },
+  "expect": {
+   "value": 0.027195
+  },
+  "tolerance": 1e-06,
+  "basis": "textbook formula: Archard wear law V = k F s",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "V = k F s; depth h = V/A = k (F/A) s = k p s = 4.2e-6 mm3/(N m) * 3.5 N/mm2 * 1850 m = 0.027195 mm.",
+  "note": ""
+ },
+ {
+  "id": "wear.bearingPressure",
+  "case": "default",
+  "args": {
+   "load": 2650.0,
+   "d": 28.0,
+   "L": 36.0
+  },
+  "expect": {
+   "value": 2.628968253968253
+  },
+  "tolerance": 1e-06,
+  "basis": "definition",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Projected area d L; p = F/(d L) = 2650/(28*36) N/mm2 = 2.62897 MPa.",
+  "note": ""
+ },
+ {
+  "id": "wear.surfaceSpeed",
+  "case": "default",
+  "args": {
+   "d": 32.0,
+   "rpm": 1450.0
+  },
+  "expect": {
+   "value": 2.4294983187761066
+  },
+  "tolerance": 1e-06,
+  "basis": "definition",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "v = omega r = (2 pi n/60)(d/2) = pi d n/60 with d in m: pi*0.032*1450/60 = 2.4295 m/s.",
+  "note": ""
+ },
+ {
+  "id": "sections.rectangleSection",
+  "case": "default",
+  "args": {
+   "b": 24.0,
+   "h": 58.0
+  },
+  "expect": {
+   "area": 1392.0,
+   "I": 390224.0,
+   "c": 29.0,
+   "S": 13456.0,
+   "Z": 20184.0
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "I = int y^2 b dy over -h/2..h/2 = b h^3/12 = 390224 mm4; c = h/2; S = I/c = b h^2/6 = 13456; Z = 2 (b h/2)(h/4) = b h^2/4 = 20184 mm3.",
+  "note": ""
+ },
+ {
+  "id": "sections.polygonSection",
+  "case": "L-section, clockwise",
+  "args": {
+   "vertices": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     60
+    ],
+    [
+     8,
+     60
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     50,
+     8
+    ],
+    [
+     50,
+     0
+    ]
+   ]
+  },
+  "expect": {
+   "area": 816,
+   "yCentroid": 19.294117647058822,
+   "I": 279401.41176470584,
+   "c": 40.705882352941174,
+   "S": 6863.907514450867,
+   "Z": 12408.0,
+   "shapeFactor": 1.8077166648701088
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Two rectangles 50x8 (y 0..8) and 8x52 (y 8..60): A = 816, yc = 15744/816 = 19.2941; I = sum(bh^3/12 + A d^2) = 279401 mm4; c = 60 - yc; PNA where area below = 408 -> y = 9; Z = 400*5 + 8*1*0.5 + 8*51*25.5 = 12408 mm3.",
+  "note": "Bisection tolerance in the code may limit Z to ~1e-6 relative."
+ },
+ {
+  "id": "sections.polygonSection",
+  "case": "diamond (square at 45 deg), counter-clockwise, offset",
+  "args": {
+   "vertices": [
+    [
+     0,
+     9
+    ],
+    [
+     21,
+     30
+    ],
+    [
+     0,
+     51
+    ],
+    [
+     -21,
+     30
+    ]
+   ]
+  },
+  "expect": {
+   "area": 882.0,
+   "yCentroid": 30.0,
+   "I": 64827.0,
+   "c": 21.0,
+   "S": 3087.0,
+   "Z": 6174.0,
+   "shapeFactor": 2.0
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Two triangles base 2a, height a, a = 21, on the axis y = 30: I = 2*(2a)a^3/12 = a^4/3 = 64827; c = a; S = a^3/3; Z = 2*(a^2)*(a/3) = 2a^3/3; shape factor 2 (known for a diamond).",
+  "note": ""
+ },
+ {
+  "id": "stress.principalStressesPlane",
+  "case": "sx > sy",
+  "args": {
+   "sx": 85.0,
+   "sy": -32.0,
+   "txy": 41.0
+  },
+  "expect": {
+   "s1": 97.93703521283621,
+   "s2": -44.93703521283621,
+   "tauMaxInPlane": 71.43703521283621,
+   "angle1": 17.51243663977068,
+   "angle2": -72.48756336022932
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Mohr: centre (sx+sy)/2, radius sqrt(((sx-sy)/2)^2+txy^2) = 71.437; s1 = 97.937, s2 = -44.937; 2 theta1 = atan2(2 txy, sx - sy) -> theta1 = 17.5124 deg (checked: s_n(theta1) = s1); theta2 = theta1 -+ 90 = -72.4876.",
+  "note": "angle2 assumed reported in (-90, 90] like angle1; if the code reports angle1 + 90 instead, add 180 to compare."
+ },
+ {
+  "id": "stress.principalStressesPlane",
+  "case": "sy > sx, negative shear",
+  "args": {
+   "sx": -20.0,
+   "sy": 60.0,
+   "txy": -35.0
+  },
+  "expect": {
+   "s1": 73.15072906367325,
+   "s2": -33.150729063673246,
+   "tauMaxInPlane": 53.150729063673246,
+   "angle1": -69.40703741714518,
+   "angle2": 20.592962582854824
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Mohr: centre (sx+sy)/2, radius sqrt(((sx-sy)/2)^2+txy^2) = 53.1507; s1 = 73.1507, s2 = -33.1507; 2 theta1 = atan2(2 txy, sx - sy) -> theta1 = -69.407 deg (checked: s_n(theta1) = s1); theta2 = theta1 -+ 90 = 20.593.",
+  "note": "angle2 assumed reported in (-90, 90] like angle1; if the code reports angle1 + 90 instead, add 180 to compare."
+ },
+ {
+  "id": "stress.vonMisesStressPrincipal",
+  "case": "default",
+  "args": {
+   "s1": 140.0,
+   "s2": -45.0,
+   "s3": 22.0
+  },
+  "expect": {
+   "value": 162.23131633565697
+  },
+  "tolerance": 1e-06,
+  "basis": "textbook formula: von Mises sqrt(3 J2)",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "sigma_vm = sqrt(3 J2), J2 = (1/6) sum of squared principal differences: sqrt(0.5(185^2+67^2+118^2)) = 162.231 MPa.",
+  "note": ""
+ },
+ {
+  "id": "stress.trescaStressPrincipal",
+  "case": "default, unordered input",
+  "args": {
+   "s1": 140.0,
+   "s2": -45.0,
+   "s3": 22.0
+  },
+  "expect": {
+   "value": 185.0
+  },
+  "tolerance": 1e-06,
+  "basis": "definition",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "tau_max = (max - min)/2; Tresca equivalent = 2 tau_max = 140 - (-45) = 185 MPa (s3 = 22 is intermediate).",
+  "note": ""
+ },
+ {
+  "id": "stress.trescaStressPlane",
+  "case": "same-sign principals (out-of-plane zero governs)",
+  "args": {
+   "sx": 120.0,
+   "sy": 55.0,
+   "txy": 30.0
+  },
+  "expect": {
+   "value": 131.72951503238534
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "In-plane principals 131.73, 43.2705; third principal 0; Tresca = max - min of (s1, s2, 0) = 131.73 MPa.",
+  "note": "First case would give 2R = 88.459 if the out-of-plane zero were ignored."
+ },
+ {
+  "id": "stress.trescaStressPlane",
+  "case": "opposite-sign principals",
+  "args": {
+   "sx": 70.0,
+   "sy": -40.0,
+   "txy": 25.0
+  },
+  "expect": {
+   "value": 120.83045973594574
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "In-plane principals 75.4152, -45.4152; third principal 0; Tresca = max - min of (s1, s2, 0) = 120.83 MPa.",
+  "note": ""
+ },
+ {
+  "id": "stress.planeStressNormalStrains",
+  "case": "default",
+  "args": {
+   "sx": 145.0,
+   "sy": -62.0,
+   "E": 72000.0,
+   "nu": 0.33
+  },
+  "expect": {
+   "ex": 0.002298055555555556,
+   "ey": -0.0015256944444444443
+  },
+  "tolerance": 1e-06,
+  "basis": "textbook formula: generalised Hooke's law",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Superposition of uniaxial strains with Poisson contraction (sz = 0): ex = (sx - nu sy)/E = 0.00229806, ey = (sy - nu sx)/E = -0.00152569.",
+  "note": ""
+ },
+ {
+  "id": "stress.rosetteStrains",
+  "case": "rectangular 0/45/90",
+  "args": {
+   "anglesDeg": [
+    0.0,
+    45.0,
+    90.0
+   ],
+   "readings": [
+    0.000612,
+    0.000287,
+    -0.000158
+   ]
+  },
+  "expect": {
+   "ex": 0.000612,
+   "ey": -0.000158,
+   "gxy": 0.00011999999999999994
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Strain transformation e(a) = ex cos^2 a + ey sin^2 a + gxy sin a cos a: a=0 -> ex = e0; a=90 -> ey = e90; a=45 -> e45 = (ex+ey+gxy)/2 -> gxy = 2 e45 - e0 - e90 = 0.00012.",
+  "note": ""
+ },
+ {
+  "id": "stress.rosetteStrains",
+  "case": "delta 0/60/120",
+  "args": {
+   "anglesDeg": [
+    0.0,
+    60.0,
+    120.0
+   ],
+   "readings": [
+    0.000455,
+    -9.6e-05,
+    0.000238
+   ]
+  },
+  "expect": {
+   "ex": 0.000455,
+   "ey": -5.6999999999999996e-05,
+   "gxy": -0.00038566997981867004
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Same transformation: e0 = ex; e60 + e120 = (ex + 3 ey)/2 -> ey = (2(e60+e120) - e0)/3 = -5.7e-05; e60 - e120 = (sqrt3/2) gxy -> gxy = 2(e60 - e120)/sqrt3 = -0.00038567.",
+  "note": ""
+ },
+ {
+  "id": "torsion.hollowShaftPolarMoment",
+  "case": "default",
+  "args": {
+   "dOuter": 48.0,
+   "dInner": 31.0
+  },
+  "expect": {
+   "value": 430486.05996133183
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "J = int r^2 dA = 2 pi int r^3 dr from ri to ro = pi (ro^4 - ri^4)/2 = pi (do^4 - di^4)/32 = 430486 mm4.",
+  "note": ""
+ },
+ {
+  "id": "torsion.rectangleTorsion",
+  "case": "40 x 15",
+  "args": {
+   "a": 40.0,
+   "b": 15.0
+  },
+  "expect": {
+   "J": 34369.41864172583
+  },
+  "tolerance": 1e-06,
+  "basis": "textbook formula: Saint-Venant series for a rectangle (Timoshenko & Goodier)",
+  "confidence": "sure",
+  "summaryCheck": "summary gives no formula",
+  "derivation": "Prandtl stress function series: J = a b^3 [1/3 - (64/pi^5)(b/a) sum_{n odd} tanh(n pi a/2b)/n^5] = 34369.4 mm4 (beta = J/(a b^3) = 0.254588).",
+  "note": "Table beta for a/b = 2.67 lies between 0.249 (2.5) and 0.263 (3)."
+ },
+ {
+  "id": "torsion.rectangleTorsion",
+  "case": "square 20 x 20",
+  "args": {
+   "a": 20.0,
+   "b": 20.0
+  },
+  "expect": {
+   "J": 22492.322392987975
+  },
+  "tolerance": 1e-06,
+  "basis": "textbook formula: Saint-Venant series for a rectangle (Timoshenko & Goodier)",
+  "confidence": "sure",
+  "summaryCheck": "summary gives no formula",
+  "derivation": "Prandtl stress function series: J = a b^3 [1/3 - (64/pi^5)(b/a) sum_{n odd} tanh(n pi a/2b)/n^5] = 22492.3 mm4 (beta = J/(a b^3) = 0.140577).",
+  "note": "Square check: beta = 0.1406 (table value 0.141)."
+ },
+ {
+  "id": "beams.cantileverTipDeflection",
+  "case": "default",
+  "args": {
+   "P": 850.0,
+   "L": 420.0,
+   "E": 69000.0,
+   "I": 38500.0
+  },
+  "expect": {
+   "value": 7.901976284584979
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "E I v'' = M = P (L - x); v(0)=v'(0)=0 -> v(L) = P L^3/(3 E I) = 7.90198 mm.",
+  "note": ""
+ },
+ {
+  "id": "beams.cantileverUniformTipDeflection",
+  "case": "default",
+  "args": {
+   "w": 1.35,
+   "L": 760.0,
+   "E": 205000.0,
+   "I": 92000.0
+  },
+  "expect": {
+   "value": 2.985083351007423
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "M = w (L-x)^2/2; integrate twice with v(0)=v'(0)=0: v(L) = w L^4/(8 E I) = 2.98508 mm.",
+  "note": "w converted N/mm -> N/m with factor 1000."
+ },
+ {
+  "id": "beams.simplySupportedCentreLoadDeflection",
+  "case": "default",
+  "args": {
+   "P": 3200.0,
+   "L": 1250.0,
+   "E": 200000.0,
+   "I": 1480000.0
+  },
+  "expect": {
+   "value": 0.439893018018018
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Half span as a cantilever of length L/2 with tip load P/2 (symmetry, zero slope at midspan): (P/2)(L/2)^3/(3EI) = P L^3/(48 E I) = 0.439893 mm.",
+  "note": ""
+ },
+ {
+  "id": "beams.simplySupportedUniformDeflection",
+  "case": "default (timber joist)",
+  "args": {
+   "w": 4.6,
+   "L": 2300.0,
+   "E": 11000.0,
+   "I": 27000000.0
+  },
+  "expect": {
+   "value": 5.643538685465771
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Virtual work: delta = int M m/(EI) dx with M = w x (L-x)/2, m = x/2 (to midspan) -> 5 w L^4/(384 E I) = 5.64354 mm.",
+  "note": ""
+ },
+ {
+  "id": "beams.fixedFixedCentreLoadDeflection",
+  "case": "default",
+  "args": {
+   "P": 5400.0,
+   "L": 900.0,
+   "E": 210000.0,
+   "I": 210000.0
+  },
+  "expect": {
+   "value": 0.46492346938775514
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "By symmetry end moments PL/8; half span is a guided cantilever length L/2 with load P/2: (P/2)(L/2)^3/(12EI) = P L^3/(192 E I) = 0.464923 mm.",
+  "note": ""
+ },
+ {
+  "id": "beams.cantileverSurfaceStrain",
+  "case": "default",
+  "args": {
+   "P": 14.5,
+   "x": 23.0,
+   "L": 85.0,
+   "E": 3100.0,
+   "b": 12.0,
+   "h": 3.2
+  },
+  "expect": {
+   "value": 0.01416015625
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "M(x) = P(L-x); s = M (h/2)/(b h^3/12) = 6 P (L-x)/(b h^2); eps = s/E = 0.0141602.",
+  "note": ""
+ },
+ {
+  "id": "beams.microcantileverResonance",
+  "case": "silicon microcantilever",
+  "args": {
+   "E": 169000.0,
+   "density": 2330.0,
+   "L": 0.35,
+   "b": 0.04,
+   "h": 0.0015,
+   "effectiveMassFactor": 0.2427,
+   "addedMass": 3e-14
+  },
+  "expect": {
+   "stiffness": 0.0001330320699708455,
+   "mass": 4.8930000000000006e-11,
+   "omega": 105841.42499028494,
+   "deltaOmega": -32.44678877691138
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "k = 3EI/L^3 = 0.133032 N/m (0.000133032 N/mm); m = rho L b h = 4.893e-11 kg; omega = sqrt(k/(0.2427 m)) = 105841 rad/s; added mass spread uniformly: m_eff -> f(m+dm), omega ~ omega(1 - dm/(2m)) -> d omega = -32.4468 rad/s.",
+  "note": "omega is taken as the unloaded beam (without addedMass). deltaOmega is the first-order shift; the exact shift sqrt(m/(m+dm)) - 1 differs by 4.6e-04 relative. Euler-Bernoulli 1.8751^2 gives omega 105848 (rel 5.8e-05)."
+ },
+ {
+  "id": "buckling.radiusOfGyration",
+  "case": "default",
+  "args": {
+   "I": 536000.0,
+   "A": 1840.0
+  },
+  "expect": {
+   "value": 17.067640370774367
+  },
+  "tolerance": 1e-06,
+  "basis": "definition",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "I = A r^2 by definition -> r = sqrt(I/A) = 17.0676 mm.",
+  "note": ""
+ },
+ {
+  "id": "buckling.slendernessRatio",
+  "case": "default K",
+  "args": {
+   "L": 1850.0,
+   "r": 17.3
+  },
+  "expect": {
+   "value": 106.9364161849711
+  },
+  "tolerance": 1e-06,
+  "basis": "definition",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "lambda = K L / r = 1*1850/17.3 = 106.936.",
+  "note": ""
+ },
+ {
+  "id": "buckling.slendernessRatio",
+  "case": "fixed-pinned K=0.7",
+  "args": {
+   "L": 1850.0,
+   "r": 17.3,
+   "K": 0.7
+  },
+  "expect": {
+   "value": 74.85549132947976
+  },
+  "tolerance": 1e-06,
+  "basis": "definition",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "lambda = K L / r = 0.7*1850/17.3 = 74.8555.",
+  "note": ""
+ },
+ {
+  "id": "buckling.eulerCriticalLoad",
+  "case": "default K",
+  "args": {
+   "E": 205000.0,
+   "I": 82000.0,
+   "L": 1650.0
+  },
+  "expect": {
+   "value": 60939.595953099015
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "E I v'' + P v = 0, pinned ends -> P = pi^2 E I / L^2; other ends via effective length K L: P = 60939.6 N.",
+  "note": ""
+ },
+ {
+  "id": "buckling.eulerCriticalLoad",
+  "case": "fixed-free K=2",
+  "args": {
+   "E": 205000.0,
+   "I": 82000.0,
+   "L": 1650.0,
+   "K": 2.0
+  },
+  "expect": {
+   "value": 15234.898988274754
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "E I v'' + P v = 0, pinned ends -> P = pi^2 E I / L^2; other ends via effective length K L: P = 15234.9 N.",
+  "note": ""
+ },
+ {
+  "id": "buckling.eulerCriticalStress",
+  "case": "default",
+  "args": {
+   "E": 71000.0,
+   "slenderness": 112.0
+  },
+  "expect": {
+   "value": 55.8627162370332
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "s = P/A = pi^2 E I/((KL)^2 A) = pi^2 E/(KL/r)^2 = 55.8627 MPa.",
+  "note": ""
+ },
+ {
+  "id": "buckling.johnsonTransitionSlenderness",
+  "case": "default",
+  "args": {
+   "E": 200000.0,
+   "Sy": 350.0
+  },
+  "expect": {
+   "value": 106.20521591221058
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "pi^2 E/lambda^2 = Sy/2 -> lambda_c = sqrt(2 pi^2 E/Sy) = 106.205.",
+  "note": ""
+ },
+ {
+  "id": "buckling.johnsonCriticalStress",
+  "case": "default",
+  "args": {
+   "Sy": 275.0,
+   "E": 207000.0,
+   "slenderness": 68.0
+  },
+  "expect": {
+   "value": 232.20893151221122
+  },
+  "tolerance": 1e-06,
+  "basis": "textbook formula: J.B. Johnson parabola",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Parabola s = Sy - B lambda^2 through (0, Sy), tangent to Euler at s = Sy/2 -> B = Sy^2/(4 pi^2 E): s = 232.209 MPa.",
+  "note": ""
+ },
+ {
+  "id": "buckling.columnCriticalLoad",
+  "case": "Johnson range, K = 0.7",
+  "args": {
+   "E": 200000.0,
+   "Sy": 350.0,
+   "A": 1520.0,
+   "I": 290000.0,
+   "L": 1900.0,
+   "K": 0.7
+  },
+  "expect": {
+   "load": 313355.3695568214,
+   "stress": 206.15484839264565
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "r = sqrt(I/A) = 13.813 mm; lambda = K L/r = 96.289; lambda_c = sqrt(2 pi^2 E/Sy) = 106.21 -> johnson; stress = 206.155 MPa; load = stress * A = 313355 N.",
+  "note": "Expected law: 'johnson'."
+ },
+ {
+  "id": "buckling.columnCriticalLoad",
+  "case": "Euler range, default K",
+  "args": {
+   "E": 70000.0,
+   "Sy": 240.0,
+   "A": 640.0,
+   "I": 34000.0,
+   "L": 1450.0
+  },
+  "expect": {
+   "load": 11172.251355335397,
+   "stress": 17.45664274271156
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "r = sqrt(I/A) = 7.2887 mm; lambda = K L/r = 198.94; lambda_c = sqrt(2 pi^2 E/Sy) = 75.877 -> euler; stress = 17.4566 MPa; load = stress * A = 11172.3 N.",
+  "note": "Expected law: 'euler'."
+ },
+ {
+  "id": "thermalstress.constrainedBarThermalStress",
+  "case": "heating",
+  "args": {
+   "E": 200000.0,
+   "alpha": 1.2e-05,
+   "dT": 55.0
+  },
+  "expect": {
+   "value": -132.0
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Total strain zero: s/E + alpha dT = 0 -> s = -E alpha dT = -200000*12e-6*55 = -132 MPa (compression).",
+  "note": ""
+ },
+ {
+  "id": "thermalstress.biaxiallyConstrainedThermalStress",
+  "case": "cooling",
+  "args": {
+   "E": 70000.0,
+   "nu": 0.33,
+   "alpha": 2.3e-05,
+   "dT": -35.0
+  },
+  "expect": {
+   "value": 84.10447761194031
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "ex = (sx - nu sy)/E + alpha dT = 0 with sx = sy = s -> s(1-nu)/E = -alpha dT -> s = -E alpha dT/(1-nu) = 84.1045 MPa (tension).",
+  "note": ""
+ },
+ {
+  "id": "thermalstress.thermalGradientCantileverTipHeld",
+  "case": "aluminium strip",
+  "args": {
+   "E": 70000.0,
+   "alpha": 2.3e-05,
+   "dTFace": 18.0,
+   "L": 160.0,
+   "b": 25.0,
+   "h": 4.0
+  },
+  "expect": {
+   "freeTipDeflection": 2.6496,
+   "tipForce": 18.1125,
+   "rootStress": 43.46999999999999
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Linear temperature through h (faces +-dTFace): free curvature kappa = alpha (2 dTFace)/h, no self-stress; free tip deflection kappa L^2/2 = 2.6496 mm; restoring tip force 3EI delta/L^3 = 18.1125 N; root moment F L, face stress F L (h/2)/I = 1.5 E alpha dTFace = 43.47 MPa.",
+  "note": "Magnitudes given; sign convention of tipForce/rootStress not stated in the interface - compare absolute values if signs differ."
+ },
+ {
+  "id": "thermalstress.laminateUniformHeating",
+  "case": "symmetric Al/steel/Al",
+  "args": {
+   "layers": [
+    {
+     "t": 0.6,
+     "E": 70000.0,
+     "nu": 0.33,
+     "alpha": 2.3e-05
+    },
+    {
+     "t": 1.4,
+     "E": 200000.0,
+     "nu": 0.29,
+     "alpha": 1.2e-05
+    },
+    {
+     "t": 0.6,
+     "E": 70000.0,
+     "nu": 0.33,
+     "alpha": 2.3e-05
+    }
+   ],
+   "dT": 80.0
+  },
+  "expect": {
+   "strain": 0.0011722763306908266,
+   "thicknessChange": 0.0040985368063420164
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Each layer equibiaxial plane stress: s_i = E_i/(1-nu_i)(eps - alpha_i dT); force balance sum t_i s_i = 0 -> eps = sum(t M alpha) dT/sum(t M) = 0.00117228; through-thickness strain ez_i = alpha_i dT - 2 nu_i s_i/E_i; dt = sum t_i ez_i = 0.00409854 mm.",
+  "note": "Expected stresses (MPa, input order): [-69.7622, 59.7961, -69.7622]. thicknessChange includes the Poisson effect of the in-plane stresses (sz = 0); free expansion alone would give 0.003552 mm."
+ },
+ {
+  "id": "thermalstress.thermoelasticStress",
+  "case": "general strain state",
+  "args": {
+   "E": 200000.0,
+   "nu": 0.3,
+   "alpha": 1.15e-05,
+   "dT": 42.0,
+   "e11": 0.00064,
+   "e22": -0.00021,
+   "e33": 0.00013,
+   "e12": 0.00027,
+   "e13": -0.00016,
+   "e23": 9e-05
+  },
+  "expect": {
+   "s11": -78.4230769230769,
+   "s22": -209.1923076923077,
+   "s33": -156.88461538461536,
+   "s12": 41.53846153846153,
+   "s13": -24.615384615384613,
+   "s23": 13.846153846153845
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Duhamel-Neumann: s_ij = 2G(e_ij - alpha dT d_ij) + lambda(e_kk - 3 alpha dT) d_ij, G = E/(2(1+nu)) = 76923.1 MPa, lambda = E nu/((1+nu)(1-2nu)) = 115385 MPa; shear s_ij = 2 G e_ij (tensor strain). Checked by inverting with e11 = (s11 - nu(s22+s33))/E + alpha dT.",
+  "note": ""
+ },
+ {
+  "id": "plasticity.elasticTensionCapacity",
+  "case": "default",
+  "args": {
+   "sigmaY": 355.0,
+   "area": 1260.0
+  },
+  "expect": {
+   "value": 447300.0
+  },
+  "tolerance": 1e-06,
+  "basis": "definition",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Uniform axial stress P/A reaches yield: P = sigma_y A = 355 N/mm2 * 1260 mm2 = 447300 N.",
+  "note": ""
+ },
+ {
+  "id": "plasticity.planeStrainRollingEquivalentStrain",
+  "case": "default",
+  "args": {
+   "t0": 6.5,
+   "t": 3.8
+  },
+  "expect": {
+   "value": 0.6198445309150146
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Plane strain: e3 = ln(t/t0), e2 = 0, incompressible e1 = -e3; von Mises e_eq = sqrt(2/3 sum e_i^2) = (2/sqrt3) ln(t0/t) = 0.619845.",
+  "note": "True (logarithmic) strains."
+ },
+ {
+  "id": "plasticity.powerLawFlowStrength",
+  "case": "default",
+  "args": {
+   "sigmaY": 280.0,
+   "e": 0.35,
+   "c": 0.05,
+   "n": 0.22
+  },
+  "expect": {
+   "value": 442.4231346434912
+  },
+  "tolerance": 1e-06,
+  "basis": "definition",
+  "confidence": "likely",
+  "summaryCheck": "agrees",
+  "derivation": "Model as stated (Swift-type hardening, equal to sigma_y at e = 0): 280 (1 + 0.35/0.05)^0.22 = 280*8^0.22 = 442.423 MPa.",
+  "note": "This is a model definition, not derivable; the check only fixes the arithmetic and argument roles."
+ },
+ {
+  "id": "fatigue.parisConstantsFromTwoPoints",
+  "case": "default",
+  "args": {
+   "dK1": 12.0,
+   "rate1": 3.1e-06,
+   "dK2": 38.0,
+   "rate2": 0.00024
+  },
+  "expect": {
+   "m": 3.7731535733496058,
+   "C": 2.6269095478423357e-10
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "da/dN = C dK^m -> ln r = ln C + m ln dK; two points: m = ln(r2/r1)/ln(dK2/dK1) = 3.77315; C = r1/dK1^m = 2.62691e-10 (also = r2/dK2^m).",
+  "note": ""
+ }
+]

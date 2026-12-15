@@ -86,9 +86,9 @@ describe("snap-fit (Bayer)", () => {
   it("geometry factors and taper benefit", () => {
     // Taper to half allows 1.09/(2/3) = 1.635x the deflection at the same strain (about 63% more).
     const yConst = (eps * (2 / 3) * L * L) / 2;
-    const yTaper = (eps * 1.09 * L * L) / 2;
+    const yTaper = (eps * 4 * (4 * Math.LN2 - 2.5) * L * L) / 2; // the exact 4(4 ln 2 - 2.5) = 1.090355; the Bayer guide rounds it to 1.09
     within(yTaper / yConst - 1, 0.635, 0.001);
-    expect(strainAtRoot(2, 1, 10, "taper-width")).toBeCloseTo((2 * 1) / (0.86 * 100), 12);
+    expect(strainAtRoot(2, 1, 10, "taper-width")).toBeCloseTo((2 * 1) / ((8 / 27) * (1.5 + Math.log(4)) * 100), 12); // exact 0.855198; the Bayer guide rounds it to 0.86
   });
 
   it("minimum length is consistent with the strain formula", () => {

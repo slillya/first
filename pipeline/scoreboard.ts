@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { CALCS } from "../src/eng/catalog";
+import { secondExamples } from "../benchmark/reference/second";
 import { GRADES, ROOT, closedFormSummary, computeGrades, countByGrade, type CalcGrade, type Grade, type GradeReport } from "../benchmark/grades";
 import { checkDeclaredProperties, checkDimensionalScaling, domainSummary, checkToolBoundary, checkUnitInvariance, type Failure } from "../benchmark/properties";
 
@@ -53,6 +54,7 @@ export interface Scoreboard {
     reviewRules: { total: number; byGrade: Record<Grade, number> };
     checks: { total: number; byGrade: Record<string, number> };
     functions: { total: number; excluded: number; wholeChecked: number; wholeTotal: number; recordsChecked: number; recordsTotal: number; fieldsChecked: number; fieldsTotal: number };
+    secondExamples: { cases: number; calculations: number; compared: number; agree: number; ruled: number; refused: number; differing: string[]; leftOut: string[]; aloneCount: number; alone: string[] };
     entries: { allV2: number; someV2: number; v2: number; v2Single: number; v2Units: number; v2UnitsSingle: number; noneV2: number; partial: { id: string; unchecked: string[] }[]; lost: string[] };
     evidenceProblem: string | null;
     inconsistencies: string[];
@@ -112,6 +114,11 @@ export async function collect(opts: { table?: string; python?: string } = {}): P
         fieldsChecked: allFields.filter((f) => f.keyChecked).length,
         fieldsTotal: allFields.length,
       },
+      secondExamples: (() => {
+        const r = secondExamples();
+        const alone = g.calculations.filter((c) => c.grade !== "V2" && c.secondExample === "none").map((c) => c.id);
+        return { cases: r.cases.length, calculations: r.calculations, compared: r.compared, agree: r.agree, ruled: r.ruled, refused: r.refused, differing: r.differing.map((d) => d.key), leftOut: r.leftOut, aloneCount: alone.length, alone };
+      })(),
       entries: {
         ...v2Basis(g.calculations),
         allV2: g.calculations.filter((c) => graded(c) > 0 && v2Count(c) === graded(c)).length,
@@ -204,6 +211,10 @@ export function render(sb: Scoreboard): string {
     L.push("V2 legend: a 7% error in the result of the function this entry calls makes at least one published-key problem fail, in both directions. It does not cover the entry's argument mapping, which rests on the entry's example and the unit-label line.");
     for (const x of e.partial) L.push(`   some results V2, not checked by a published key: ${x.id}: ${x.unchecked.join(", ")}`);
   }
+  const sx = g.secondExamples;
+  L.push(`second-author examples (written from each entry's interface alone, never from its code or its first example; they raise no grade): ${sx.cases} cases for ${sx.calculations} calculations; results compared ${sx.compared}, agree ${sx.agree}, agree after a ruling ${sx.ruled}; cases refused by the function as ruled ${sx.refused}; cases that differ: ${sx.differing.length}${sx.differing.length ? ` (${sx.differing.join("; ")})` : ""}`);
+  L.push(`left out by the authors (tables and empirical fits they would not vouch for): ${sx.leftOut.length}: ${sx.leftOut.join(", ")}`);
+  L.push(`calculations that still rest on their author's example alone (not V2 and no second example): ${sx.aloneCount}: ${sx.alone.join(", ")}`);
   L.push(g.inconsistencies.length ? `grade inconsistencies: ${g.inconsistencies.length}` : "grade inconsistencies: none (the catalog's keyed field agrees with the mutation evidence)");
   L.push("");
   const p = sb.properties;

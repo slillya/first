@@ -222,7 +222,7 @@ export const MACHINES_CALCS: CalcDef[] = [
     title: "Torque constant of a permanent-magnet armature winding",
     summary: "Kt = 2 n L r B for n conductor turns, stack length L, armature radius r, flux density B. SI in: lengths in metres, B in tesla; N.m/A out.",
     domain: "motors",
-    args: { turns: num("count", "Number of turns"), stackLength: num("m", "Stack length"), armatureRadius: num("m", "Armature radius"), fluxDensity: num("T", "Flux density") },
+    args: { turns: num("count", "Number of turns: each turn has two active conductors (the factor 2 in Kt = 2 n L r B)"), stackLength: num("m", "Stack length"), armatureRadius: num("m", "Armature radius"), fluxDensity: num("T", "Flux density") },
     results: { value: res("N.m/A", "Torque constant") },
     run: scalar(dcMotorTorqueConstantFromGeometry, ["turns", "stackLength", "armatureRadius", "fluxDensity"]),
     // by hand: 2 x 100 x 0.05 m x 0.02 m x 0.5 T = 0.1 N.m/A
@@ -357,7 +357,7 @@ export const MACHINES_CALCS: CalcDef[] = [
     title: "Basic rating life of a rolling bearing",
     summary: "L10 = (C / P)^p, p = 3 for ball and 10/3 for roller bearings; 90 percent reliability, no modification factors. The result is in millions of revolutions, a plain number.",
     domain: "machine-elements",
-    args: { dynamicRating: num("N", "Basic dynamic load rating C"), equivalentLoad: num("N", "Equivalent dynamic load P"), kind: str("Bearing kind", ["ball", "roller"], { optional: true }) },
+    args: { dynamicRating: num("N", "Basic dynamic load rating C"), equivalentLoad: num("N", "Equivalent dynamic load P"), kind: str("Bearing kind: ball (exponent 3) or roller (exponent 10/3); default ball when omitted", ["ball", "roller"], { optional: true }) },
     results: { value: res("1", "L10 life in millions of revolutions") },
     run: scalar(bearingL10Life, ["dynamicRating", "equivalentLoad", "kind"]),
     // by hand: (20000 / 10000)^3 = 8 million revolutions

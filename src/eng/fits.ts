@@ -155,7 +155,18 @@ export function processITGrades(process: string): [number, number] | null {
 }
 
 /**
- * Finest IT grade (number) whose tolerance at `size` is at least `toleranceUm`. Null if even IT16 is tighter.
+ * Coarsest IT grade (4 to 16) whose tolerance at `size` is at most `toleranceUm`: the grade a process must hold to keep within a
+ * tolerance band that wide. Throws, with the reason, when even IT4 is wider than the band. A band equal to a table value belongs to
+ * that grade (the same 1e-9 relative margin as gradeForTolerance).
+ */
+export function gradeRequiredForTolerance(size: number, toleranceUm: number): number {
+  for (let g = 16; g >= 4; g--) if (IT(g, size) <= toleranceUm * (1 + 1e-9)) return g;
+  throw new Error(`a band of ${toleranceUm} um is narrower than IT4 (${IT(4, size)} um) at ${size} mm: no tabulated grade holds it`);
+}
+
+/**
+ * Finest IT grade (number) whose tolerance at `size` is at least `toleranceUm`: the grade the band falls in when rounded up, which is
+ * wider than the band unless the band equals a table value (use gradeRequiredForTolerance for the grade a process must hold). Null if even IT16 is tighter.
  * A wanted tolerance equal to a table value (21 um for IT7 at 25 mm) belongs to that grade even when a unit conversion
  * has moved it by rounding (20.999999999999996): the comparison allows a relative margin of 1e-9.
  */

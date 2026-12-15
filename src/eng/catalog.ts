@@ -36,6 +36,7 @@ export const EXCLUDED: Record<string, string> = {
   screwBySize: "lookup: screw table row by size",
   matchClearanceHole: "lookup: identifies a likely screw from a hole diameter, returns table rows",
   defaultScrewSeries: "helper: returns a series label for a process",
+  gradeRequiredForTolerance: "helper: the `required` result of fits.gradeForTolerance (the coarsest IT grade whose tolerance is at most the band)",
   pvMaterials: "helper: lists the materials that have a PV limit",
   // type guards, labels and geometry helpers
   isSelfLocking: "helper: returns a flag (use snapfit.analyzeSnap, which reports selfLocking)",

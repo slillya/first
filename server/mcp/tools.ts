@@ -144,12 +144,12 @@ function summary(c: CalcDef, ev: VerifiedEvidence) {
     summary: c.summary,
     args: Object.fromEntries(Object.entries(c.args).map(([k, a]) => [k, { unit: a.unit, description: a.description, optional: a.optional ?? false, ...(a.values ? { values: a.values } : {}) }])),
     results: Object.fromEntries(Object.entries(c.results).map(([k, r]) => [k, { unit: r.unit, description: r.description, ...(grades && grades[k] ? { grade: grades[k] } : {}) }])),
-    keyed: c.keyed,
+    keyed: ev.problem ? "unverified" : c.keyed,
     ...(c.keyedNote ? { keyedNote: c.keyedNote } : {}),
   };
 }
 
-const KEYED = "keyed: published = a 7% error in the function result behind at least one result makes a published-key benchmark problem fail (mutation evidence; a result graded V2 is listed per result when they differ); plan-reference = checked against the design-review plan's reference values; none = hand-derived tests only";
+const KEYED = "keyed: published = a 7% error in the function result behind at least one result makes a published-key benchmark problem fail (mutation evidence; a result graded V2 is listed per result when they differ); plan-reference = checked against the design-review plan's reference values; none = hand-derived tests only; unverified = the mutation evidence could not be verified in this process, so the flag is not vouched for";
 
 const calcSearch = async (a: Record<string, unknown>): Promise<ToolResult> => {
   const domain = a.domain as string | undefined;
@@ -200,6 +200,13 @@ function entryGrade(c: CalcDef, ev: VerifiedEvidence): EntryGrade {
   return gradeEntries(ev.evidence, [c])[0];
 }
 
+const SECOND_WORDS: Record<string, string> = {
+  agrees: "a second, independently derived example agrees (written by an author who saw only this entry's interface; it raises no grade)",
+  ruled: "a second, independently derived example agrees after a ruling on at least one case (it raises no grade)",
+  differs: "a second, independently derived example differs from this entry and no ruling covers it",
+  none: "no second, independently derived example: this entry rests on its author's example",
+};
+
 const calcDescribe = async (a: Record<string, unknown>): Promise<ToolResult> => {
   const def = lookup(a.id as string);
   const ev = await verifiedEvidence();
@@ -227,8 +234,9 @@ const calcDescribe = async (a: Record<string, unknown>): Promise<ToolResult> => 
     results,
     grade: g.grade,
     gradeNote: `V1 = the worked example reproduces; V2 = additionally a published-key benchmark problem fails when the function behind the result is wrong by 7%${ev.problem ? `. No grade above V1 is given: ${ev.problem}` : ""}`,
-    keyed: def.keyed,
-    ...(def.keyedNote ? { keyedNote: def.keyedNote } : {}),
+    keyed: ev.problem ? "unverified" : def.keyed,
+    ...(ev.problem || def.keyedNote ? { keyedNote: [ev.problem ? `The keyed flag (${def.keyed}) rests on the mutation evidence, which could not be verified in this process: ${ev.problem}` : "", def.keyedNote ?? ""].filter(Boolean).join(" ") } : {}),
+    secondExample: SECOND_WORDS[g.secondExample],
     ...(def.nonFinite ? { notFiniteDeclared: Object.fromEntries(Object.entries(def.nonFinite).map(([k, why]) => [k, `a not-finite answer is declared for this argument: ${why}`])) } : {}),
     note: KEYED,
     example: { args: def.example.args, expect: def.example.expect, tolerance: def.example.tolerance, origin: def.example.origin },

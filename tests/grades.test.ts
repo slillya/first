@@ -81,12 +81,17 @@ describe("mutation evidence", () => {
       // a published entry the evidence really grades V2 is V1 too while the file is refused
       const real = JSON.parse((await callTool(tools, "calc_describe", { id: "beams.cantileverTipDeflection" })).text);
       expect(real.grade).toBe("V1");
+      // the keyed flag is not vouched for either: it is shown as unverified, not as "published"
+      expect(data.keyed).toBe("unverified");
+      expect(real.keyed).toBe("unverified");
+      expect(real.keyedNote).toMatch(/rests on the mutation evidence, which could not be verified/);
       const s = JSON.parse((await callTool(tools, "calc_search", { query: "archard wear depth" })).text);
       expect(s.gradeNote).toMatch(/no grade above V1/);
       // the honest file again: the grades are back
       useStoredEvidenceText(null);
       const again = JSON.parse((await callTool(tools, "calc_describe", { id: "beams.cantileverTipDeflection" })).text);
       expect(again.grade).toBe(grade("beams.cantileverTipDeflection").grade);
+      expect(again.keyed).toBe(findCalc("beams.cantileverTipDeflection")!.keyed);
     }, 300_000);
   });
 

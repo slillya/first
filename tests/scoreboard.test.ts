@@ -87,6 +87,18 @@ describe("scoreboard command", () => {
     expect(page).toContain("a solver is V2 when a passing published-key problem runs it");
   });
 
+  it("prints the second-author examples: cases, calculations, results compared, agree, ruled, and what rests on its author's example alone", () => {
+    const x = json.grades.secondExamples;
+    expect(x.cases).toBe(155);
+    expect(x.calculations).toBe(96);
+    expect(x.differing).toEqual([]);
+    expect(x.compared).toBe(x.agree + x.ruled);
+    expect(x.leftOut.length).toBe(7);
+    expect([...x.alone].sort()).toEqual([...x.leftOut].sort());
+    expect(page).toContain(`${x.cases} cases for ${x.calculations} calculations; results compared ${x.compared}, agree ${x.agree}, agree after a ruling ${x.ruled}`);
+    expect(page).toContain(`calculations that still rest on their author's example alone (not V2 and no second example): ${x.aloneCount}: ${x.alone.join(", ")}`);
+  });
+
   it("says how many passing problems have published keys and how many have plan-reference or original keys", () => {
     const t = json.benchmark.totals;
     expect(page).toContain(`${t.publishedPassed} of the ${t.passed} passing problems have published keys from course solutions; ${t.passed - t.publishedPassed} have plan-reference or original keys`);

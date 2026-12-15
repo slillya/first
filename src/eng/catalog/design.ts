@@ -2,7 +2,7 @@
 // limits and basic properties. Units are those the functions' own doc comments state (snapfit.ts: mm, N,
 // MPa, degrees), written as the unit strings of benchmark/units.ts.
 import { analyzeSnap, axialForce, deflectionForce, minLengthForStrain, rootCompliance, rootKt, strainAtRoot, thicknessForStrain, type Section } from "../snapfit";
-import { fit, fitFromString, gradeForTolerance, holeDeviations, IT, nearestPreferredFit, processITGrades, shaftDeviations } from "../fits";
+import { fit, fitFromString, gradeForTolerance, gradeRequiredForTolerance, holeDeviations, IT, nearestPreferredFit, processITGrades, shaftDeviations } from "../fits";
 import { pressFit } from "../pressfit";
 import { archardDepth, bearingPressure, checkPV, pvLimit, surfaceSpeed, thermalClearanceChange } from "../wear";
 import { iso2768, processTolerance, requireProcess } from "../processes";
@@ -11,7 +11,7 @@ import { latticeDensityCubic, partMassFromVolume } from "../basic";
 import { bool, finiteOrNull, num, obj, options, res, scalar, str, type Args, type CalcDef } from "./types";
 
 const SECTIONS = ["constant", "taper-thickness", "taper-width"];
-const sectionArg = str("Cross-section: constant (C = 2/3), taper-thickness (thickness tapered to half at the tip, C = 1.09) or taper-width (width tapered to a quarter, C = 0.86). Default constant.", SECTIONS, { optional: true });
+const sectionArg = str("Cross-section: constant (C = 2/3), taper-thickness (thickness tapered to half at the tip, C = 4(4 ln 2 - 2.5) = 1.0904) or taper-width (width tapered to a quarter, C = (8/27)(1.5 + ln 4) = 0.8552). The Bayer guide rounds these to 1.09 and 0.86. Default constant.", SECTIONS, { optional: true });
 const QArg = num("1", "Root-compliance magnification Q; 1 for a rigid root (conservative for strain). Default 1.", { optional: true });
 
 const BAYER = "Bayer, Snap-Fit Joints for Plastics, worked example reproduced in docs/design-reviewer-plan.md and tests/eng.test.ts (PC, taper to half, L 19, b 9.5, y 2.4, eps 2%, Es 1815 MPa, mu 0.6, lead 30 deg: t 3.28 mm, P 32.5 N, W 58.5 N, within 1%)";
@@ -173,7 +173,7 @@ export const DESIGN_CALCS: CalcDef[] = [
       use: res("-", "single or repeated (text)"),
       permissibleStrain: res("1", "Permissible strain for that use; null when not given"),
       strainRatio: res("1", "strain / permissible; null when not given"),
-      verdict: res("-", "ok, marginal or over-strained (text); null when not given"),
+      verdict: res("-", "over-strained when strain/permissible is above 1, marginal from 0.8 up to and including 1, ok below 0.8 (text); null when not given"),
       minLength: res("mm", "Shortest arm meeting the permissible strain (Q = 1); null when not given"),
       maxThickness: res("mm", "Thickest root meeting the permissible strain (Q = 1); null when not given"),
       Kt: res("1", "Root stress concentration (advisory); null without a radius"),
@@ -306,16 +306,16 @@ export const DESIGN_CALCS: CalcDef[] = [
   },
   {
     id: "fits.gradeForTolerance",
-    title: "Finest IT grade for a tolerance",
-    summary: "Finest IT grade (4 to 16) whose tolerance at the size is at least the wanted tolerance; null if even IT16 is tighter.",
+    title: "IT grade for a tolerance band: the grade a process must hold, and the grade the band falls in",
+    summary: "Two different questions about a tolerance band of a given width at a nominal size. `required` is the coarsest IT grade (4 to 16) whose tolerance is at most the band: the grade a process must achieve to stay inside the band (an error when even IT4 is wider than the band). `containing` is the finest IT grade whose tolerance is at least the band: the grade the band falls in when rounded up, null if even IT16 is tighter; its tolerance is wider than the band unless the band equals a table value. Example: 40 mm with a 30 um band: required IT7 (25 um), containing IT8 (39 um, wider than the band). A band equal to a table value gives the same grade in both (25 um at 40 mm: 7 and 7).",
     domain: "fits",
-    args: { size: num("mm", "Nominal size, above 0 up to 500"), toleranceUm: num("um", "Tolerance width available") },
-    results: { value: res("1", "IT grade; null when none qualifies") },
-    run: (a: Args) => ({ value: gradeForTolerance(a.size as number, a.toleranceUm as number) }),
+    args: { size: num("mm", "Nominal size, above 0 up to 500"), toleranceUm: num("um", "Tolerance width available (the band)") },
+    results: { required: res("1", "IT grade a process must hold to stay within the band (coarsest grade with IT at most the band)"), containing: res("1", "IT grade the band falls in (finest grade with IT at least the band); null when none qualifies") },
+    run: (a: Args) => ({ required: gradeRequiredForTolerance(a.size as number, a.toleranceUm as number), containing: gradeForTolerance(a.size as number, a.toleranceUm as number) }),
     example: {
-      // 21 um is the IT7 value at 25 mm: a wanted tolerance exactly on the table value belongs to IT7 (the function compares with a 1e-9 relative margin),
+      // 21 um is the IT7 value at 25 mm: a wanted tolerance exactly on the table value belongs to IT7 in both readings (the functions compare with a 1e-9 relative margin),
       // so the unit invariance check exercises the boundary in every length unit.
-      args: { size: 25, toleranceUm: 21 }, expect: { value: 7 }, tolerance: 1e-9,
+      args: { size: 25, toleranceUm: 21 }, expect: { required: 7, containing: 7 }, tolerance: 1e-9,
       origin: "derived by hand from the ISO 286-1 table (IT7 = 21 um, IT8 = 33 um for 18 to 30 mm); IT7 = 21 um is also asserted in tests/eng.test.ts",
     },
     scaling: { kind: "exempt", why: "table", reason: "ISO 286-1 table of fundamental deviations and tolerance grades, in micrometres by size band: a look-up with fixed units, not a formula" },

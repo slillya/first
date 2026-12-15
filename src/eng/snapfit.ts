@@ -5,10 +5,11 @@ export type Section = "constant" | "taper-thickness" | "taper-width";
 
 /**
  * Geometry factor C in eps = t*y / (C*Q*L^2):
- * constant section 2/3, thickness tapered to half at the tip 1.09,
- * width tapered to a quarter at the tip 0.86.
+ * constant section 2/3, thickness tapered to half at the tip 4(4 ln 2 - 2.5) = 1.090355,
+ * width tapered to a quarter at the tip (8/27)(1.5 + ln 4) = 0.855198 (the unit-load integral of the tapered beam).
+ * The Bayer guide rounds these to 1.09 and 0.86.
  */
-export const SECTION_C: Record<Section, number> = { constant: 2 / 3, "taper-thickness": 1.09, "taper-width": 0.86 };
+export const SECTION_C: Record<Section, number> = { constant: 2 / 3, "taper-thickness": 4 * (4 * Math.LN2 - 2.5), "taper-width": (8 / 27) * (1.5 + Math.log(4)) };
 
 /** Root-compliance magnification, elastic-foundation estimate after O'Donnell (1960). Approximate. */
 export function rootCompliance(t: number, L: number): number {

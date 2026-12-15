@@ -20,6 +20,7 @@ import { COVERED, checkCovered } from "./reference/covered";
 import { closedFormSchema, type ClosedFormCase } from "./reference/schema";
 import { buildReport, loadProblems, type LoadedFile, type Report } from "./runner";
 import { SOLVERS } from "./solvers";
+import { secondExamples } from "./reference/second";
 import { candidates, killedBothWays, readEvidence, type Evidence } from "./mutation";
 import { evidenceProblem, exampleReproduces as exampleReproducesMessage, gradeEntries, type EntryGrade } from "./reference/evidence";
 
@@ -43,6 +44,8 @@ export interface CalcGrade extends Graded {
   ungraded: string[];
   /** The value the catalog's `keyed` field must have, derived from the evidence. */
   derivedKeyed: "published" | "plan-reference" | "none";
+  /** Whether a second, independently derived example agrees; no grade follows from it. */
+  secondExample: EntryGrade["secondExample"];
 }
 
 export interface ProblemRef {
@@ -254,8 +257,9 @@ export function computeGrades(loaded?: LoadedFile[], report?: Report, evidence?:
     const bad = exampleReproducesMessage(c);
     if (bad) inconsistencies.push(`${c.id}: the catalog example does not reproduce (${bad})`);
     const evidenceLines = Object.entries(e.results).map(([r, g]) => `${r}: ${g.grade}${g.via ? ` (image of ${g.via}, checked by a published key)` : ""}${g.helper ? ` (helper ${g.helper} is key-checked; the result field is not)` : ""}`);
-    return { id: c.id, fn, grade: e.grade as Grade, evidence: bad ? [`result grades: ${evidenceLines.join("; ")}`] : ["catalog example reproduces", ...evidenceLines], results: e.results, ungraded: e.ungraded, derivedKeyed: e.derivedKeyed };
+    return { id: c.id, fn, grade: e.grade as Grade, evidence: bad ? [`result grades: ${evidenceLines.join("; ")}`] : ["catalog example reproduces", ...evidenceLines], results: e.results, ungraded: e.ungraded, derivedKeyed: e.derivedKeyed, secondExample: e.secondExample };
   });
+  for (const d of secondExamples().differing) inconsistencies.push(`second-author example ${d.key}: ${d.detail.join("; ")}`);
   if (usable) {
     for (const c of CALCS) {
       const d = calculations.find((x) => x.id === c.id)!;

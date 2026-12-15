@@ -1,0 +1,30 @@
+[
+ {
+  "id": "snapfit.rootCompliance",
+  "reason": "Empirical coefficient (1.33, O'Donnell 1960) that I can neither derive nor recall independently; an example would only re-type the summary's formula. (Its use inside analyzeSnap is exercised in one case, marked 'likely'.)"
+ },
+ {
+  "id": "snapfit.rootKt",
+  "reason": "Curve fit to a Peterson chart (D/d = 3) whose constants (0.9072, -1/3) I cannot verify from memory; a guessed chart value is worse than none."
+ },
+ {
+  "id": "materials.permissibleStrain",
+  "reason": "Values come from the library's reviewed material table (plastic grades, metal yield/E); I am not sure of the table's values or material ids."
+ },
+ {
+  "id": "fits.nearestPreferredFit",
+  "reason": "Result depends on which fits the library counts as 'preferred' and their names/uses (ISO 286-2 list, or a shorter list); not determinable independently."
+ },
+ {
+  "id": "fits.processITGrades",
+  "reason": "Library-specific process capability table (best/routine IT per process); no standard value to check against."
+ },
+ {
+  "id": "wear.pvLimit",
+  "reason": "Limiting PV values for pom/pa6/ptfe/uhmwpe/oilite vary widely between sources (by a factor of 2 or more); not sure of the reviewed table's numbers."
+ },
+ {
+  "id": "processes.processTolerance",
+  "reason": "Library-specific process table (minimum tolerance and percent of dimension); no standard to derive it from."
+ }
+]

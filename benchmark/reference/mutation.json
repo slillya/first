@@ -48,9 +48,13 @@
       "down": 0.975700934579,
       "up": 1.026
      },
-     "fits.gradeForTolerance.value": {
+     "fits.gradeForTolerance.containing": {
       "down": 1.14285714286,
       "up": "changed"
+     },
+     "fits.gradeForTolerance.required": {
+      "down": "changed",
+      "up": 0.857142857143
      },
      "fits.holeDeviations.upper": {
       "down": 0.934579439252,
@@ -2709,7 +2713,28 @@
    "shape": "number",
    "whole": {
     "catalog": {
-     "fits.gradeForTolerance.value": {
+     "fits.gradeForTolerance.containing": {
+      "down": 0.934579439252,
+      "up": 1.07
+     }
+    },
+    "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
+    "refDown": [],
+    "refUp": [],
+    "up": []
+   }
+  },
+  "gradeRequiredForTolerance": {
+   "calledInBenchmark": false,
+   "calledInCatalog": true,
+   "fields": {},
+   "module": "fits",
+   "shape": "number",
+   "whole": {
+    "catalog": {
+     "fits.gradeForTolerance.required": {
       "down": 0.934579439252,
       "up": 1.07
      }
@@ -9421,7 +9446,7 @@
    }
   }
  },
- "inputsHash": "c1446b1036645a45622af7d7ca6747c5ec4ef2d8c999f376a5023688f21aafa3",
+ "inputsHash": "380e02bd7f7935bc4b3f8c27d06bc64881d23d677c09775dfdb3f990d84723c3",
  "method": {
   "candidates": "every exported function of the modules of src/eng except catalog.ts, catalog/ and index.ts",
   "catalog": "ratio by which a catalog result of the entry's example changes under the mutant, when it changes by more than 1e-9 relative; mixed when its numbers do not all change by one ratio",
