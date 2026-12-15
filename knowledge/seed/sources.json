@@ -1,0 +1,18 @@
+{
+  "_note": "Reference works the seed rules are drawn from. They are cited, not copied: rules are short statements in our own words, and no passages from these works are stored in the repo.",
+  "sources": [
+    { "id": "bayer-snapfit", "title": "Snap-Fit Joints for Plastics: A Design Guide", "publisher": "Bayer MaterialScience", "year": null, "url": null, "license": "Proprietary manufacturer design guide; cited as a reference only, no text copied." },
+    { "id": "basf-snapfit", "title": "Snap-Fit Design Manual", "publisher": "BASF", "year": null, "url": null, "license": "Proprietary manufacturer design guide; cited as a reference only, no text copied." },
+    { "id": "ticona-fundamentals", "title": "Designing with Plastic: The Fundamentals", "publisher": "Ticona", "year": null, "url": null, "license": "Proprietary manufacturer design guide; cited as a reference only, no text copied." },
+    { "id": "bayer-partmold", "title": "Part and Mold Design", "publisher": "Bayer MaterialScience", "year": null, "url": null, "license": "Proprietary manufacturer design guide; cited as a reference only, no text copied." },
+    { "id": "protolabs-im", "title": "Injection moulding design guidelines", "publisher": "Protolabs", "year": null, "url": null, "license": "Proprietary web guidance; cited as a reference only, no text copied." },
+    { "id": "hubs-kb", "title": "Hubs / Protolabs Network knowledge base", "publisher": "Protolabs Network (Hubs)", "year": null, "url": null, "license": "Proprietary web guidance; cited as a reference only, no text copied." },
+    { "id": "iso-286", "title": "ISO 286-1 and ISO 286-2: Geometrical product specifications, ISO code system for tolerances on linear sizes", "publisher": "ISO", "year": null, "url": null, "license": "Copyrighted standard; cited as a reference only. Tabulated values are facts used for calculation." },
+    { "id": "ansi-b4.2", "title": "ANSI B4.2: Preferred Metric Limits and Fits", "publisher": "ASME/ANSI", "year": 1978, "url": null, "license": "Copyrighted standard; cited as a reference only." },
+    { "id": "iso-273", "title": "ISO 273: Fasteners, clearance holes for bolts and screws", "publisher": "ISO", "year": 1979, "url": null, "license": "Copyrighted standard; cited as a reference only. Tabulated values are facts used for calculation." },
+    { "id": "iso-2768", "title": "ISO 2768-1: General tolerances for linear and angular dimensions", "publisher": "ISO", "year": 1989, "url": null, "license": "Copyrighted standard; cited as a reference only." },
+    { "id": "mmpds", "title": "Metallic Materials Properties Development and Standardization (MMPDS)", "publisher": "Battelle / FAA", "year": null, "url": null, "license": "Cited as a reference only." },
+    { "id": "peterson", "title": "Peterson's Stress Concentration Factors", "publisher": "Wiley", "year": null, "url": null, "license": "Copyrighted book; cited as a reference only." },
+    { "id": "datasheets", "title": "Typical supplier datasheets", "publisher": "Various material suppliers", "year": null, "url": null, "license": "Typical values summarised from public datasheets; cited as a reference only." }
+  ]
+}

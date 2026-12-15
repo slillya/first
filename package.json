@@ -10,7 +10,11 @@
     "typecheck": "tsc --noEmit",
     "deploy": "npm run build && wrangler deploy",
     "e2e": "node tests/e2e/walkthrough.cjs",
-    "build:artifact": "tsc --noEmit && vite build --mode artifact --outDir dist-artifact --base ./ && node scripts/build-artifact.mjs"
+    "build:artifact": "tsc --noEmit && vite build --mode artifact --outDir dist-artifact --base ./ && node scripts/build-artifact.mjs",
+    "kb:init": "tsx pipeline/kb.ts init",
+    "kb:search": "tsx pipeline/kb.ts search",
+    "kb:stats": "tsx pipeline/kb.ts stats",
+    "kb:review": "tsx pipeline/kb.ts review"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.12.0",

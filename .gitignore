@@ -6,3 +6,5 @@ dist-artifact
 !.dev.vars.example
 *.local
 test-results
+knowledge/*.sqlite
+knowledge/*.sqlite-*
