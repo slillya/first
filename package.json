@@ -14,7 +14,10 @@
     "kb:init": "tsx pipeline/kb.ts init",
     "kb:search": "tsx pipeline/kb.ts search",
     "kb:stats": "tsx pipeline/kb.ts stats",
-    "kb:review": "tsx pipeline/kb.ts review"
+    "kb:review": "tsx pipeline/kb.ts review",
+    "bench": "tsx benchmark/run.ts",
+    "bench:agent": "tsx benchmark/agent.ts",
+    "eval:experts": "tsx pipeline/eval-experts.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.12.0",
