@@ -1,6 +1,7 @@
 // Mesh topology: which faces meet along which edges (and whether the edge is
 // concave), and the separate shells of the mesh with their signed volumes.
 import type { Vec3 } from "../types";
+import type { Budget } from "../budget";
 import { type MeshModel, triNormal, vertex } from "./model";
 import { cross, dot, len, sub } from "./vec";
 
@@ -29,13 +30,15 @@ export interface Topology {
 
 export const pairKey = (i: number, j: number) => (i < j ? `${i}:${j}` : `${j}:${i}`);
 
-export function topology(m: MeshModel): Topology {
+export function topology(m: MeshModel, budget?: Budget): Topology {
   const nTri = m.T.length / 3;
-  const edgeTris = new Map<string, number[]>();
+  const nV = m.P.length / 3;
+  // Edge (a, b), a < b, as the number a * nV + b; a Map keeps insertion order whatever its keys.
+  const edgeTris = new Map<number, number[]>();
   for (let t = 0; t < nTri; t++)
     for (let e = 0; e < 3; e++) {
       const a = m.T[3 * t + e], b = m.T[3 * t + ((e + 1) % 3)];
-      const key = a < b ? `${a},${b}` : `${b},${a}`;
+      const key = a < b ? a * nV + b : b * nV + a;
       const l = edgeTris.get(key);
       if (l) l.push(t);
       else edgeTris.set(key, [t]);
@@ -48,6 +51,7 @@ export function topology(m: MeshModel): Topology {
     while (parent[x] !== x) x = parent[x] = parent[parent[x]];
     return x;
   };
+  budget?.tick(nTri);
   for (const [key, tris] of edgeTris) {
     if (tris.length !== 2) continue;
     const [t1, t2] = tris;
@@ -55,7 +59,7 @@ export function topology(m: MeshModel): Topology {
     if (r1 !== r2) parent[r1] = r2;
     const f1 = m.triFace[t1], f2 = m.triFace[t2];
     if (f1 === f2) continue;
-    const [a, b] = key.split(",").map(Number);
+    const b = key % nV, a = (key - b) / nV;
     const pa = vertex(m, a), pb = vertex(m, b);
     // The vertex of t2 opposite the edge, measured against t1's plane.
     let o = -1;
@@ -88,6 +92,7 @@ export function topology(m: MeshModel): Topology {
   const triShell = new Int32Array(nTri);
   const shellVolume: number[] = [];
   const shellCentroid: Vec3[] = [];
+  budget?.tick(nTri);
   shells.forEach((tris, si) => {
     let v = 0;
     const c: Vec3 = [0, 0, 0];

@@ -1,6 +1,7 @@
 // Bounding-volume hierarchy over triangles for ray casting (thickness, hole
 // ends, point containment). Median split on the longest axis, flat arrays.
 import type { Vec3 } from "../types";
+import type { Budget } from "../budget";
 import type { MeshModel } from "./model";
 
 export interface Hit {
@@ -21,9 +22,15 @@ export class BVH {
   private start: Int32Array;
   private count: Int32Array;
   private nodes = 0;
+  /** Per slot of `order`: the position at which a depth-first walk, right child first, meets it */
+  private rank: Int32Array;
+  private stack = new Int32Array(64);
+  private stackT = new Float64Array(64);
+  private readonly budget?: Budget;
 
-  constructor(m: MeshModel) {
+  constructor(m: MeshModel, budget?: Budget) {
     this.m = m;
+    this.budget = budget;
     const n = m.T.length / 3;
     this.order = new Uint32Array(n);
     for (let i = 0; i < n; i++) this.order[i] = i;
@@ -46,6 +53,17 @@ export class BVH {
         cent[3 * t + k] = (a + b + c) / 3;
       }
     if (n) this.build(0, n, cent, tmin, tmax);
+    this.rank = new Int32Array(n);
+    if (n) {
+      let next = 0;
+      const walk = [0];
+      while (walk.length) {
+        const node = walk.pop()!;
+        if (this.left[node] < 0) for (let i = this.start[node]; i < this.start[node] + this.count[node]; i++) this.rank[i] = next++;
+        else walk.push(this.left[node], this.right[node]);
+      }
+    }
+    budget?.tick(n);
   }
 
   private build(lo: number, hi: number, cent: Float64Array, tmin: Float64Array, tmax: Float64Array): number {
@@ -104,75 +122,254 @@ export class BVH {
     }
   }
 
-  /** Nearest triangle hit along the ray with t in (tMin, tMax). Two-sided. */
+  /**
+   * Nearest triangle hit along the ray with t in (tMin, tMax). Two-sided.
+   * Nodes are visited nearest first, and a node is entered under the same slab test as a plain depth-first walk
+   * (right child first) would use. Hits at exactly the same t go to the triangle that walk would have met first
+   * (its rank), so the answer is the same as the plain walk's, found sooner.
+   */
   raycast(o: Vec3, d: Vec3, tMin = 1e-9, tMax = Infinity, skip?: (tri: number) => boolean): Hit | null {
     if (!this.nodes) return null;
     const { P, T } = this.m;
-    const inv = [1 / d[0], 1 / d[1], 1 / d[2]];
-    let best: Hit | null = null;
-    let bestT = tMax;
-    const stack = [0];
-    while (stack.length) {
-      const node = stack.pop()!;
-      // Slab test
-      let t0 = tMin, t1 = bestT;
-      let miss = false;
-      for (let k = 0; k < 3; k++) {
-        let a = (this.bmin[3 * node + k] - o[k]) * inv[k];
-        let b = (this.bmax[3 * node + k] - o[k]) * inv[k];
-        if (a > b) [a, b] = [b, a];
-        if (Number.isNaN(a)) a = -Infinity;
-        if (Number.isNaN(b)) b = Infinity;
-        t0 = Math.max(t0, a);
-        t1 = Math.min(t1, b);
-        if (t0 > t1 + 1e-12) {
-          miss = true;
-          break;
-        }
+    const ox = o[0], oy = o[1], oz = o[2], dx = d[0], dy = d[1], dz = d[2];
+    const ix = 1 / dx, iy = 1 / dy, iz = 1 / dz;
+    const { bmin, bmax, left, right, start, count, order, rank } = this;
+    let bestT = tMax, bestTri = -1, bestRank = Infinity;
+    let stack = this.stack, stackT = this.stackT;
+    let sp = 0;
+    let visited = 0;
+    // Entry t of a node's box, or NaN when the ray misses it whatever the best hit (old test: t0 > t1 + 1e-12).
+    const enter = (node: number): number => {
+      const n3 = 3 * node;
+      let t0 = tMin, t1 = Infinity;
+      let a = (bmin[n3] - ox) * ix, b = (bmax[n3] - ox) * ix;
+      if (a > b) {
+        const tmp = a;
+        a = b;
+        b = tmp;
       }
-      if (miss) continue;
-      if (this.left[node] < 0) {
-        for (let i = this.start[node]; i < this.start[node] + this.count[node]; i++) {
-          const tri = this.order[i];
+      if (a > t0) t0 = a; // NaN never passes, as when the old walk replaced it by -Infinity
+      if (b < t1) t1 = b;
+      a = (bmin[n3 + 1] - oy) * iy;
+      b = (bmax[n3 + 1] - oy) * iy;
+      if (a > b) {
+        const tmp = a;
+        a = b;
+        b = tmp;
+      }
+      if (a > t0) t0 = a;
+      if (b < t1) t1 = b;
+      a = (bmin[n3 + 2] - oz) * iz;
+      b = (bmax[n3 + 2] - oz) * iz;
+      if (a > b) {
+        const tmp = a;
+        a = b;
+        b = tmp;
+      }
+      if (a > t0) t0 = a;
+      if (b < t1) t1 = b;
+      return t0 > t1 + 1e-12 ? NaN : t0;
+    };
+    const r0 = enter(0);
+    if (Number.isNaN(r0)) return null;
+    stack[sp] = 0;
+    stackT[sp++] = r0;
+    while (sp > 0) {
+      const node = stack[--sp];
+      // The rest of the old test: the box must start before the best hit so far.
+      if (stackT[sp] > bestT + 1e-12) continue;
+      visited++;
+      if (left[node] < 0) {
+        for (let i = start[node]; i < start[node] + count[node]; i++) {
+          const tri = order[i];
           if (skip?.(tri)) continue;
           const a = 3 * T[3 * tri], b = 3 * T[3 * tri + 1], c = 3 * T[3 * tri + 2];
           const e1x = P[b] - P[a], e1y = P[b + 1] - P[a + 1], e1z = P[b + 2] - P[a + 2];
           const e2x = P[c] - P[a], e2y = P[c + 1] - P[a + 1], e2z = P[c + 2] - P[a + 2];
-          const px = d[1] * e2z - d[2] * e2y, py = d[2] * e2x - d[0] * e2z, pz = d[0] * e2y - d[1] * e2x;
+          const px = dy * e2z - dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y - dy * e2x;
           const det = e1x * px + e1y * py + e1z * pz;
           if (Math.abs(det) < 1e-14) continue;
           const id = 1 / det;
-          const sx = o[0] - P[a], sy = o[1] - P[a + 1], sz = o[2] - P[a + 2];
+          const sx = ox - P[a], sy = oy - P[a + 1], sz = oz - P[a + 2];
           const u = (sx * px + sy * py + sz * pz) * id;
           if (u < -1e-9 || u > 1 + 1e-9) continue;
           const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x;
-          const v = (d[0] * qx + d[1] * qy + d[2] * qz) * id;
+          const v = (dx * qx + dy * qy + dz * qz) * id;
           if (v < -1e-9 || u + v > 1 + 1e-9) continue;
           const t = (e2x * qx + e2y * qy + e2z * qz) * id;
-          if (t > tMin && t < bestT) {
+          if (t > tMin && (t < bestT || (t === bestT && bestTri >= 0 && rank[i] < bestRank))) {
             bestT = t;
-            best = { t, tri };
+            bestTri = tri;
+            bestRank = rank[i];
           }
         }
       } else {
-        stack.push(this.left[node], this.right[node]);
+        const l = left[node], r = right[node];
+        const tl = enter(l), tr = enter(r);
+        if (sp + 2 > stack.length) {
+          const s2 = new Int32Array(stack.length * 2), t2 = new Float64Array(stack.length * 2);
+          s2.set(stack);
+          t2.set(stackT);
+          this.stack = stack = s2;
+          this.stackT = stackT = t2;
+        }
+        // Push the farther child first so the nearer one is popped next.
+        const lOk = !Number.isNaN(tl), rOk = !Number.isNaN(tr);
+        if (lOk && rOk) {
+          if (tl <= tr) {
+            stack[sp] = r;
+            stackT[sp++] = tr;
+            stack[sp] = l;
+            stackT[sp++] = tl;
+          } else {
+            stack[sp] = l;
+            stackT[sp++] = tl;
+            stack[sp] = r;
+            stackT[sp++] = tr;
+          }
+        } else if (lOk) {
+          stack[sp] = l;
+          stackT[sp++] = tl;
+        } else if (rOk) {
+          stack[sp] = r;
+          stackT[sp++] = tr;
+        }
       }
     }
-    return best;
+    this.budget?.tick(visited);
+    return bestTri < 0 ? null : { t: bestT, tri: bestTri };
   }
 
-  /** Count crossings along a ray (for parity tests). */
+  /**
+   * Triangles whose bounding box comes within `halfWidth` of the plane through `origin` with unit normal `n`
+   * (a superset of the triangles that cross the plane or have a vertex that close), in no particular order.
+   */
+  trianglesNearPlane(origin: Vec3, n: Vec3, halfWidth: number): number[] {
+    const out: number[] = [];
+    if (!this.nodes) return out;
+    const { bmin, bmax, left, right, start, count, order } = this;
+    const ax = Math.abs(n[0]), ay = Math.abs(n[1]), az = Math.abs(n[2]);
+    const walk = [0];
+    let visited = 0;
+    while (walk.length) {
+      const node = walk.pop()!;
+      visited++;
+      const n3 = 3 * node;
+      const cx = (bmin[n3] + bmax[n3]) / 2, cy = (bmin[n3 + 1] + bmax[n3 + 1]) / 2, cz = (bmin[n3 + 2] + bmax[n3 + 2]) / 2;
+      const r = (ax * (bmax[n3] - bmin[n3]) + ay * (bmax[n3 + 1] - bmin[n3 + 1]) + az * (bmax[n3 + 2] - bmin[n3 + 2])) / 2;
+      const sd = (cx - origin[0]) * n[0] + (cy - origin[1]) * n[1] + (cz - origin[2]) * n[2];
+      if (!(Math.abs(sd) <= r + halfWidth)) continue;
+      if (left[node] < 0) for (let i = start[node]; i < start[node] + count[node]; i++) out.push(order[i]);
+      else walk.push(left[node], right[node]);
+    }
+    this.budget?.tick(visited + out.length);
+    return out;
+  }
+
+  /**
+   * Triangles whose bounding box meets every slab lo - margin <= n . p <= hi + margin (n need not be unit; lo or
+   * hi may be infinite): a superset of the triangles with a vertex inside all the slabs. Ascending order.
+   */
+  trianglesInSlabs(slabs: { n: Vec3; lo: number; hi: number }[], margin: number): number[] {
+    const out: number[] = [];
+    if (!this.nodes) return out;
+    const { bmin, bmax, left, right, start, count, order } = this;
+    const walk = [0];
+    let visited = 0;
+    while (walk.length) {
+      const node = walk.pop()!;
+      visited++;
+      const n3 = 3 * node;
+      let pass = true;
+      for (const { n, lo, hi } of slabs) {
+        const c = ((bmin[n3] + bmax[n3]) / 2) * n[0] + ((bmin[n3 + 1] + bmax[n3 + 1]) / 2) * n[1] + ((bmin[n3 + 2] + bmax[n3 + 2]) / 2) * n[2];
+        const r = (Math.abs(n[0]) * (bmax[n3] - bmin[n3]) + Math.abs(n[1]) * (bmax[n3 + 1] - bmin[n3 + 1]) + Math.abs(n[2]) * (bmax[n3 + 2] - bmin[n3 + 2])) / 2;
+        if (c + r < lo - margin || c - r > hi + margin) {
+          pass = false;
+          break;
+        }
+      }
+      if (!pass) continue;
+      if (left[node] < 0) for (let i = start[node]; i < start[node] + count[node]; i++) out.push(order[i]);
+      else walk.push(left[node], right[node]);
+    }
+    this.budget?.tick(visited + out.length);
+    return out.sort((a, b) => a - b);
+  }
+
+  /** Every hit t > tMin along the ray (unsorted), under the same node and triangle tests as raycast. */
+  private allHits(o: Vec3, d: Vec3, tMin: number): number[] {
+    const out: number[] = [];
+    if (!this.nodes) return out;
+    const { P, T } = this.m;
+    const ox = o[0], oy = o[1], oz = o[2], dx = d[0], dy = d[1], dz = d[2];
+    const ix = 1 / dx, iy = 1 / dy, iz = 1 / dz;
+    const { bmin, bmax, left, right, start, count, order } = this;
+    const walk = [0];
+    let visited = 0;
+    while (walk.length) {
+      const node = walk.pop()!;
+      const n3 = 3 * node;
+      let t0 = tMin, t1 = Infinity;
+      for (let k = 0; k < 3; k++) {
+        const ok = k === 0 ? ox : k === 1 ? oy : oz, ik = k === 0 ? ix : k === 1 ? iy : iz;
+        let a = (bmin[n3 + k] - ok) * ik, b = (bmax[n3 + k] - ok) * ik;
+        if (a > b) {
+          const tmp = a;
+          a = b;
+          b = tmp;
+        }
+        if (a > t0) t0 = a;
+        if (b < t1) t1 = b;
+      }
+      if (t0 > t1 + 1e-12) continue;
+      visited++;
+      if (left[node] >= 0) {
+        walk.push(left[node], right[node]);
+        continue;
+      }
+      for (let i = start[node]; i < start[node] + count[node]; i++) {
+        const tri = order[i];
+        const a = 3 * T[3 * tri], b = 3 * T[3 * tri + 1], c = 3 * T[3 * tri + 2];
+        const e1x = P[b] - P[a], e1y = P[b + 1] - P[a + 1], e1z = P[b + 2] - P[a + 2];
+        const e2x = P[c] - P[a], e2y = P[c + 1] - P[a + 1], e2z = P[c + 2] - P[a + 2];
+        const px = dy * e2z - dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y - dy * e2x;
+        const det = e1x * px + e1y * py + e1z * pz;
+        if (Math.abs(det) < 1e-14) continue;
+        const id = 1 / det;
+        const sx = ox - P[a], sy = oy - P[a + 1], sz = oz - P[a + 2];
+        const u = (sx * px + sy * py + sz * pz) * id;
+        if (u < -1e-9 || u > 1 + 1e-9) continue;
+        const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x;
+        const v = (dx * qx + dy * qy + dz * qz) * id;
+        if (v < -1e-9 || u + v > 1 + 1e-9) continue;
+        const t = (e2x * qx + e2y * qy + e2z * qz) * id;
+        if (t > tMin) out.push(t);
+      }
+    }
+    this.budget?.tick(visited + out.length);
+    return out;
+  }
+
+  /**
+   * Count crossings along a ray (for parity tests). The same count as stepping from hit to hit with raycast
+   * (next hit beyond the last one plus 1e-9, hits within 1e-9 of the previous counted once, at most 10000 steps),
+   * from one walk that collects every hit.
+   */
   private crossings(o: Vec3, d: Vec3): number {
+    const ts = new Float64Array(this.allHits(o, d, 1e-9)).sort();
     let n = 0;
     let from = 1e-9;
-    const seen: number[] = [];
+    let last = NaN;
+    let k = 0;
     for (let guard = 0; guard < 10000; guard++) {
-      const h = this.raycast(o, d, from, Infinity);
-      if (!h) break;
+      while (k < ts.length && !(ts[k] > from)) k++;
+      if (k >= ts.length) break;
+      const t = ts[k];
       // Hits on a shared edge come back twice at the same t: count once.
-      if (!seen.length || Math.abs(h.t - seen[seen.length - 1]) > 1e-9) n++;
-      seen.push(h.t);
-      from = h.t + 1e-9;
+      if (Number.isNaN(last) || Math.abs(t - last) > 1e-9) n++;
+      last = t;
+      from = t + 1e-9;
     }
     return n;
   }

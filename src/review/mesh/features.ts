@@ -3,6 +3,7 @@
 import type {
   BossFeature, CantileverFeature, CoaxialPairFeature, HoleFeature, InsideCornerFeature, RibFeature, ShaftFeature, Vec3, VoidFeature,
 } from "../types";
+import type { Budget } from "../budget";
 import type { CylinderFit, PlaneFit, SurfaceFit } from "./fit";
 import { type MeshModel, vertex } from "./model";
 import { pairKey, type Topology } from "./topology";
@@ -40,6 +41,8 @@ export interface FeatureInput {
   holes: HoleFeature[];
   shafts: ShaftFeature[];
   cantilevers: CantileverFeature[];
+  /** Time budget, checked as the work goes */
+  budget?: Budget;
 }
 
 const r4 = (v: number) => round(v, 4);
@@ -61,11 +64,57 @@ function coaxial(h: HoleFeature, s: ShaftFeature, tol: number): { overlap: numbe
   return { overlap: hi - lo, center: madd(s.center, a, (lo + hi) / 2) };
 }
 
+/**
+ * The holes (in order) that can be coaxial with shaft s: an axial overlap needs the centres within
+ * (s.length + hole depth) / 2 along the axis, and the offset test within max(tol, 1% of the radius) across it.
+ * A grid of hole centres finds them; with few pairs, or a query wider than the grid, every hole is returned.
+ */
+function holesNear(inp: FeatureInput): (s: ShaftFeature) => HoleFeature[] {
+  const holes = inp.holes;
+  const all = () => holes;
+  if (holes.length * inp.shafts.length <= 4096) return all;
+  let dMax = 0, big = 0;
+  for (const h of holes) {
+    dMax = Math.max(dMax, h.depth);
+    big = Math.max(big, ...h.center.map(Math.abs));
+  }
+  for (const sh of inp.shafts) big = Math.max(big, ...sh.center.map(Math.abs));
+  // Axes are rounded to 4 decimals, so not quite unit: 1% more along the axis covers that.
+  const reach = (s: ShaftFeature) => 1.01 * (s.length / 2 + dMax / 2) + Math.max(inp.tol, (FEATURE_THRESHOLDS.coaxialOffset * s.diameter) / 2) + 1e-6 * (1 + big);
+  let cell = 0;
+  for (const sh of inp.shafts) cell = Math.max(cell, reach(sh));
+  if (!(cell > 0 && Number.isFinite(cell))) return all;
+  cell = Math.max(cell / 4, 1e-6);
+  const key = (x: number, y: number, z: number) => `${x},${y},${z}`;
+  const grid = new Map<string, number[]>();
+  holes.forEach((h, k) => {
+    const c = key(Math.floor(h.center[0] / cell), Math.floor(h.center[1] / cell), Math.floor(h.center[2] / cell));
+    const l = grid.get(c);
+    if (l) l.push(k);
+    else grid.set(c, [k]);
+  });
+  return (s: ShaftFeature) => {
+    const r = reach(s);
+    const lo = s.center.map((x) => Math.floor((x - r) / cell)), hi = s.center.map((x) => Math.floor((x + r) / cell));
+    if ((hi[0] - lo[0] + 1) * (hi[1] - lo[1] + 1) * (hi[2] - lo[2] + 1) > holes.length) return holes;
+    const ks: number[] = [];
+    for (let x = lo[0]; x <= hi[0]; x++)
+      for (let y = lo[1]; y <= hi[1]; y++)
+        for (let z = lo[2]; z <= hi[2]; z++) {
+          const l = grid.get(key(x, y, z));
+          if (l) for (const k of l) if (Math.hypot(...sub(holes[k].center, s.center)) <= r) ks.push(k);
+        }
+    return ks.sort((p, q) => p - q).map((k) => holes[k]);
+  };
+}
+
 export function bossesAndPairs(inp: FeatureInput): (BossFeature | CoaxialPairFeature)[] {
   const out: (BossFeature | CoaxialPairFeature)[] = [];
   let nb = 0, np = 0;
+  const near = holesNear(inp);
   for (const s of inp.shafts)
-    for (const h of inp.holes) {
+    for (const h of near(s)) {
+      inp.budget?.tick();
       const c = coaxial(h, s, inp.tol);
       if (!c) continue;
       if (h.diameter < s.diameter) {
@@ -113,6 +162,7 @@ export function ribs(inp: FeatureInput): RibFeature[] {
   type Found = RibFeature & { wall: number; lenAxis: Vec3; lenRange: [number, number] };
   const found: Found[] = [];
   for (const p of inp.pairs.slice().sort((x, y) => x.t - y.t)) {
+    inp.budget?.tick(1 + m.faces[p.a].verts.length + m.faces[p.b].verts.length);
     const key = pairKey(p.a, p.b);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -157,9 +207,16 @@ export function ribs(inp: FeatureInput): RibFeature[] {
       break;
     }
   }
+  // Ribs on the same wall, in order (the spacing looks only at those).
+  const byWall = new Map<number, Found[]>();
+  for (const r of found) {
+    const l = byWall.get(r.wall);
+    if (l) l.push(r);
+    else byWall.set(r.wall, [r]);
+  }
   return found.map((r, i) => {
     let spacing: number | null = null;
-    for (const o of found) {
+    for (const o of byWall.get(r.wall)!) {
       if (o === r || o.wall !== r.wall || Math.abs(dot(o.normal, r.normal)) < T.ribParallel) continue;
       // Count only ribs that run alongside each other.
       const oc = dot(r.lenAxis, o.center);
@@ -193,6 +250,7 @@ export function insideCorners(inp: FeatureInput): InsideCornerFeature[] {
     return a1 - a2 || b1 - b2;
   });
   for (const key of keys) {
+    inp.budget?.tick();
     const minFold = Math.cos((FEATURE_THRESHOLDS.cornerMinFoldDeg * Math.PI) / 180);
     const edges = topo.faceEdges.get(key)!.filter((e) => e.concave && e.cos < minFold);
     if (!edges.length) continue;
@@ -237,7 +295,9 @@ export function voids(inp: FeatureInput): VoidFeature[] {
   const out: VoidFeature[] = [];
   topo.shells.forEach((tris, si) => {
     const v = topo.shellVolume[si];
+    inp.budget?.tick();
     if (!(v < -(inp.tol ** 3))) return;
+    inp.budget?.tick(tris.length);
     const min: Vec3 = [Infinity, Infinity, Infinity], max: Vec3 = [-Infinity, -Infinity, -Infinity];
     const faces = new Set<number>();
     for (const t of tris) {

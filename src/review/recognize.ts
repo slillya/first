@@ -4,14 +4,21 @@
 import type { CantileverFeature, Feature, HoleFeature, PartFeatures, ReviewMesh, ShaftFeature, ThinWallFeature, Vec3 } from "./types";
 import { BVH } from "./mesh/bvh";
 import { type CylinderFit, fitFace, type PlaneFit, type SurfaceFit } from "./mesh/fit";
-import { buildModel, type MeshModel, triNormal, vertex } from "./mesh/model";
+import { buildModel, type MeshModel, triNormal, unusedVertices, vertex } from "./mesh/model";
 import { frameOf, slice, straightEdges, to3, type Edge2 } from "./mesh/slice";
 import { bossesAndPairs, type FeatureInput, insideCorners, ribs, voids } from "./mesh/features";
 import { topology } from "./mesh/topology";
 import { type DirectionInput, draftAnalysis, overhangAnalysis, undercutAnalysis, unitDirection } from "./mesh/direction";
 import { add, canonicalDir, dot, madd, median, norm, rng, round, roundVec, scale, sub } from "./mesh/vec";
+import { Budget, type BudgetOptions } from "./budget";
 
-export interface RecognizeOptions {
+export { RecognizeTimeoutError, type WorkCounter } from "./budget";
+
+/**
+ * Options. With `budgetMs` or `deadline` the recognizer checks the clock as it goes and throws
+ * RecognizeTimeoutError when the time is up; the time never changes what is found, only whether it finishes.
+ */
+export interface RecognizeOptions extends BudgetOptions {
   /** Ray samples for thickness, spread over the surface by area. Default 4000. */
   samples?: number;
   /**
@@ -72,16 +79,40 @@ interface Ctx {
   bvh: BVH;
   fits: SurfaceFit[];
   tol: number;
+  budget: Budget;
+  /** Faces fitted as concave cylinders of at most half a turn (root fillet candidates), ascending */
+  fillets: number[];
+  /** Largest coordinate magnitude, for rounding margins */
+  big: number;
 }
 
 const r4 = (v: number) => round(v, 4);
 
 export function recognize(mesh: ReviewMesh, opts: RecognizeOptions = {}): PartFeatures {
-  const m = buildModel(mesh);
-  const bvh = new BVH(m);
-  const fits = m.faces.map((f) => fitFace(m, f));
-  const ctx: Ctx = { m, bvh, fits, tol: Math.max(1e-3, m.diag * 1e-4) };
+  const budget = new Budget(opts);
+  try {
+    return recognizeWithin(mesh, opts, budget);
+  } finally {
+    budget.report();
+  }
+}
 
+function recognizeWithin(mesh: ReviewMesh, opts: RecognizeOptions, budget: Budget): PartFeatures {
+  budget.stage = "recognize: mesh model";
+  budget.check();
+  const m = buildModel(mesh, budget);
+  budget.stage = "recognize: ray index";
+  const bvh = new BVH(m, budget);
+  budget.stage = "recognize: surface fits";
+  const fits = m.faces.map((f) => {
+    budget.tick(f.tris.length + 1);
+    return fitFace(m, f);
+  });
+  const big = Math.max(...m.bbox.min.map(Math.abs), ...m.bbox.max.map(Math.abs));
+  const fillets = fits.flatMap((f, i) => (f.kind === "cylinder" && f.concave && f.coverage <= 0.5 ? [i] : []));
+  const ctx: Ctx = { m, bvh, fits, tol: Math.max(1e-3, m.diag * 1e-4), budget, fillets, big };
+
+  budget.stage = "recognize: thickness rays";
   const samples = sampleThickness(ctx, opts.samples ?? 4000);
   const dists = samples.filter((s) => s.dist != null).map((s) => s as Sample & { dist: number });
   let min = { t: NaN, at: [0, 0, 0] as Vec3 };
@@ -89,10 +120,13 @@ export function recognize(mesh: ReviewMesh, opts: RecognizeOptions = {}): PartFe
   const pairs = wallPairs(ctx, samples);
 
   const features: Feature[] = [];
+  budget.stage = "recognize: holes and shafts";
   const roundFeats = cylinders(ctx);
   features.push(...roundFeats);
+  budget.stage = "recognize: cantilevers";
   const cantilevers = findCantilevers(ctx, pairs);
   features.push(...cantilevers);
+  budget.stage = "recognize: thin walls";
   features.push(...thinWalls(ctx, pairs, cantilevers));
 
   // Second tier: bosses, same-part pairs, ribs, inside corners, voids.
@@ -102,9 +136,11 @@ export function recognize(mesh: ReviewMesh, opts: RecognizeOptions = {}): PartFe
     if (l) l.push(s.dist);
     else byFace.set(s.face, [s.dist]);
   }
-  const topo = topology(m);
+  budget.stage = "recognize: topology";
+  const topo = topology(m, budget);
+  budget.stage = "recognize: bosses, ribs, corners and voids";
   const fin: FeatureInput = {
-    m, fits, tol: ctx.tol, topo,
+    m, fits, tol: ctx.tol, topo, budget,
     faceThickness: m.faces.map((f) => (byFace.has(f.index) ? median(byFace.get(f.index)!) : null)),
     pairs,
     holes: roundFeats.filter((f): f is HoleFeature => f.type === "hole"),
@@ -118,32 +154,39 @@ export function recognize(mesh: ReviewMesh, opts: RecognizeOptions = {}): PartFe
     thickness: { min: r4(dists.length ? min.t : 0), minAt: roundVec(min.at), median: r4(dists.length ? median(dists.map((s) => s.dist)) : 0) },
     features,
   };
-  const din: DirectionInput = { m, bvh, fits, topo, tol: ctx.tol };
+  const din: DirectionInput = { m, bvh, fits, topo, tol: ctx.tol, budget };
   const pull = opts.pullDirection === undefined ? ([0, 0, 1] as Vec3) : opts.pullDirection;
   if (pull) {
     const d = unitDirection(pull, "pullDirection");
+    budget.stage = "recognize: draft";
     out.draft = draftAnalysis(din, d);
+    budget.stage = "recognize: undercuts";
     out.undercuts = undercutAnalysis(din, d);
   }
   const build = opts.buildDirection === undefined ? ([0, 0, 1] as Vec3) : opts.buildDirection;
-  if (build) out.overhangs = overhangAnalysis(din, unitDirection(build, "buildDirection"));
+  if (build) {
+    budget.stage = "recognize: overhangs";
+    out.overhangs = overhangAnalysis(din, unitDirection(build, "buildDirection"));
+  }
+  budget.check();
   return out;
 }
 
 // ---------------------------------------------------------------------------
 // Thickness by inward rays
 
-function sampleThickness(ctx: Ctx, budget: number): Sample[] {
-  const { m, bvh } = ctx;
+function sampleThickness(ctx: Ctx, rays: number): Sample[] {
+  const { m, bvh, budget } = ctx;
   const rand = rng(12345);
   const total = m.faces.reduce((a, f) => a + f.area, 0) || 1;
   const out: Sample[] = [];
   for (const f of m.faces) {
     if (!f.tris.length || f.area <= 0) continue;
-    const k = Math.min(400, Math.max(3, Math.round((budget * f.area) / total)));
+    const k = Math.min(400, Math.max(3, Math.round((rays * f.area) / total)));
     const cum: number[] = [];
     let acc = 0;
     for (const t of f.tris) cum.push((acc += m.triArea[t]));
+    budget.tick(f.tris.length);
     for (let i = 0; i < k; i++) {
       const r = rand() * acc;
       let lo = 0, hi = cum.length - 1;
@@ -170,6 +213,7 @@ function sampleThickness(ctx: Ctx, budget: number): Sample[] {
         hitTri = h.tri;
       }
       out.push({ face: f.index, p, n, dist, hitFace, hitTri });
+      budget.tick();
     }
   }
   return out;
@@ -206,20 +250,25 @@ function wallPairs(ctx: Ctx, samples: Sample[]): Pair[] {
 // Holes and shafts
 
 function cylinders(ctx: Ctx): (HoleFeature | ShaftFeature)[] {
-  const { m, fits, bvh, tol } = ctx;
+  const { m, fits, bvh, tol, budget } = ctx;
   const cyl = fits.map((f, i) => ({ f, i })).filter((x): x is { f: CylinderFit; i: number } => x.f.kind === "cylinder");
   const used = new Set<number>();
   const out: (HoleFeature | ShaftFeature)[] = [];
   let nh = 0, ns = 0;
+  const near = coaxialCandidates(cyl, tol);
   for (const { f, i } of cyl) {
     if (used.has(i)) continue;
     const group = [{ f, i }];
     used.add(i);
     let smin = f.smin, smax = f.smax;
+    // Every test below but the overlap compares o with the first face f, so only the cylinders that can pass
+    // them (`near`, a superset, in the same order) need to be walked: the passes add the same faces in the same order.
+    const others = near(f);
     // Grow the group with coaxial faces of the same radius and sense that touch along the axis.
     for (let changed = true; changed; ) {
       changed = false;
-      for (const o of cyl) {
+      budget.tick(others.length);
+      for (const o of others) {
         if (used.has(o.i) || o.f.concave !== f.concave) continue;
         if (Math.abs(o.f.radius - f.radius) > Math.max(tol, f.radius * 0.01)) continue;
         if (Math.abs(dot(o.f.axis, f.axis)) < 0.9995) continue;
@@ -263,6 +312,51 @@ function cylinders(ctx: Ctx): (HoleFeature | ShaftFeature)[] {
   return out;
 }
 
+/**
+ * For a cylinder f, the cylinders (in their original order) that can pass the coaxial tests of `cylinders`:
+ * axes within |cos| 0.9995 and o's origin within max(tol, 1% of f's radius) of f's axis line.
+ * A fit's origin lies on its axis in the plane through the world origin perpendicular to it (origin . axis = e,
+ * small), so a coaxial o has its origin within R = (|e_o| + |e_f| + 0.0317 |f.origin| + rho) / 0.9995 + rho of
+ * f's: a grid of origins finds them. If some fit is far from that (e large), every cylinder is returned.
+ */
+function coaxialCandidates(cyl: { f: CylinderFit; i: number }[], tol: number): (f: CylinderFit) => { f: CylinderFit; i: number }[] {
+  const all = () => cyl;
+  if (cyl.length < 64) return all;
+  let eMax = 0, scale = 0;
+  for (const { f } of cyl) {
+    eMax = Math.max(eMax, Math.abs(dot(f.origin, f.axis)));
+    scale = Math.max(scale, Math.abs(f.origin[0]), Math.abs(f.origin[1]), Math.abs(f.origin[2]), f.radius);
+  }
+  if (!(eMax <= 1e-6 * (1 + scale))) return all;
+  // sqrt(2 - 2 * 0.9995) = 0.031623: the largest distance between the unit axes (signs aligned).
+  const reach = (f: CylinderFit) => {
+    const rho = Math.max(tol, f.radius * 0.01);
+    return (2 * eMax + 0.031623 * Math.hypot(...f.origin) + rho) / 0.9995 + rho + 1e-9 * (1 + scale);
+  };
+  let h = 0;
+  for (const { f } of cyl) h = Math.max(h, reach(f));
+  if (!(h > 0 && Number.isFinite(h))) return all;
+  const key = (x: number, y: number, z: number) => `${x},${y},${z}`;
+  const grid = new Map<string, number[]>();
+  cyl.forEach(({ f }, k) => {
+    const c = key(Math.floor(f.origin[0] / h), Math.floor(f.origin[1] / h), Math.floor(f.origin[2] / h));
+    const l = grid.get(c);
+    if (l) l.push(k);
+    else grid.set(c, [k]);
+  });
+  return (f: CylinderFit) => {
+    const r = reach(f);
+    const ks: number[] = [];
+    for (let x = Math.floor((f.origin[0] - r) / h); x <= Math.floor((f.origin[0] + r) / h); x++)
+      for (let y = Math.floor((f.origin[1] - r) / h); y <= Math.floor((f.origin[1] + r) / h); y++)
+        for (let z = Math.floor((f.origin[2] - r) / h); z <= Math.floor((f.origin[2] + r) / h); z++) {
+          const l = grid.get(key(x, y, z));
+          if (l) for (const k of l) if (Math.hypot(...sub(cyl[k].f.origin, f.origin)) <= r) ks.push(k);
+        }
+    return ks.sort((p, q) => p - q).map((k) => cyl[k]);
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Thin walls
 
@@ -272,11 +366,15 @@ function thinWalls(ctx: Ctx, pairs: Pair[], cantilevers: CantileverFeature[]): T
   const seen = new Set<string>();
   const out: ThinWallFeature[] = [];
   const sorted = pairs.slice().sort((p, q) => q.area - p.area);
+  // The first pair from b to a, as pairs.find would return it.
+  const firstOf = new Map<string, Pair>();
+  for (const q of pairs) if (!firstOf.has(`${q.a}:${q.b}`)) firstOf.set(`${q.a}:${q.b}`, q);
   for (const p of sorted) {
+    ctx.budget.tick();
     const key = p.a < p.b ? `${p.a}:${p.b}` : `${p.b}:${p.a}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    const back = pairs.find((q) => q.a === p.b && q.b === p.a);
+    const back = firstOf.get(`${p.b}:${p.a}`);
     const area = back ? Math.min(p.area, back.area) : p.area;
     const t = back ? (p.t + back.t) / 2 : p.t;
     if (Math.sqrt(area) / t < THRESHOLDS.thinWallAspect) continue;
@@ -323,7 +421,8 @@ function findCantilevers(ctx: Ctx, pairs: Pair[]): CantileverFeature[] {
     if (planes.has(key)) continue;
     planes.add(key);
     const frame = frameOf(origin, n);
-    const edges = straightEdges(slice(m, frame), tol).filter((e) => e.s1 - e.s0 >= Math.max(p.t * 0.5, tol * 10));
+    ctx.budget.tick();
+    const edges = straightEdges(slice(m, frame, ctx.bvh), tol).filter((e) => e.s1 - e.s0 >= Math.max(p.t * 0.5, tol * 10));
     for (const strip of strips(ctx, frame, edges, p.t)) {
       const c = measureCantilever(ctx, strip, p, fa, fb);
       if (!c) continue;
@@ -334,13 +433,57 @@ function findCantilevers(ctx: Ctx, pairs: Pair[]): CantileverFeature[] {
   return found;
 }
 
+/**
+ * For edge i, the edges j (ascending) that can pass strips' first test, e1.m . e2.m <= -0.9995: unit normals
+ * that far apart point within 1.82 degrees of opposite ways, so a sorted list of normal angles gives them
+ * (window 2.5 degrees). Normals that are not unit are always included. Few edges: all of them.
+ */
+function antiparallelPartners(edges: Edge2[]): (i: number) => Iterable<number> {
+  const n = edges.length;
+  if (n <= 32) {
+    const all = Array.from({ length: n }, (_, j) => j);
+    return () => all;
+  }
+  const ang = edges.map((e) => Math.atan2(e.m[1], e.m[0]));
+  const odd: number[] = [];
+  const unit: number[] = [];
+  edges.forEach((e, j) => (Math.abs(e.m[0] * e.m[0] + e.m[1] * e.m[1] - 1) < 1e-9 && Number.isFinite(ang[j]) ? unit : odd).push(j));
+  unit.sort((p, q) => ang[p] - ang[q]);
+  const sortedAng = unit.map((j) => ang[j]);
+  const lowerBound = (x: number) => {
+    let lo = 0, hi = sortedAng.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (sortedAng[mid] < x) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  };
+  const W = (2.5 * Math.PI) / 180;
+  return (i: number) => {
+    const out = odd.slice();
+    if (Number.isFinite(ang[i])) {
+      let c = ang[i] + Math.PI;
+      if (c > Math.PI) c -= 2 * Math.PI;
+      // The window [c - W, c + W], wrapped into [-pi, pi].
+      const ranges: [number, number][] = [[c - W, c + W]];
+      if (c - W < -Math.PI) ranges.push([c - W + 2 * Math.PI, Math.PI + 1]);
+      if (c + W > Math.PI) ranges.push([-Math.PI - 1, c + W - 2 * Math.PI]);
+      for (const [lo, hi] of ranges) for (let k = lowerBound(lo); k < sortedAng.length && sortedAng[k] <= hi; k++) out.push(unit[k]);
+    } else for (let j = 0; j < n; j++) out.push(j);
+    return [...new Set(out)].sort((p, q) => p - q);
+  };
+}
+
 function strips(ctx: Ctx, frame: Strip["frame"], edges: Edge2[], t: number): Strip[] {
   const { bvh, tol } = ctx;
   const out: Strip[] = [];
   const inside = (s: number, w: number, w2: [number, number], ax: [number, number]) =>
     bvh.inside(to3(frame, w2[0] * w + ax[0] * s, w2[1] * w + ax[1] * s));
+  const partners = antiparallelPartners(edges);
   for (let i = 0; i < edges.length; i++)
-    for (let j = 0; j < edges.length; j++) {
+    for (const j of partners(i)) {
+      ctx.budget.tick();
       const e1 = edges[i], e2 = edges[j];
       if (i === j || e1.m[0] * e2.m[0] + e1.m[1] * e2.m[1] > -0.9995) continue;
       // Count each unordered pair once: the one whose first edge has the larger angle.
@@ -390,6 +533,26 @@ function strips(ctx: Ctx, frame: Strip["frame"], edges: Edge2[], t: number): Str
   return out;
 }
 
+/**
+ * Vertices and faces (both ascending) of the triangles that can have a vertex inside every slab
+ * lo <= n . p <= hi, with a margin for rounding, plus vertices used by no triangle. A superset: callers apply
+ * their own tests to each, so the result is that of looping over the whole mesh.
+ */
+function nearby(ctx: Ctx, slabs: { n: Vec3; lo: number; hi: number }[]): { verts: number[]; faces: number[] } {
+  const { m, bvh } = ctx;
+  let big = ctx.big;
+  for (const s of slabs) big = Math.max(big, Number.isFinite(s.lo) ? Math.abs(s.lo) : 0, Number.isFinite(s.hi) ? Math.abs(s.hi) : 0);
+  const tris = bvh.trianglesInSlabs(slabs, 1e-9 * (1 + 4 * big));
+  const vs = new Set<number>(), fs = new Set<number>();
+  for (const t of tris) {
+    fs.add(m.triFace[t]);
+    for (let k = 0; k < 3; k++) vs.add(m.T[3 * t + k]);
+  }
+  for (const v of unusedVertices(m)) vs.add(v);
+  ctx.budget.tick(tris.length);
+  return { verts: [...vs].sort((a, b) => a - b), faces: [...fs].sort((a, b) => a - b) };
+}
+
 function measureCantilever(ctx: Ctx, st: Strip, pair: Pair, fa: PlaneFit, fb: PlaneFit): Omit<CantileverFeature, "id"> | null {
   const { m, bvh, fits, tol } = ctx;
   const { frame, b } = st;
@@ -423,12 +586,17 @@ function measureCantilever(ctx: Ctx, st: Strip, pair: Pair, fa: PlaneFit, fb: Pl
   // Hook: material standing proud of either beam face near the tip.
   type HookSide = { sign: 1 | -1; H: number; crestS: number; startS: number; verts: number[]; face: PlaneFit };
   const sides: HookSide[] = [];
+  // Only vertices in the arm's s and w range can count (the same tests follow on each).
+  const armVerts = nearby(ctx, [
+    { n: axis, lo: dot(root3, axis) + THRESHOLDS.hookFrom * Lb, hi: dot(root3, axis) + Lb + 2 * t0 },
+    { n: wdir, lo: dot(root3, wdir) - (b / 2 + tolW), hi: dot(root3, wdir) + b / 2 + tolW },
+  ]).verts;
   for (const sign of [1, -1] as const) {
     const face = dot(fa.normal, n) * sign > 0 ? fa : fb;
     const tolH = Math.max(tol * 5, 0.02 * t0);
     const verts: number[] = [];
     let H = 0;
-    for (let v = 0; v < m.P.length / 3; v++) {
+    for (const v of armVerts) {
       const p = vertex(m, v);
       const l = local(p);
       if (l.s < THRESHOLDS.hookFrom * Lb || l.s > Lb + 2 * t0 || Math.abs(l.w) > b / 2 + tolW) continue;
@@ -456,7 +624,9 @@ function measureCantilever(ctx: Ctx, st: Strip, pair: Pair, fa: PlaneFit, fb: Pl
   const along = (p: Vec3) => dot(sub(p, root3), beamAxis);
   if (hookSide) {
     const crestTol = Math.max(tol * 5, 0.02 * t0, 0.01 * hookSide.H);
-    hookSide.crestS = Math.min(...hookSide.verts.filter((v) => dot(bendNormal, vertex(m, v)) - hookSide.face.d >= hookSide.H - crestTol).map((v) => along(vertex(m, v))));
+    let crest = Infinity;
+    for (const v of hookSide.verts) if (dot(bendNormal, vertex(m, v)) - hookSide.face.d >= hookSide.H - crestTol) crest = Math.min(crest, along(vertex(m, v)));
+    hookSide.crestS = crest;
   }
   const L = hookSide ? hookSide.crestS : Lb;
 
@@ -466,7 +636,14 @@ function measureCantilever(ctx: Ctx, st: Strip, pair: Pair, fa: PlaneFit, fb: Pl
     let lead: { a: number; area: number } | null = null, ret: { a: number; area: number } | null = null;
     const tolH = Math.max(tol * 5, 0.02 * t0);
     let hookStartS = Infinity;
-    m.faces.forEach((f, fi) => {
+    // Faces with every vertex in the arm's range and above the beam face: only faces near it can qualify.
+    const hookFaces = nearby(ctx, [
+      { n: axis, lo: dot(root3, axis) + THRESHOLDS.hookFrom * Lb - tolW, hi: dot(root3, axis) + Lb + 2 * t0 },
+      { n: wdir, lo: dot(root3, wdir) - (b / 2 + tolW), hi: dot(root3, wdir) + b / 2 + tolW },
+      { n: hookSide.face.normal, lo: hookSide.face.d - tolH, hi: Infinity },
+    ]).faces;
+    hookFaces.forEach((fi) => {
+      const f = m.faces[fi];
       const fit = fits[fi];
       if (fit.kind !== "plane") return;
       let proud = false;
@@ -496,7 +673,17 @@ function measureCantilever(ctx: Ctx, st: Strip, pair: Pair, fa: PlaneFit, fb: Pl
 
   // Root fillet: a concave partial cylinder along the width, at the root, beside the beam faces.
   let rootRadius: number | null = null;
-  fits.forEach((fit, fi) => {
+  let rMax = -Infinity;
+  for (const fi of ctx.fillets) rMax = Math.max(rMax, (fits[fi] as CylinderFit).radius);
+  const rootFaces = !ctx.fillets.length
+    ? []
+    : nearby(ctx, [
+        { n: axis, lo: dot(root3, axis) - tol * 5, hi: dot(root3, axis) + rMax + tol * 5 },
+        { n: wdir, lo: dot(root3, wdir) - (b / 2 + tolW), hi: dot(root3, wdir) + b / 2 + tolW },
+        { n, lo: dot(root3, n) - (t0 / 2 + rMax + tolW), hi: dot(root3, n) + t0 / 2 + rMax + tolW },
+      ]).faces;
+  rootFaces.forEach((fi) => {
+    const fit = fits[fi];
     if (fit.kind !== "cylinder" || !fit.concave || fit.coverage > 0.5) return;
     if (Math.abs(dot(fit.axis, wdir)) < 0.98) return;
     const r = fit.radius;
@@ -539,7 +726,13 @@ function measureCantilever(ctx: Ctx, st: Strip, pair: Pair, fa: PlaneFit, fb: Pl
   const rr: number = rootRadius ?? 0;
   const tHalf = Math.max(t0, tAt(0), tAt(L)) / 2;
   const faceIds: number[] = [];
-  for (const f of m.faces) {
+  const armFaces = nearby(ctx, [
+    { n: beamAxis, lo: dot(root3, beamAxis) - tol * 5, hi: dot(root3, beamAxis) + Lb + 2 * t0 },
+    { n: wdir, lo: dot(root3, wdir) - (b / 2 + tolW + rr), hi: dot(root3, wdir) + b / 2 + tolW + rr },
+    { n: bendNormal, lo: dot(root3, bendNormal) - (tHalf + rr + tolW), hi: dot(root3, bendNormal) + tHalf + hookH + rr + tolW },
+  ]).faces;
+  for (const fi of armFaces) {
+    const f = m.faces[fi];
     if (!f.verts.length) continue;
     const inside = f.verts.every((v) => {
       const p = vertex(m, v);

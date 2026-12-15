@@ -1,6 +1,7 @@
 // Direction-dependent analyses: draft and undercuts against a mould pull
 // direction, overhangs against a print build direction.
 import type { DraftAnalysis, OverhangAnalysis, UndercutAnalysis, Vec3 } from "../types";
+import type { Budget } from "../budget";
 import type { BVH } from "./bvh";
 import type { SurfaceFit } from "./fit";
 import { type MeshModel, triCentroid, triNormal, vertex } from "./model";
@@ -27,6 +28,8 @@ export interface DirectionInput {
   fits: SurfaceFit[];
   topo: Topology;
   tol: number;
+  /** Time budget, checked as the work goes */
+  budget?: Budget;
 }
 
 const deg = (rad: number) => (rad * 180) / Math.PI;
@@ -64,6 +67,7 @@ export function draftAnalysis(inp: DirectionInput, pull: Vec3): DraftAnalysis {
   const skip = voidFaces(inp);
   const faces: DraftAnalysis["faces"] = [];
   m.faces.forEach((f, i) => {
+    inp.budget?.tick(1 + f.tris.length);
     if (!f.tris.length || f.area <= inp.tol * inp.tol || skip.has(i)) return;
     const fit = fits[i];
     let draft: number | null = null;
@@ -106,6 +110,7 @@ export function undercutAnalysis(inp: DirectionInput, pull: Vec3): UndercutAnaly
     for (const t of f.tris) cum.push((acc += m.triArea[t]));
     let stuck = 0;
     const stuckTris: number[] = [];
+    inp.budget?.tick(k + f.tris.length);
     for (let s = 0; s < k; s++) {
       const r = rand() * acc;
       let lo = 0, hi = cum.length - 1;
@@ -166,6 +171,7 @@ export function overhangAnalysis(inp: DirectionInput, build: Vec3): OverhangAnal
   const onPlate = (t: number) => [0, 1, 2].every((k) => dot(vertex(m, m.T[3 * t + k]), build) <= plate + tol);
   const faces: OverhangAnalysis["faces"] = [];
   m.faces.forEach((f, i) => {
+    inp.budget?.tick(1 + f.tris.length);
     if (f.area <= tol * tol) return;
     const tris: number[] = [];
     let worst = 0;

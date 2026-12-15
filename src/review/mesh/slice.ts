@@ -1,7 +1,8 @@
 // Planar sections of the mesh, reduced to maximal straight boundary edges.
 import type { Vec3 } from "../types";
 import { cross, dot, perp } from "./vec";
-import { type MeshModel, triNormal } from "./model";
+import type { BVH } from "./bvh";
+import { type MeshModel, triNormal, unusedVertices } from "./model";
 
 export interface Frame2 {
   origin: Vec3;
@@ -30,8 +31,11 @@ export interface Segment {
   tri: number;
 }
 
-/** Intersect every triangle with the plane. Segments carry the outward direction of the surface they cut. */
-export function slice(mesh: MeshModel, f: Frame2): Segment[] {
+/**
+ * Intersect every triangle with the plane. Segments carry the outward direction of the surface they cut.
+ * With a BVH only the triangles near the plane are looked at; the result is the same, in the same order.
+ */
+export function slice(mesh: MeshModel, f: Frame2, index?: BVH): Segment[] {
   const { P, T } = mesh;
   const nTri = T.length / 3;
   const out: Segment[] = [];
@@ -40,13 +44,39 @@ export function slice(mesh: MeshModel, f: Frame2): Segment[] {
   const tiny = mesh.eps * 0.5;
   const sd = (vi: number) =>
     (P[3 * vi] - f.origin[0]) * f.n[0] + (P[3 * vi + 1] - f.origin[1]) * f.n[1] + (P[3 * vi + 2] - f.origin[2]) * f.n[2] - offset;
+  // Candidates: every triangle that can cross the plane at any of the offsets tried, or has a vertex within tiny
+  // of it, with a margin for rounding. Without an index, all of them.
+  let tris: ArrayLike<number> | null = null;
+  let verts: ArrayLike<number> | null = null;
+  if (index) {
+    let big = Math.abs(f.origin[0]) + Math.abs(f.origin[1]) + Math.abs(f.origin[2]);
+    for (let k = 0; k < 3; k++) big += Math.max(Math.abs(mesh.bbox.min[k]), Math.abs(mesh.bbox.max[k]));
+    const near = index.trianglesNearPlane(f.origin, f.n, 20 * tiny + 1e-9 * (1 + big)).sort((a, b) => a - b);
+    tris = near;
+    const seen = new Set<number>();
+    const vs: number[] = [];
+    for (const t of near)
+      for (let k = 0; k < 3; k++) {
+        const v = T[3 * t + k];
+        if (!seen.has(v)) {
+          seen.add(v);
+          vs.push(v);
+        }
+      }
+    for (const v of unusedVertices(mesh)) vs.push(v);
+    verts = vs;
+  }
   for (let tries = 0; tries < 5; tries++) {
     let bad = false;
-    for (let i = 0; i < P.length / 3 && !bad; i++) if (Math.abs(sd(i)) < tiny) bad = true;
+    if (verts) {
+      for (let k = 0; k < verts.length && !bad; k++) if (Math.abs(sd(verts[k])) < tiny) bad = true;
+    } else for (let i = 0; i < P.length / 3 && !bad; i++) if (Math.abs(sd(i)) < tiny) bad = true;
     if (!bad) break;
     offset += tiny * 3.7;
   }
-  for (let t = 0; t < nTri; t++) {
+  const n = tris ? tris.length : nTri;
+  for (let k = 0; k < n; k++) {
+    const t = tris ? tris[k] : k;
     const vi = [T[3 * t], T[3 * t + 1], T[3 * t + 2]];
     const d = vi.map(sd);
     const pos = d.map((x) => x > 0);
