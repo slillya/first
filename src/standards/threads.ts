@@ -62,13 +62,19 @@ function resolveChart(designation: string, v: string | number, system: "unified"
 }
 
 /**
- * Metric threads with no value on the typed chart: D - P taken down to the stepping tap drill charts use
- * (0.05 mm steps up to 3 mm, 0.1 mm steps above). Every chart value in the typed list follows D - P, and the 75% rule
- * does not (it gave 2.7 mm for M3x0.35 where D - P gives 2.65). V0: from the pattern of the recalled chart.
+ * Metric threads with no value on the typed chart: D - P rounded to the nearest step charts use (0.05 mm up to 3 mm,
+ * 0.1 mm above); when D - P lies midway between two steps (1e-9 tolerance) the step with the even last digit is taken
+ * (x.25 goes down, x.75 goes up). This is the pattern of the seven published cells of that form the package can check
+ * (M10x1.25 8.8, M12x1.25 10.8, M14x1.25 12.8, M6x0.75 5.2, M7x0.75 6.2, M8x0.75 7.2, M10x0.75 9.2), not a rule taken from a
+ * standard. The 75% rule does not give it (it gave 2.7 mm for M3x0.35 where D - P gives 2.65). V0.
  */
 export function minusPitchDrill(D: number, P: number): number {
   const v = D - P, step = v <= 3 + 1e-9 ? 0.05 : 0.1;
-  return Math.round(Math.floor(v / step + 1e-9) * step * 1e4) / 1e4;
+  const q = v / step, lo = Math.floor(q + 1e-9), frac = q - lo;
+  let n: number;
+  if (Math.abs(frac - 0.5) < 1e-9) n = lo % 2 === 0 ? lo : lo + 1; // midway: the even step
+  else n = frac < 0.5 ? lo : lo + 1;
+  return Math.round(n * step * 1e4) / 1e4;
 }
 
 function makeThread(system: "unified" | "metric", series: ThreadSeries, designation: string, sizeText: string, D: number, P: number, tpi: number | null): Thread {
@@ -90,7 +96,7 @@ function makeThread(system: "unified" | "metric", series: ThreadSeries, designat
     stressArea: system === "metric" ? metricStress(D, P) : unifiedStress(D, P),
     tapDrill, ruleTapDrill: rule,
     isoTapDrill: system === "metric" ? D - P : null,
-    tapDrillDisputes: DISPUTES.filter((d) => d.key === `thread-internal/${keySeries}/${sizeKey}` && d.what === "tap drill").map((d) => ({ list: d.list ?? "second-author-2", diameter: d.other * (d.unit === "in" ? 25.4 : 1), confidence: d.confidence ?? "" })),
+    tapDrillDisputes: DISPUTES.filter((d) => !d.resolved && d.key === `thread-internal/${keySeries}/${sizeKey}` && d.what === "tap drill").map((d) => ({ list: d.list ?? "second-author-2", diameter: d.other * (d.unit === "in" ? 25.4 : 1), confidence: d.confidence ?? "" })),
   };
 }
 

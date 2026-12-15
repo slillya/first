@@ -229,12 +229,12 @@ describe("second author 2: every group is mapped to a table and compared", () =>
     });
   }
   it("nothing recorded is stale: every dispute and coverage difference of this list is a difference found now", () => {
-    for (const d of DISPUTES.filter((x) => x.id.startsWith("second-author-2/"))) expect(found.some((f) => f.id === d.id), `stale dispute ${d.id}`).toBe(true);
+    for (const d of DISPUTES.filter((x) => x.id.startsWith("second-author-2/") && !x.resolved)) expect(found.some((f) => f.id === d.id), `stale dispute ${d.id}`).toBe(true);
     for (const d of COVERAGE_DIFFERENCES) expect(found.some((f) => f.id === d.id), `stale coverage difference ${d.id}`).toBe(true);
     for (const r of CLEARANCE_TABLE.rows) for (const [c, cell] of Object.entries(r.disputes ?? {})) if (cell.others.some((o) => o.list === L2)) expect(clearanceCells.has(`${r.series}/${r.label}/${c}`), `stale clearance dispute ${r.series} ${r.label} ${c}`).toBe(true);
   });
   it("a disputed gauge value is reported as disputed by describeKey; all disagreements are printed", () => {
-    expect(describeKey("stock/sheet-galvanised/28")).toMatch(/disputed/);
+    expect(describeKey("stock/sheet-galvanised/28")).not.toMatch(/disputed/); // corrected in round 4: the record is resolved (see standards-round4)
     const disputed = found.filter((d) => d.table !== ABSENT && d.other !== ABSENT);
     expect(found.length - disputed.length).toBe(COVERAGE_DIFFERENCES.length); expect(COVERAGE_DIFFERENCES.length).toBe(39); expect(DISPUTES.filter((x) => x.id.startsWith("second-author-2/")).length).toBe(3);
     const clr = found.filter((d) => d.table !== ABSENT && d.other !== ABSENT && CLEARANCE_GROUPS[d.id.split("/")[1]]).length;

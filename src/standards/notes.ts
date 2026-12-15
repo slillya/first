@@ -14,7 +14,7 @@ export type ThreadNoteResult =
   /** a note that names more than one feature ("TAPPED M6 / CLR M5"): every part read on its own */
   | { kind: "multiple"; readings: ThreadNoteResult[]; detail: string }
   /** a counterbore or countersink dimension that belongs to another feature of the part (detail not supported) */
-  | { kind: "other-feature"; what: "counterbore" | "countersink"; detail: string }
+  | { kind: "other-feature"; what: "counterbore" | "countersink" | "hardware"; detail: string; /** the screw size beside a hardware word */ nominal?: string; /** the hardware word: "DOWEL", "WASHER", "NUT" ... */ word?: string }
   | { kind: "external"; thread: Thread | null; detail: string; leftHand: boolean }
   | { kind: "unsupported"; what: UnsupportedKind; detail: string; nominal?: string }
   | { kind: "series-mismatch"; written: string; thread: Thread; detail: string; leftHand: boolean }
@@ -24,6 +24,8 @@ export type ThreadNoteResult =
   | { kind: "unreadable"; detail?: string };
 
 const ISO_PITCHES = [0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.6, 0.7, 0.75, 0.8, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6];
+/** hardware words that name a part, not a thread (NUT unless it is an insert name already handled or a weld / T nut) */
+const HARDWARE_WORD = /\b(DOWEL PIN|DOWEL|SPRING PIN|ROLL PIN|PIN|WASHER|(?<!WELD )(?<!T-)NUT|RIVET|BEARING|BUSHING|MAGNET)\b/;
 const UNSUPPORTED: [RegExp, UnsupportedKind, string][] = [
   [/\b(STI|HELI-?\s?COIL|INSERT|KEENSERT|TIME-?SERT|RECOIL|RIVNUT|RIV-?NUT|PEM|COIL|NUTSERT)\b/, "insert", "a threaded insert: the hole is larger than the plain tap drill"],
   [/\bUNJ[FCE]?\b/, "UNJ", "UNJ thread (controlled root radius)"],
@@ -153,6 +155,12 @@ function readOnce(note: string, decimalComma: boolean): ThreadNoteResult {
     const sc = found.find((f) => f.screw)?.screw ?? null;
     return { kind: "screw-clearance", screw: sc, recess, detail: `a clearance${recess ? " or counterbore/countersink" : ""} note for ${sc ? `a ${sc.label} screw` : "a screw of no stated size"}, not a tapped hole` };
   }
+  // a part that is not a thread in this hole (a dowel, washer, nut, rivet, bearing, bushing, magnet): never a tapped hole; STUD stays a thread
+  const hw = HARDWARE_WORD.exec(s);
+  if (hw) {
+    const word = hw[1].replace(/\s+/g, " ");
+    return { kind: "other-feature", what: "hardware", word, ...(nominalOfFirst ? { nominal: nominalOfFirst } : {}), detail: `a ${word} (hardware that is not a thread in this hole)${nominalOfFirst ? `, size ${nominalOfFirst}` : ""}: no thread is read from it` };
+  }
   if (distinct.length >= 2) return { kind: "ambiguous", threads: distinct, detail: `the note names two different threads: ${distinct.map((t) => t.designation).join(" and ")}` };
   const first = found[0];
   if (!first) return { kind: "unreadable" };
@@ -222,7 +230,7 @@ export function describeReading(r: ThreadNoteResult): string {
   switch (r.kind) {
     case "thread": return `a thread ${r.thread.designation}`;
     case "screw-clearance": return `a clearance${r.recess ? " with a recess" : ""} for ${r.screw ? `a ${r.screw.label} screw` : "a screw of no stated size"}`;
-    case "other-feature": return `a ${r.what} (not supported)`;
+    case "other-feature": return r.what === "hardware" ? `a ${r.word} (not a thread)` : `a ${r.what} (not supported)`;
     case "unsupported": return `an unsupported ${r.what} hole${r.nominal ? ` (${r.nominal})` : ""}`;
     case "external": return "an external thread";
     case "series-mismatch": return `${r.thread.designation} (written series ${r.written})`;

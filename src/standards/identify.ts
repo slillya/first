@@ -351,7 +351,14 @@ export interface NoteStatus {
    * "clearance" means the hole is probably a clearance hole for that screw, not tapped; "conflict" shows both;
    * "no-thread" is every note that names no single thread (clearance note, two threads, series mismatch, ...).
    */
-  verdict: "settled" | "tap-drill" | "major-diameter" | "minor-diameter" | "clearance" | "conflict" | "no-thread";
+  verdict: "settled" | "tap-drill" | "major-diameter" | "minor-diameter" | "clearance" | "near" | "conflict" | "no-thread";
+  /**
+   * "near": the measurement is not at a size the tables give for the noted thread, but within the near-nominal band of one of
+   * its diameters (see nearBand). The note's weight applies as for the same category at size; never settled, never a confirmed role.
+   */
+  nearWhat?: "tap-drill" | "major-diameter" | "minor-diameter" | "clearance";
+  /** for "near": the distance (mm) to that diameter */
+  distance?: number;
   /** a note that names several features: what each part was read as */
   readings?: string[];
   leftHand?: boolean;
@@ -544,6 +551,15 @@ function makeLik(kind: ObservationKind, sigma: number): Lik {
   const T = MODEL.typed, s1 = Math.max(sigma, T.resolution), v2 = sigma * sigma + T.near * T.near;
   return { c1: T.atNominal / (s1 * Math.sqrt(2 * Math.PI)), i1: 1 / (2 * s1 * s1), c2: (1 - T.atNominal) / Math.sqrt(2 * Math.PI * v2), i2: 1 / (2 * v2), sd: s1 };
 }
+/**
+ * The half-width (mm) within which a measurement still counts as "near" a diameter for a note: the near-nominal component alone
+ * is at least 1/noteWeight of its own peak, exp(-d^2 / (2 s^2)) >= 1/noteWeight with s = sqrt(sigma^2 + near^2). A measured part has
+ * one Gaussian and no near component: 0 (at size or conflict).
+ */
+export function nearBand(kind: ObservationKind, sigma: number): number {
+  const L = makeLik(kind, sigma);
+  return L.c2 > 0 ? Math.sqrt(Math.log(MODEL.noteWeight) / L.i2) : 0;
+}
 const dens = (L: Lik, z: number) => L.c1 * Math.exp(-z * z * L.i1) + (L.c2 > 0 ? L.c2 * Math.exp(-z * z * L.i2) : 0);
 
 // ----- scoring -----
@@ -562,6 +578,8 @@ const DEFAULT_PRIORS = priorsFor();
 /** What a thread note amounts to for the scoring: factors on single keys, factors on the clearance holes of a screw size, a recess. */
 interface NoteVerdict {
   kind: NoteStatus["verdict"];
+  nearWhat?: NoteStatus["nearWhat"];
+  distance?: number;
   keyBoost: Map<string, { factor: number; evidence: Evidence }>;
   nominalBoost: Map<string, { factor: number; evidence: Evidence }>;
   recess: boolean;
@@ -656,6 +674,19 @@ function planReading(r: ThreadNoteResult, noteText: string, sc0: Scored): NoteVe
   const tapD = h.alts[0].d;
   // the nearest diameter must itself agree with the measurement: at least 1/noteWeight as likely as an exact match
   if (dens(sc0.L, bd) * MODEL.noteWeight < dens(sc0.L, 0)) {
+    // not at size. NEAR: the near-nominal component alone is within 1/noteWeight of its own peak (exact solid and mesh only).
+    if (sc0.L.c2 > 0 && bd * bd * sc0.L.i2 <= Math.log(MODEL.noteWeight)) {
+      const W = MODEL.noteWeight;
+      const what = best.cat === "tap" ? "tap-drill" : best.cat === "major" ? "major-diameter" : best.cat === "minor" ? "minor-diameter" : "clearance";
+      const from = best.cat === "clearance" ? `the ${best.label}` : `its ${best.label}`;
+      const text = `${base} is ${fmt(bd)} mm from ${from}: near it, not at a size the tables give for ${best.cat === "clearance" ? "this screw" : "this thread"} (another chart or convention would explain it). Note weight ${W}. Probable, not settled.${lh}`;
+      if (best.cat === "clearance") {
+        const nominalBoost = new Map([[t.nominal, { factor: N.clearanceForStatedScrew, evidence: { kind: "thread-note" as const, detail: `the file says "${noteText}" and the measurement is near (${fmt(bd)} mm) the ${best.label}: probably a clearance hole for that screw, not tapped`, factor: N.clearanceForStatedScrew } }]]);
+        return { ...NO_VERDICT, kind: "near", nearWhat: what, distance: bd, nominalBoost, fits: false, threadIndex: ti, text };
+      }
+      const keyBoost = new Map([[t.key, { factor: W, evidence: { kind: "thread-note" as const, detail: `the file says "${noteText}" and the measurement is near (${fmt(bd)} mm) its ${best.label}: the note's weight multiplies the odds by ${W}; not at a tabled size, so never settled`, factor: W } }]]);
+      return { ...NO_VERDICT, kind: "near", nearWhat: what, distance: bd, keyBoost, fits: false, threadIndex: ti, text };
+    }
     return { ...NO_VERDICT, kind: "conflict", threadIndex: ti, conflict: { stated: t.designation, statedNearestDiameter: best.d, distance: bd, diameterFits: "" }, text: "" };
   }
   if (best.cat === "clearance") {
@@ -899,12 +930,18 @@ export function identifyHole(obs: HoleObservation, options?: IdentifyOptions): I
       const conf = verdict.conflict!;
       const topKey = order[0];
       const diameterFits = HYPS[topKey].key === NONSTANDARD_KEY ? "a hole of no standard size" : (bestAltFor(topKey, sc.x, sc.L)?.alt.phrase ?? HYPS[topKey].key);
+      const band = nearBand(obs.kind, sc.sigma);
+      const topIsStated = HYPS[topKey].key === thread.key;
       noteStatus = {
         ...base, result: r.kind, verdict: "conflict", leftHand: lh, stated: thread.key, readings: verdict.readings,
         conflict: { ...conf, diameterFits },
-        text: `the note says ${desig(thread, lh)} (${thread.series}), nearest modelled diameter ${fmt(conf.statedNearestDiameter)} mm; the measured ${fmt(sc.x)} mm is ${fmt(conf.distance)} mm away and is under 1/${MODEL.noteWeight} as likely under that thread as under the best hypothesis (${fmt(HYPS[topKey].alts.length ? bestAltFor(topKey, sc.x, sc.L)!.d : sc.x)} mm: ${diameterFits}). Not settled: both are shown.${lhText(lh)}`,
+        text: `the note says ${desig(thread, lh)} (${thread.series}); the measured ${fmt(sc.x)} mm is ${fmt(conf.distance)} mm from its nearest diameter ${fmt(conf.statedNearestDiameter)} mm, outside what the note can explain${band > 0 ? ` (the near band is ${fmt(band)} mm)` : ""}${topIsStated ? "" : `; the most probable hypothesis without the note is ${HYPS[topKey].alts.length ? `${fmt(bestAltFor(topKey, sc.x, sc.L)!.d)} mm: ` : ""}${diameterFits}`}. Not settled: both are shown.${lhText(lh)}`,
       };
       warnings.push(`thread note conflicts with the diameter: ${noteStatus.text}`);
+    } else if (verdict.kind === "near" && thread && (r.kind === "thread" || r.kind === "multiple")) {
+      noteStatus = { ...base, result: r.kind, verdict: "near", nearWhat: verdict.nearWhat, distance: verdict.distance, leftHand: lh, stated: thread.key, readings: verdict.readings, text: verdict.text };
+      warnings.push(verdict.text);
+      // consistentKeys stays empty: a near verdict confirms no role
     } else if ((r.kind === "thread" || r.kind === "multiple") && thread && verdict.kind !== "no-thread") {
       const text = verdict.kind === "settled" ? `${verdict.text.replace(/ Note weight \d+\./, "")} The noted thread holds ${fmt(p[verdict.threadIndex!])} after the note's weight of ${MODEL.noteWeight}: settled.${lh ? "" : ""}`
         : verdict.kind === "tap-drill" ? `${verdict.text.replace(/\.( Note weight)/, ";$1")} It holds ${fmt(p[verdict.threadIndex!])}, under ${MODEL.settledAt}: probable, not settled.` : verdict.kind === "major-diameter" || verdict.kind === "minor-diameter" ? `${verdict.text} Probable, not settled.` : verdict.text;
@@ -918,7 +955,7 @@ export function identifyHole(obs: HoleObservation, options?: IdentifyOptions): I
       noteStatus = { ...base, result: "multiple", verdict: "no-thread", readings: verdict.readings ?? r.readings.map(describeReading), text: `thread note "${note.text}": ${verdict.text}` };
       warnings.push(noteStatus.text);
     } else if (r.kind === "other-feature") {
-      noteStatus = { ...base, result: "other-feature", verdict: "no-thread", text: `thread note "${note.text}" is ${r.detail}` };
+      noteStatus = { ...base, result: "other-feature", verdict: "no-thread", text: `thread note "${note.text}" is ${r.detail}${r.what === "hardware" ? ". Nothing is boosted for it" : ""}` };
       warnings.push(noteStatus.text);
     } else if (r.kind === "ambiguous") {
       noteStatus = { ...base, result: "ambiguous", verdict: "no-thread", threads: r.threads.map((t) => t.key), text: `thread note "${note.text}" ${r.detail}: nothing is pinned, both are listed` };
@@ -947,7 +984,7 @@ export function identifyHole(obs: HoleObservation, options?: IdentifyOptions): I
   let cum = 0;
   if (options?.full) picked.push(...order);
   else for (const i of order) { if (picked.length >= max || cum >= coverage) break; picked.push(i); cum += p[i]; }
-  if (verdict.kind === "conflict" && verdict.threadIndex !== null) if (!picked.includes(verdict.threadIndex)) picked.push(verdict.threadIndex); // give both
+  if ((verdict.kind === "conflict" || verdict.kind === "near") && verdict.threadIndex !== null) if (!picked.includes(verdict.threadIndex)) picked.push(verdict.threadIndex); // give both
   if (note?.read.kind === "ambiguous") for (const t of note.read.threads) { const si = HYP_INDEX.get(t.key)!; if (!picked.includes(si)) picked.push(si); }
   const settled = settledIdx !== null;
   const candidates: Candidate[] = picked.map((i) => {

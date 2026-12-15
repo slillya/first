@@ -236,7 +236,7 @@ describe("B6: describeKey describes every key identifyHole can return", () => {
 
 describe("C: metric tap drills", () => {
   it("D - P taken down to the stepping, for metric threads without a chart value; the unified rule is unchanged", () => {
-    expect(minusPitchDrill(3, 0.35)).toBe(2.65); expect(minusPitchDrill(6, 0.75)).toBe(5.2); expect(minusPitchDrill(14, 1.25)).toBe(12.7);
+    expect(minusPitchDrill(3, 0.35)).toBe(2.65); expect(minusPitchDrill(6, 0.75)).toBe(5.2); expect(minusPitchDrill(14, 1.25)).toBe(12.8);
     const changed: string[] = [], lines: string[] = [];
     for (const t of THREADS.filter((x) => x.system === "metric")) {
       const onChart = t.designation in TAP_DRILL_CHART;

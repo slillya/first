@@ -187,13 +187,13 @@ describe("extension list: agreements, disputes, coverage", () => {
   });
   it("nothing recorded is stale: every extension-list dispute is a sure or likely disagreement found now", () => {
     const ids = new Set(found().filter(isDisputing).map((r) => r.id));
-    for (const d of DISPUTES.filter((x) => x.id.startsWith("second-author-2-ext/"))) expect(ids.has(d.id), `stale dispute ${d.id}`).toBe(true);
-    for (const d of DISPUTES.filter((x) => x.also?.length)) expect(found().some((r) => isDisputing(r) && r.row === "galvanised/28"), `stale ${d.id}`).toBe(true);
+    for (const d of DISPUTES.filter((x) => x.id.startsWith("second-author-2-ext/") && !x.resolved)) expect(ids.has(d.id), `stale dispute ${d.id}`).toBe(true);
+    
   });
   it("a disputed cell with a key is reported as disputed by describeKey, and a disputed tap drill stays in identification as a flagged alternative", () => {
-    for (const d of DISPUTES.filter((x) => x.key && x.id.startsWith("second-author-2-ext/"))) expect(describeKey(d.key!), d.key).toMatch(/disputed/);
-    expect(describeKey("stock/sheet-galvanised/28")).toMatch(/second-author-2-ext has 0\.0187/);
-    for (const key of ["thread-internal/M/M14x1.25", "thread-internal/UNEF/0.438-28"]) {
+    for (const d of DISPUTES.filter((x) => x.key && x.id.startsWith("second-author-2-ext/") && !x.resolved)) expect(describeKey(d.key!), d.key).toMatch(/disputed/);
+    expect(describeKey("stock/sheet-galvanised/28")).not.toMatch(/disputed/); // corrected, see standards-round4
+    for (const key of ["thread-internal/UNEF/0.438-28"]) {
       const t = THREADS.find((x) => x.key === key)!;
       expect(t.tapDrillDisputes.length, key).toBe(1);
       expect(t.tapDrillDisputes[0].diameter, key).not.toBeCloseTo(t.tapDrill.diameter, 4);
@@ -264,7 +264,7 @@ const PACKAGE_ONLY: Record<string, string> = {
 describe("extension list: the numbers are pinned, so a new gap or a changed cell cannot appear unnoticed", () => {
   it("values read, compared, agreeing, disagreeing and not held by the package, in total and by table", () => {
     const all = found(), n = (k: Rec["kind"]) => all.filter((r) => r.kind === k).length;
-    expect([all.length, n("agree"), n("rounding"), n("disagree"), n("absent"), n("other-standard")]).toEqual([974, 607, 2, 17, 340, 8]);
+    expect([all.length, n("agree"), n("rounding"), n("disagree"), n("absent"), n("other-standard")]).toEqual([974, 612, 2, 12, 340, 8]);
     // identity, not just counts: a swap (one value replaced by another the list also holds) leaves every count unchanged
     const absent: Record<string, string> = {}, mine: Record<string, string> = {};
     const bucket: Record<string, string[]> = {}, bucketP: Record<string, string[]> = {};
@@ -276,23 +276,20 @@ describe("extension list: the numbers are pinned, so a new gap or a changed cell
     expect(mine).toEqual(PACKAGE_ONLY);
     const disagree: Record<string, number> = {};
     for (const r of all.filter((x) => x.kind === "disagree")) disagree[r.table] = (disagree[r.table] ?? 0) + 1;
-    expect(disagree).toEqual({ "metric socket head cap screws": 8, "metric fine threads": 1, "UNEF threads": 1, "acrylic (inch)": 3, "sheet gauge galvanised": 4 });
+    expect(disagree).toEqual({ "metric socket head cap screws": 8, "UNEF threads": 1, "acrylic (inch)": 3 });
   });
 });
 
 describe("extension list: a disputed tap drill stays in identification", () => {
-  it("M14x1.25 has one tap-drill alternative per value (12.7 and 12.8 mm), each flagged, sharing the tap-drill weight; both values reach the thread", () => {
-    const h = HYPOTHESES.find((x) => x.key === "thread-internal/M/M14x1.25")!;
+  it("UNEF 7/16-28 has one tap-drill alternative per value, each flagged, sharing the tap-drill weight; M14x1.25 was corrected and is no longer disputed", () => {
+    const h = HYPOTHESES.find((x) => x.key === "thread-internal/UNEF/0.438-28")!;
     expect(h.disputed).toBe(true);
     const taps = h.alts.filter((a) => a.disputed);
-    expect(taps.map((a) => Number(a.d.toFixed(4))).sort()).toEqual([12.7, 12.8]);
+    expect(taps.length).toBe(2);
     expect(taps[0].w).toBeCloseTo(taps[1].w, 12);
-    for (const d of [12.7, 12.8]) {
-      const r = identifyHole({ unit: "mm", kind: "exact-solid", diameter: d, threadNote: "M14x1.25" });
-      const c = r.candidates.find((x) => x.key === "thread-internal/M/M14x1.25");
-      expect(c, `${d}`).toBeDefined(); expect(c!.disputed).toBe(true);
-      expect(["settled", "tap-drill"], `${d}: ${r.noteStatus!.verdict}`).toContain(r.noteStatus!.verdict);
-    }
+    const r = identifyHole({ unit: "mm", kind: "exact-solid", diameter: taps[1].d, threadNote: "7/16-28 UNEF" });
+    expect(r.candidates.find((x) => x.key === h.key)!.disputed).toBe(true);
+    const m = HYPOTHESES.find((x) => x.key === "thread-internal/M/M14x1.25")!;
+    expect(m.disputed).toBe(false); expect(m.alts.length).toBe(3);
   });
 });
-
