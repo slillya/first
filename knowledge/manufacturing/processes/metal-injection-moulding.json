@@ -52,13 +52,13 @@
       "note": "About +/-0.3% of size typical after sintering; critical dimensions can hold about +/-0.1 to 0.15% with process control and sizing."
     },
     "itGrade": {
-      "min": 9,
-      "max": 11,
+      "min": 10,
+      "max": 12,
       "unit": "IT",
       "verified": false,
       "confidence": "typical",
       "basis": "general engineering knowledge",
-      "note": "best..routine"
+      "note": "best..routine as sintered; IT9 and finer need sizing or machining (lead review: IT9 as-sintered judged too tight)"
     },
     "roughnessRa": {
       "min": 0.4,

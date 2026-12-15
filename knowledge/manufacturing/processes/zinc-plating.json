@@ -73,7 +73,7 @@
     },
     {
       "id": "zinc.threads",
-      "statement": "Plating thickens thread crests and flanks: about 8 um per surface is typical, which closes up tight thread fits. Specify the thread tolerance as 'after plating', use an oversized nut tap or standard plated-fastener classes, and do not plate precision threads.",
+      "statement": "Plating thickens thread crests and flanks: about 8 um per surface is typical; on a 60 degree thread the pitch diameter grows by about 4 times the coating thickness (about 32 um at 8 um), which closes up tight thread fits. Specify the thread tolerance as 'after plating', use an oversized nut tap or standard plated-fastener classes, and do not plate precision threads.",
       "severity": "warn",
       "verified": false,
       "confidence": "typical"

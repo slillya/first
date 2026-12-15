@@ -106,6 +106,13 @@
       "severity": "info",
       "verified": false,
       "confidence": "typical"
+    },
+    {
+      "id": "electroless-nickel.threads",
+      "statement": "Threads: on a 60 degree thread the pitch diameter changes by about 4 times the coating thickness (about 100 um at 25 um), so mask tapped holes or cut threads with an allowance; uniform deposition reaches into the thread.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
     }
   ],
   "defects": [
