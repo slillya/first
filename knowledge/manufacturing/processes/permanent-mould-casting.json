@@ -1,0 +1,277 @@
+{
+  "id": "permanent-mould-casting",
+  "name": "Permanent mould casting (gravity die casting)",
+  "family": "casting",
+  "kind": "shaping",
+  "group": "permanent mould",
+  "description": "Molten metal is poured into a reusable steel or cast-iron mould under gravity (or low pressure), with sand or metal cores for internal passages. The chill of the metal mould gives fine grain and good properties.",
+  "materials": {
+    "classes": [
+      "aluminium",
+      "magnesium",
+      "copper-alloy",
+      "zinc",
+      "cast-iron"
+    ],
+    "ids": [
+      "a356"
+    ],
+    "note": "Mostly aluminium alloys (A356, 319) and copper alloys; iron needs graphite or special moulds. Ferrous alloys wear the dies quickly."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.2,
+        "typical": 0.25,
+        "max": 0.5,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "pctOfSize": {
+        "min": 0.15,
+        "typical": 0.2,
+        "max": 0.4,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.15,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "note": "Roughly ISO 8062-3 DCTG 6 to 9; dimensions across the parting line vary more than within one half of the mould."
+    },
+    "itGrade": {
+      "min": 12,
+      "max": 14,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "best..routine"
+    },
+    "roughnessRa": {
+      "min": 1.6,
+      "typical": 3.2,
+      "max": 6.3,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Depends on mould coating."
+    },
+    "minWall": {
+      "min": 2,
+      "typical": 3,
+      "max": 5,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Aluminium; thinner in HPDC, thicker in sand casting for the same metal."
+    },
+    "recommendedWall": {
+      "min": 3,
+      "typical": 5,
+      "max": 10,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "minHole": {
+      "min": 3,
+      "typical": 6,
+      "max": 12,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Cored hole; smaller holes drilled."
+    },
+    "draft": {
+      "min": {
+        "min": 0.5,
+        "typical": 1,
+        "max": 2,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "recommended": {
+        "min": 1,
+        "typical": 2,
+        "max": 3,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    },
+    "limits": {
+      "machiningAllowancePerSurface": {
+        "min": 0.5,
+        "typical": 1.0,
+        "max": 2,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 30,
+        "typical": 400,
+        "max": 1000,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "mass": {
+        "min": 0.1,
+        "typical": 5,
+        "max": 100,
+        "unit": "kg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "medium",
+    "volume": {
+      "min": 500,
+      "typical": 5000,
+      "max": 100000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "6+ weeks",
+    "costDrivers": [
+      "steel or cast-iron mould and cores",
+      "metal weight and yield",
+      "cycle time per casting (manual or automatic)",
+      "heat treatment and machining"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "pmc.uniform-section",
+      "statement": "Keep sections uniform and feed from thick to thin; shrinkage porosity forms in heavy sections last to freeze.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "pmc.draft",
+      "statement": "Provide about 1 to 3 degrees draft, more on cored surfaces; the casting is extracted from a metal mould.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "pmc.fillets",
+      "statement": "Fillet all junctions and corners; sharp inside corners cause hot tears and wear the mould.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "pmc.undercuts",
+      "statement": "Avoid undercuts and complex cores; each slide or loose piece adds cost and cycle time.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "pmc.heat-treatable",
+      "statement": "Gravity castings can be heat treated (T6) for strength; design walls for heat-treat distortion and plan machining allowance accordingly.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "shrinkage porosity",
+      "cause": "last-to-freeze heavy sections starved of feed metal",
+      "mitigation": "uniform sections, risers and chills, avoid isolated heavy bosses"
+    },
+    {
+      "name": "cold shut and misrun",
+      "cause": "cold mould chills metal before filling",
+      "mitigation": "mould preheat, thicker walls, better gating"
+    },
+    {
+      "name": "hot tear",
+      "cause": "restrained contraction at sharp corners",
+      "mitigation": "generous fillets, avoid restraint, controlled ejection"
+    },
+    {
+      "name": "gas porosity and oxide films",
+      "cause": "turbulence on filling and dissolved hydrogen",
+      "mitigation": "gating design and degassing"
+    },
+    {
+      "name": "mould wear and flash",
+      "cause": "erosion and thermal fatigue of the die",
+      "mitigation": "coatings, die maintenance, simple parting line"
+    }
+  ],
+  "secondaryOperations": [
+    "cnc-milling",
+    "cnc-turning",
+    "drilling",
+    "precipitation-hardening",
+    "anodise-type-ii",
+    "powder-coat",
+    "liquid-paint"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "asm-hb-15",
+      "title": "ASM Handbook Vol. 15 Casting",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-8062-3",
+      "title": "ISO 8062-3 Dimensional and geometrical tolerances for moulded parts (castings)",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asme-b46.1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness, and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "appendix chart of roughness ranges by production process"
+    },
+    {
+      "id": "bralla-dfm",
+      "title": "Design for Manufacturability Handbook (J. G. Bralla, ed.)",
+      "publisher": "McGraw-Hill",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ]
+}

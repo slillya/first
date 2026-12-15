@@ -1,0 +1,292 @@
+{
+  "id": "metal-injection-moulding",
+  "name": "Metal injection moulding (MIM)",
+  "family": "bulk-forming",
+  "kind": "shaping",
+  "group": "powder metallurgy",
+  "description": "Fine metal powder is mixed with a polymer binder, injection moulded like plastic, the binder is removed (debinding) and the part is sintered to near full density with large, predictable shrinkage.",
+  "materials": {
+    "classes": [
+      "stainless",
+      "alloy-steel",
+      "carbon-steel",
+      "tool-steel",
+      "titanium",
+      "nickel-alloy",
+      "copper-alloy"
+    ],
+    "ids": [
+      "ss-316l",
+      "17-4ph",
+      "ti-6al-4v"
+    ],
+    "note": "Most volume is 316L, 17-4PH, low-alloy steels and tool steels; titanium MIM exists but is costly."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.03,
+        "typical": 0.05,
+        "max": 0.1,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "pctOfSize": {
+        "min": 0.2,
+        "typical": 0.3,
+        "max": 0.5,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.03,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "note": "About +/-0.3% of size typical after sintering; critical dimensions can hold about +/-0.1 to 0.15% with process control and sizing."
+    },
+    "itGrade": {
+      "min": 9,
+      "max": 11,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "best..routine"
+    },
+    "roughnessRa": {
+      "min": 0.4,
+      "typical": 1.0,
+      "max": 1.6,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "As-sintered; tumbling or polishing lower."
+    },
+    "minWall": {
+      "min": 0.3,
+      "typical": 0.5,
+      "max": 1,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "recommendedWall": {
+      "min": 1.5,
+      "typical": 2.5,
+      "max": 5,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Thick sections lengthen debinding and risk distortion, so core them out."
+    },
+    "minHole": {
+      "min": 0.2,
+      "typical": 0.5,
+      "max": 1,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "draft": {
+      "min": {
+        "min": 0.25,
+        "typical": 0.5,
+        "max": 1,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "recommended": {
+        "min": 0.5,
+        "typical": 1,
+        "max": 2,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    },
+    "limits": {
+      "sinteringShrinkage": {
+        "min": 15,
+        "typical": 17,
+        "max": 20,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Linear shrinkage that the tool must be oversized to allow for; shape must be sinterable without support."
+      },
+      "relativeDensity": {
+        "min": 0.95,
+        "typical": 0.97,
+        "max": 0.99,
+        "unit": "fraction",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 3,
+        "typical": 30,
+        "max": 100,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Practical limit is mass and debinding time, not length."
+      },
+      "mass": {
+        "min": 0.0001,
+        "typical": 0.01,
+        "max": 0.25,
+        "unit": "kg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "high",
+    "volume": {
+      "min": 5000,
+      "typical": 100000,
+      "max": 10000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "6+ weeks",
+    "costDrivers": [
+      "mould (multi-cavity, hardened or high-grade tool steel)",
+      "powder and feedstock cost",
+      "debind and sinter furnace time",
+      "setters or supports and secondary operations"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "mim.uniform-wall",
+      "statement": "Keep walls uniform at about 1.5 to 5 mm and core out thick sections; heavy sections debind slowly and cause voids, blisters and distortion.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "mim.sinter-support",
+      "statement": "Design so the part rests on a flat face and has no unsupported spans or long overhangs; sintered at near-melt temperature, unsupported features sag.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "mim.draft",
+      "statement": "Provide 0.5 to 1 degree draft for ejection of the green part.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "mim.gate",
+      "statement": "Plan a gate on a non-cosmetic, non-functional surface; the gate vestige remains after sintering.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "mim.size-limit",
+      "statement": "Design for small parts (mostly below about 100 g and 100 mm); beyond that, debinding time and shrinkage control make cost and tolerance worse than machining or casting.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "distortion and slumping",
+      "cause": "sintering at high temperature without support, thick-thin mixes",
+      "mitigation": "flat setter faces, uniform walls, ceramic supports for overhangs"
+    },
+    {
+      "name": "debinding blisters and cracks",
+      "cause": "binder cannot escape from thick sections fast enough",
+      "mitigation": "core out thick sections, longer debind cycle"
+    },
+    {
+      "name": "voids and sink in thick sections",
+      "cause": "pressure drop and binder shrinkage in heavy sections",
+      "mitigation": "uniform walls, gate at the thick section"
+    },
+    {
+      "name": "dimensional drift between lots",
+      "cause": "shrinkage depends on powder lot and furnace loading",
+      "mitigation": "sizing, tighter lot control, statistical process control"
+    },
+    {
+      "name": "weld lines and gate marks",
+      "cause": "flow fronts meeting and gate removal",
+      "mitigation": "gate placement away from loaded or visible areas"
+    }
+  ],
+  "secondaryOperations": [
+    "cnc-milling",
+    "cnc-turning",
+    "drilling",
+    "precipitation-hardening",
+    "quench-temper",
+    "passivation",
+    "vibratory-finishing",
+    "bead-blasting"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "asm-hb-7",
+      "title": "ASM Handbook Vol. 7 Powder Metal Technologies and Applications",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "mpif-35-mim",
+      "title": "MPIF Standard 35-MIM: Materials Standards for Metal Injection Molded Parts",
+      "publisher": "Metal Powder Industries Federation",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "bralla-dfm",
+      "title": "Design for Manufacturability Handbook (J. G. Bralla, ed.)",
+      "publisher": "McGraw-Hill",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asme-b46.1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness, and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "appendix chart of roughness ranges by production process"
+    }
+  ]
+}

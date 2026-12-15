@@ -1,0 +1,272 @@
+{
+  "id": "press-and-sinter-pm",
+  "name": "Press and sinter powder metallurgy",
+  "family": "bulk-forming",
+  "kind": "shaping",
+  "group": "powder metallurgy",
+  "description": "Metal powder is compacted in a rigid die and punches to a green shape, then sintered below the melting point so the particles bond. Sizing or coining after sintering tightens tolerances.",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "alloy-steel",
+      "stainless",
+      "copper-alloy"
+    ],
+    "note": "Mainly iron and steel (Fe-C, Fe-Cu-C, Fe-Ni), plus bronze bearings and stainless; aluminium PM is minor. Parts are 5 to 20% porous unless forged or infiltrated."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.025,
+        "typical": 0.05,
+        "max": 0.1,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "pctOfSize": {
+        "min": 0.1,
+        "typical": 0.2,
+        "max": 0.3,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.025,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "note": "As-sintered; sized parts hold about half. Dimensional change on sintering varies with powder lot and density, so tolerance is looser in the pressing direction (height)."
+    },
+    "itGrade": {
+      "min": 8,
+      "max": 10,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "best..routine"
+    },
+    "roughnessRa": {
+      "min": 0.4,
+      "typical": 1.6,
+      "max": 3.2,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Die-wall surfaces; sizing gives the finest."
+    },
+    "minWall": {
+      "min": 0.8,
+      "typical": 1.5,
+      "max": 3,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Thin walls fill unevenly and are fragile in the green state."
+    },
+    "recommendedWall": {
+      "min": 2,
+      "typical": 3,
+      "max": 6,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "minHole": {
+      "min": 1.5,
+      "typical": 2,
+      "max": 3,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Core-rod holes parallel to the pressing direction only."
+    },
+    "draft": {
+      "min": {
+        "typical": 0,
+        "max": 0.5,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Straight-sided walls are normal; the die is not drafted."
+      },
+      "recommended": {
+        "typical": 0.5,
+        "max": 1,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    },
+    "limits": {
+      "relativeDensity": {
+        "min": 0.8,
+        "typical": 0.88,
+        "max": 0.95,
+        "unit": "fraction",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Single press-sinter; double press, forging or infiltration reaches higher density."
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 3,
+        "typical": 40,
+        "max": 200,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "mass": {
+        "min": 0.001,
+        "typical": 0.05,
+        "max": 2,
+        "unit": "kg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Press tonnage and compaction area set the upper bound; 2 kg is already a large PM part."
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "high",
+    "volume": {
+      "min": 10000,
+      "typical": 100000,
+      "max": 10000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "6+ weeks",
+    "costDrivers": [
+      "hardened die, core rods and punches",
+      "powder cost and alloy",
+      "press and sintering furnace throughput",
+      "sizing, machining and heat treatment"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "pm.pressing-direction",
+      "statement": "Keep all features in the pressing direction: through holes, steps and flats parallel to the punch stroke. Undercuts, threads, cross holes and grooves cannot be pressed and must be machined.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "pm.height-ratio",
+      "statement": "Keep pressed height to wall thickness at about 3:1 or lower, because longer compacts have density gradients and cracks.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "pm.uniform-density",
+      "statement": "Avoid abrupt thickness changes along the pressing direction; each level needs its own punch, and thin flanges are weak and low density.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "pm.sharp-edges",
+      "statement": "Use chamfers instead of knife edges and add a radius or chamfer in place of sharp corners; feather edges chip in the green state.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "pm.weak-areas",
+      "statement": "Keep walls and ribs at least about 1.5 mm; thinner ones are fragile and hard to fill.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "density gradients",
+      "cause": "friction against die walls leaves density lower away from the punch face",
+      "mitigation": "compact from both ends, lower height ratio, split tall parts"
+    },
+    {
+      "name": "lamination and ejection cracks",
+      "cause": "springback and trapped air during ejection",
+      "mitigation": "chamfers, gentle ejection, simple geometry"
+    },
+    {
+      "name": "dimensional variation",
+      "cause": "powder lot, density and furnace atmosphere change sintering shrinkage or growth",
+      "mitigation": "sizing after sintering, tighter powder and furnace control"
+    },
+    {
+      "name": "porosity",
+      "cause": "inherent 5 to 20% voids lower strength, ductility and fatigue",
+      "mitigation": "choose a higher density route (double press, forging, infiltration) for loaded parts"
+    },
+    {
+      "name": "poor plating and leaks",
+      "cause": "open surface porosity traps electrolyte and leaks under pressure",
+      "mitigation": "impregnation or sealing before plating or for pressure duty"
+    }
+  ],
+  "secondaryOperations": [
+    "cnc-turning",
+    "drilling",
+    "carburising",
+    "induction-hardening",
+    "vibratory-finishing"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "asm-hb-7",
+      "title": "ASM Handbook Vol. 7 Powder Metal Technologies and Applications",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "mpif-35",
+      "title": "MPIF Standard 35: Materials Standards for PM Structural Parts",
+      "publisher": "Metal Powder Industries Federation",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "bralla-dfm",
+      "title": "Design for Manufacturability Handbook (J. G. Bralla, ed.)",
+      "publisher": "McGraw-Hill",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asme-b46.1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness, and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "appendix chart of roughness ranges by production process"
+    }
+  ]
+}

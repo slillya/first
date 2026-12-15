@@ -1,0 +1,262 @@
+{
+  "id": "compression-moulding",
+  "name": "Compression moulding",
+  "family": "polymer",
+  "kind": "shaping",
+  "group": "moulding",
+  "description": "A measured charge of thermoset (SMC, BMC, phenolic, rubber) or composite is placed in a heated mould half and squeezed shut by a press; heat and pressure flow and cure it.",
+  "materials": {
+    "classes": [
+      "thermoset",
+      "elastomer",
+      "fibre-composite"
+    ],
+    "note": "Sheet and bulk moulding compounds, phenolics, rubber compounds and glass-mat thermoplastics."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.1,
+        "typical": 0.2,
+        "max": 0.4,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "pctOfSize": {
+        "min": 0.2,
+        "typical": 0.3,
+        "max": 0.5,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.1,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "note": "Rubber and thermoset tolerances follow ISO 3302-1 for rubber; dimensions across the parting line, in the pressing direction, vary more with flash thickness."
+    },
+    "itGrade": {
+      "min": 12,
+      "max": 14,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "best..routine"
+    },
+    "roughnessRa": {
+      "min": 0.4,
+      "typical": 1.6,
+      "max": 3.2,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Replicates the mould; SMC class A panels are smoother and rely on in-mould coating."
+    },
+    "minWall": {
+      "min": 1,
+      "typical": 1.5,
+      "max": 3,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "SMC about 2 to 3 mm; rubber thinner."
+    },
+    "recommendedWall": {
+      "min": 2.5,
+      "typical": 3,
+      "max": 6,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "draft": {
+      "min": {
+        "min": 0.5,
+        "typical": 1,
+        "max": 2,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "recommended": {
+        "min": 1,
+        "typical": 2,
+        "max": 3,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    },
+    "aspect": {
+      "ribHeightToWall": {
+        "max": 3,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 20,
+        "typical": 600,
+        "max": 2000,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Automotive SMC panels exceed 1.5 m; press platen size sets the limit."
+      },
+      "mass": {
+        "min": 0.005,
+        "typical": 2,
+        "max": 30,
+        "unit": "kg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "high",
+    "volume": {
+      "min": 500,
+      "typical": 10000,
+      "max": 500000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "6+ weeks",
+    "costDrivers": [
+      "matched steel mould, heated",
+      "material (SMC and BMC compound)",
+      "cure time, which rises with thickness",
+      "trimming of flash and deflashing"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "cm.uniform-wall",
+      "statement": "Keep walls uniform, 2 to 4 mm in SMC; thick sections cure slowly and give voids and sink.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "cm.draft",
+      "statement": "Provide at least 1 to 2 degrees of draft; cured thermoset parts are rigid and can be scraped by the tool.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "cm.flow-length",
+      "statement": "Limit the distance the charge must flow; long flow paths orient fibres and cause knit lines and weak weld areas.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "cm.ribs-bosses",
+      "statement": "Keep ribs and bosses low and radiused, and use ribs rather than thick sections to stiffen.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "cm.holes-undercuts",
+      "statement": "Avoid holes and undercuts perpendicular to the closing direction; cores add side action and weld lines, so drill instead.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "cm.charge-placement",
+      "statement": "Plan the charge size and placement; the mould must fill without trapping air or leaving dry spots.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "flash",
+      "cause": "excess charge squeezed between the mould halves",
+      "mitigation": "controlled charge weight, land design, deflashing"
+    },
+    {
+      "name": "short fill and dry spots",
+      "cause": "charge too small or mould too cold",
+      "mitigation": "increase charge, correct temperature and pressure"
+    },
+    {
+      "name": "blisters and voids",
+      "cause": "trapped air and volatiles in thick sections",
+      "mitigation": "breathing the mould, vent, thinner sections"
+    },
+    {
+      "name": "warpage",
+      "cause": "fibre orientation and uneven cure",
+      "mitigation": "uniform wall, balanced ribs, controlled cooling in a fixture"
+    },
+    {
+      "name": "weld lines (knit lines)",
+      "cause": "flow fronts meeting around holes",
+      "mitigation": "move cores, keep them out of loaded areas"
+    }
+  ],
+  "secondaryOperations": [
+    "drilling"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "asm-hb-21",
+      "title": "ASM Handbook Vol. 21 Composites",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-3302-1",
+      "title": "ISO 3302-1 Rubber: tolerances for products, Part 1: dimensional tolerances",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "bralla-dfm",
+      "title": "Design for Manufacturability Handbook (J. G. Bralla, ed.)",
+      "publisher": "McGraw-Hill",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asme-b46.1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness, and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "appendix chart of roughness ranges by production process"
+    }
+  ]
+}

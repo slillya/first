@@ -1,0 +1,234 @@
+{
+  "id": "cold-drawing",
+  "name": "Cold drawing (bar and wire)",
+  "family": "bulk-forming",
+  "kind": "stock",
+  "group": "drawing",
+  "description": "Hot-rolled bar or rod is pulled at room temperature through a die to reduce its section, producing bright bar or wire with tight diameter, good straightness and a work-hardened, smooth surface.",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "alloy-steel",
+      "stainless",
+      "copper-alloy",
+      "aluminium"
+    ],
+    "ids": [
+      "steel-1018",
+      "ss-304",
+      "brass-c360"
+    ],
+    "note": "Starting bar is rolled or extruded; severe drawing raises strength and lowers ductility."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.015,
+        "typical": 0.04,
+        "max": 0.065,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "pctOfSize": {
+        "min": 0.04,
+        "typical": 0.1,
+        "max": 0.2,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.015,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "note": "Bar diameter tolerance expressed as +/- half the ISO h band (h8 to h11); EN 10278 grades h9 to h11 are the normal bright-bar commercial range. Straightness and ovality are specified separately."
+    },
+    "itGrade": {
+      "min": 8,
+      "max": 11,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "best..routine"
+    },
+    "roughnessRa": {
+      "min": 0.4,
+      "typical": 0.8,
+      "max": 1.6,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Bright drawn; ground or polished bar finer."
+    },
+    "limits": {
+      "areaReductionPerPass": {
+        "min": 10,
+        "typical": 20,
+        "max": 35,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Single draw, steel; excessive reduction causes centre bursts and breaks."
+      },
+      "strengthGainFromDrawing": {
+        "min": 10,
+        "typical": 20,
+        "max": 50,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Tensile strength increase from work hardening, depends on total reduction and grade."
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 500,
+        "typical": 3000,
+        "max": 12000,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Straight bar length; wire is supplied in coils without a length limit."
+      },
+      "thickness": {
+        "min": 0.5,
+        "typical": 25,
+        "max": 100,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Bar or wire diameter, larger bar is pulled in fewer sizes."
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "low",
+    "volume": {
+      "min": 100,
+      "typical": 10000,
+      "max": 10000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "1-2 weeks",
+    "costDrivers": [
+      "starting bar and its quality",
+      "number of draws and any annealing between them",
+      "straightening and cut length",
+      "special sizes versus standard stocked sizes"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "cd.residual-stress",
+      "statement": "Expect residual stress in drawn bar: machining a keyway, flat or one-sided cut makes it bow; rough machine, then stress-relieve before finishing, or use stress-relieved bar.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "cd.work-hardened",
+      "statement": "Do not specify drawn bar where the part must be bent, headed or formed afterwards; ductility is reduced, so use annealed stock.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "cd.standard-sizes",
+      "statement": "Prefer stocked standard diameters and h9 to h11 tolerances; non-standard sizes need a draw die and minimum order.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "cd.surface-allowance",
+      "statement": "Allow machining stock on diameter if the part must be ground or turned; drawn bar surface seams and decarburisation can remain from the starting rod.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "distortion after machining",
+      "cause": "residual tensile and compressive stresses locked in by drawing",
+      "mitigation": "stress-relieve, machine symmetrically, or use stress-relieved stock"
+    },
+    {
+      "name": "centre burst (chevron cracks)",
+      "cause": "excessive reduction per pass or a shallow die angle in a brittle grade",
+      "mitigation": "limit reduction per pass, correct die geometry, anneal between draws"
+    },
+    {
+      "name": "seams and laps",
+      "cause": "defects in the hot-rolled starting rod carried through the draw",
+      "mitigation": "specify rod quality, eddy-current or visual inspection"
+    },
+    {
+      "name": "scoring and die lines",
+      "cause": "worn or dirty die, inadequate lubrication",
+      "mitigation": "die maintenance, lubricant control"
+    },
+    {
+      "name": "out-of-straightness and ovality",
+      "cause": "uneven drawing and cooling",
+      "mitigation": "straightening, specify straightness class"
+    }
+  ],
+  "secondaryOperations": [
+    "stress-relief",
+    "cylindrical-grinding",
+    "cnc-turning",
+    "cold-heading",
+    "quench-temper",
+    "thread-rolling"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "asm-hb-14a",
+      "title": "ASM Handbook Vol. 14A Metalworking: Bulk Forming Processes",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "en-10278",
+      "title": "EN 10278 Dimensions and tolerances of bright steel products",
+      "publisher": "CEN",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-286-1",
+      "title": "ISO 286-1 Geometrical product specifications (GPS): ISO code system for tolerances on linear sizes",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "bralla-dfm",
+      "title": "Design for Manufacturability Handbook (J. G. Bralla, ed.)",
+      "publisher": "McGraw-Hill",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ]
+}

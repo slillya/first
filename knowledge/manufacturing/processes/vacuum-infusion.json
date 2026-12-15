@@ -1,0 +1,252 @@
+{
+  "id": "vacuum-infusion",
+  "name": "Vacuum infusion (VARTM)",
+  "family": "composites",
+  "kind": "shaping",
+  "group": "closed mould, flexible",
+  "description": "Dry reinforcement is laid on a one-sided mould and sealed under a vacuum bag; vacuum draws liquid resin through the stack via runners and flow media, wetting the fibres at low pressure with low volatile emissions.",
+  "materials": {
+    "classes": [
+      "fibre-composite",
+      "thermoset"
+    ],
+    "note": "Glass and carbon with infusion-grade epoxy, polyester or vinyl ester; used for wind blades, boat hulls and large panels."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.3,
+        "typical": 0.5,
+        "max": 1.0,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "pctOfSize": {
+        "min": 0.2,
+        "typical": 0.3,
+        "max": 0.5,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.3,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "note": "Tool side controlled; the bag side varies in thickness with flow media and bag pressure, about +/-5 to 10%."
+    },
+    "roughnessRa": {
+      "min": 0.2,
+      "typical": 0.8,
+      "max": 1.6,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Tool (gelcoat) face only."
+    },
+    "minWall": {
+      "min": 1,
+      "typical": 1.5,
+      "max": 3,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "recommendedWall": {
+      "min": 2,
+      "typical": 4,
+      "max": 25,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Wind blade shells and hulls use thick laminates and sandwich cores."
+    },
+    "draft": {
+      "min": {
+        "min": 0.5,
+        "typical": 1,
+        "max": 2,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "recommended": {
+        "min": 1,
+        "typical": 2,
+        "max": 3,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    },
+    "limits": {
+      "fibreVolumeFraction": {
+        "min": 0.45,
+        "typical": 0.5,
+        "max": 0.6,
+        "unit": "fraction",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "minInsideRadius": {
+        "min": 3,
+        "typical": 6,
+        "max": 12,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 100,
+        "typical": 4000,
+        "max": 100000,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Wind turbine blades exceed 80 m; the tool and resin working time set the limit."
+      },
+      "thickness": {
+        "min": 1,
+        "typical": 4,
+        "max": 50,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "medium",
+    "volume": {
+      "min": 1,
+      "typical": 50,
+      "max": 5000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "2-6 weeks",
+    "costDrivers": [
+      "one-sided tool and bagging materials (consumables are single-use)",
+      "fibre, core and resin",
+      "labour for layup and infusion",
+      "flow-path trials for large parts"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "vi.flow-path",
+      "statement": "Design with the flow path in mind: resin must reach every dry fibre before gelling, so keep laminate thickness and shape changes few and gradual, and consider flow media and runners early.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "vi.radii",
+      "statement": "Use inside radii of at least about 6 mm; sharp corners cause fibre bridging and resin-rich pockets or race-tracking.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "vi.one-sided",
+      "statement": "Put the controlled face on the tool side; the bag side takes the thickness variation.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "vi.thick-sections",
+      "statement": "Break very thick laminates into infusion stages or use cores; exotherm and long flow distances make thick infusions risky.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "vi.inserts-cores",
+      "statement": "Allow resin flow around cores, inserts and stiffeners; closed pockets are not infused.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "dry spots",
+      "cause": "resin front stops before reaching all fibre, or leak in the bag",
+      "mitigation": "flow media, vent positions, bag leak test"
+    },
+    {
+      "name": "race-tracking",
+      "cause": "resin finds the easy route along edges and leaves dry zones inside",
+      "mitigation": "tight bagging at edges, sealant, flow-path design"
+    },
+    {
+      "name": "voids and porosity",
+      "cause": "air in resin, leaks, outgassing",
+      "mitigation": "degassed resin, vacuum hold test, correct vacuum level"
+    },
+    {
+      "name": "thickness variation and resin-rich bag side",
+      "cause": "bag pressure squeezes and the consumables move",
+      "mitigation": "controlled bleed, post-infusion pressure, caul plates"
+    },
+    {
+      "name": "exotherm and cure shrinkage",
+      "cause": "thick resin-rich zones cure hot",
+      "mitigation": "slower resin, thinner stages, temperature control"
+    }
+  ],
+  "secondaryOperations": [
+    "cnc-milling",
+    "drilling",
+    "adhesive-bonding",
+    "liquid-paint"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "asm-hb-21",
+      "title": "ASM Handbook Vol. 21 Composites",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "cmh-17",
+      "title": "Composite Materials Handbook-17 (CMH-17)",
+      "publisher": "SAE International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "bralla-dfm",
+      "title": "Design for Manufacturability Handbook (J. G. Bralla, ed.)",
+      "publisher": "McGraw-Hill",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "No itGrade is given: laminate thickness varies with the vacuum bag and flow media, so an ISO 286 grade does not describe it."
+}

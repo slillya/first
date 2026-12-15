@@ -1,0 +1,260 @@
+{
+  "id": "wet-layup",
+  "name": "Wet layup (hand layup)",
+  "family": "composites",
+  "kind": "shaping",
+  "group": "open mould",
+  "description": "Dry fibre reinforcement (mat, woven fabric) is laid by hand onto a one-sided mould and wetted out with liquid resin using rollers and brushes, then cured at room temperature or with mild heat.",
+  "materials": {
+    "classes": [
+      "fibre-composite",
+      "thermoset"
+    ],
+    "note": "Glass, carbon or aramid fabrics with polyester, vinyl ester or epoxy resin; mostly glass-polyester for boats, tanks and large panels."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.5,
+        "typical": 1.0,
+        "max": 2.0,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "pctOfSize": {
+        "min": 0.3,
+        "typical": 0.5,
+        "max": 1.0,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.5,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "note": "Only the mould side is controlled; thickness varies about +/-10 to 20% with the operator, and cured shrinkage and warp add to it."
+    },
+    "roughnessRa": {
+      "min": 0.2,
+      "typical": 0.8,
+      "max": 1.6,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Mould (gelcoat) side only; the back face is rough, about 12 um or more."
+    },
+    "minWall": {
+      "min": 1,
+      "typical": 2,
+      "max": 3,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "recommendedWall": {
+      "min": 2,
+      "typical": 4,
+      "max": 12,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "draft": {
+      "min": {
+        "min": 0.5,
+        "typical": 1,
+        "max": 2,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "recommended": {
+        "min": 2,
+        "typical": 3,
+        "max": 5,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    },
+    "limits": {
+      "fibreVolumeFraction": {
+        "min": 0.2,
+        "typical": 0.3,
+        "max": 0.4,
+        "unit": "fraction",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Hand layup is resin-rich; a vacuum bag or squeeze-out can raise it."
+      },
+      "minInsideRadius": {
+        "min": 3,
+        "typical": 6,
+        "max": 12,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Fabric cannot lay into a sharp inside corner and bridges."
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 100,
+        "typical": 3000,
+        "max": 30000,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Boat hulls and tanks."
+      },
+      "thickness": {
+        "min": 1,
+        "typical": 4,
+        "max": 25,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "low",
+    "volume": {
+      "min": 1,
+      "typical": 20,
+      "max": 500,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "2-6 weeks",
+    "costDrivers": [
+      "mould and plug (low-cost wood, foam or GRP)",
+      "labour (the main cost, highly operator-dependent)",
+      "fibre and resin",
+      "trim, gelcoat and finishing"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "wl.one-sided",
+      "statement": "Design for one good, mould-side face; the back face is rough and has no controlled thickness, so put the cosmetic and mating faces on the mould side.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "wl.radii",
+      "statement": "Use inside radii of at least about 6 mm and avoid sharp corners; fabric bridges them and leaves resin-rich pockets.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "wl.draft",
+      "statement": "Provide draft of about 2 to 5 degrees, and avoid undercuts that lock the part in the mould.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "wl.thick-sections",
+      "statement": "Build thick sections in several layers with cure intervals; one thick pour overheats from exotherm and distorts.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "wl.stiffness",
+      "statement": "Stiffen with ribs, cores or sandwich panel instead of solid laminate; a thin laminate is flexible and hand layup is labour-intensive.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "wl.repeatability",
+      "statement": "Specify laminate by plies and fibre weight, not only by thickness, and expect part-to-part variation by operator.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "voids and dry spots",
+      "cause": "air entrapped or fabric not wetted out",
+      "mitigation": "rolling out, vacuum bagging, proper resin ratio"
+    },
+    {
+      "name": "resin-rich and resin-starved zones",
+      "cause": "operator judgement of resin amount",
+      "mitigation": "weighed resin, fibre-to-resin ratio control, bagging"
+    },
+    {
+      "name": "print-through",
+      "cause": "fibre pattern shows through the gelcoat as the laminate cures and shrinks",
+      "mitigation": "barrier coat, skin coat of fine mat, cure management"
+    },
+    {
+      "name": "exotherm cracking and warp",
+      "cause": "thick laminate overheats during cure",
+      "mitigation": "build thickness in stages, slower catalyst"
+    },
+    {
+      "name": "delamination",
+      "cause": "poor bonding between layers or contamination",
+      "mitigation": "layer within working time, clean surfaces"
+    }
+  ],
+  "secondaryOperations": [
+    "cnc-milling",
+    "drilling",
+    "adhesive-bonding",
+    "liquid-paint"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "asm-hb-21",
+      "title": "ASM Handbook Vol. 21 Composites",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "cmh-17",
+      "title": "Composite Materials Handbook-17 (CMH-17)",
+      "publisher": "SAE International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "bralla-dfm",
+      "title": "Design for Manufacturability Handbook (J. G. Bralla, ed.)",
+      "publisher": "McGraw-Hill",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "No itGrade is given: laminate thickness and shrinkage are not described by ISO 286 IT grades."
+}

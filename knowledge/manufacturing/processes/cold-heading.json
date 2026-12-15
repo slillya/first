@@ -1,0 +1,256 @@
+{
+  "id": "cold-heading",
+  "name": "Cold heading (cold forging of wire)",
+  "family": "bulk-forming",
+  "kind": "shaping",
+  "group": "cold forming",
+  "description": "Wire or rod is cut to a slug at room temperature and upset, extruded and formed in two to six die stations at high rate, to make fasteners, pins, rivets and small turned-looking parts with no cutting waste.",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "alloy-steel",
+      "stainless",
+      "aluminium",
+      "copper-alloy",
+      "titanium"
+    ],
+    "ids": [
+      "steel-1018",
+      "ss-304",
+      "al-6061-t6"
+    ],
+    "note": "Needs a ductile, annealed (often spheroidise-annealed) and lubricated wire; high-carbon and high-alloy grades are hard on tools and crack."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.025,
+        "typical": 0.05,
+        "max": 0.1,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "pctOfSize": {
+        "min": 0.1,
+        "typical": 0.2,
+        "max": 0.3,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.025,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "note": "Dimensions on the shank and head set by die and punch; head height and length vary more than diameters. Tightest on shank diameter, loosest on overall length."
+    },
+    "itGrade": {
+      "min": 9,
+      "max": 11,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "best..routine"
+    },
+    "roughnessRa": {
+      "min": 0.8,
+      "typical": 1.6,
+      "max": 3.2,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Die-contact surfaces; lubricant and die wear drive it."
+    },
+    "minWall": {
+      "min": 0.5,
+      "typical": 1.0,
+      "max": 2,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Extruded sleeves and cups; limited by punch strength."
+    },
+    "minHole": {
+      "min": 1,
+      "typical": 1.5,
+      "max": 3,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Punched recess or through hole; deep narrow holes break punches."
+    },
+    "aspect": {
+      "upsetLengthToDiameter": {
+        "typical": 2,
+        "max": 2.5,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Unsupported slug length that can be upset in one blow without buckling; longer slugs need extra blows or a die that supports the shank."
+      }
+    },
+    "limits": {
+      "wireDiameter": {
+        "min": 1,
+        "typical": 8,
+        "max": 25,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Larger sizes go to hot forging or bar machines."
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 3,
+        "typical": 60,
+        "max": 250,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Overall length of the part."
+      },
+      "mass": {
+        "min": 0.0005,
+        "typical": 0.02,
+        "max": 1,
+        "unit": "kg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "medium",
+    "volume": {
+      "min": 20000,
+      "typical": 1000000,
+      "max": 100000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "2-6 weeks",
+    "costDrivers": [
+      "die and punch sets per station (hard carbide inserts)",
+      "wire cost and annealing",
+      "machine setup time (amortised over a very large run)",
+      "secondary threading and heat treatment"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "ch.upset-ratio",
+      "statement": "Keep the length to be upset in one blow to about 2.5 times the wire diameter or less; longer sections buckle and fold, so add blows or change the stock diameter.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "ch.axisymmetric",
+      "statement": "Design round, axisymmetric bodies; cold heading makes heads, flanges and recesses, not lateral features, which need a second operation.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "ch.radii",
+      "statement": "Add radii under heads and at diameter steps; sharp internal corners crack the part and shorten tool life.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "ch.head-to-shank",
+      "statement": "Keep head volume within a few blows' capacity; very large head-to-shank ratios need more stations and tooling cost.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "ch.material-choice",
+      "statement": "Choose a cold-heading quality wire (low carbon, annealed); specify forgeability rather than only strength, and heat treat afterwards for strength.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "cracks and splits",
+      "cause": "work hardening beyond the wire's ductility or seams in the wire",
+      "mitigation": "annealed or spheroidised wire, fewer large strains per blow, wire inspection"
+    },
+    {
+      "name": "laps and folds",
+      "cause": "buckled upset sections folding over on themselves",
+      "mitigation": "keep upset length ratio low, support the shank in the die"
+    },
+    {
+      "name": "centre burst (chevron cracking)",
+      "cause": "high reduction in forward extrusion with a shallow die angle",
+      "mitigation": "limit reduction per pass, use a steeper die approach angle"
+    },
+    {
+      "name": "underfilled heads",
+      "cause": "worn dies or wrong slug volume",
+      "mitigation": "slug volume control, die maintenance"
+    },
+    {
+      "name": "die wear and galling",
+      "cause": "stainless and aluminium stick to tools without proper lubrication",
+      "mitigation": "phosphate-soap or oil lubrication, coated tooling"
+    }
+  ],
+  "secondaryOperations": [
+    "thread-rolling",
+    "quench-temper",
+    "zinc-plating",
+    "passivation",
+    "black-oxide",
+    "cnc-turning"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "asm-hb-14a",
+      "title": "ASM Handbook Vol. 14A Metalworking: Bulk Forming Processes",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "bralla-dfm",
+      "title": "Design for Manufacturability Handbook (J. G. Bralla, ed.)",
+      "publisher": "McGraw-Hill",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asme-b46.1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness, and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "appendix chart of roughness ranges by production process"
+    }
+  ]
+}

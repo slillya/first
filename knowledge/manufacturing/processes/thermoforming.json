@@ -1,0 +1,285 @@
+{
+  "id": "thermoforming",
+  "name": "Thermoforming (vacuum and pressure forming)",
+  "family": "polymer",
+  "kind": "shaping",
+  "group": "sheet forming",
+  "description": "A plastic sheet is heated until soft and pulled or pushed over or into a single-sided mould by vacuum, air pressure or a plug, then cooled and trimmed. Heavy gauge makes rigid housings and panels, thin gauge makes packaging.",
+  "materials": {
+    "classes": [
+      "thermoplastic"
+    ],
+    "ids": [
+      "abs",
+      "hdpe",
+      "pc",
+      "petg",
+      "pp"
+    ],
+    "note": "Extruded sheet in ABS, HIPS, PETG, PC, HDPE, PP, PMMA and acrylic-PVC blends."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.25,
+        "typical": 0.5,
+        "max": 1.0,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "pctOfSize": {
+        "min": 0.3,
+        "typical": 0.5,
+        "max": 1.0,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.25,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "note": "Roughly +/-0.5% of size plus trimming; the mould side is controlled and the sheet-side thickness is not."
+    },
+    "itGrade": {
+      "min": 14,
+      "max": 16,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "best..routine"
+    },
+    "roughnessRa": {
+      "min": 0.4,
+      "typical": 1.6,
+      "max": 3.2,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Mould side; the sheet side keeps the sheet texture."
+    },
+    "minWall": {
+      "min": 0.2,
+      "typical": 1.0,
+      "max": 3,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Thinnest formed wall after stretching, usually at corners and deep draws."
+    },
+    "recommendedWall": {
+      "min": 0.5,
+      "typical": 3,
+      "max": 6,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Starting sheet gauge; formed wall is typically 25 to 70% of this."
+    },
+    "draft": {
+      "min": {
+        "min": 1,
+        "typical": 2,
+        "max": 3,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Female (cavity) moulds."
+      },
+      "recommended": {
+        "min": 3,
+        "typical": 5,
+        "max": 7,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Male (plug) moulds need the most."
+      }
+    },
+    "aspect": {
+      "drawRatio": {
+        "typical": 0.5,
+        "max": 1,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Depth over narrowest width; deeper parts need plug assist or pressure forming."
+      }
+    },
+    "limits": {
+      "minCornerRadius": {
+        "min": 1,
+        "typical": 3,
+        "max": 6,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "At least the sheet thickness; larger radii thin less."
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 30,
+        "typical": 1000,
+        "max": 3000,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "mass": {
+        "min": 0.01,
+        "typical": 2,
+        "max": 40,
+        "unit": "kg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "low",
+    "volume": {
+      "min": 10,
+      "typical": 1000,
+      "max": 100000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "1-2 weeks",
+    "costDrivers": [
+      "mould (aluminium, epoxy or wood for low volume)",
+      "sheet material and scrap from trimming",
+      "heating and cooling cycle",
+      "trim and CNC trim fixtures"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "tf.draft",
+      "statement": "Provide draft, 3 to 5 degrees on male moulds and about 1 to 3 on female moulds, and avoid undercuts that need movable mould parts.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "tf.radii",
+      "statement": "Use generous radii, at least the sheet thickness; sharp corners thin the sheet and tear it.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "tf.draw-ratio",
+      "statement": "Keep depth to width at about 0.5 or less for simple vacuum forming; deeper draws thin walls at the corners and need plug assist or pressure forming.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "tf.webbing",
+      "statement": "Avoid inside corners close together or ribs that bridge; the sheet makes webs and wrinkles between nearby features.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "tf.trim",
+      "statement": "Plan for a trimmed edge and a flange, and know that holes and cutouts are cut after forming; do not rely on formed details close to the edge.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "tf.vent",
+      "statement": "Plan vent holes at deep corners and recesses so the sheet can reach the mould and the air escapes.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "wall thinning at corners and deep draws",
+      "cause": "the sheet stretches unevenly over the mould",
+      "mitigation": "bigger radii, shallower draw, plug assist, thicker starting sheet"
+    },
+    {
+      "name": "webbing and wrinkles",
+      "cause": "excess sheet bridging between nearby features",
+      "mitigation": "increase spacing, add draft, use plug assist"
+    },
+    {
+      "name": "sag and chill marks",
+      "cause": "hot sheet drooping or cold plug contact",
+      "mitigation": "sag control, plug temperature"
+    },
+    {
+      "name": "blistering and bubbles",
+      "cause": "moisture in sheet that was not dried",
+      "mitigation": "dry hygroscopic sheet (ABS, PC, PETG) before forming"
+    },
+    {
+      "name": "trim burrs and edge stress",
+      "cause": "cutting after forming",
+      "mitigation": "sharp trim tooling, anneal if needed"
+    }
+  ],
+  "secondaryOperations": [
+    "cnc-milling",
+    "liquid-paint",
+    "adhesive-bonding"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "throne-tf",
+      "title": "Understanding Thermoforming (J. L. Throne)",
+      "publisher": "Hanser",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "bralla-dfm",
+      "title": "Design for Manufacturability Handbook (J. G. Bralla, ed.)",
+      "publisher": "McGraw-Hill",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-20457",
+      "title": "ISO 20457 Plastics moulded parts: tolerances and acceptance conditions",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asme-b46.1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness, and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "appendix chart of roughness ranges by production process"
+    }
+  ]
+}

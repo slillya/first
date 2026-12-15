@@ -1,0 +1,303 @@
+{
+  "id": "investment-casting",
+  "name": "Investment casting (lost wax)",
+  "family": "casting",
+  "kind": "shaping",
+  "group": "expendable mould",
+  "description": "A wax or printed pattern is coated in layers of ceramic slurry and stucco to build a shell, the wax is melted out and metal is poured into the hot shell. The shell is broken away to release a near-net part.",
+  "materials": {
+    "classes": [
+      "stainless",
+      "carbon-steel",
+      "alloy-steel",
+      "tool-steel",
+      "nickel-alloy",
+      "titanium",
+      "aluminium",
+      "copper-alloy"
+    ],
+    "ids": [
+      "17-4ph",
+      "ss-316l",
+      "a356",
+      "ti-6al-4v"
+    ],
+    "note": "Superalloys, cobalt alloys and titanium are cast this way in vacuum or inert atmosphere; the shell is often the most expensive part of the process."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.1,
+        "typical": 0.15,
+        "max": 0.3,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "pctOfSize": {
+        "min": 0.2,
+        "typical": 0.3,
+        "max": 0.5,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.1,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "note": "Roughly ISO 8062-3 DCTG 4 to 7; best control on small parts with tight pattern and shell management."
+    },
+    "itGrade": {
+      "min": 11,
+      "max": 13,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "best..routine"
+    },
+    "roughnessRa": {
+      "min": 0.8,
+      "typical": 1.6,
+      "max": 3.2,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "minWall": {
+      "min": 0.5,
+      "typical": 1.0,
+      "max": 2,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Thinner than sand or shell casting; superalloy turbine blades go thinner with ceramic cores."
+    },
+    "recommendedWall": {
+      "min": 1.5,
+      "typical": 2.5,
+      "max": 5,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "minHole": {
+      "min": 1,
+      "typical": 1.5,
+      "max": 3,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Cast hole; depth-to-diameter limits apply."
+    },
+    "draft": {
+      "min": {
+        "typical": 0,
+        "max": 0.5,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Pattern wax is pulled from a tool with little draft; the shell does not need it."
+      },
+      "recommended": {
+        "min": 0,
+        "typical": 0.5,
+        "max": 1,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    },
+    "aspect": {
+      "holeDepthToDiameter": {
+        "typical": 2,
+        "max": 4,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Blind cored holes; deeper ones need ceramic cores."
+      }
+    },
+    "limits": {
+      "machiningAllowancePerSurface": {
+        "min": 0.4,
+        "typical": 0.8,
+        "max": 1.5,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 5,
+        "typical": 300,
+        "max": 1000,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "mass": {
+        "min": 0.001,
+        "typical": 1,
+        "max": 100,
+        "unit": "kg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Typical parts are grams to a few kilograms; large castings need big shells and are rarer."
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "medium",
+    "volume": {
+      "min": 10,
+      "typical": 500,
+      "max": 100000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "6+ weeks",
+    "costDrivers": [
+      "wax injection tool (aluminium) or 3D-printed pattern for prototypes",
+      "ceramic shell build time and material",
+      "alloy cost and yield",
+      "cleaning, gate removal and heat treatment",
+      "hot isostatic pressing where used"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "ic.wall-uniformity",
+      "statement": "Keep sections uniform and avoid hot spots; thick-thin mixtures shrink and need gating and feeding, and thin features can misrun.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "ic.radii",
+      "statement": "Use generous fillets and radii; sharp corners cause hot tears and shell stress.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "ic.holes",
+      "statement": "Avoid deep narrow blind holes; they need ceramic cores or are drilled afterwards.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "ic.flat-sections",
+      "statement": "Support large flat areas with ribs; large unsupported flats warp as the wax pattern and shell cool.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "ic.shell-washout",
+      "statement": "Check that the design allows the shell to fill and wax to leave; narrow slots and internal cavities trap wax and slurry.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "shrinkage porosity",
+      "cause": "heavy sections feed poorly",
+      "mitigation": "uniform wall, gating and feeders placed at heavy sections"
+    },
+    {
+      "name": "surface roughness and shell inclusions",
+      "cause": "ceramic flakes and facecoat defects",
+      "mitigation": "shell process control, filtering the metal"
+    },
+    {
+      "name": "misrun or cold shut",
+      "cause": "thin walls cool before the cavity fills",
+      "mitigation": "preheated shell, thicker walls, more gates"
+    },
+    {
+      "name": "pattern and shell distortion",
+      "cause": "wax pattern warps or the shell cracks on dewax",
+      "mitigation": "pattern support, controlled wax temperature, shell design"
+    },
+    {
+      "name": "gas and oxide inclusions",
+      "cause": "reactive alloys and pouring turbulence",
+      "mitigation": "vacuum or inert atmosphere melting and pouring"
+    }
+  ],
+  "secondaryOperations": [
+    "cnc-milling",
+    "cnc-turning",
+    "drilling",
+    "precipitation-hardening",
+    "quench-temper",
+    "passivation",
+    "bead-blasting",
+    "vibratory-finishing"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "icinvestment",
+      "title": "Investment Casting Handbook",
+      "publisher": "Investment Casting Institute",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asm-hb-15",
+      "title": "ASM Handbook Vol. 15 Casting",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-8062-3",
+      "title": "ISO 8062-3 Dimensional and geometrical tolerances for moulded parts (castings)",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asme-b46.1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness, and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "appendix chart of roughness ranges by production process"
+    },
+    {
+      "id": "bralla-dfm",
+      "title": "Design for Manufacturability Handbook (J. G. Bralla, ed.)",
+      "publisher": "McGraw-Hill",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ]
+}

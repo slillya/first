@@ -1,0 +1,262 @@
+{
+  "id": "resin-transfer-moulding",
+  "name": "Resin transfer moulding (RTM)",
+  "family": "composites",
+  "kind": "shaping",
+  "group": "closed mould, rigid",
+  "description": "A dry fibre preform is placed in a closed matched mould, the mould is clamped, and catalysed resin is injected under low pressure (about 1 to 10 bar) to wet the preform, then cured. Both faces are controlled by the tool.",
+  "materials": {
+    "classes": [
+      "fibre-composite",
+      "thermoset"
+    ],
+    "note": "Glass, carbon and hybrid preforms with epoxy, polyester, vinyl ester or polyurethane resins; automotive and industrial parts."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.15,
+        "typical": 0.3,
+        "max": 0.5,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "pctOfSize": {
+        "min": 0.1,
+        "typical": 0.2,
+        "max": 0.4,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.15,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "note": "Both faces are tool-controlled, so thickness is held within the tool gap, about +/-0.2 to 0.3 mm; tolerance across the parting line and for flexible tools is looser."
+    },
+    "roughnessRa": {
+      "min": 0.2,
+      "typical": 0.8,
+      "max": 1.6,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Both faces replicate the tool surface."
+    },
+    "minWall": {
+      "min": 1,
+      "typical": 1.5,
+      "max": 2,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "recommendedWall": {
+      "min": 2,
+      "typical": 3,
+      "max": 6,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "draft": {
+      "min": {
+        "min": 0.5,
+        "typical": 1,
+        "max": 2,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "recommended": {
+        "min": 1,
+        "typical": 2,
+        "max": 3,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    },
+    "limits": {
+      "fibreVolumeFraction": {
+        "min": 0.4,
+        "typical": 0.5,
+        "max": 0.6,
+        "unit": "fraction",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "injectionPressure": {
+        "min": 1,
+        "typical": 3,
+        "max": 10,
+        "unit": "bar",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Low pressure; high-pressure RTM runs higher but needs stronger tools."
+      },
+      "minInsideRadius": {
+        "min": 3,
+        "typical": 5,
+        "max": 10,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 50,
+        "typical": 1000,
+        "max": 3000,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Tool cost and clamp force rise quickly with size."
+      },
+      "mass": {
+        "min": 0.05,
+        "typical": 3,
+        "max": 100,
+        "unit": "kg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "high",
+    "volume": {
+      "min": 200,
+      "typical": 2000,
+      "max": 50000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "6+ weeks",
+    "costDrivers": [
+      "matched tool and injection ports (steel, aluminium or composite)",
+      "preform material and preforming labour",
+      "resin and injection equipment",
+      "cycle time (resin cure)",
+      "trimming"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "rtm.vents-ports",
+      "statement": "Plan injection ports and vents with the part, keeping the flow path short and uniform; the resin must reach every point of the preform before gelling.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "rtm.uniform-thickness",
+      "statement": "Keep thickness uniform and thickness changes gradual; thick-thin transitions cause fibre wash, race-tracking and dry areas.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "rtm.radii",
+      "statement": "Use inside radii of about 3 to 5 mm or more; preform bridging in tight corners leaves resin-rich pockets.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "rtm.draft",
+      "statement": "Provide at least 1 to 2 degrees of draft on a closed matched tool, since cured thermoset is rigid and a stuck part damages the tool.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "rtm.tool-stiffness",
+      "statement": "Design for the tool to be stiff enough to keep the cavity constant under injection pressure; flexible tools give thickness error.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "dry spots and race-tracking",
+      "cause": "resin avoids dense or compressed zones and follows easy paths",
+      "mitigation": "preform control, port placement, flow simulation"
+    },
+    {
+      "name": "fibre wash and displacement",
+      "cause": "high injection pressure moves the preform near the gate",
+      "mitigation": "lower flow rate, preform binder, gate placement"
+    },
+    {
+      "name": "voids",
+      "cause": "air entrained in the mould or resin",
+      "mitigation": "vacuum assist, degassed resin, venting"
+    },
+    {
+      "name": "thickness variation and tool deflection",
+      "cause": "tool flexes under cavity pressure",
+      "mitigation": "stiffer tool, lower pressure"
+    },
+    {
+      "name": "resin-rich corners",
+      "cause": "preform bridges over tight radii",
+      "mitigation": "larger radii, shaped preform"
+    }
+  ],
+  "secondaryOperations": [
+    "cnc-milling",
+    "drilling",
+    "adhesive-bonding",
+    "liquid-paint"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "asm-hb-21",
+      "title": "ASM Handbook Vol. 21 Composites",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "cmh-17",
+      "title": "Composite Materials Handbook-17 (CMH-17)",
+      "publisher": "SAE International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "bralla-dfm",
+      "title": "Design for Manufacturability Handbook (J. G. Bralla, ed.)",
+      "publisher": "McGraw-Hill",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "No itGrade is given: laminate dimensions depend on preform compaction and tool deflection, not on an ISO 286 grade."
+}

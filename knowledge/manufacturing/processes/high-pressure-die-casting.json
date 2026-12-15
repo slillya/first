@@ -1,0 +1,286 @@
+{
+  "id": "high-pressure-die-casting",
+  "name": "High-pressure die casting (HPDC)",
+  "family": "casting",
+  "kind": "shaping",
+  "group": "permanent mould",
+  "description": "Molten metal is injected at high speed and pressure into a hardened steel die, held to solidify and ejected. The thin walls and short cycles suit large production runs of aluminium, zinc and magnesium parts.",
+  "materials": {
+    "classes": [
+      "aluminium",
+      "magnesium",
+      "zinc"
+    ],
+    "ids": [
+      "a380"
+    ],
+    "note": "Mostly aluminium (A380, A360), zinc (Zamak) and magnesium (AZ91); copper alloys are possible but the dies wear quickly."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.05,
+        "typical": 0.1,
+        "max": 0.25,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "pctOfSize": {
+        "min": 0.05,
+        "typical": 0.1,
+        "max": 0.2,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.05,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "note": "Roughly NADCA standard tolerance: about +/-0.1 mm for the first 25 mm plus a small amount per further 25 mm; across the parting line and over moving slides it is looser."
+    },
+    "itGrade": {
+      "min": 10,
+      "max": 13,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "best..routine"
+    },
+    "roughnessRa": {
+      "min": 0.8,
+      "typical": 1.6,
+      "max": 3.2,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "As-cast, on the die surface; polished dies give the finest."
+    },
+    "minWall": {
+      "min": 0.5,
+      "typical": 1.5,
+      "max": 3,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Zinc can go below 1 mm, aluminium about 1 to 1.5 mm, larger parts thicker. Always below the 4 mm typical of sand casting."
+    },
+    "recommendedWall": {
+      "min": 1.5,
+      "typical": 2.5,
+      "max": 4,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "minHole": {
+      "min": 1,
+      "typical": 2,
+      "max": 4,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Cored hole; smaller holes are drilled."
+    },
+    "draft": {
+      "min": {
+        "min": 0.25,
+        "typical": 0.5,
+        "max": 1,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "On external walls, with machined or polished die faces."
+      },
+      "recommended": {
+        "min": 1,
+        "typical": 1.5,
+        "max": 3,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Inside walls and cores need more."
+      }
+    },
+    "limits": {
+      "machiningAllowancePerSurface": {
+        "min": 0.25,
+        "typical": 0.5,
+        "max": 1,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 20,
+        "typical": 300,
+        "max": 1500,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Large structural castings use very big machines; most parts are far smaller."
+      },
+      "mass": {
+        "min": 0.01,
+        "typical": 1,
+        "max": 80,
+        "unit": "kg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "high",
+    "volume": {
+      "min": 5000,
+      "typical": 50000,
+      "max": 1000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "6+ weeks",
+    "costDrivers": [
+      "hardened steel die (cavity, slides, ejectors)",
+      "machine tonnage and cycle time",
+      "metal and trim",
+      "porosity control (vacuum), impregnation and machining"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "hp.wall",
+      "statement": "Keep walls thin and uniform, about 1.5 to 3 mm in aluminium; heavy sections trap gas and porosity, and walls much thinner than the supplier's rule will not fill.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "hp.draft",
+      "statement": "Provide draft on every wall in the die direction, at least 1 degree and more on inside walls and cores, so the casting can eject without drag marks.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "hp.ribs-not-bulk",
+      "statement": "Use ribs and coring to gain stiffness rather than thick sections; bulk sections cause shrinkage porosity and sinks.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "hp.undercuts",
+      "statement": "Avoid undercuts that need slides or loose cores; each adds die cost and cycle time.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "hp.porosity-and-heat-treatment",
+      "statement": "Do not rely on welding, T6 heat treatment or pressure-tight walls without asking for a low-porosity (vacuum or squeeze) process; gas porosity blisters during solution heat treatment.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "gas porosity",
+      "cause": "air and die lubricant entrained in the high-speed shot",
+      "mitigation": "vacuum assist, vents and overflows, thinner sections, ribs"
+    },
+    {
+      "name": "shrinkage porosity",
+      "cause": "heavy sections freezing last",
+      "mitigation": "uniform walls, local squeeze pins"
+    },
+    {
+      "name": "cold shuts and flow lines",
+      "cause": "metal fronts meeting at low temperature",
+      "mitigation": "gating, die temperature, thicker local walls"
+    },
+    {
+      "name": "flash and die soldering",
+      "cause": "aluminium welding to the die steel, worn parting line",
+      "mitigation": "die coatings and release agent, tool maintenance"
+    },
+    {
+      "name": "blistering",
+      "cause": "trapped gas expands during heat treatment or coating cure",
+      "mitigation": "avoid solution treating, use low-porosity process"
+    }
+  ],
+  "secondaryOperations": [
+    "cnc-milling",
+    "cnc-turning",
+    "drilling",
+    "anodise-type-ii",
+    "chem-film",
+    "powder-coat",
+    "liquid-paint",
+    "bead-blasting"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "nadca-psp",
+      "title": "NADCA Product Specification Standards for Die Castings",
+      "publisher": "North American Die Casting Association",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asm-hb-15",
+      "title": "ASM Handbook Vol. 15 Casting",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-8062-3",
+      "title": "ISO 8062-3 Dimensional and geometrical tolerances for moulded parts (castings)",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asme-b46.1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness, and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "appendix chart of roughness ranges by production process"
+    },
+    {
+      "id": "bralla-dfm",
+      "title": "Design for Manufacturability Handbook (J. G. Bralla, ed.)",
+      "publisher": "McGraw-Hill",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ]
+}

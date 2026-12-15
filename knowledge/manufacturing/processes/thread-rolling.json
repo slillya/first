@@ -1,0 +1,204 @@
+{
+  "id": "thread-rolling",
+  "name": "Thread rolling",
+  "family": "bulk-forming",
+  "kind": "operation",
+  "group": "cold forming",
+  "description": "A blank is pressed and rolled between hardened thread-shaped dies or rolls that displace metal into the thread form instead of cutting it, giving a smooth, work-hardened thread with continuous grain flow.",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "alloy-steel",
+      "stainless",
+      "aluminium",
+      "copper-alloy",
+      "titanium"
+    ],
+    "note": "Blank must be ductile enough to flow: hardness about 40 HRC or below, elongation about 12% or more. Free-machining grades with high lead or sulphur roll poorly."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.015,
+        "typical": 0.03,
+        "max": 0.06,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "pctOfSize": {
+        "min": 0.05,
+        "typical": 0.1,
+        "max": 0.2,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.015,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "note": "Pitch-diameter control for the thread, typically ISO 965-1 6g external (or unified 2A); not a general dimensional tolerance on the part. Major diameter is a derived result of blank diameter."
+    },
+    "roughnessRa": {
+      "min": 0.2,
+      "typical": 0.4,
+      "max": 0.8,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Thread flanks; rolled threads are smoother than cut ones."
+    },
+    "limits": {
+      "maxBlankHardness": {
+        "min": 25,
+        "typical": 35,
+        "max": 40,
+        "unit": "HRC",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Practical upper limit for blank hardness before rolls wear and the thread cracks; harder material is rolled before heat treatment or ground."
+      },
+      "minElongation": {
+        "min": 8,
+        "typical": 12,
+        "max": 15,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Rule-of-thumb ductility needed for the metal to flow into the roots."
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "low",
+    "volume": {
+      "min": 500,
+      "typical": 100000,
+      "max": 100000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "1-2 weeks",
+    "costDrivers": [
+      "dies or rolls (standard thread forms are stocked)",
+      "blank diameter control",
+      "setup and in-line inspection",
+      "volume and machine type"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "tr.blank-diameter",
+      "statement": "Specify the blank near the pitch diameter, not the major diameter; an oversize blank causes laps and flaking at the crest, an undersize one leaves flat, truncated crests.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "tr.thread-runout",
+      "statement": "Leave undercut or a plain neck at the thread end if the thread must run to a shoulder, since a rolled thread cannot finish exactly at a shoulder or tapered end.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "tr.rolling-order",
+      "statement": "For fatigue-critical threads roll after heat treatment where blank hardness allows (about 40 HRC or less); otherwise roll first and accept less compressive residual stress.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "tr.plating-allowance",
+      "statement": "Allow for coating thickness on the thread tolerance; rolled threads are plated or oxidised after rolling and the coating adds to the pitch diameter.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "tr.material",
+      "statement": "Choose a rollable grade and avoid free-machining grades for threads that are rolled; specify the blank as turned or drawn diameter to hold the pitch diameter.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "crest laps and seams",
+      "cause": "oversized blank pushes metal beyond the thread form and folds it over",
+      "mitigation": "hold blank diameter close to the pitch diameter"
+    },
+    {
+      "name": "flaking or cracked threads",
+      "cause": "material too hard or brittle, too fast a feed rate",
+      "mitigation": "lower hardness, slower roll, correct lubricant"
+    },
+    {
+      "name": "truncated or flat crests",
+      "cause": "undersized blank leaves too little material",
+      "mitigation": "blank diameter control"
+    },
+    {
+      "name": "out-of-round threads (lobing)",
+      "cause": "thin-walled or non-concentric blanks flex under rolling load",
+      "mitigation": "support the part, roll with a core or mandrel for tubes"
+    },
+    {
+      "name": "root cracks on hard material",
+      "cause": "work hardening and low ductility",
+      "mitigation": "roll before heat treat, or use a ductile grade"
+    }
+  ],
+  "secondaryOperations": [
+    "zinc-plating",
+    "passivation",
+    "black-oxide"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "asm-hb-14a",
+      "title": "ASM Handbook Vol. 14A Metalworking: Bulk Forming Processes",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-965-1",
+      "title": "ISO 965-1 ISO general purpose metric screw threads: tolerances, Part 1: principles and basic data",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asme-b1.1",
+      "title": "ASME B1.1 Unified Inch Screw Threads (UN and UNR Thread Form)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "bralla-dfm",
+      "title": "Design for Manufacturability Handbook (J. G. Bralla, ed.)",
+      "publisher": "McGraw-Hill",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "No itGrade is given: a rolled thread is toleranced by thread class (pitch diameter and flank), which ISO 286 IT grades do not describe."
+}

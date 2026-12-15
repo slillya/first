@@ -1,0 +1,276 @@
+{
+  "id": "rotational-moulding",
+  "name": "Rotational moulding",
+  "family": "polymer",
+  "kind": "shaping",
+  "group": "moulding",
+  "description": "Powder or liquid resin is loaded into a hollow mould, which is heated while rotating about two axes so the material melts and coats the walls. The mould is then cooled while still rotating.",
+  "materials": {
+    "classes": [
+      "thermoplastic"
+    ],
+    "ids": [
+      "hdpe",
+      "pp"
+    ],
+    "note": "Mainly polyethylene (over 80% of use); also PP, nylon, PVC plastisol. Part walls are formed without pressure."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.3,
+        "typical": 0.5,
+        "max": 1.5,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "pctOfSize": {
+        "min": 0.5,
+        "typical": 1.0,
+        "max": 2.0,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.3,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "note": "Roughly +/-1 to 2% of size; shrinkage on cooling and warpage of large flat panels dominate."
+    },
+    "itGrade": {
+      "min": 14,
+      "max": 16,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "best..routine"
+    },
+    "roughnessRa": {
+      "min": 0.8,
+      "typical": 3.2,
+      "max": 12.5,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Mould side; the inside surface is not controlled."
+    },
+    "minWall": {
+      "min": 1.5,
+      "typical": 2,
+      "max": 3,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "recommendedWall": {
+      "min": 3,
+      "typical": 4,
+      "max": 8,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Wall is set by the charge weight; heavy walls up to 20 mm or more are possible."
+    },
+    "draft": {
+      "min": {
+        "min": 0.5,
+        "typical": 1,
+        "max": 2,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "recommended": {
+        "min": 1.5,
+        "typical": 3,
+        "max": 5,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    },
+    "limits": {
+      "minOutsideCornerRadius": {
+        "min": 3,
+        "typical": 5,
+        "max": 10,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Sharp outside corners fill thin; radii at least about 3 times the wall improve it."
+      },
+      "minGapBetweenWalls": {
+        "min": 3,
+        "typical": 4,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Slot or gap width between parallel walls as a multiple of wall thickness; narrower gaps bridge and do not fill."
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 100,
+        "typical": 1000,
+        "max": 4000,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Very large tanks exceed 4 m; ovens set the limit."
+      },
+      "mass": {
+        "min": 0.2,
+        "typical": 10,
+        "max": 500,
+        "unit": "kg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "low",
+    "volume": {
+      "min": 20,
+      "typical": 1000,
+      "max": 20000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "2-6 weeks",
+    "costDrivers": [
+      "fabricated or cast aluminium mould",
+      "cycle time (heating and cooling of the whole mould)",
+      "resin (powder, ground, more expensive than pellets)",
+      "trimming and inserts"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "rm.outside-corners",
+      "statement": "Round outside corners generously, at least about 5 mm; sharp outside corners thin out and are the first place to leak.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "rm.gaps",
+      "statement": "Keep gaps between parallel walls and deep narrow ribs at least about 3 times the wall thickness; narrower ones bridge and give voids.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "rm.flat-panels",
+      "statement": "Stiffen large flat panels with kiss-offs or ribs, or add slight curvature; flat panels warp on cooling.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "rm.draft",
+      "statement": "Provide at least 1 degree of draft, preferably 3 or more for textured surfaces, so the cooled part can be removed.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "rm.inserts",
+      "statement": "Plan metal inserts as moulded-in with anchoring features; shrinkage cracks plastic around large sharp metal parts.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "rm.wall-by-weight",
+      "statement": "Remember wall thickness is set by the charge weight, so changing wall does not need new tooling, but wall thickness varies at corners.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "pinholes and bubbles",
+      "cause": "trapped air in the powder layer, undercured melt",
+      "mitigation": "longer cycle, correct oven temperature, finer powder"
+    },
+    {
+      "name": "warpage and shrinkage",
+      "cause": "differential cooling of flat or large panels",
+      "mitigation": "controlled cooling, ribs, rounded shapes"
+    },
+    {
+      "name": "thin outside corners",
+      "cause": "powder deposits less at sharp external edges",
+      "mitigation": "radius corners, rotate in correct ratio"
+    },
+    {
+      "name": "bridging in narrow gaps",
+      "cause": "powder cannot enter or fuses across the gap",
+      "mitigation": "increase gap spacing"
+    },
+    {
+      "name": "surface streaks and over-oxidation",
+      "cause": "excessive heat and cycle time degrade the inside",
+      "mitigation": "inert gas purge, correct cycle"
+    }
+  ],
+  "secondaryOperations": [
+    "drilling"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "crawford-rm",
+      "title": "Rotational Moulding of Plastics (R. J. Crawford)",
+      "publisher": "Research Studies Press",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "bralla-dfm",
+      "title": "Design for Manufacturability Handbook (J. G. Bralla, ed.)",
+      "publisher": "McGraw-Hill",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-20457",
+      "title": "ISO 20457 Plastics moulded parts: tolerances and acceptance conditions",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asme-b46.1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness, and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "appendix chart of roughness ranges by production process"
+    }
+  ]
+}

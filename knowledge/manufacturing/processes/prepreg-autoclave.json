@@ -1,0 +1,292 @@
+{
+  "id": "prepreg-autoclave",
+  "name": "Prepreg layup and autoclave cure",
+  "family": "composites",
+  "kind": "shaping",
+  "group": "autoclave",
+  "description": "Resin-preimpregnated fibre plies are laid on a tool by hand or machine, vacuum bagged and cured under heat and pressure (typically 120 to 180 degC and 6 to 7 bar) in an autoclave, giving low void content and high fibre fraction.",
+  "materials": {
+    "classes": [
+      "fibre-composite",
+      "thermoset"
+    ],
+    "note": "Carbon-epoxy for aerospace and motorsport; also glass, aramid and higher-temperature bismaleimide and polyimide systems."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.15,
+        "typical": 0.3,
+        "max": 0.5,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "pctOfSize": {
+        "min": 0.1,
+        "typical": 0.2,
+        "max": 0.4,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.15,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "note": "Tool-side surface and edges; thickness is set by ply count (about 0.125 to 0.25 mm per ply) and varies by about +/-5 to 10%; spring-in of corners is an angular error, not covered here."
+    },
+    "roughnessRa": {
+      "min": 0.2,
+      "typical": 0.8,
+      "max": 1.6,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Tool-side face; the bag side is rougher unless a caul plate is used."
+    },
+    "minWall": {
+      "min": 0.25,
+      "typical": 0.75,
+      "max": 1.5,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Laminate of a few plies; below about 4 plies it is difficult to handle."
+    },
+    "recommendedWall": {
+      "min": 1,
+      "typical": 2.5,
+      "max": 6,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "draft": {
+      "min": {
+        "min": 0,
+        "typical": 1,
+        "max": 2,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "recommended": {
+        "min": 1,
+        "typical": 2,
+        "max": 3,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    },
+    "limits": {
+      "fibreVolumeFraction": {
+        "min": 0.5,
+        "typical": 0.58,
+        "max": 0.65,
+        "unit": "fraction",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "cureTemperature": {
+        "min": 120,
+        "typical": 180,
+        "max": 200,
+        "unit": "degC",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Epoxy prepreg systems; the tool must hold dimensions at this temperature."
+      },
+      "cureGaugePressure": {
+        "min": 3,
+        "typical": 6,
+        "max": 10,
+        "unit": "bar",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Autoclave pressure on top of the vacuum bag."
+      },
+      "minInsideRadius": {
+        "min": 3,
+        "typical": 5,
+        "max": 10,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Fibres bridge sharper radii and leave voids."
+      },
+      "plyDropTaper": {
+        "min": 10,
+        "typical": 20,
+        "max": 30,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Length-to-step ratio for terminating plies; a drop-off that is too abrupt delaminates."
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 50,
+        "typical": 2000,
+        "max": 15000,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Set by autoclave dimensions."
+      },
+      "thickness": {
+        "min": 0.5,
+        "typical": 2.5,
+        "max": 25,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "high",
+    "volume": {
+      "min": 1,
+      "typical": 100,
+      "max": 5000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "6+ weeks",
+    "costDrivers": [
+      "tool (invar, steel, aluminium or carbon) and its thermal behaviour",
+      "prepreg material (expensive, freezer-stored)",
+      "labour for layup and bagging",
+      "autoclave cycle time and energy",
+      "inspection (NDT)"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "pa.ply-balance",
+      "statement": "Use a balanced, symmetric layup about the mid-plane and avoid large single-direction stacks; unbalanced laminates warp when cooled from cure.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "pa.spring-in",
+      "statement": "Allow for spring-in of corners (the angle closes by about 1 to 2 degrees on curved or angled sections) in the tool, or the part will not fit.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "pa.ply-drops",
+      "statement": "Drop plies gradually, about 10 to 30 times the ply step in length, and keep drops covered by a full ply; sudden drops delaminate.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "pa.radii",
+      "statement": "Use inside radii of at least about 3 to 5 mm; plies bridge sharp inside corners and leave resin-rich or void-filled pockets.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "pa.one-tool-face",
+      "statement": "Put the controlled surface on the tool side, and accept the bag side is rougher and dimensionally looser unless a caul plate is used.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "pa.trim",
+      "statement": "Plan trim of the net edges with machining or waterjet; carbon fibre needs diamond or specialist cutters and dust control.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "voids and porosity",
+      "cause": "trapped air or volatiles, low vacuum, insufficient debulking",
+      "mitigation": "debulking, vacuum integrity, cure cycle control, NDT"
+    },
+    {
+      "name": "wrinkles and bridging",
+      "cause": "plies not conforming to corners under the bag",
+      "mitigation": "larger radii, intermediate debulks, proper bag pleats"
+    },
+    {
+      "name": "spring-in and warp",
+      "cause": "different shrinkage through thickness and tool-part interaction",
+      "mitigation": "balanced layup, tool compensation, release film"
+    },
+    {
+      "name": "resin starvation or richness",
+      "cause": "bleed and flow control",
+      "mitigation": "bleeder and breather scheme, ply cut accuracy"
+    },
+    {
+      "name": "fibre waviness and delamination",
+      "cause": "poor layup or abrupt ply drop",
+      "mitigation": "automation, ply drop rules, inspection"
+    }
+  ],
+  "secondaryOperations": [
+    "cnc-milling",
+    "drilling",
+    "waterjet-cutting",
+    "adhesive-bonding",
+    "liquid-paint"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "cmh-17",
+      "title": "Composite Materials Handbook-17 (CMH-17)",
+      "publisher": "SAE International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asm-hb-21",
+      "title": "ASM Handbook Vol. 21 Composites",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "bralla-dfm",
+      "title": "Design for Manufacturability Handbook (J. G. Bralla, ed.)",
+      "publisher": "McGraw-Hill",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "No itGrade is given: laminate thickness is set by ply count and cure compaction, not by an ISO 286 grade."
+}

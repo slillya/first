@@ -1,0 +1,292 @@
+{
+  "id": "closed-die-forging",
+  "name": "Closed-die forging (hot)",
+  "family": "bulk-forming",
+  "kind": "shaping",
+  "group": "hot forging",
+  "description": "A heated billet is squeezed between a pair of shaped dies in a hammer or press until it fills the impression, with excess metal escaping as flash that is trimmed off. Grain flow follows the part shape.",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "alloy-steel",
+      "stainless",
+      "aluminium",
+      "titanium",
+      "nickel-alloy",
+      "copper-alloy"
+    ],
+    "ids": [
+      "4140",
+      "8620",
+      "al-6061-t6",
+      "ti-6al-4v"
+    ],
+    "note": "Hot forging of steel at roughly 1100 to 1250 degC, aluminium at 350 to 500 degC, titanium and nickel alloys in a narrow, expensive window (often isothermal)."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.3,
+        "typical": 0.5,
+        "max": 1.0,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "pctOfSize": {
+        "min": 0.15,
+        "typical": 0.3,
+        "max": 0.5,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.25,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "note": "Hot as-forged dimensions, die-closure and mismatch included; see EN 10243-1 grades F and E. Precision (near-net) forging and cold coining hold about half."
+    },
+    "itGrade": {
+      "min": 12,
+      "max": 15,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "best..routine"
+    },
+    "roughnessRa": {
+      "min": 3.2,
+      "typical": 6.3,
+      "max": 12.5,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "As-forged, scale-affected; shot blasting evens it. Cold coining or sizing is much finer."
+    },
+    "minWall": {
+      "min": 2,
+      "typical": 3,
+      "max": 6,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Webs and ribs; aluminium thinner than steel, titanium and nickel alloys thicker."
+    },
+    "recommendedWall": {
+      "min": 4,
+      "typical": 6,
+      "max": 12,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "draft": {
+      "min": {
+        "min": 1,
+        "typical": 3,
+        "max": 5,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Aluminium and precision forging at the low end."
+      },
+      "recommended": {
+        "min": 3,
+        "typical": 5,
+        "max": 7,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Outside walls 3 to 5 degrees, inside walls and deep pockets 5 to 7 degrees."
+      }
+    },
+    "limits": {
+      "machiningAllowancePerSurface": {
+        "min": 0.8,
+        "typical": 1.5,
+        "max": 3,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Grows with size; covers scale and decarburised layer on steel."
+      },
+      "minCornerRadius": {
+        "min": 1.5,
+        "typical": 3,
+        "max": 8,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Steel; larger on deep impressions. Fillet radius at least about 3 mm helps metal flow and die life."
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 20,
+        "typical": 300,
+        "max": 2000,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "mass": {
+        "min": 0.1,
+        "typical": 5,
+        "max": 500,
+        "unit": "kg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Presses forge far larger parts, but the screening range here is for ordinary job-shop forgings."
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "high",
+    "volume": {
+      "min": 500,
+      "typical": 10000,
+      "max": 1000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "6+ weeks",
+    "costDrivers": [
+      "die set (impressions, preform and finish dies)",
+      "billet material and yield (flash loss 10 to 20%)",
+      "press tonnage and heating",
+      "trim and machining of datum features"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "cdf.draft",
+      "statement": "Provide draft on all faces parallel to the die motion, about 3 to 5 degrees outside and 5 to 7 degrees inside; the forging cannot be ejected without it.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "cdf.parting-line",
+      "statement": "Place the parting line on a plane through the largest cross-section and prefer a flat parting line; a stepped one adds die cost and mismatch.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "cdf.radii",
+      "statement": "Use generous fillet and corner radii (at least about 3 mm in steel); sharp corners starve the flow, cause laps and crack the die.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "cdf.ribs-webs",
+      "statement": "Keep ribs low and wide and webs thick enough to fill; tall thin ribs and thin webs chill and underfill.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "cdf.section-change",
+      "statement": "Avoid abrupt section changes and deep narrow pockets; they cause underfill and fold-over where metal turns back on itself.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "cdf.machine-datums",
+      "statement": "Leave machining stock on functional faces and bores; forged holes are only blind dimples or punched webs, not finished bores.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "laps and folds",
+      "cause": "metal folds over itself where flow turns sharply or an abrupt section change forces a surface fold",
+      "mitigation": "generous radii, gradual section changes, a proper preform (blocker) stage"
+    },
+    {
+      "name": "underfill",
+      "cause": "thin ribs or deep pockets chill before the die cavity is full",
+      "mitigation": "thicker ribs, shallower pockets, hotter billet, more preform stages"
+    },
+    {
+      "name": "die shift (mismatch)",
+      "cause": "upper and lower dies misaligned or side forces on asymmetric parts",
+      "mitigation": "locking features, symmetric parting line, allow for mismatch in tolerance"
+    },
+    {
+      "name": "scale and decarburisation",
+      "cause": "hot steel oxidises and loses surface carbon",
+      "mitigation": "machining allowance on every functional face; protect critical surfaces by machining after heat treatment"
+    },
+    {
+      "name": "flash line burrs and cracks",
+      "cause": "excess metal at the parting line cracks if cold-trimmed or trimmed wrongly",
+      "mitigation": "trim hot or cold with proper tooling, specify flash-extension limits"
+    }
+  ],
+  "secondaryOperations": [
+    "cnc-milling",
+    "cnc-turning",
+    "drilling",
+    "quench-temper",
+    "stress-relief",
+    "bead-blasting"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "asm-hb-14a",
+      "title": "ASM Handbook Vol. 14A Metalworking: Bulk Forming Processes",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "en-10243-1",
+      "title": "EN 10243-1 Steel die forgings: tolerances on dimensions, Part 1: drop and vertical press forgings",
+      "publisher": "CEN",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asme-b46.1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness, and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "appendix chart of roughness ranges by production process"
+    },
+    {
+      "id": "bralla-dfm",
+      "title": "Design for Manufacturability Handbook (J. G. Bralla, ed.)",
+      "publisher": "McGraw-Hill",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ]
+}

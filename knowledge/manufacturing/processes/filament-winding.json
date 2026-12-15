@@ -1,0 +1,276 @@
+{
+  "id": "filament-winding",
+  "name": "Filament winding",
+  "family": "composites",
+  "kind": "shaping",
+  "group": "winding",
+  "description": "Continuous fibre tows, wetted with resin, are wound under tension onto a rotating mandrel along programmed helical, hoop and polar paths, then cured. Used for pipes, pressure vessels, drive shafts and tanks.",
+  "materials": {
+    "classes": [
+      "fibre-composite",
+      "thermoset"
+    ],
+    "note": "Glass, carbon or aramid fibre with epoxy, polyester or vinyl ester resin. Parts are bodies of revolution (cylinders, domes, cones) that can be wound over a mandrel."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.25,
+        "typical": 0.5,
+        "max": 1.0,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "pctOfSize": {
+        "min": 0.2,
+        "typical": 0.3,
+        "max": 0.5,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.25,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "note": "The mandrel side (usually the inside) is controlled; the outer diameter varies with fibre tension, resin content and band overlap by about +/-5 to 10% of wall thickness."
+    },
+    "roughnessRa": {
+      "min": 0.4,
+      "typical": 1.6,
+      "max": 6.3,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Inner surface follows the mandrel (about 0.4 to 1.6); the outside is rougher unless it is over-wrapped or machined."
+    },
+    "minWall": {
+      "min": 0.5,
+      "typical": 1.0,
+      "max": 2,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "recommendedWall": {
+      "min": 2,
+      "typical": 4,
+      "max": 30,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Pressure vessels and large pipes are thick; the wall builds layer by layer."
+    },
+    "draft": {
+      "min": {
+        "min": 0.25,
+        "typical": 0.5,
+        "max": 1,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Axial taper on the mandrel so it can be extracted; collapsible or washout mandrels avoid this."
+      },
+      "recommended": {
+        "min": 0.5,
+        "typical": 1,
+        "max": 2,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    },
+    "limits": {
+      "windingAngleClosedEndVessel": {
+        "typical": 54.7,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Helical angle from the axis, applied as a +/- pair of layers, at which the fibres carry the 2:1 ratio of hoop to axial stress in the cylinder of a thin-walled closed-end pressure vessel (tan squared of the angle = 2, so about 54.7 degrees). Real designs add near-90 degree hoop layers and lower-angle helical layers, and dome angles vary by position."
+      },
+      "windingAngleRange": {
+        "min": 10,
+        "max": 90,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "From the axis; near 90 degrees is hoop, near 0 degrees is axial, which is hard to wind without slipping and is usually added by other means."
+      },
+      "fibreVolumeFraction": {
+        "min": 0.5,
+        "typical": 0.55,
+        "max": 0.65,
+        "unit": "fraction",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 100,
+        "typical": 3000,
+        "max": 30000,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Pipes and tanks; mandrel handling sets the limit."
+      },
+      "thickness": {
+        "min": 0.5,
+        "typical": 4,
+        "max": 50,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "medium",
+    "volume": {
+      "min": 1,
+      "typical": 100,
+      "max": 10000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "2-6 weeks",
+    "costDrivers": [
+      "mandrel (steel, aluminium or washout) and handling",
+      "fibre and resin",
+      "winder (CNC) programming and cycle time",
+      "cure and mandrel extraction",
+      "end finishing and boss fitting"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "fw.convex-only",
+      "statement": "Design a body of revolution with no concave surfaces; fibre under tension bridges across a concave region instead of following it.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "fw.mandrel-extraction",
+      "statement": "Plan how the mandrel comes out: axial taper, collapsible mandrel, or washout and inflatable ones; a closed shape with a smaller opening than its body locks the mandrel in.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "fw.closed-end-angle",
+      "statement": "For closed-end pressure vessels use about +/-54.7 degrees helical windings on the cylinder, supplemented by hoop layers as stress requires; this is the netting-theory angle for a 2:1 hoop to axial stress ratio and a starting point, not a final layup.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "fw.dome-openings",
+      "statement": "Keep dome openings and bosses large enough for the winding path, and design the dome contour for geodesic paths; fibres slip on steep non-geodesic domes.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "fw.fibre-build-up",
+      "statement": "Allow for thickness build-up at crossovers and at the dome ends; they alter the outer shape and the wall.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "fw.axial-strength",
+      "statement": "Add axial or low-angle fibres if axial or bending loads are high; hoop windings give no axial stiffness.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "fibre slippage on domes",
+      "cause": "non-geodesic path with low friction",
+      "mitigation": "geodesic dome contours, tension and friction control, resin viscosity"
+    },
+    {
+      "name": "voids and resin-rich or starved layers",
+      "cause": "poor resin pick-up, tension, or incomplete wet-out",
+      "mitigation": "resin bath control, tension, post-wind compaction"
+    },
+    {
+      "name": "fibre crossover build-up",
+      "cause": "bands overlapping at the same angle",
+      "mitigation": "winding pattern optimisation"
+    },
+    {
+      "name": "outer diameter variation",
+      "cause": "tension and resin content differences",
+      "mitigation": "specify inner dimension, machine or over-wrap the outside"
+    },
+    {
+      "name": "mandrel extraction damage",
+      "cause": "no draft or the part shrinks onto the mandrel",
+      "mitigation": "taper, release agent, collapsible mandrel"
+    }
+  ],
+  "secondaryOperations": [
+    "cnc-turning",
+    "drilling",
+    "adhesive-bonding",
+    "liquid-paint"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "asm-hb-21",
+      "title": "ASM Handbook Vol. 21 Composites",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "cmh-17",
+      "title": "Composite Materials Handbook-17 (CMH-17)",
+      "publisher": "SAE International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asme-bpvc-x",
+      "title": "ASME Boiler and Pressure Vessel Code, Section X: Fiber-Reinforced Plastic Pressure Vessels",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "bralla-dfm",
+      "title": "Design for Manufacturability Handbook (J. G. Bralla, ed.)",
+      "publisher": "McGraw-Hill",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "The +/-54.7 degree figure is the classic netting-analysis helical angle for the cylindrical section of a thin-walled closed-end pressure vessel (hoop stress twice axial). No itGrade is given: wall thickness is set by wound layers, not an ISO 286 grade."
+}

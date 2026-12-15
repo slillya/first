@@ -1,0 +1,263 @@
+{
+  "id": "liquid-silicone-moulding",
+  "name": "Liquid silicone rubber (LSR) injection moulding",
+  "family": "polymer",
+  "kind": "shaping",
+  "group": "moulding",
+  "description": "A two-part liquid platinum-cure silicone is metered, mixed and injected into a heated mould where it vulcanises. Used for seals, gaskets, medical parts and soft-touch components.",
+  "materials": {
+    "classes": [
+      "elastomer"
+    ],
+    "note": "Liquid silicone rubber only (plus overmoulding onto a thermoplastic with the right primers); nothing like a thermoplastic."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.05,
+        "typical": 0.1,
+        "max": 0.2,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "pctOfSize": {
+        "min": 0.15,
+        "typical": 0.3,
+        "max": 0.5,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "fine": {
+        "typical": 0.05,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "note": "Rubber tolerances follow ISO 3302-1 classes M1 to M3; LSR shrinks about 2 to 3% and is predictable, so fine parts hold about +/-0.05 mm."
+    },
+    "itGrade": {
+      "min": 11,
+      "max": 13,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "best..routine"
+    },
+    "roughnessRa": {
+      "min": 0.1,
+      "typical": 0.4,
+      "max": 1.6,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Replicates the mould finish."
+    },
+    "minWall": {
+      "min": 0.3,
+      "typical": 0.5,
+      "max": 1,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Very thin lips and membranes possible; cost rises."
+    },
+    "recommendedWall": {
+      "min": 1,
+      "typical": 2,
+      "max": 4,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "minFeature": {
+      "min": 0.2,
+      "typical": 0.3,
+      "max": 0.5,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "draft": {
+      "min": {
+        "min": 0,
+        "typical": 0.5,
+        "max": 1,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Soft parts can strip from undercuts; seal faces and cosmetic faces need draft."
+      },
+      "recommended": {
+        "min": 0.5,
+        "typical": 1,
+        "max": 2,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    },
+    "limits": {
+      "mouldShrinkage": {
+        "min": 2,
+        "typical": 2.5,
+        "max": 3,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Linear, for tool design."
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 3,
+        "typical": 100,
+        "max": 400,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "mass": {
+        "min": 0.0001,
+        "typical": 0.02,
+        "max": 0.5,
+        "unit": "kg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "high",
+    "volume": {
+      "min": 5000,
+      "typical": 100000,
+      "max": 5000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "6+ weeks",
+    "costDrivers": [
+      "cold-runner and valve-gate mould (low-flash fits)",
+      "silicone grade and colour",
+      "cycle time (cure time grows with wall)",
+      "flash trimming and post-cure"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "lsr.parting-line",
+      "statement": "Keep the parting line on a simple plane and away from the seal face; LSR is thin as water and flashes into any gap above a few micrometres.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "lsr.venting",
+      "statement": "Plan deep, thin vents at the last-fill positions; LSR traps air in blind pockets, causing voids and incomplete fills.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "lsr.uniform-wall",
+      "statement": "Keep walls uniform; thick sections cure slowly and set the cycle time, thin ones are hard to fill.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "lsr.draft",
+      "statement": "Provide about 0.5 to 1 degree draft on cosmetic and seal faces, even though soft undercuts can be stripped.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "lsr.ejection",
+      "statement": "Plan ejection for a soft, tacky part, using air or sleeve ejectors and no thin pins; parts tear or distort.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "lsr.cure-inhibition",
+      "statement": "Keep sulphur, amines and tin compounds away from the tool and mixing system; they poison platinum cure and leave tacky parts.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "flash",
+      "cause": "low viscosity fluid squeezes through small gaps in the parting line and vents",
+      "mitigation": "tight tool fits, simple parting line, accept a deflash step"
+    },
+    {
+      "name": "air traps and voids",
+      "cause": "air in blind pockets or at weld lines",
+      "mitigation": "vents at last-fill points, gate placement, vacuum assist"
+    },
+    {
+      "name": "tacky or undercured surface",
+      "cause": "cure inhibition or too low temperature",
+      "mitigation": "avoid inhibiting contaminants, correct cure time and temperature"
+    },
+    {
+      "name": "tearing on demoulding",
+      "cause": "undercuts or thin sections stuck to the mould",
+      "mitigation": "radii, draft, ejection design"
+    },
+    {
+      "name": "sink and shrink variation",
+      "cause": "thick sections cure from outside in",
+      "mitigation": "core out heavy sections"
+    }
+  ],
+  "secondaryOperations": [],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "iso-3302-1",
+      "title": "ISO 3302-1 Rubber: tolerances for products, Part 1: dimensional tolerances",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "bralla-dfm",
+      "title": "Design for Manufacturability Handbook (J. G. Bralla, ed.)",
+      "publisher": "McGraw-Hill",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asme-b46.1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness, and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "appendix chart of roughness ranges by production process"
+    }
+  ]
+}
