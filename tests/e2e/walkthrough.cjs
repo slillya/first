@@ -414,6 +414,51 @@ const near = (a, b, tol = 1e-3) => assert.ok(Math.abs(a - b) <= tol, `expected $
   assert.equal(await page.locator(".tree .pill-title").textContent(), "Assembly1");
   assert.equal((await doc()).mates.length, 2);
 
+  // --- Import a STEP file as the starting body --------------------------------------------
+  // A fresh context so the part is empty; the fixture is built here rather than committed.
+  {
+    const { createRequire } = require("node:module");
+    const req = createRequire(path.join(process.cwd(), "package.json"));
+    const oc = await (await import("replicad-opencascadejs")).default({ locateFile: () => req.resolve("replicad-opencascadejs/wasm") });
+    const rep = await import("replicad");
+    rep.setOC(oc);
+    const step = await rep.drawRectangle(40, 20).sketchOnPlane("XY").extrude(5).blobSTEP().arrayBuffer();
+
+    const ictx = await browser.newContext({ ...devices["iPhone 14"], defaultBrowserType: undefined });
+    const ip = await ictx.newPage();
+    ip.on("pageerror", (e) => problems.push(`pageerror: ${e.message}`));
+    ip.on("console", (m) => m.type() === "error" && problems.push(`console: ${m.text()}`));
+    await ip.goto(URL);
+    await ip.waitForSelector(".tree .pill");
+    await ip.locator(".tools .pill").click();
+    await ip.locator('input[data-testid="import-file"]').setInputFiles({ name: "block.step", mimeType: "model/step", buffer: Buffer.from(step) });
+    await ip.waitForFunction(() => !document.querySelector(".spinner.small"));
+    await ip.locator(".tree .pill").click();
+    await ip.locator(".row-main", { hasText: "block" }).waitFor();
+    await ip.waitForFunction(() => /40 × 20 × 5 mm/.test(document.querySelector(".tree .panel-foot")?.textContent ?? ""));
+    assert.equal(await ip.locator(".badge.err, .row-error").count(), 0, "the import reported an error");
+    await ip.screenshot({ path: path.join(OUT, "15-imported.png") });
+
+    // The file survives a reload (document in localStorage, bytes in IndexedDB).
+    await ip.reload();
+    await ip.waitForSelector(".tree .pill");
+    await ip.locator(".tree .pill").click();
+    await ip.waitForFunction(() => /40 × 20 × 5 mm/.test(document.querySelector(".tree .panel-foot")?.textContent ?? ""));
+    const saved = JSON.parse(await ip.evaluate(() => localStorage.getItem(`napkin.file.${JSON.parse(localStorage.getItem("napkin.current"))}`)));
+    assert.equal(saved.features[0].type, "import");
+    assert.equal(saved.features[0].fileName, "block.step");
+
+    // Hiding it removes the body; deleting removes the row.
+    await ip.locator(".row-main", { hasText: "block" }).click();
+    await ip.locator('.row-actions button[aria-label="Hide"]').click();
+    await ip.waitForFunction(() => !document.querySelector(".tree .panel-foot"));
+    await ip.locator('.row-actions button[aria-label="Show"]').click();
+    await ip.waitForFunction(() => /40 × 20 × 5 mm/.test(document.querySelector(".tree .panel-foot")?.textContent ?? ""));
+    await ip.locator('.row-actions button[aria-label="Delete"]').click();
+    await ip.waitForFunction(() => ![...document.querySelectorAll(".row-main")].some((r) => r.textContent.includes("block")));
+    await ictx.close();
+  }
+
   assert.deepEqual(problems, [], "page reported errors");
   console.log("walkthrough passed");
   await browser.close();
