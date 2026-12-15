@@ -1,0 +1,153 @@
+// Plan 9.6: kernel-free checks of the identity core. Untrusted geometry gives a plain error or "not determined",
+// never a deep exception or a wrong "identical"; keys of a mesh do not depend on its pose, vertex order or
+// orientation; lookup ranges; determinism.
+import { describe, expect, it } from "vitest";
+import { bodyOfMesh, shapeKeyOfMesh } from "../src/identity/body";
+import { compare } from "../src/identity/compare";
+import { IdentityInputError, MAX_COORD, surfaceFromMesh } from "../src/identity/surface";
+import { ShapeIndex } from "../src/identity/lookup";
+import { keyRanges, keysAgree } from "../src/identity/key";
+import { axisAngle, apply3 } from "../src/identity/linalg";
+import { likenessDistance } from "../src/identity/likeness";
+import type { Vec3 } from "../src/review/types";
+
+/** Closed box mesh, each face split into n x n quads (two triangles each), outward normals. */
+function boxMesh(sx: number, sy: number, sz: number, n = 2, at: Vec3 = [0, 0, 0]): { positions: number[]; indices: number[] } {
+  const positions: number[] = [], indices: number[] = [];
+  const faces: { o: Vec3; u: Vec3; v: Vec3 }[] = [
+    { o: [0, 0, 0], u: [0, sy, 0], v: [sx, 0, 0] }, // z = 0, normal -z
+    { o: [0, 0, sz], u: [sx, 0, 0], v: [0, sy, 0] }, // z = sz, +z
+    { o: [0, 0, 0], u: [sx, 0, 0], v: [0, 0, sz] }, // y = 0, -y
+    { o: [0, sy, 0], u: [0, 0, sz], v: [sx, 0, 0] }, // y = sy, +y
+    { o: [0, 0, 0], u: [0, 0, sz], v: [0, sy, 0] }, // x = 0, -x
+    { o: [sx, 0, 0], u: [0, sy, 0], v: [0, 0, sz] }, // x = sx, +x
+  ];
+  for (const f of faces) {
+    const base = positions.length / 3;
+    for (let i = 0; i <= n; i++)
+      for (let j = 0; j <= n; j++)
+        for (let k = 0; k < 3; k++) positions.push(at[k] + f.o[k] + (f.u[k] * i) / n + (f.v[k] * j) / n);
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < n; j++) {
+        const a = base + i * (n + 1) + j, b = a + n + 1, c = b + 1, d = a + 1;
+        indices.push(a, b, c, a, c, d);
+      }
+  }
+  return { positions, indices };
+}
+
+function transformed(m: { positions: number[]; indices: number[] }, axis: Vec3, angle: number, t: Vec3) {
+  const l = Math.hypot(...axis);
+  const R = axisAngle([axis[0] / l, axis[1] / l, axis[2] / l], angle);
+  const positions: number[] = [];
+  for (let i = 0; i < m.positions.length; i += 3) {
+    const q = apply3(R, [m.positions[i], m.positions[i + 1], m.positions[i + 2]]);
+    positions.push(q[0] + t[0], q[1] + t[1], q[2] + t[2]);
+  }
+  return { positions, indices: [...m.indices] };
+}
+
+const expectInputError = (f: () => unknown, pattern: RegExp) => {
+  let err: unknown = null;
+  try {
+    f();
+  } catch (e) {
+    err = e;
+  }
+  expect(err).toBeInstanceOf(IdentityInputError);
+  expect((err as Error).message).toMatch(pattern);
+};
+
+describe("identity core: untrusted geometry", () => {
+  it("rejects NaN, infinite and huge coordinates with a plain reason", () => {
+    const m = boxMesh(10, 20, 30);
+    expectInputError(() => surfaceFromMesh({ positions: m.positions.map((x, i) => (i === 7 ? NaN : x)), indices: m.indices }), /finite|NaN/i);
+    expectInputError(() => surfaceFromMesh({ positions: m.positions.map((x, i) => (i === 7 ? Infinity : x)), indices: m.indices }), /finite|NaN/i);
+    expectInputError(() => surfaceFromMesh({ positions: m.positions.map((x) => x * 1e6), indices: m.indices }), /reaches .* mm/);
+    expect(MAX_COORD).toBe(1e6);
+  });
+
+  it("rejects empty, malformed and out-of-range input", () => {
+    expectInputError(() => surfaceFromMesh({ positions: [] }), /no vertices/);
+    expectInputError(() => surfaceFromMesh({ positions: [0, 0, 0, 1] }), /multiple of 3/);
+    const m = boxMesh(10, 20, 30);
+    expectInputError(() => surfaceFromMesh({ positions: m.positions, indices: m.indices.map((i, k) => (k === 5 ? 10_000 : i)) }), /index|range/i);
+  });
+
+  it("rejects an open mesh, a mesh of degenerate triangles and a flat (zero volume) mesh", () => {
+    const m = boxMesh(10, 20, 30);
+    expectInputError(() => surfaceFromMesh({ positions: m.positions, indices: m.indices.slice(0, -3) }), /not closed/);
+    expectInputError(() => surfaceFromMesh({ positions: [0, 0, 0, 1, 1, 1, 2, 2, 2, 0, 0, 0, 1, 1, 1, 2, 2, 2], indices: [0, 1, 2, 3, 4, 5] }), /triangles|volume|closed/);
+    // Two triangles and the same two reversed: closed and consistently oriented, but encloses nothing
+    const sheet = { positions: [0, 0, 0, 10, 0, 0, 10, 10, 0, 0, 10, 0], indices: [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2] };
+    expectInputError(() => surfaceFromMesh(sheet), /volume|triangles/);
+    // Two boxes sharing vertices along a common face: edges used by four triangles (non-manifold)
+    const a = boxMesh(20, 20, 20, 2), b = boxMesh(20, 20, 20, 2, [10, 0, 0]);
+    expectInputError(() => surfaceFromMesh({ positions: [...a.positions, ...b.positions], indices: [...a.indices, ...b.indices.map((i) => i + a.positions.length / 3)] }), /not closed/);
+  });
+
+  it("turns an inside-out mesh around and gives the same key", () => {
+    const m = boxMesh(10, 20, 30, 3);
+    const flipped = { positions: m.positions, indices: m.indices.map((_, k, a) => a[k - (k % 3) + [0, 2, 1][k % 3]]) };
+    const a = shapeKeyOfMesh(m), b = shapeKeyOfMesh(flipped);
+    expect(b.volume).toBeCloseTo(a.volume, 9);
+    expect(keysAgree(a, b)).toBe(true);
+  });
+
+  it("a self-intersecting mesh (two overlapping boxes in one mesh) is never identical to the box it resembles", () => {
+    // offset so that no vertex of one box coincides with a vertex of the other (that would be non-manifold,
+    // which is rejected as not closed)
+    const a = boxMesh(20, 20, 20, 2), b = boxMesh(20, 20, 20, 2, [10.3, 0.7, 0.4]);
+    const both = { positions: [...a.positions, ...b.positions], indices: [...a.indices, ...b.indices.map((i) => i + a.positions.length / 3)] };
+    const body = bodyOfMesh(both); // closed and oriented: accepted, its volume counts the overlap twice
+    const union = bodyOfMesh(boxMesh(30.3, 20.7, 20.4, 3));
+    const c = compare(union, body);
+    expect(c.verdict).not.toBe("identical");
+    expect(compare(body, body).verdict).toBe("identical");
+  });
+
+  it("a key with invalid numbers gives not-determined, not an exception", () => {
+    const a = bodyOfMesh(boxMesh(10, 20, 30));
+    const bad = { ...a, key: { ...a.key, volume: NaN } };
+    const c = compare(a, bad);
+    expect(c.verdict).toBe("not-determined");
+    expect(c.reason).toMatch(/valid volume/);
+  });
+});
+
+describe("identity core: keys and lookup", () => {
+  it("a mesh key does not depend on pose or vertex order; compare finds the motion", () => {
+    const m = boxMesh(12, 30, 45, 3);
+    const moved = transformed(m, [1, 2, 3], 1.1, [100, -40, 7]);
+    const a = bodyOfMesh(m), b = bodyOfMesh(moved);
+    expect(keysAgree(a.key, b.key)).toBe(true);
+    const c = compare(a, b);
+    expect(c.verdict).toBe("identical");
+    expect(c.maxDistance).toBeLessThanOrEqual(c.tolerance);
+  });
+
+  it("lookup finds the stored key, and per-quantity ranges contain it; a different box is not a candidate", () => {
+    const index = new ShapeIndex();
+    const sizes: Vec3[] = [[10, 20, 30], [10, 20, 31], [10, 21, 30], [11, 20, 30], [20, 20, 20]];
+    sizes.forEach((s, i) => index.add(`box-${i}`, shapeKeyOfMesh(boxMesh(...s))));
+    const q = shapeKeyOfMesh(transformed(boxMesh(10, 20, 30, 4), [0, 1, 1], 0.4, [5, 5, 5]));
+    expect(index.candidates(q).map((c) => c.id)).toEqual(["box-0"]);
+    const k = shapeKeyOfMesh(boxMesh(10, 20, 30));
+    const r = keyRanges(q, k.accuracy, k.numeric);
+    expect(k.volume).toBeGreaterThanOrEqual(r.volume[0]);
+    expect(k.volume).toBeLessThanOrEqual(r.volume[1]);
+    expect(k.area).toBeGreaterThanOrEqual(r.area[0]);
+    expect(k.area).toBeLessThanOrEqual(r.area[1]);
+    // The same shape at twice the size is found only at any scale
+    const twice = shapeKeyOfMesh(boxMesh(20, 40, 60));
+    expect(index.candidates(twice)).toEqual([]);
+    expect(index.candidatesAtAnyScale(twice).map((c) => c.id)).toEqual(["box-0"]);
+  });
+
+  it("keys and likeness are deterministic (same input, same numbers and code)", () => {
+    const a = shapeKeyOfMesh(boxMesh(10, 20, 30, 3)), b = shapeKeyOfMesh(boxMesh(10, 20, 30, 3));
+    expect(b).toEqual(a);
+    expect(likenessDistance(a.likeness, b.likeness)).toBe(0);
+    expect(a.code).toMatch(/^[0-9A-Z]{5}-[0-9A-Z]{5}$/);
+  });
+});

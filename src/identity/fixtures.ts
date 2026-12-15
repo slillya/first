@@ -74,16 +74,20 @@ function genU(r: Rand): Params {
 
 function genShaft(r: Rand, fixed?: Params): Params {
   const n = (fixed?.n as number) ?? pick(r, [2, 3, 4]);
-  const radii: number[] = [], lengths: number[] = [];
-  let prev = 0;
-  for (let i = 0; i < n; i++) {
-    let rad = uni(r, 6, 24);
-    while (Math.abs(rad - prev) < 2.5) rad = uni(r, 6, 24);
-    radii.push(rad);
-    lengths.push(uni(r, 10, 40));
-    prev = rad;
+  // A size variant keeps the pattern of steps up and down (it decides which shoulders are convex or concave).
+  const pattern = fixed?.radii ? (fixed.radii as number[]).slice(1).map((x, i) => x > (fixed.radii as number[])[i]) : null;
+  for (;;) {
+    const radii: number[] = [], lengths: number[] = [];
+    let prev = 0;
+    for (let i = 0; i < n; i++) {
+      let rad = uni(r, 6, 24);
+      while (Math.abs(rad - prev) < 2.5) rad = uni(r, 6, 24);
+      radii.push(rad);
+      lengths.push(uni(r, 10, 40));
+      prev = rad;
+    }
+    if (!pattern || pattern.every((up, i) => radii[i + 1] > radii[i] === up)) return { n, radii, lengths };
   }
-  return { n, radii, lengths };
 }
 
 function genFlange(r: Rand, fixed?: Params): Params {
@@ -150,7 +154,7 @@ export function makeFixtures(count: number, seed: number): Fixture[] {
 
 /** A size variant: the same family and counts, every dimension drawn again. */
 export function sizeVariant(f: Fixture, seed: number): Fixture {
-  const fixed: Params = { nx: f.params.nx, ny: f.params.ny, n: f.params.n, N: f.params.N };
+  const fixed: Params = { nx: f.params.nx, ny: f.params.ny, n: f.params.n, N: f.params.N, radii: f.params.radii };
   return { ...f, id: `${f.id}~${seed}`, params: GEN[f.family].gen(rng(seed), fixed) };
 }
 

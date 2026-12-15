@@ -38,7 +38,7 @@ export interface ShapeKey {
   axes: Mat3;
   /** Trace of the surface second moment about the volume centroid, mm^4 (error model input) */
   surfaceTrace: number;
-  /** Integral of |k1| + |k2| over the surface, mm (error model input) */
+  /** Area sensitivity: integral of |k1| + |k2| plus a term for creases (surface.ts, curvatureIntegral), mm */
   curvature: number;
   /** Largest distance from the volume centroid to the surface, mm */
   rmax: number;
@@ -138,7 +138,8 @@ const NUM_STORED = 1e-9;
  * Error model. If every point of the surface lies within eps of the true surface:
  * - volume changes by at most eps * area;
  * - area changes by at most eps * integral of |k1| + |k2| (offsetting a surface by eps changes its area
- *   element by eps times the curvature sum; flat facets of a chordal mesh lose area only where it curves);
+ *   element by eps times the curvature sum; flat facets of a chordal mesh lose area only where it curves),
+ *   plus eps * (fold + 2) per unit length of crease (a crease offset or moved sideways by eps);
  * - a volume moment n^T S n changes by at most eps * integral over the surface of (n . (x - c))^2, which is at
  *   most eps * trace of the surface moment about the centroid (the shift of the centroid is second order);
  * - a surface moment changes by at most dA * r^2 + 2 eps A r, with r the largest radius from the surface centroid.

@@ -5,6 +5,7 @@
 // tessellation, an STL) gives the same quantities.
 import { weld } from "../review/mesh/model";
 import type { FaceKind, ReviewMesh, Vec3 } from "../review/types";
+import { measuredChordError } from "./chord";
 import { rng } from "./hash";
 import type { Mat3 } from "./linalg";
 
@@ -168,7 +169,11 @@ export function surfaceFromMesh(mesh: RawMesh, opts: { accuracy?: number } = {})
   if (opts.accuracy != null) {
     if (!(opts.accuracy >= 0) || !Number.isFinite(opts.accuracy)) throw new IdentityInputError("the stated accuracy must be a finite number of mm, zero or more");
     surface.accuracy = opts.accuracy + rounding;
-  } else surface.accuracy = estimateChordError(surface) + rounding;
+  } else {
+    // Measured on faces a plane, cylinder or sphere fits through the vertices (chord.ts), estimated elsewhere.
+    const fitTol = 4 * rounding + 1e-9 * diag;
+    surface.accuracy = measuredChordError(surface, [], fitTol, (f) => estimateChordError(surface, f)) + rounding;
+  }
   return surface;
 }
 
@@ -283,8 +288,9 @@ export function foldEdges(s: Surface): FoldEdge[] {
  * facet meets a curved one (a fillet tangent to a plane) the turn belongs to the curved, narrower facet, and
  * using the wide flat facet's height would report its whole width as curved. On a doubly curved surface a facet
  * deviates in both directions at once, so the figure is doubled (the sum of two sagittas is at most twice the
- * larger). Checked against the true deviation of the kernel's tessellations (tests): it can still be up to about
- * a fifth low on spheres meshed with long thin facets; state the accuracy when it is known.
+ * larger). Checked against the true deviation of the kernel's tessellations: it can still be up to about a fifth
+ * low on spheres meshed with long thin facets, which is why planes, cylinders and spheres are measured by fitting
+ * instead (chord.ts) and this estimate serves only the other faces; state the accuracy when it is known.
  * `onlyFace` restricts the estimate to edges inside one face.
  */
 export function estimateChordError(s: Surface, onlyFace = -1): number {
@@ -306,10 +312,16 @@ export function roundingError(s: Surface): number {
   return m * 2 ** -23;
 }
 
-/** Integral of |k1| + |k2| over the surface, from the folds of smooth edges (sum of length times fold). In mm. */
+/**
+ * Sensitivity of the area to a surface error eps (dA <= eps * this), in mm.
+ * Smooth edges: integral of |k1| + |k2|, from the folds (length times fold).
+ * Creases: offsetting the surface by eps changes the area by at most eps * fold * length there (Steiner), and
+ * moving the crease sideways by eps (rounding of its vertices) changes each of the two faces by eps * length,
+ * so a crease counts length * (fold + 2). Without the crease term a cube's float32 mesh fails its own area window.
+ */
 export function curvatureIntegral(s: Surface): number {
   let sum = 0;
-  for (const e of foldEdges(s)) if (e.fold < SMOOTH_FOLD) sum += e.length * e.fold;
+  for (const e of foldEdges(s)) sum += e.fold < SMOOTH_FOLD ? e.length * e.fold : e.length * (e.fold + 2);
   return sum;
 }
 

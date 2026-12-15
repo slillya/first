@@ -17,7 +17,7 @@ import { closestOf, gridOf, type Body } from "./body";
 import type { ClosestPoint } from "./closest";
 import { rng } from "./hash";
 import { keyErrors, keysAgree, scaleFreeAgree } from "./key";
-import { apply3, eigSym3, scale3, transpose3, type Mat3 } from "./linalg";
+import { apply3, eigSym3, expRot, mul3, scale3, transpose3, type Mat3 } from "./linalg";
 import { faceBalancedMoments, sampleFaces, sampleSurface } from "./surface";
 
 export type Verdict = "identical" | "opposite-hand" | "scaled" | "changed" | "different" | "not-determined";
@@ -113,6 +113,8 @@ const alignCache = new WeakMap<Body, AlignSamples>();
 const measureCache = new WeakMap<Body, MeasureSamples>();
 
 const ALIGN_AREA = 160, ALIGN_FACES = 224, ALIGN_VERTS = 128, AREA_SAMPLES = 2000, MAX_VERTS = 40000;
+/** Samples for the first scoring of long candidate lists */
+const PRESCORE_POINTS = 48;
 
 /**
  * Points of a body that drive its alignment: area-uniform points, the same number of points on every face (so a
@@ -218,8 +220,19 @@ function search(a: Body, b: Body, s: number, handed: 1 | -1, tol: number): Place
   const cap = 4 * grid.h;
   const coarse = toSource(b, s, fb.c, mode === "sphere" ? 192 : 256);
   const fine = toSource(b, s, fb.c, 512);
+  // Keep at least as many distinct starts as a near-symmetry has equivalent poses, so the one a small feature
+  // singles out is among them: 4 sign choices of defined axes; 2N for an N-fold pattern about a free axis
+  // (N up to 12, both directions of the axis); 2 x 24 for cube-like bodies (the proper rotations of a cube).
+  const keep = mode === "axes" ? 4 : mode === "sweep" ? 24 : 48;
+  // Long candidate lists (sweeps, rotation samples) are scored first on a short prefix of the samples (which
+  // mixes area, face and vertex samples); the best eighth, at least 16 per start to keep, is scored in full.
+  if (list.length > 16 * keep) {
+    const pre: PointSet = { p: coarse.p.subarray(0, 3 * Math.min(PRESCORE_POINTS, coarse.n)), n: Math.min(PRESCORE_POINTS, coarse.n) };
+    const s0 = list.map((R) => fieldScore(grid, pre, R, fa.c, cap));
+    const cut = [...s0].sort((x, y) => x - y)[Math.max(16 * keep, Math.ceil(list.length / 8)) - 1];
+    list = list.filter((_, i) => s0[i] <= cut);
+  }
   const scores = list.map((R) => fieldScore(grid, coarse, R, fa.c, cap));
-  const keep = mode === "axes" ? 4 : mode === "sweep" ? 8 : 16;
   const picks = pickDistinct(list, scores, keep, (10 * Math.PI) / 180);
   const refined = picks.map((R) => {
     const pose = refineOnField(grid, coarse, { R, t: fa.c }, 8, cap);
@@ -231,6 +244,43 @@ function search(a: Body, b: Body, s: number, handed: 1 | -1, tol: number): Place
   exact.sort((x, y) => y.inliers - x.inliers || x.rms - y.rms);
   const best = exact[0];
   return { R: best.R, t: best.t, s, cb: fb.c, mirrored: handed < 0 };
+}
+
+/** Placements that miss by less than this many tolerances are polished towards the minimax fit. */
+const POLISH_RANGE = 2;
+
+/**
+ * Polish a placement towards the smallest largest distance (the RMS fit is not the minimax fit: the uneven facets
+ * of a coarse mesh pull it sideways by a few micrometres, which matters when a copy sits right at its
+ * tolerance). Pattern search over the six rigid parameters on the quick two-sided measurement, from steps of
+ * half the tolerance down to a hundredth of it (rotations about b's centroid, as steps of that length at the
+ * largest radius).
+ */
+function polish(a: Body, b: Body, x0: Placed, tol: number, start: number): { x: Placed; max: number } {
+  let x = x0, best = start;
+  const rmax = a.key.rmax;
+  let step = tol / 2;
+  let evals = 0;
+  while (step >= tol / 100 && evals < 400) {
+    let improved = false;
+    for (let k = 0; k < 6 && !improved; k++)
+      for (const sgn of [1, -1]) {
+        const v = sgn * step;
+        const y: Placed = k < 3
+          ? { ...x, t: x.t.map((c, j) => (j === k ? c + v : c)) as Vec3 }
+          : { ...x, R: mul3(expRot([k === 3 ? v / rmax : 0, k === 4 ? v / rmax : 0, k === 5 ? v / rmax : 0]), x.R) };
+        evals++;
+        const m = measure(a, b, y, tol, true).max;
+        if (m < best) {
+          best = m;
+          x = y;
+          improved = true;
+          break;
+        }
+      }
+    if (!improved) step /= 2;
+  }
+  return { x, max: best };
 }
 
 // ---------------------------------------------------------------- measurement
@@ -492,23 +542,36 @@ function compareInner(a: Body, b: Body, opts: CompareOptions, t0: number): Compa
       transform: { rotation: x.R, translation: x.t, scale: x.s, centroidB: x.cb }, where: m.where, ...extra,
     }, t0);
 
-  // Fit test: quick measurement first, the full one only if the quick one fits.
-  const tryFit = (x: Placed, tol: number): { fits: boolean; quick: Measured; full: Measured | null } => {
-    const quick = measure(a, b, x, tol, true);
-    if (quick.max > tol) return { fits: false, quick, full: null };
-    const full = measure(a, b, x, tol, false);
-    return { fits: full.max <= tol, quick, full };
+  // Fit test: quick measurement first, the full one only if the quick one fits. A placement that misses by less
+  // than POLISH_RANGE times the tolerance is polished towards the smallest largest distance and measured again
+  // (the RMS fit is not the minimax fit; the polish never replaces a placement it does not improve).
+  const tryFit = (x0: Placed, tol: number): { fits: boolean; quick: Measured; full: Measured | null; x: Placed } => {
+    let x = x0;
+    let quick = measure(a, b, x, tol, true);
+    if (quick.max > tol && quick.max <= POLISH_RANGE * tol) {
+      const p = polish(a, b, x, tol, quick.max);
+      if (p.max < quick.max) [x, quick] = [p.x, measure(a, b, p.x, tol, true)];
+    }
+    if (quick.max > tol) return { fits: false, quick, full: null, x };
+    let full = measure(a, b, x, tol, false);
+    if (full.max > tol && full.max <= POLISH_RANGE * tol) {
+      // The full measurement found a larger distance than the quick one: polish, then measure in full again.
+      const p = polish(a, b, x, tol, measure(a, b, x, tol, true).max);
+      const fp = measure(a, b, p.x, tol, false);
+      if (fp.max < full.max) [x, full] = [p.x, fp];
+    }
+    return { fits: full.max <= tol, quick, full, x };
   };
 
   const prop = search(a, b, 1, 1, tol1);
   const fp = tryFit(prop, tol1);
   if (fp.fits) {
-    return finish(prop, fp.full!, "identical", `identical within ${fmt(fp.full!.max)} mm (tolerance ${fmt(tol1)} mm)`, tol1, { scale: 1 });
+    return finish(fp.x, fp.full!, "identical", `identical within ${fmt(fp.full!.max)} mm (tolerance ${fmt(tol1)} mm)`, tol1, { scale: 1 });
   }
   const mir = search(a, b, 1, -1, tol1);
   const fm = tryFit(mir, tol1);
   if (fm.fits) {
-    return finish(mir, fm.full!, "opposite-hand", `mirror image: only the mirrored alignment fits, within ${fmt(fm.full!.max)} mm; the best direct alignment leaves ${fmt(fp.quick.max)} mm`, tol1, { scale: 1 });
+    return finish(fm.x, fm.full!, "opposite-hand", `mirror image: only the mirrored alignment fits, within ${fmt(fm.full!.max)} mm; the best direct alignment leaves ${fmt(fp.quick.max)} mm`, tol1, { scale: 1 });
   }
 
   const scaleTolRel = Math.max(ws, tol1 / ka.rmax);
@@ -520,7 +583,7 @@ function compareInner(a: Body, b: Body, opts: CompareOptions, t0: number): Compa
       const fs = tryFit(xs, tolS);
       if (fs.fits) {
         const unit = unitLabel(s0, relS);
-        return finish(xs, fs.full!, "scaled",
+        return finish(fs.x, fs.full!, "scaled",
           `the same shape at scale ${s0.toPrecision(6)}${handed < 0 ? ", mirrored" : ""}, within ${fmt(fs.full!.max)} mm${unit ? `; probable unit error (${unit})` : ""}`,
           tolS, { unitError: unit });
       }
@@ -528,7 +591,7 @@ function compareInner(a: Body, b: Body, opts: CompareOptions, t0: number): Compa
   }
 
   const shareOf = (m: Measured) => Math.min(m.a.share, m.b.share);
-  const [bx, bq] = shareOf(fp.quick) >= shareOf(fm.quick) ? [prop, fp.quick] : [mir, fm.quick];
+  const [bx, bq] = shareOf(fp.quick) >= shareOf(fm.quick) ? [fp.x, fp.quick] : [fm.x, fm.quick];
   if (shareOf(bq) >= CHANGED_SHARE) {
     const full = measure(a, b, bx, tol1, false);
     if (shareOf(full) >= CHANGED_SHARE) {

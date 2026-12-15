@@ -10,16 +10,18 @@ import { familyHash, type EdgeLabel, type FaceGraph } from "./family";
 import { makeKey, type FaceEntry, type ShapeKey } from "./key";
 import { d2Histogram } from "./likeness";
 import type { Mat3 } from "./linalg";
-import { pointTriangleDistance } from "./closest";
+import { measuredChordError, type Analytic } from "./chord";
 import { curvatureIntegral, estimateChordError, foldEdges, IdentityInputError, maxRadius, roundingError, surfaceFromMesh, type MassProps, type Surface } from "./surface";
 
 /**
- * Chord tolerance of the confirmation tessellation: 1e-4 of the diagonal, between 0.0005 and 0.02 mm.
- * The smallest change to be found is a fillet grown by 0.2 mm, which moves the surface by
- * (sqrt(2) - 1) * 0.2 = 0.083 mm; two surfaces at 0.02 mm give a tolerance of 0.04 mm, half of that.
+ * Chord tolerance of the confirmation tessellation: 1e-4 of the diagonal, at least 0.0005 mm and at most
+ * 0.02 mm up to a diagonal of 1 m. The smallest change to be found is a fillet grown by 0.2 mm, which moves the
+ * surface by (sqrt(2) - 1) * 0.2 = 0.083 mm; two surfaces at 0.02 mm give a tolerance of 0.04 mm, half of that.
+ * Beyond 1 m the cap grows as 2e-5 of the diagonal: a fixed 0.02 mm would give a sphere of 3 m half a million
+ * triangles (40 s for the key), and a change of 0.1 mm on a 5 m part is below what its key can carry anyway.
  */
 export function confirmChord(diag: number): number {
-  return Math.min(0.02, Math.max(5e-4, diag * 1e-4));
+  return Math.min(Math.max(0.02, diag * 2e-5), Math.max(5e-4, diag * 1e-4));
 }
 /** Angular tolerance of the confirmation tessellation, radians. */
 export const CONFIRM_ANGLE = 0.15;
@@ -35,16 +37,31 @@ const KIND: Record<string, FaceKind> = { PLANE: "plane", CYLINDRE: "cylinder", C
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type OC = any;
 
-/** Merge faces and edges that lie on the same underlying surface or curve (exporters split them differently). */
-export function unifiedSolid(shape: Shape3D): Shape3D {
+function unify(shape: Shape3D, edges: boolean): Shape3D {
   const oc: OC = getOC();
-  const u = new oc.ShapeUpgrade_UnifySameDomain(shape.wrapped, true, true, false);
+  const u = new oc.ShapeUpgrade_UnifySameDomain(shape.wrapped, edges, true, false);
   try {
     u.Build();
     return cast(u.Shape()) as Shape3D;
   } finally {
     u.delete();
   }
+}
+
+/**
+ * Merge faces and edges that lie on the same underlying surface or curve (exporters split them differently).
+ * The merge must not damage the geometry: merging the two halves of a hole's rim on a sphere read back from STEP
+ * gave one circle 3.4 mm off its faces (its tolerance). A result whose tolerance grew beyond ten times the
+ * input's (and 1e-4 mm) is dropped: faces are merged without edges, and failing that the input is used as is.
+ */
+export function unifiedSolid(shape: Shape3D): Shape3D {
+  const limit = Math.max(10 * shapeTolerance(shape), 1e-4);
+  for (const edges of [true, false]) {
+    const u = unify(shape, edges);
+    if (shapeTolerance(u) <= limit) return u;
+    u.delete();
+  }
+  return shape.clone();
 }
 
 /** Second moment matrix (integral of x x^T about the centroid) from the inertia about six axes through it. */
@@ -176,8 +193,6 @@ export function faceGraph(s: Surface): FaceGraph {
   return { kinds, edges };
 }
 
-type Analytic = { type: "plane" } | { type: "cylinder"; o: Vec3; d: Vec3; R: number } | { type: "sphere"; c: Vec3; R: number } | null;
-
 function analyticOf(oc: OC, face: OC, kind: FaceKind): Analytic {
   if (kind === "plane") return { type: "plane" };
   if (kind !== "cylinder" && kind !== "sphere") return null;
@@ -200,40 +215,6 @@ function analyticOf(oc: OC, face: OC, kind: FaceKind): Analytic {
   }
 }
 
-/**
- * True largest deviation of the tessellation from the exact surface. Its vertices lie on the surface, so the
- * deviation is in the facet interiors: for a cylinder it is the radius less the facet's least distance from the
- * axis, for a sphere the radius less the facet's least distance from the centre, zero for a plane. Other surfaces
- * (tori, cones, splines) use the estimate from the facet folds. The kernel's own tolerance is not relied on:
- * its sphere tessellations exceed the requested chord by up to about two times.
- */
-function measuredChordError(s: Surface, analytic: Analytic[]): number {
-  let worst = 0;
-  const nT = s.T.length / 3;
-  const P = s.P;
-  const v = (i: number) => [P[3 * i], P[3 * i + 1], P[3 * i + 2]];
-  for (let t = 0; t < nT; t++) {
-    const g = analytic[s.triFace[t]];
-    if (!g || g.type === "plane") continue;
-    const a = v(s.T[3 * t]), b = v(s.T[3 * t + 1]), c = v(s.T[3 * t + 2]);
-    let dev: number;
-    if (g.type === "sphere") dev = g.R - pointTriangleDistance(g.c, a, b, c);
-    else {
-      const flat = (p: number[]) => {
-        const w = [p[0] - g.o[0], p[1] - g.o[1], p[2] - g.o[2]];
-        const k = w[0] * g.d[0] + w[1] * g.d[1] + w[2] * g.d[2];
-        return [w[0] - k * g.d[0], w[1] - k * g.d[1], w[2] - k * g.d[2]];
-      };
-      dev = g.R - pointTriangleDistance([0, 0, 0], flat(a), flat(b), flat(c));
-    }
-    if (dev > worst) worst = dev;
-  }
-  analytic.forEach((g, f) => {
-    if (!g) worst = Math.max(worst, estimateChordError(s, f));
-  });
-  return worst;
-}
-
 export interface SolidBodyOptions {
   /** Chord tolerance of the confirmation tessellation; default confirmChord(diagonal) */
   tolerance?: number;
@@ -250,12 +231,6 @@ export function bodyOfSolid(shape: Shape3D, opts: SolidBodyOptions = {}): Body {
     if (!(props.volume > 0) || !Number.isFinite(props.volume)) throw new IdentityInputError("the solid has no positive volume (it is open, inside-out or empty)");
     const [min, max] = u.boundingBox.bounds;
     const diag = Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
-    const chord = opts.tolerance ?? confirmChord(diag);
-    const m = u.mesh({ tolerance: chord, angularTolerance: CONFIRM_ANGLE });
-    const surface = surfaceFromMesh(
-      { positions: m.vertices, indices: m.triangles, faceGroups: m.faceGroups, faceKinds: faceKindsOf(u) },
-      { accuracy: chord },
-    );
     // Faces after unification
     const entries: FaceEntry[] = [];
     const meta = new Map<number, FaceMeta>();
@@ -268,7 +243,27 @@ export function bodyOfSolid(shape: Shape3D, opts: SolidBodyOptions = {}): Body {
       entries.push({ kind, area, radius, distance: Math.hypot(c[0] - props.centroid[0], c[1] - props.centroid[1], c[2] - props.centroid[2]) });
       meta.set(f.hashCode, { kind, radius });
     }
-    surface.accuracy = measuredChordError(surface, surface.faceIds.map((id) => analyticById.get(id) ?? null)) + roundingError(surface);
+    // Confirmation surface. Its accuracy is measured, not taken from the request: the tessellator exceeds the
+    // requested chord on spheres by up to about 2, and on some faces read from STEP (a sphere whose seam came
+    // back as a B-spline) by 20, where the angular limit decides instead. Above 4 times the request the mesh is
+    // made again once with the chord reduced in proportion (at most 16 times) and the angle by its square root
+    // (the sag of an arc grows with the square of its angle).
+    const requested = opts.tolerance ?? confirmChord(diag);
+    const faceKinds = faceKindsOf(u);
+    const tessellate = (chord: number): Surface => {
+      const angle = Math.max(0.02, CONFIRM_ANGLE * Math.sqrt(chord / requested));
+      const m = u.mesh({ tolerance: chord, angularTolerance: angle });
+      const s = surfaceFromMesh({ positions: m.vertices, indices: m.triangles, faceGroups: m.faceGroups, faceKinds }, { accuracy: chord });
+      // Analytic faces from the kernel; the others are fitted or estimated (chord.ts)
+      const rounding = roundingError(s);
+      s.accuracy = measuredChordError(s, s.faceIds.map((id) => analyticById.get(id) ?? null), 4 * rounding + 1e-9 * s.diag, (f) => estimateChordError(s, f)) + rounding;
+      return s;
+    };
+    let surface = tessellate(requested);
+    if (surface.accuracy > 4 * requested) {
+      const again = tessellate(Math.max(requested / 16, (requested * requested) / surface.accuracy));
+      if (again.accuracy < surface.accuracy) surface = again;
+    }
     entries.sort((x, y) => (x.kind < y.kind ? -1 : x.kind > y.kind ? 1 : x.area - y.area || x.distance - y.distance));
     // Edge lengths without seams (a closed face's own boundary) and degenerate edges (sphere poles)
     const seams: OC[] = [];
