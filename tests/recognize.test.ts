@@ -150,6 +150,105 @@ describe("recognizer on kernel-built fixtures (B-rep mesh and STL)", () => {
   });
 });
 
+describe("second-tier features (B-rep mesh and STL)", () => {
+  it("boss: pin with a blind hole", async () => {
+    for (const [mode, r] of await both(F.bossPlate())) {
+      const [b] = of(r, "boss");
+      expect(of(r, "boss"), mode).toHaveLength(1);
+      rel(b.outerDiameter, 8, 0.01);
+      rel(b.holeDiameter, 3, 0.01);
+      rel(b.wall, 2.5, 0.01);
+      rel(b.height, 12, 0.01);
+      rel(b.holeDepth, 8, 0.01);
+      expect(b.center).toEqual([0, 0, 10]);
+      expect(of(r, "coaxial-pair"), mode).toHaveLength(0);
+    }
+  });
+
+  it("a plain pin is not a boss", async () => {
+    for (const [mode, r] of await both(F.pinPlate())) {
+      expect(of(r, "boss"), mode).toHaveLength(0);
+      expect(of(r, "coaxial-pair"), mode).toHaveLength(0);
+    }
+  });
+
+  it("pin inside a hole of the same part, with its clearance", async () => {
+    for (const [mode, r] of await both(F.pinInHole())) {
+      const pairs = of(r, "coaxial-pair");
+      expect(pairs, mode).toHaveLength(1);
+      expect(pairs[0].clearance).toBeCloseTo(0.5, 3);
+      rel(pairs[0].holeDiameter, 6.5, 0.01);
+      rel(pairs[0].shaftDiameter, 6, 0.01);
+      rel(pairs[0].overlap, 6, 0.01);
+      expect(of(r, "boss"), mode).toHaveLength(0);
+      expect(of(r, "inside-corner"), mode).toHaveLength(0); // the hole's two halves meet at a seam, not a corner
+    }
+  });
+
+  it("ribs: thickness, height, length, wall and spacing", async () => {
+    for (const [mode, r] of await both(F.twoRibPlate())) {
+      const ribs = of(r, "rib");
+      expect(ribs, mode).toHaveLength(2);
+      for (const rib of ribs) {
+        rel(rib.thickness, 1.5, 0.03);
+        rel(rib.height, 10, 0.01);
+        rel(rib.length, 30, 0.01);
+        rel(rib.wallThickness, 3, 0.03);
+        rel(rib.spacing!, 8, 0.01);
+      }
+    }
+    for (const [mode, r] of await both(F.ribPlate())) {
+      expect(of(r, "rib"), mode).toHaveLength(1);
+      expect(of(r, "rib")[0].spacing).toBeNull();
+    }
+  });
+
+  it("no rib on a box, an L bracket, a plate, or a snap arm", async () => {
+    for (const shape of [F.box(1.2), F.lBracket(), F.plainPlate(), F.hookedArm({ L: 12, b: 8, t: 1.5, H: 1.2, leadDeg: 30, returnDeg: 90 })])
+      for (const [mode, r] of await both(shape)) expect(of(r, "rib"), mode).toHaveLength(0);
+  });
+
+  it("inside corners: sharp and filleted", async () => {
+    for (const [mode, r] of await both(F.lBracket())) {
+      const c = of(r, "inside-corner");
+      expect(c, mode).toHaveLength(1);
+      expect(c[0].radius).toBe(0);
+      rel(c[0].wallThickness, 2, 0.03);
+      rel(c[0].length, 20, 0.01);
+    }
+    for (const [mode, r] of await both(F.filletedBracket(1))) {
+      const c = of(r, "inside-corner");
+      expect(c, mode).toHaveLength(1);
+      rel(c[0].radius, 1, 0.01);
+      rel(c[0].wallThickness, 2, 0.03);
+    }
+    for (const [mode, r] of await both(F.hookedArm({ L: 12, b: 8, t: 1.5, H: 1.2, leadDeg: 30, returnDeg: 70, rootFillet: 0.75 }))) {
+      const fillets = of(r, "inside-corner").filter((c) => c.radius > 0);
+      expect(fillets, mode).toHaveLength(2);
+      for (const f of fillets) rel(f.radius, 0.75, 0.01);
+    }
+    for (const shape of [F.plainPlate(), F.perforatedPlate(3)])
+      for (const [mode, r] of await both(shape)) expect(of(r, "inside-corner"), mode).toHaveLength(0);
+    // Only the bottom of the blind hole folds inward; the through hole's rims are outside edges.
+    for (const [mode, r] of await both(F.plateWithHoles())) {
+      const c = of(r, "inside-corner");
+      expect(c, mode).toHaveLength(1);
+      expect(c[0].center).toEqual([10, 0, 3]);
+    }
+  });
+
+  it("enclosed void: volume and location", async () => {
+    for (const [mode, r] of await both(F.voidBlock())) {
+      const v = of(r, "void");
+      expect(v, mode).toHaveLength(1);
+      rel(v[0].volume, 800, 0.001);
+      expect(v[0].center).toEqual([0, 0, 10]);
+      expect(v[0].bbox).toEqual({ min: [-5, -5, 6], max: [5, 5, 14] });
+    }
+    for (const shape of [F.box(1.2), F.pinInHole()]) for (const [mode, r] of await both(shape)) expect(of(r, "void"), mode).toHaveLength(0);
+  });
+});
+
 describe("STL parsing", () => {
   it("reads ASCII and binary STL", () => {
     const ascii = `solid t

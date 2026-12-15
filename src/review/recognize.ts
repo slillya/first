@@ -6,6 +6,8 @@ import { BVH } from "./mesh/bvh";
 import { type CylinderFit, fitFace, type PlaneFit, type SurfaceFit } from "./mesh/fit";
 import { buildModel, type MeshModel, triNormal, vertex } from "./mesh/model";
 import { frameOf, slice, straightEdges, to3, type Edge2 } from "./mesh/slice";
+import { bossesAndPairs, type FeatureInput, insideCorners, ribs, voids } from "./mesh/features";
+import { topology } from "./mesh/topology";
 import { add, canonicalDir, dot, madd, median, norm, rng, round, roundVec, scale, sub } from "./mesh/vec";
 
 export interface RecognizeOptions {
@@ -79,10 +81,28 @@ export function recognize(mesh: ReviewMesh, opts: RecognizeOptions = {}): PartFe
   const pairs = wallPairs(ctx, samples);
 
   const features: Feature[] = [];
-  features.push(...cylinders(ctx));
+  const roundFeats = cylinders(ctx);
+  features.push(...roundFeats);
   const cantilevers = findCantilevers(ctx, pairs);
   features.push(...cantilevers);
   features.push(...thinWalls(ctx, pairs, cantilevers));
+
+  // Second tier: bosses, same-part pairs, ribs, inside corners, voids.
+  const byFace = new Map<number, number[]>();
+  for (const s of dists) {
+    const l = byFace.get(s.face);
+    if (l) l.push(s.dist);
+    else byFace.set(s.face, [s.dist]);
+  }
+  const fin: FeatureInput = {
+    m, fits, tol: ctx.tol, topo: topology(m),
+    faceThickness: m.faces.map((f) => (byFace.has(f.index) ? median(byFace.get(f.index)!) : null)),
+    pairs,
+    holes: roundFeats.filter((f): f is HoleFeature => f.type === "hole"),
+    shafts: roundFeats.filter((f): f is ShaftFeature => f.type === "shaft"),
+    cantilevers,
+  };
+  features.push(...bossesAndPairs(fin), ...ribs(fin), ...insideCorners(fin), ...voids(fin));
 
   return {
     bbox: { min: roundVec(m.bbox.min), max: roundVec(m.bbox.max) },

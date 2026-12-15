@@ -33,12 +33,98 @@ export interface CantileverFeature {
   faceIds: number[];
 }
 export interface ThinWallFeature { type: "thin-wall"; id: string; thickness: number; area: number; center: Vec3; normal: Vec3; faceIds: number[] }
-export type Feature = HoleFeature | ShaftFeature | CantileverFeature | ThinWallFeature;
+/** A pin or post with a coaxial hole in it (a screw boss). The shaft and hole are also reported on their own. */
+export interface BossFeature {
+  type: "boss"; id: string;
+  outerDiameter: number; holeDiameter: number;
+  /** Radial wall, (outer - hole) / 2 */
+  wall: number;
+  height: number; holeDepth: number;
+  axis: Vec3; center: Vec3;
+  shaftId: string; holeId: string;
+  faceIds: number[];
+}
+/** A pin inside a hole of the same part (print-in-place joint), with the diametral clearance between them. */
+export interface CoaxialPairFeature {
+  type: "coaxial-pair"; id: string;
+  holeDiameter: number; shaftDiameter: number;
+  /** Diametral clearance, hole - shaft (negative is interference) */
+  clearance: number;
+  /** Axial length over which the pin is inside the hole */
+  overlap: number;
+  axis: Vec3; center: Vec3;
+  shaftId: string; holeId: string;
+  faceIds: number[];
+}
+/** A thin plate standing on a wall face. */
+export interface RibFeature {
+  type: "rib"; id: string;
+  thickness: number;
+  /** From the wall face it stands on to its top */
+  height: number;
+  length: number;
+  /** Thickness of the wall the rib stands on */
+  wallThickness: number;
+  /** Centre-to-centre distance to the nearest parallel rib on the same wall, null if none */
+  spacing: number | null;
+  normal: Vec3; center: Vec3;
+  faceIds: number[];
+}
+/** A concave edge between two flat faces: radius 0 when sharp, else the fillet radius. */
+export interface InsideCornerFeature {
+  type: "inside-corner"; id: string;
+  radius: number;
+  /** Thinner of the two walls meeting at the corner */
+  wallThickness: number;
+  length: number;
+  center: Vec3;
+  faceIds: number[];
+}
+/** A fully enclosed cavity (an inner shell of the mesh). */
+export interface VoidFeature { type: "void"; id: string; volume: number; center: Vec3; bbox: { min: Vec3; max: Vec3 }; faceIds: number[] }
+
+export type Feature =
+  | HoleFeature | ShaftFeature | CantileverFeature | ThinWallFeature
+  | BossFeature | CoaxialPairFeature | RibFeature | InsideCornerFeature | VoidFeature;
+
+/** Faces nearly parallel to the mould pull direction, with their draft angle. */
+export interface DraftAnalysis {
+  pull: Vec3;
+  /** Faces with draft below `listBelowDeg` (planar faces, and cylinders or cones coaxial with the pull) */
+  listBelowDeg: number;
+  faces: { faceId: number; draftDeg: number; area: number; center: Vec3 }[];
+}
+/** Surface that neither mould half can release when moving along +pull or -pull. */
+export interface UndercutAnalysis {
+  pull: Vec3;
+  faces: { faceId: number; area: number; center: Vec3 }[];
+  totalArea: number;
+}
+/** Downward-facing surface against a print build direction, not on the build plate. */
+export interface OverhangAnalysis {
+  build: Vec3;
+  /** Faces steeper than this from vertical are listed; the rules apply the process limit */
+  listAboveDeg: number;
+  faces: {
+    faceId: number;
+    /** Angle of the worst part of the face from vertical: 90 is a flat ceiling */
+    angleDeg: number;
+    area: number;
+    center: Vec3;
+    /** For a flat ceiling: its narrowest span, which is what a bridge must cross */
+    span: number | null;
+  }[];
+}
 
 export interface PartFeatures {
   bbox: { min: Vec3; max: Vec3 };
   thickness: { min: number; minAt: Vec3; median: number };
   features: Feature[];
+  /** Present when the recognizer was given (or defaulted) a mould pull direction */
+  draft?: DraftAnalysis;
+  undercuts?: UndercutAnalysis;
+  /** Present when the recognizer was given (or defaulted) a print build direction */
+  overhangs?: OverhangAnalysis;
 }
 
 export interface Finding {

@@ -2,7 +2,7 @@
 // Call initKernel() in beforeAll first.
 import { createRequire } from "node:module";
 import opencascade from "replicad-opencascadejs";
-import { setOC, type Shape3D } from "replicad";
+import { makeBox, makeCompound, makeCylinder, setOC, type Shape3D } from "replicad";
 import { evaluate } from "../../src/kernel/evaluate";
 import { FeatureSchema, type Feature } from "../../src/model/schema";
 import { normalizeSketch } from "../../src/sketch/build";
@@ -197,4 +197,57 @@ export function ribPlate(): Shape3D {
     { id: "s2", type: "sketch", plane: { origin: [0, 0, 3], normal: [0, 0, 1], xDir: [1, 0, 0] }, profiles: [{ type: "rect", cx: 0, cy: 0, w: 30, h: 1.5 }] },
     { id: "e2", type: "extrude", sketch: "s2", distance: 10, op: "add" },
   ]);
+}
+
+// ---------------------------------------------------------------------------
+// Package 25 fixtures: bosses, same-part pairs, ribs, inside corners, voids, and direction cases.
+
+/** pinPlate with a blind hole d 3, 8 deep, from the top of the pin: a boss OD 8, wall 2.5, height 12. */
+export function bossPlate(): Shape3D {
+  return build([
+    { id: "s1", type: "sketch", plane: { base: "XY" }, profiles: [{ type: "rect", cx: 0, cy: 0, w: 30, h: 30 }] },
+    { id: "e1", type: "extrude", sketch: "s1", distance: 4, op: "add" },
+    { id: "s2", type: "sketch", plane: { origin: [0, 0, 4], normal: [0, 0, 1], xDir: [1, 0, 0] }, profiles: [{ type: "circle", cx: 0, cy: 0, d: 8 }] },
+    { id: "e2", type: "extrude", sketch: "s2", distance: 12, op: "add" },
+    { id: "s3", type: "sketch", plane: { origin: [0, 0, 16], normal: [0, 0, 1], xDir: [1, 0, 0] }, profiles: [{ type: "circle", cx: 0, cy: 0, d: 3 }] },
+    { id: "c3", type: "extrude", sketch: "s3", distance: 8, op: "cut" },
+  ]);
+}
+
+/** Print-in-place joint: plate 30 x 30 x 6 with a through hole d 6.5, and a separate pin d 6 from z = -2 to 8 in it. */
+export function pinInHole(): Shape3D {
+  const plate = build([
+    { id: "s1", type: "sketch", plane: { base: "XY" }, profiles: [{ type: "rect", cx: 0, cy: 0, w: 30, h: 30 }, { type: "circle", cx: 0, cy: 0, d: 6.5 }] },
+    { id: "e1", type: "extrude", sketch: "s1", distance: 6, op: "add" },
+  ]);
+  return makeCompound([plate, makeCylinder(3, 10, [0, 0, -2], [0, 0, 1])]) as Shape3D;
+}
+
+/** Plate 60 x 40 x 3 with two ribs 30 x 1.5 x 10 at y = -4 and y = 4. */
+export function twoRibPlate(): Shape3D {
+  return build([
+    { id: "s1", type: "sketch", plane: { base: "XY" }, profiles: [{ type: "rect", cx: 0, cy: 0, w: 60, h: 40 }] },
+    { id: "e1", type: "extrude", sketch: "s1", distance: 3, op: "add" },
+    {
+      id: "s2",
+      type: "sketch",
+      plane: { origin: [0, 0, 3], normal: [0, 0, 1], xDir: [1, 0, 0] },
+      profiles: [{ type: "rect", cx: 0, cy: -4, w: 30, h: 1.5 }, { type: "rect", cx: 0, cy: 4, w: 30, h: 1.5 }],
+    },
+    { id: "e2", type: "extrude", sketch: "s2", distance: 10, op: "add" },
+  ]);
+}
+
+/** lBracket with its inside corner filleted to r. */
+export function filletedBracket(r = 1): Shape3D {
+  return build([
+    { id: "s1", type: "sketch", plane: { base: "XZ" }, profiles: [{ type: "polygon", points: [[0, 0], [30, 0], [30, 2], [2, 2], [2, 25], [0, 25]] }] },
+    { id: "e1", type: "extrude", sketch: "s1", distance: 20, op: "add" },
+    { id: "f1", type: "fillet", radius: r, edges: { parallelTo: "Y", near: [[2, 0, 2]] } },
+  ]);
+}
+
+/** Block 30 x 30 x 20 with a closed cavity 10 x 10 x 8 centred at (0, 0, 10): volume 800. */
+export function voidBlock(): Shape3D {
+  return makeBox([-15, -15, 0], [15, 15, 20]).cut(makeBox([-5, -5, 6], [5, 5, 14]));
 }

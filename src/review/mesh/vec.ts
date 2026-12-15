@@ -30,7 +30,7 @@ export function canonicalDir(d: Vec3): Vec3 {
 
 export const round = (v: number, digits = 4): number => {
   const f = 10 ** digits;
-  return Math.round(v * f) / f;
+  return Math.round(v * f) / f || 0; // no -0
 };
 export const roundVec = (v: Vec3, digits = 4): Vec3 => [round(v[0], digits), round(v[1], digits), round(v[2], digits)];
 
