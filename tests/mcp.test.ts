@@ -45,10 +45,10 @@ async function call(name: string, args: Record<string, unknown>, c: Client = cli
 }
 
 describe("tool list", () => {
-  it("lists the 13 tools, each with a JSON Schema", async () => {
+  it("lists the 14 tools, each with a JSON Schema", async () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(
-      ["bench_run", "calc_describe", "calc_run", "calc_search", "kb_rules", "kb_search", "kb_stats", "material_get", "material_list", "part_review", "process_get", "process_search", "unit_convert"],
+      ["bench_run", "calc_describe", "calc_run", "calc_search", "kb_rules", "kb_search", "kb_stats", "material_get", "material_list", "part_review", "part_seen_before", "process_get", "process_search", "unit_convert"],
     );
     for (const t of tools) {
       expect(t.description?.length, t.name).toBeGreaterThan(20);

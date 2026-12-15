@@ -103,15 +103,15 @@ describe("scoreboard command", () => {
     for (const l of run.lines) expect(page).toContain(l);
     expect(json.integrityProblems).toEqual([...run.unjudged.map((u) => `exam integrity: unjudged hit: ${u}`), ...run.stale.map((x) => `exam integrity: ${x}`)]);
     expect(page).toContain("held-out set: hits 7: judged by the lead as coincidences 7");
-    expect(page).toContain("examples that reuse a published item's givens: to be changed: 1 (fatigue.stressRangeFromLifeScaling)");
+    expect(page).toContain("examples that reuse a published item's givens: to be changed: 0");
     expect(page).toMatch(/a sentence copying an item whose numbers are all short and without units would not be found: 3 of 55 published items \(.*\), 0 of 45 held-out/);
     expect(page).toMatch(/givens and answers, converted to another unit, unit written \(text\): published \d+\/55, held-out \d+\/45/);
   });
 
   it("prints the second-author examples: cases, calculations, results compared, agree, ruled, and what rests on its author's example alone", () => {
     const x = json.grades.secondExamples;
-    expect(x.cases).toBe(200);
-    expect(x.calculations).toBe(113);
+    expect(x.cases).toBe(236);
+    expect(x.calculations).toBe(115);
     expect(x.differing).toEqual([]);
     expect(x.compared).toBe(x.agree + x.ruled);
     expect(x.leftOut.length).toBe(7);

@@ -280,6 +280,8 @@ export const COINCIDENCES: Record<string, string> = {
     "Coincidence of the number: 1.5 in example.expect.shapeFactorUsual equals the given radius_ratio 1.5 1; 1.5 in example.expect.shapeFactorUsual equals the answer 'stall torque ratio' 1.5 1. The entry is not about this problem.",
   "sections.squareBendingShapeFactors::2007-exam1a-motor-double-windings::b::2@example.expect.shapeFactorDiamond":
     "Coincidence of the number: 2 in example.expect.shapeFactorDiamond equals the given winding_ratio 2 1; 2 in example.expect.shapeFactorDiamond equals the answer 'stall torque ratio' 2 1. The entry is not about this problem.",
+  "cutting.vacuumSlidingHoldDown::2007-exam1a-motor-double-windings::b::1@args.safetyFactor.min,2@args.friction.max":
+    "Coincidence of the number: 1 in args.safetyFactor.min and 2 in args.friction.max are declared limits of the entry (a safety factor of at least 1, a friction coefficient of at most 2), small integers on a subject unrelated to the item; the given winding_ratio 2 1 and the answers 'stall torque ratio' 2 1 and 'max power ratio' 1 1 are not an example value of the entry and do not enter a result. The entry is not about this problem.",
   "vibration.accelerationFromGMultiple::2007-exam1a-motor-double-windings::b::2@example.args.multiple":
     "Coincidence of the number: 2 in example.args.multiple equals the given winding_ratio 2 1; 2 in example.args.multiple equals the answer 'stall torque ratio' 2 1. The entry is not about this problem.",
 };
@@ -294,11 +296,9 @@ export const ANSWERS_BY_DESIGN: Record<string, string[]> = {
 /**
  * Examples that reuse the givens of a published exam item (and give an answer near its answer): "to be changed". entry -> items. Not a
  * coincidence and not by design: the example is to be replaced by a catalog builder. The page counts them.
- * fatigue.stressRangeFromLifeScaling: 100 MPa, m 4, answer 197 against the example's 200.
+ * None now: the example of fatigue.stressRangeFromLifeScaling was replaced by one with values of its own (catalog step 1).
  */
-export const REUSES_GIVENS: Record<string, string[]> = {
-  "fatigue.stressRangeFromLifeScaling": ["2002-quiz2-fatigue-life-actual-range"],
-};
+export const REUSES_GIVENS: Record<string, string[]> = {};
 
 
 /** A planted copy of an exam item as an entry would hold it: the givens as example arguments, the answers as expected results, with their units. */

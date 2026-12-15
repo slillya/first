@@ -100,7 +100,7 @@ describe("exam integrity", () => {
         expect(ANSWERS_BY_DESIGN[entry] ?? []).not.toContain(id);
         expect(Object.keys(COINCIDENCES).filter((k) => k.startsWith(`${entry}::`))).toEqual([]);
       }
-    expect(Object.keys(REUSES_GIVENS)).toEqual(["fatigue.stressRangeFromLifeScaling"]);
+    expect(Object.keys(REUSES_GIVENS)).toEqual([]);
     expect(ANSWERS_BY_DESIGN["torsion.solidShaftLimitToYieldTorqueRatio"]).toEqual(["1050-ps8-plastic-torque-ratio"]);
   });
 
@@ -108,8 +108,8 @@ describe("exam integrity", () => {
     const run = runIntegrity();
     expect(run.unjudged).toEqual([]);
     expect(run.stale).toEqual([]);
-    expect(run.reusesGivens).toEqual(["fatigue.stressRangeFromLifeScaling"]);
-    expect(run.lines.join("\n")).toContain("examples that reuse a published item's givens: to be changed: 1 (fatigue.stressRangeFromLifeScaling)");
+    expect(run.reusesGivens).toEqual([]);
+    expect(run.lines.join("\n")).toContain("examples that reuse a published item's givens: to be changed: 0");
     expect(run.lines.join("\n")).toContain(`a sentence copying an item whose numbers are all short and without units would not be found: ${run.sentenceMisses.frozen.length} of ${sets.frozen.length} published items`);
     expect(run.sentenceMisses).toEqual(EXPECTED_SENTENCE_MISSES);
     for (const r of run.table) expect(run.lines.join("\n")).toContain(`${r.label}: published ${r.published.found}/${r.published.of}, held-out ${r.heldout.found}/${r.heldout.of}`);

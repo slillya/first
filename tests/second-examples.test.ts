@@ -27,16 +27,19 @@ const SHA256: Record<string, string> = {
   "C/derive.py": "63fad4a0c922df5a7bdfe8615a7b86b7f0514f9a9b9532d3414ba518be48a430",
   "C/examples.json": "b3d846ea3fe13cc92428e92267cd6fb951266df00aa71ac565251f949d037add",
   "C/left-out.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "D/derive.py": "f6cd55d02f2e1994ed4c0e76baea8738b8b9efb76d680f2cfcdce63dc361aa55",
+  "D/examples.json": "2f6323c504c1ecb9406e5845507e1a2e8b4c6028858ec3dab5b194a5c3a5643e",
+  "D/left-out.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
 };
 const dir = (f: string) => join(ROOT, "benchmark", "reference", "second-examples", f);
 const python = spawnSync("python3", ["-I", "-c", "pass"]);
 const havePython = !python.error && python.status === 0;
 
 describe("the second-author files are the authors' files, byte for byte", () => {
-  it("lists exactly the nine files", () => expect(SECOND_FILES.length).toBe(Object.keys(SHA256).length));
+  it("lists exactly the twelve files", () => expect(SECOND_FILES.length).toBe(Object.keys(SHA256).length));
   for (const [f, sha] of Object.entries(SHA256))
     it(`${f} has the recorded sha256`, () => expect(createHash("sha256").update(readFileSync(dir(f))).digest("hex")).toBe(sha));
-  for (const g of ["A", "B", "C"])
+  for (const g of ["A", "B", "C", "D"])
     it.skipIf(!havePython)(`python3 -I derive.py in a temporary copy reproduces ${g}/examples.json and ${g}/left-out.json byte for byte`, () => {
       const tmp = mkdtempSync(join(tmpdir(), "second-"));
       try {
@@ -53,12 +56,13 @@ describe("the second-author files are the authors' files, byte for byte", () => 
 
 describe("every case through the catalog at its own tolerance", () => {
   const cases = loadSecondCases();
-  it("has 200 cases for 113 calculations from three groups, and 7 calculations left out", () => {
-    expect(cases.length).toBe(200);
+  it("has 236 cases for 115 calculations from four groups, and 7 calculations left out", () => {
+    expect(cases.length).toBe(236);
     expect(cases.filter((c) => c.group === "A").length).toBe(88);
     expect(cases.filter((c) => c.group === "B").length).toBe(67);
     expect(cases.filter((c) => c.group === "C").length).toBe(45);
-    expect(new Set(cases.map((c) => c.id)).size).toBe(113);
+    expect(cases.filter((c) => c.group === "D").length).toBe(36);
+    expect(new Set(cases.map((c) => c.id)).size).toBe(115);
     expect(loadLeftOut().map((x) => x.id).sort()).toEqual(["fits.nearestPreferredFit", "fits.processITGrades", "materials.permissibleStrain", "processes.processTolerance", "snapfit.rootCompliance", "snapfit.rootKt", "wear.pvLimit"]);
     for (const c of cases) expect(CALCS.some((x) => x.id === c.id), c.id).toBe(true);
   });
@@ -78,9 +82,21 @@ describe("every case through the catalog at its own tolerance", () => {
   });
   it("a case that differs and has no ruling is reported as differing", () => {
     const c = cases.find((x) => x.id === "endurance.unmodifiedEnduranceLimit")!;
-    const o = runSecondCase({ ...c, case: "planted", expect: { value: c.expect.value * 1.01 }, tolerance: 1e-6 });
+    const o = runSecondCase({ ...c, case: "planted", expect: { value: (c.expect.value as number) * 1.01 }, tolerance: 1e-6 });
     expect(o.status).toBe("differs");
     expect(o.detail[0]).toMatch(/got .* expected/);
+  });
+  it("an expected absent result (null) agrees with a result that is absent and differs from a number", () => {
+    const peak = cases.find((x) => x.id === "cutting.peakToothForce" && x.expect.axial === null)!;
+    const o = runSecondCase(peak);
+    expect(o.status).toBe("agrees");
+    expect(o.agree).toBe(o.compared);
+    const wrongly = runSecondCase({ ...peak, case: "planted", expect: { ...peak.expect, axial: 5 } });
+    expect(wrongly.status).toBe("differs");
+    const numeric = Object.keys(peak.expect).find((k) => typeof peak.expect[k] === "number")!;
+    const planted = runSecondCase({ ...peak, case: "planted", expect: { ...peak.expect, [numeric]: null } });
+    expect(planted.status).toBe("differs");
+    expect(planted.detail[0]).toMatch(/the author expects no value/);
   });
   it("a ruling holds the plain run to the exact result it allows: a wrong exact constant shows as a difference (ruling 6)", () => {
     const thick = cases.filter((x) => RULINGS[`${x.id}::${x.case}`]?.rounding && /thickness/.test(x.case));
@@ -108,7 +124,7 @@ describe("every case through the catalog at its own tolerance", () => {
   it("a ruled case is ruled, with the counts the page prints", () => {
     const r = secondExamples();
     expect(r.differing).toEqual([]);
-    expect(r.calculations).toBe(113);
+    expect(r.calculations).toBe(115);
     expect(r.compared).toBe(r.agree + r.ruled);
     expect(r.refused).toBe(1);
     expect(r.cases.filter((c) => c.status === "ruled").map((c) => c.key).sort()).toEqual(Object.keys(RULINGS).sort());

@@ -140,7 +140,11 @@ describe("mutation evidence", () => {
       w("benchmark/mutation.ts", "export {};");
       w("benchmark/spec.json", "{}");
       w("benchmark/problems/x.json", "{}");
+      w("server/mcp/boundary.ts", "export {};");
       const h0 = currentInputsHash(dir);
+      w("server/mcp/boundary.ts", "export const changed = 1;");
+      expect(currentInputsHash(dir), "the tool boundary the solvers run through is hashed").not.toBe(h0);
+      w("server/mcp/boundary.ts", "export {};");
       expect(currentInputsHash(dir)).toBe(h0);
       w("benchmark/agent.ts", "export {};");
       w("src/review/x.ts", "export {};");

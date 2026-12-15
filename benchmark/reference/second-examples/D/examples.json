@@ -1,0 +1,981 @@
+[
+ {
+  "id": "snapfit.strainForProfile",
+  "case": "constant section",
+  "args": {
+   "stations": [
+    {
+     "s": 0,
+     "t": 2.2,
+     "b": 7.0
+    },
+    {
+     "s": 16.5,
+     "t": 2.2,
+     "b": 7.0
+    }
+   ],
+   "y": 1.35
+  },
+  "expect": {
+   "strainMax": 0.01636363636363636,
+   "sMax": 0.0,
+   "strainRoot": 0.01636363636363636,
+   "C": 0.6666666666666666,
+   "L": 16.5
+  },
+  "tolerance": 1e-06,
+  "basis": "textbook formula: Euler-Bernoulli cantilever, unit-load (virtual work) deflection with I = b t^3/12",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "y = F L^3/(3EI); eps_root = F L t/(2EI) -> eps = 3 y t/(2 L^2) = 1.5*1.35*2.2/16.5^2 = 0.01636364; C = 2/3 exactly; strain falls linearly to 0 at the tip so the largest is at the root (sMax = 0).",
+  "note": "sMax = 0: strain is largest at the root (strictly decreasing along the arm)."
+ },
+ {
+  "id": "snapfit.strainForProfile",
+  "case": "thickness taper (max at root)",
+  "args": {
+   "stations": [
+    {
+     "s": 0,
+     "t": 2.6,
+     "b": 8.0
+    },
+    {
+     "s": 18,
+     "t": 1.6,
+     "b": 8.0
+    }
+   ],
+   "y": 2.1
+  },
+  "expect": {
+   "strainMax": 0.01780305595065433,
+   "sMax": 0.0,
+   "strainRoot": 0.01780305595065433,
+   "C": 0.9465707403583417,
+   "L": 18.0
+  },
+  "tolerance": 1e-06,
+  "basis": "textbook formula: Euler-Bernoulli cantilever, unit-load (virtual work) deflection with I = b t^3/12",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "J = int_0^18 12 (18-x)^2/(b t(x)^3) dx with t = 2.6 - x/18 mm, b = 8 mm; F/E = y/J; eps(x) = (F/E) 6 (L-x)/(b t^2). d/dx[(L-x)/t^2] < 0 everywhere since t_L = 1.6 > t_0/2 = 1.3, so the max is at the root. C = 0.946571 (> 2/3: the taper makes the arm more flexible for the same root strain).",
+  "note": ""
+ },
+ {
+  "id": "snapfit.strainForProfile",
+  "case": "width taper",
+  "args": {
+   "stations": [
+    {
+     "s": 0,
+     "t": 2.0,
+     "b": 9.0
+    },
+    {
+     "s": 15,
+     "t": 2.0,
+     "b": 4.5
+    }
+   ],
+   "y": 1.6
+  },
+  "expect": {
+   "strainMax": 0.01840852941910827,
+   "sMax": 0.0,
+   "strainRoot": 0.01840852941910827,
+   "C": 0.7725887222397781,
+   "L": 15.0
+  },
+  "tolerance": 1e-06,
+  "basis": "textbook formula: Euler-Bernoulli cantilever, unit-load (virtual work) deflection with I = b t^3/12",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "b = 9(1 - x/30) mm, t = 2 mm. J = 12 L^3/(b0 t^3) int_0^1 (1-u)^2/(1-qu) du, q = 0.5, integral = [(q-1)^2 ln(1/(1-q)) + 2(q-1)q + (1-(1-q)^2)/2]/q^3 = 0.38629436; eps_root = 6 y L/(b0 t^2 J) = 0.01840853 (closed form = quadrature). (L-x)/b(x) decreases unless b_L = 0, so the max is at the root.",
+  "note": ""
+ },
+ {
+  "id": "snapfit.strainForProfile",
+  "case": "profile of four stations",
+  "args": {
+   "stations": [
+    {
+     "s": 0,
+     "t": 2.8,
+     "b": 7.5
+    },
+    {
+     "s": 5,
+     "t": 2.3,
+     "b": 7.0
+    },
+    {
+     "s": 12,
+     "t": 1.9,
+     "b": 6.2
+    },
+    {
+     "s": 20,
+     "t": 1.7,
+     "b": 5.5
+    }
+   ],
+   "y": 2.4
+  },
+  "expect": {
+   "strainMax": 0.015121336967447885,
+   "sMax": 5.0,
+   "strainRoot": 0.012697122628222115,
+   "C": 1.3231344212316534,
+   "L": 20.0
+  },
+  "tolerance": 1e-06,
+  "basis": "textbook formula: Euler-Bernoulli cantilever, unit-load (virtual work) deflection with I = b t^3/12",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Piecewise-linear t and b; J = sum over 3 segments of int 12 (L-x)^2/(b t^3) dx (Simpson, 20000 panels per segment, exact to ~1e-13). F/E = y/J; eps(x) = (F/E) 6 (L-x)/(b t^2), max by scan + golden search: at s = 5.0000 mm. Checked: double integration of v'' = M/EI with this F/E returns y.",
+  "note": "Largest strain here is at the root."
+ },
+ {
+  "id": "snapfit.strainForProfile",
+  "case": "max strain not at root (smooth, inside a segment)",
+  "args": {
+   "stations": [
+    {
+     "s": 0,
+     "t": 3.2,
+     "b": 6.0
+    },
+    {
+     "s": 21,
+     "t": 1.1,
+     "b": 6.0
+    }
+   ],
+   "y": 1.9
+  },
+  "expect": {
+   "strainMax": 0.011001255093165565,
+   "sMax": 10.0,
+   "strainRoot": 0.009926913775473613,
+   "C": 1.388835279966415,
+   "L": 21.0
+  },
+  "tolerance": 1e-05,
+  "basis": "textbook formula: Euler-Bernoulli cantilever, unit-load (virtual work) deflection with I = b t^3/12",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "t = t0 - a x, a = 0.1, b const: eps ~ (L-x)/t^2; d/dx = [-t + 2a(L-x)]/t^3 = 0 -> t = 2a(L-x) -> x* = 2L - t0/a = 10 mm (t = 2.2 mm). Second derivative < 0, eps(10)/eps(0) = (11/2.2^2)/(21/3.2^2) = 1.10823 > 1. Any linear thickness taper with t_L < t_0/2 peaks inside the arm.",
+  "note": "Largest strain at s = 10 mm, not at the root (proved analytically above). Tolerance 1e-5 because sMax is the location of a smooth maximum (a numerical search is flat there); strainMax itself is good to 1e-9."
+ },
+ {
+  "id": "snapfit.strainForProfile",
+  "case": "max strain at an interior station (kink)",
+  "args": {
+   "stations": [
+    {
+     "s": 0,
+     "t": 3.0,
+     "b": 6.0
+    },
+    {
+     "s": 6,
+     "t": 1.5,
+     "b": 6.0
+    },
+    {
+     "s": 20,
+     "t": 1.4,
+     "b": 5.0
+    }
+   ],
+   "y": 1.2
+  },
+  "expect": {
+   "strainMax": 0.00792872197297471,
+   "sMax": 6.0,
+   "strainRoot": 0.0028316864189195387,
+   "C": 3.1783180298029077,
+   "L": 20.0
+  },
+  "tolerance": 1e-06,
+  "basis": "textbook formula: Euler-Bernoulli cantilever, unit-load (virtual work) deflection with I = b t^3/12",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "eps ~ (L-x)/(b t^2). Segment 1 (t 3->1.5, b 6): x* = 2L - t0/a = 40 - 12 = 28 > 6 so (L-x)/t^2 rises all along it. Segment 2 (t 1.5->1.4, b 6->5): d/dx ln[(L-x)/(b t^2)] = -1/(L-x) + (1/14)/b + 2(0.1/14)/t <= -1/14 + 1/70 + 1/105 < 0, so it falls. Max at the station s = 6: eps(6)/eps(0) = (14/(6*2.25))/(20/(6*9)) = 2.8000.",
+  "note": "Largest strain exactly at the station s = 6 mm (a corner of the profile)."
+ },
+ {
+  "id": "cutting.maxChipThickness",
+  "case": "narrow cut (ae < D/2)",
+  "args": {
+   "fz": 0.12,
+   "ae": 1.5,
+   "D": 12.0
+  },
+  "expect": {
+   "value": 0.07937253933193772,
+   "neglected": 0.008504200642707611
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Circular paths: h(phi) = fz sin(phi); the cut against one side spans phi = 0 .. phi_e, cos(phi_e) = 1 - 2ae/D = 0.75; sin = 2 sqrt(a(1-a)) = 0.661438 -> h = 0.0793725 mm. Previous path = circle shifted by fz: h = fz sin + R - sqrt(R^2 - fz^2 cos^2) = fz sin[1 + (fz/D) cos^2/sin + ...]: neglected = 0.01*0.5625/0.661438 = 0.0085042.",
+  "note": ""
+ },
+ {
+  "id": "cutting.maxChipThickness",
+  "case": "wide cut (ae > D/2)",
+  "args": {
+   "fz": 0.085,
+   "ae": 7.5,
+   "D": 10.0
+  },
+  "expect": {
+   "value": 0.085,
+   "neglected": 0.0
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "ae/D = 0.75 >= 1/2: the tooth passes phi = 90 deg (radius along the feed) inside the cut, where h = fz sin 90 = fz = 0.085 mm. At phi = 90 deg cos = 0 so the neglected term (fz/D) cos^2/sin is 0 (the shifted-circle gap is exactly fz there).",
+  "note": "neglected expected exactly 0 (absolute check). If the code reports the term at the exit angle instead (cos(phi_e) = -0.5, sin = 0.866: 0.085/10*0.25/0.866 = 0.00245) that is a different definition, not the location of the largest chip."
+ },
+ {
+  "id": "cutting.maxChipThickness",
+  "case": "slot (ae = D)",
+  "args": {
+   "fz": 0.07,
+   "ae": 16.0,
+   "D": 16.0
+  },
+  "expect": {
+   "value": 0.07,
+   "neglected": 0.0
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "phi_e = 180 deg; largest chip at 90 deg: h = fz = 0.07 mm; neglected 0.",
+  "note": ""
+ },
+ {
+  "id": "cutting.maxChipThickness",
+  "case": "narrow cut, large fz/D (compared with exact tooth path)",
+  "args": {
+   "fz": 0.15,
+   "ae": 0.4,
+   "D": 6.0
+  },
+  "expect": {
+   "value": 0.07483314773547882,
+   "neglected": 0.03763929156933311
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Formula: a = 0.0666667, sin(phi_e) = 2 sqrt(a(1-a)) = 0.498888, h = 0.0748331 mm; cos(phi_e) = 0.866667, neglected = (0.15/6) cos^2/sin = 0.037639. Exact trochoid (radial thickness in uncut stock, previous tooth path = own path shifted by fz): z=1 climb: 0.072437 mm (-3.20%, -0.85 x neglected); z=1 up: 0.071462 mm (-4.51%, -1.20 x neglected); z=2 climb: 0.072935 mm (-2.54%, -0.67 x neglected); z=2 up: 0.070984 mm (-5.14%, -1.37 x neglected); z=3 climb: 0.073440 mm (-1.86%, -0.49 x neglected); z=3 up: 0.070513 mm (-5.77%, -1.53 x neglected).",
+  "note": "Exact-path values are not expected results (the interface has no z or direction); they test the summary's error claims. Up milling: the clip of the chip by the stock edge removes ~2 x neglected and the trochoid more; climb milling the two nearly cancel."
+ },
+ {
+  "id": "cutting.feedPerToothForChipThickness",
+  "case": "narrow cut (ae < D/2)",
+  "args": {
+   "h": 0.05,
+   "ae": 2.2,
+   "D": 16.0
+  },
+  "expect": {
+   "value": 0.07259540086406277,
+   "neglected": 0.0034626152832674573
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Invert h = 2 fz sqrt(a(1-a)), a = 2.2/16 = 0.1375: sqrt(a(1-a)) = 0.3443744, fz = 0.05/(2*that) = 0.0725954 mm. Neglected at this fz: (fz/D) cos^2/sin with cos = 1-2a = 0.725, sin = 0.688749 -> 0.0034626. Round trip h(fz) = 0.05 checked.",
+  "note": ""
+ },
+ {
+  "id": "cutting.feedPerToothForChipThickness",
+  "case": "wide cut (ae > D/2)",
+  "args": {
+   "h": 0.04,
+   "ae": 5.5,
+   "D": 8.0
+  },
+  "expect": {
+   "value": 0.04,
+   "neglected": 0.0
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "ae/D = 0.6875 >= 1/2: largest chip = fz, so fz = h = 0.04 mm; at phi = 90 deg the neglected term is 0.",
+  "note": "neglected expected exactly 0 (absolute)."
+ },
+ {
+  "id": "cutting.spindlePowerAvailable",
+  "case": "constant torque, no base speed",
+  "args": {
+   "ratedPowerKw": 5.5,
+   "n": 9000,
+   "ratedSpeedRpm": 24000
+  },
+  "expect": {
+   "value": 2.0625
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "T = 5500 W/(24000*2pi/60 rad/s) = 2.18838 N.m; P = T*omega(9000 rpm) = 5.5*9000/24000 = 2.062500 kW.",
+  "note": ""
+ },
+ {
+  "id": "cutting.spindlePowerAvailable",
+  "case": "constant torque with minSpeedRpm (n above it)",
+  "args": {
+   "ratedPowerKw": 3.7,
+   "n": 15500,
+   "ratedSpeedRpm": 30000,
+   "minSpeedRpm": 6000
+  },
+  "expect": {
+   "value": 1.911666666666667
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "minSpeedRpm only bounds the range; P = 3.7*15500/30000 = 1.911667 kW.",
+  "note": ""
+ },
+ {
+  "id": "cutting.spindlePowerAvailable",
+  "case": "base speed, n below it (constant torque)",
+  "args": {
+   "ratedPowerKw": 7.5,
+   "n": 5200,
+   "ratedSpeedRpm": 18000,
+   "baseSpeedRpm": 8000
+  },
+  "expect": {
+   "value": 4.875
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Torque limit T = 7500/(8000*2pi/60) = 8.9525 N.m; P = T omega = 7.5*5200/8000 = 4.875000 kW. Continuous with 7.5 kW at n = 8000.",
+  "note": ""
+ },
+ {
+  "id": "cutting.spindlePowerAvailable",
+  "case": "base speed, n above it (constant power)",
+  "args": {
+   "ratedPowerKw": 7.5,
+   "n": 12500,
+   "ratedSpeedRpm": 18000,
+   "baseSpeedRpm": 8000
+  },
+  "expect": {
+   "value": 7.5
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "8000 <= n = 12500 <= 18000: constant power, P = 7.5 kW.",
+  "note": ""
+ },
+ {
+  "id": "cutting.spindlePowerAvailable",
+  "case": "base speed and minSpeedRpm, n between",
+  "args": {
+   "ratedPowerKw": 11.0,
+   "n": 2700,
+   "ratedSpeedRpm": 12000,
+   "minSpeedRpm": 1500,
+   "baseSpeedRpm": 4500
+  },
+  "expect": {
+   "value": 6.6
+  },
+  "tolerance": 1e-06,
+  "basis": "derived",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "1500 <= 2700 < 4500: P = 11*2700/4500 = 6.600000 kW.",
+  "note": ""
+ },
+ {
+  "id": "cutting.toolDeflection",
+  "case": "plain tool, default core ratio",
+  "args": {
+   "force": 180,
+   "overhang": 35,
+   "elasticModulus": 600000,
+   "diameter": 10
+  },
+  "expect": {
+   "value": 0.021324275578328167
+  },
+  "tolerance": 1e-06,
+  "basis": "textbook formula: cantilever tip load, stepped section by unit-load method",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Whole overhang at d = 0.8*10 = 8 mm: I = pi 8^4/64 = 201.0619 mm^4; delta = F L^3/(3EI) = 180*35^3/(3*600000*201.0619) = 0.021324 mm.",
+  "note": ""
+ },
+ {
+  "id": "cutting.toolDeflection",
+  "case": "plain tool, coreRatio 0.72",
+  "args": {
+   "force": 95,
+   "overhang": 28,
+   "elasticModulus": 610000,
+   "diameter": 6,
+   "coreRatio": 0.72
+  },
+  "expect": {
+   "value": 0.06665637992017397
+  },
+  "tolerance": 1e-06,
+  "basis": "textbook formula: cantilever tip load, stepped section by unit-load method",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "d = 4.32 mm, I = pi d^4/64; delta = 95*28^3/(3*610000*I) = 0.066656 mm.",
+  "note": ""
+ },
+ {
+  "id": "cutting.toolDeflection",
+  "case": "stepped tool (fluteLength, shankDiameter)",
+  "args": {
+   "force": 240,
+   "overhang": 42,
+   "elasticModulus": 210000,
+   "diameter": 12,
+   "coreRatio": 0.78,
+   "fluteLength": 26,
+   "shankDiameter": 11
+  },
+  "expect": {
+   "value": 0.047726325167577834
+  },
+  "tolerance": 1e-06,
+  "basis": "textbook formula: cantilever tip load, stepped section by unit-load method",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "x from the tip: 0..26 at d1 = 9.36 mm, 26..42 at d2 = 11 mm. delta = F/(3E) [26^3/I1 + (42^3 - 26^3)/I2] = 0.047726 mm (double integration gives the same).",
+  "note": ""
+ },
+ {
+  "id": "cutting.toolDeflection",
+  "case": "stepped, clamp allowance, shank = D by default",
+  "args": {
+   "force": 150,
+   "overhang": 38,
+   "elasticModulus": 600000,
+   "diameter": 10,
+   "fluteLength": 22,
+   "clampAllowance": 4.0
+  },
+  "expect": {
+   "value": 0.01518314283855217
+  },
+  "tolerance": 1e-06,
+  "basis": "textbook formula: cantilever tip load, stepped section by unit-load method",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Beam length 38 + 4 = 42 mm from tip to effective fixed end: 0..22 at 8 mm (default core 0.8), 22..42 at the shank = D = 10 mm. delta = F/(3E)[22^3/I(8) + (42^3 - 22^3)/I(10)] = 0.015183 mm (ODE 0.015183).",
+  "note": "Clamp allowance taken at the shank diameter (here D, no shankDiameter given), as the clamp limit text implies."
+ },
+ {
+  "id": "cutting.vacuumLiftingHoldDown",
+  "case": "holds (ratio > 1)",
+  "args": {
+   "effectiveVacuumKpa": 72.5,
+   "sealedAreaMm2": 18500,
+   "safetyFactor": 1.6,
+   "axialPull": 310.0
+  },
+  "expect": {
+   "capacity": 838.28125,
+   "ratio": 2.704133064516129
+  },
+  "tolerance": 1e-06,
+  "basis": "definition",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Pressure difference x area: F = (72.5 e3 Pa)(18500 e-6 m^2)/1.6 = 838.28125 N; ratio = 838.28125/310 = 2.704133.",
+  "note": ""
+ },
+ {
+  "id": "cutting.vacuumLiftingHoldDown",
+  "case": "lifts (ratio < 1)",
+  "args": {
+   "effectiveVacuumKpa": 38.0,
+   "sealedAreaMm2": 4200,
+   "safetyFactor": 2.5,
+   "axialPull": 95.0
+  },
+  "expect": {
+   "capacity": 63.839999999999996,
+   "ratio": 0.6719999999999999
+  },
+  "tolerance": 1e-06,
+  "basis": "definition",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Pressure difference x area: F = (38 e3 Pa)(4200 e-6 m^2)/2.5 = 63.84000 N; ratio = 63.84000/95 = 0.672000.",
+  "note": ""
+ },
+ {
+  "id": "cutting.peakToothForce",
+  "case": "kc1/mc, narrow cut, one tooth in cut, helix 30 deg",
+  "args": {
+   "fz": 0.055,
+   "ae": 2.5,
+   "D": 10.0,
+   "ap": 14.0,
+   "z": 3,
+   "kc1": 1650.0,
+   "mc": 0.24,
+   "forceRatio": 0.38,
+   "helixDeg": 30.0
+  },
+  "expect": {
+   "tangential": 2284.6038482488552,
+   "radial": 868.149462334565,
+   "resultant": 2443.9922733890285,
+   "teethInCut": 0.5000000000000001,
+   "maxTeethInCut": 1,
+   "resultantBound": 2443.9922733890285,
+   "chipOfProminentTooth": 0.047631397208144126,
+   "axial": 1319.0166467781314,
+   "axialBound": 1319.0166467781314
+  },
+  "tolerance": 1e-06,
+  "basis": "definition",
+  "confidence": "sure",
+  "summaryCheck": "agrees (definition); see note on soundness",
+  "derivation": "Ft = kc ap h (one straight tooth over the full depth); h = fz s, or with runout r: min(fz s + r, z fz s'), s at (ae, D), s' at (ae + r, D + 2r); Fr = forceRatio Ft; resultant = Ft sqrt(1+ratio^2); mean teeth = z phi_e/2pi (nominal); max = ceil(z arc/2pi), arc of the prominent tooth with runout. phi_e = 60 deg, h = 0.055 sin60 = 0.047631 mm, kc = 1650 h^-0.24 = 3426.017 N/mm2, Ft = 2284.6038 N, mean teeth 0.5 -> 1. Axial = Ft tan30 = 1319.0166 N.",
+  "note": "kc1 is evaluated at the largest chip (the interface says so). Axial = Ft tan(helix) is not a proven bound (depends on friction and chip-flow angle)."
+ },
+ {
+  "id": "cutting.peakToothForce",
+  "case": "kc given, slot, two teeth in cut, no helix (axial null)",
+  "args": {
+   "fz": 0.04,
+   "ae": 8.0,
+   "D": 8.0,
+   "ap": 6.0,
+   "z": 4,
+   "kc": 2100.0,
+   "forceRatio": 0.55
+  },
+  "expect": {
+   "tangential": 504.00000000000006,
+   "radial": 277.20000000000005,
+   "resultant": 575.2006954098717,
+   "teethInCut": 2.0,
+   "maxTeethInCut": 2,
+   "resultantBound": 1150.4013908197435,
+   "chipOfProminentTooth": 0.04,
+   "axial": null,
+   "axialBound": null
+  },
+  "tolerance": 1e-06,
+  "basis": "definition",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Ft = kc ap h (one straight tooth over the full depth); h = fz s, or with runout r: min(fz s + r, z fz s'), s at (ae, D), s' at (ae + r, D + 2r); Fr = forceRatio Ft; resultant = Ft sqrt(1+ratio^2); mean teeth = z phi_e/2pi (nominal); max = ceil(z arc/2pi), arc of the prominent tooth with runout. Slot: h = fz = 0.04 mm; Ft = 2100*6*0.04 = 504.000 N; mean teeth = 4*pi/2pi = 2 exactly -> max 2.",
+  "note": "teethInCut is exactly 2.0; maxTeethInCut must be 2, not 3. axial, axialBound null."
+ },
+ {
+  "id": "cutting.peakToothForce",
+  "case": "wide cut (ae > D/2), 1.26 teeth mean -> 2, helix 45",
+  "args": {
+   "fz": 0.07,
+   "ae": 11.2,
+   "D": 16.0,
+   "ap": 9.0,
+   "z": 4,
+   "kc": 1720.0,
+   "forceRatio": 0.42,
+   "helixDeg": 45.0
+  },
+  "expect": {
+   "tangential": 1083.6000000000001,
+   "radial": 455.112,
+   "resultant": 1175.2939600559514,
+   "teethInCut": 1.2619797608689092,
+   "maxTeethInCut": 2,
+   "resultantBound": 2350.587920111903,
+   "chipOfProminentTooth": 0.07,
+   "axial": 1083.6,
+   "axialBound": 2167.2
+  },
+  "tolerance": 1e-06,
+  "basis": "definition",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Ft = kc ap h (one straight tooth over the full depth); h = fz s, or with runout r: min(fz s + r, z fz s'), s at (ae, D), s' at (ae + r, D + 2r); Fr = forceRatio Ft; resultant = Ft sqrt(1+ratio^2); mean teeth = z phi_e/2pi (nominal); max = ceil(z arc/2pi), arc of the prominent tooth with runout. ae/D = 0.7: h = fz; phi_e = acos(-0.4) = 1.982313 rad, mean = 1.261980 -> 2 (simulated max 2). tan45 = 1 makes axial = Ft.",
+  "note": ""
+ },
+ {
+  "id": "cutting.peakToothForce",
+  "case": "thin cut, runout below the cap",
+  "args": {
+   "fz": 0.06,
+   "ae": 2.4,
+   "D": 8.0,
+   "ap": 10.0,
+   "z": 3,
+   "kc": 1900.0,
+   "forceRatio": 0.4,
+   "runoutMm": 0.025
+  },
+  "expect": {
+   "tangential": 1519.8272584499314,
+   "radial": 607.9309033799726,
+   "resultant": 1636.9040530256573,
+   "teethInCut": 0.5535151793483181,
+   "maxTeethInCut": 1,
+   "resultantBound": 1636.9040530256573,
+   "chipOfProminentTooth": 0.07999090833947008,
+   "axial": null,
+   "axialBound": null
+  },
+  "tolerance": 1e-06,
+  "basis": "definition",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Ft = kc ap h (one straight tooth over the full depth); h = fz s, or with runout r: min(fz s + r, z fz s'), s at (ae, D), s' at (ae + r, D + 2r); Fr = forceRatio Ft; resultant = Ft sqrt(1+ratio^2); mean teeth = z phi_e/2pi (nominal); max = ceil(z arc/2pi), arc of the prominent tooth with runout. s = 2 sqrt(0.3*0.7) = 0.916515; s' at (2.425, 8.05): cos = 0.397516, s' = 0.917597; h = min(0.054991 + 0.025, 0.18*0.917597) = 0.079991 mm; arc acos(0.397516) -> mean 0.555 -> 1 tooth.",
+  "note": "Own derivation agrees (see derive.py peak docstring). Exact circles give 0.079918 mm."
+ },
+ {
+  "id": "cutting.peakToothForce",
+  "case": "thin cut, runout above the cap (one tooth takes the whole feed)",
+  "args": {
+   "fz": 0.03,
+   "ae": 1.2,
+   "D": 10.0,
+   "ap": 8.0,
+   "z": 2,
+   "kc": 2250.0,
+   "forceRatio": 0.5,
+   "helixDeg": 35.0,
+   "runoutMm": 0.05
+  },
+  "expect": {
+   "tangential": 711.3101718466374,
+   "radial": 355.6550859233187,
+   "resultant": 795.2689486680692,
+   "teethInCut": 0.22519890061842532,
+   "maxTeethInCut": 1,
+   "resultantBound": 795.2689486680692,
+   "chipOfProminentTooth": 0.03951723176925764,
+   "axial": 498.0647443322596,
+   "axialBound": 498.0647443322596
+  },
+  "tolerance": 1e-06,
+  "basis": "definition",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Ft = kc ap h (one straight tooth over the full depth); h = fz s, or with runout r: min(fz s + r, z fz s'), s at (ae, D), s' at (ae + r, D + 2r); Fr = forceRatio Ft; resultant = Ft sqrt(1+ratio^2); mean teeth = z phi_e/2pi (nominal); max = ceil(z arc/2pi), arc of the prominent tooth with runout. s = 2 sqrt(0.12*0.88) = 0.649923, A = 0.0195 + 0.05 = 0.0695; s' at (1.25, 10.1): cos = 0.752475, s' = 0.658623, B = 2*0.03*s' = 0.039517 -> h = B.",
+  "note": "Exact circles give 0.039314 mm."
+ },
+ {
+  "id": "cutting.peakToothForce",
+  "case": "single flute with runout (runout has no effect)",
+  "args": {
+   "fz": 0.1,
+   "ae": 3.0,
+   "D": 12.0,
+   "ap": 5.0,
+   "z": 1,
+   "kc1": 1500.0,
+   "mc": 0.27,
+   "forceRatio": 0.3,
+   "runoutMm": 0.03
+  },
+  "expect": {
+   "tangential": 1257.35705957375,
+   "radial": 377.20711787212497,
+   "resultant": 1312.719309309245,
+   "teethInCut": 0.16666666666666669,
+   "maxTeethInCut": 1,
+   "resultantBound": 1312.719309309245,
+   "chipOfProminentTooth": 0.08660254037844387,
+   "axial": null,
+   "axialBound": null
+  },
+  "tolerance": 1e-06,
+  "basis": "definition",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Ft = kc ap h (one straight tooth over the full depth); h = fz s, or with runout r: min(fz s + r, z fz s'), s at (ae, D), s' at (ae + r, D + 2r); Fr = forceRatio Ft; resultant = Ft sqrt(1+ratio^2); mean teeth = z phi_e/2pi (nominal); max = ceil(z arc/2pi), arc of the prominent tooth with runout. z = 1: runout is a difference of tooth radii, which one tooth does not have, so h = fz s = 0.1 sin60 = 0.0866025 mm and the nominal arc (mean 1/6 -> 1); kc = 1500 h^-0.27 = 2903.742 N/mm2.",
+  "note": "Nominal chip and arc with one flute, as ruled for the entry."
+ },
+ {
+  "id": "cutting.peakToothForce",
+  "case": "runout raises the whole teeth count (1 -> 2), kc1/mc",
+  "args": {
+   "fz": 0.05,
+   "ae": 2.95,
+   "D": 12.0,
+   "ap": 7.0,
+   "z": 6,
+   "kc1": 1800.0,
+   "mc": 0.22,
+   "forceRatio": 0.35,
+   "helixDeg": 40.0,
+   "runoutMm": 0.15
+  },
+  "expect": {
+   "tangential": 3493.068205558928,
+   "radial": 1222.573871945625,
+   "resultant": 3700.839413031966,
+   "teethInCut": 0.9907853741940496,
+   "maxTeethInCut": 2,
+   "resultantBound": 7401.678826063932,
+   "chipOfProminentTooth": 0.1930580196427513,
+   "axial": 2931.03224296158,
+   "axialBound": 5862.06448592316
+  },
+  "tolerance": 1e-06,
+  "basis": "definition",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Ft = kc ap h (one straight tooth over the full depth); h = fz s, or with runout r: min(fz s + r, z fz s'), s at (ae, D), s' at (ae + r, D + 2r); Fr = forceRatio Ft; resultant = Ft sqrt(1+ratio^2); mean teeth = z phi_e/2pi (nominal); max = ceil(z arc/2pi), arc of the prominent tooth with runout. Nominal arc acos(1 - 5.9/12) = 1.037450 rad -> mean 6*arc/2pi = 0.99079 -> 1; prominent arc acos(3.05/6.15) = 1.051885 rad -> 1.00448 -> 2. h = min(0.05 s + 0.15, 0.3 s') = 0.193058 mm (below the cap); kc = 1800 h^-0.22 = 2584.766.",
+  "note": "teethInCut stays nominal (0.990785); only maxTeethInCut uses the prominent arc. Bound sound: every tooth's arc is at most the prominent one's."
+ },
+ {
+  "id": "cutting.peakToothForce",
+  "case": "wide cut, runout above the cap",
+  "args": {
+   "fz": 0.04,
+   "ae": 7.0,
+   "D": 12.0,
+   "ap": 8.0,
+   "z": 2,
+   "kc": 2250.0,
+   "forceRatio": 0.5,
+   "helixDeg": 35.0,
+   "runoutMm": 0.06
+  },
+  "expect": {
+   "tangential": 1440.0000000000002,
+   "radial": 720.0000000000001,
+   "resultant": 1609.9689437998488,
+   "teethInCut": 0.5533003790381137,
+   "maxTeethInCut": 1,
+   "resultantBound": 1609.9689437998488,
+   "chipOfProminentTooth": 0.08,
+   "axial": 1008.2988550219821,
+   "axialBound": 1008.2988550219821
+  },
+  "tolerance": 1e-06,
+  "basis": "definition",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "Ft = kc ap h (one straight tooth over the full depth); h = fz s, or with runout r: min(fz s + r, z fz s'), s at (ae, D), s' at (ae + r, D + 2r); Fr = forceRatio Ft; resultant = Ft sqrt(1+ratio^2); mean teeth = z phi_e/2pi (nominal); max = ceil(z arc/2pi), arc of the prominent tooth with runout. ae/D > 1/2 so s = s' = 1: h = min(0.04 + 0.06, 2*0.04) = 0.08 mm; Ft = 2250*8*0.08 = 1440.00 N; prominent arc acos(-1.06/6.06) -> mean 0.5528 -> 1.",
+  "note": ""
+ },
+ {
+  "id": "cutting.millingCut",
+  "case": "kc given, rated spindle (constant torque)",
+  "args": {
+   "D": 10.0,
+   "z": 3,
+   "n": 9500,
+   "fz": 0.045,
+   "ae": 3.5,
+   "ap": 12.0,
+   "kc": 1850.0,
+   "efficiency": 0.82,
+   "ratedPowerKw": 5.5,
+   "ratedSpeedRpm": 24000
+  },
+  "expect": {
+   "surfaceSpeed": 298.4513020910304,
+   "feedRate": 1282.4999999999995,
+   "maxChipThickness": 0.04292726406376255,
+   "meanChipThickness": 0.02487947920634928,
+   "removalRate": 53864.99999999999,
+   "specificCuttingForce": 1850.0,
+   "cuttingPower": 1.6608375,
+   "spindlePowerNeeded": 2.0254115853658536,
+   "tangentialForce": 333.8911551124872,
+   "toolTorque": 1.669455775562436,
+   "chipFormulaNeglected": 0.00042455535887237714,
+   "powerAvailable": 2.177083333333333,
+   "availableToNeededRatio": 1.0748844082177413
+  },
+  "tolerance": 1e-06,
+  "basis": "textbook formula: milling power, mean chip (Sandvik/ISO style) and P = T omega",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "vc = pi D n; vf = fz z n; hmax = 2fz sqrt(a(1-a)) (a<1/2); hm = fz(1-cos phi_e)/phi_e = 2 ae fz/(D phi_e); Q = ae ap vf; Pc = kc Q; P_need = Pc/eta; T = Pc/omega; Ft = Pc/vc = 2T/D. Here a = 0.35, phi_e = acos(0.3) = 1.266104 rad; hm = 0.024879 mm; Pc = 1.66084 kW.",
+  "note": "tangentialForce = time mean of all teeth together, Pc/vc = 2T/D (the interface now says so). For reference only, the mean force on one engaged tooth, kc ap hm, is 552.32444 N; mean teeth in cut z phi_e/2pi = 0.60452."
+ },
+ {
+  "id": "cutting.millingCut",
+  "case": "kc1/mc (kc at mean chip), base speed, n below base",
+  "args": {
+   "D": 16.0,
+   "z": 4,
+   "n": 2400,
+   "fz": 0.08,
+   "ae": 5.0,
+   "ap": 20.0,
+   "kc1": 1700.0,
+   "mc": 0.25,
+   "efficiency": 0.78,
+   "ratedPowerKw": 15.0,
+   "ratedSpeedRpm": 12000,
+   "minSpeedRpm": 800,
+   "baseSpeedRpm": 3500
+  },
+  "expect": {
+   "surfaceSpeed": 120.63715789784807,
+   "feedRate": 768.0,
+   "maxChipThickness": 0.07416198487095663,
+   "meanChipThickness": 0.04214431799396701,
+   "removalRate": 76800.0,
+   "specificCuttingForce": 3752.011525887401,
+   "cuttingPower": 4.802574753135874,
+   "spindlePowerNeeded": 6.157147119404966,
+   "tangentialForce": 2388.604723530979,
+   "toolTorque": 19.108837788247833,
+   "chipFormulaNeglected": 0.000758474845271147,
+   "powerAvailable": 10.285714285714286,
+   "availableToNeededRatio": 1.6705324862707374
+  },
+  "tolerance": 1e-06,
+  "basis": "textbook formula: milling power, mean chip (Sandvik/ISO style) and P = T omega",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "vc = pi D n; vf = fz z n; hmax = 2fz sqrt(a(1-a)) (a<1/2); hm = fz(1-cos phi_e)/phi_e = 2 ae fz/(D phi_e); Q = ae ap vf; Pc = kc Q; P_need = Pc/eta; T = Pc/omega; Ft = Pc/vc = 2T/D. kc = 1700 hm^-0.25 with hm = 0.042144 mm -> 3752.012 N/mm2; P_avail = 15*2400/3500 = 10.285714 kW.",
+  "note": "tangentialForce = time mean of all teeth together, Pc/vc = 2T/D (the interface now says so). For reference only, the mean force on one engaged tooth, kc ap hm, is 3162.51934 N; mean teeth in cut z phi_e/2pi = 0.75529."
+ },
+ {
+  "id": "cutting.millingCut",
+  "case": "kc1/mc, wide cut, base speed, n above base (constant power)",
+  "args": {
+   "D": 12.0,
+   "z": 3,
+   "n": 7800,
+   "fz": 0.06,
+   "ae": 8.0,
+   "ap": 9.0,
+   "kc1": 1450.0,
+   "mc": 0.21,
+   "efficiency": 0.85,
+   "ratedPowerKw": 9.0,
+   "ratedSpeedRpm": 15000,
+   "baseSpeedRpm": 5000
+  },
+  "expect": {
+   "surfaceSpeed": 294.05307237600465,
+   "feedRate": 1404.0,
+   "maxChipThickness": 0.06,
+   "meanChipThickness": 0.041870934977063984,
+   "removalRate": 101088.00000000001,
+   "specificCuttingForce": 2823.3605613202635,
+   "cuttingPower": 4.75679787371238,
+   "spindlePowerNeeded": 5.5962327926028,
+   "tangentialForce": 970.599865244029,
+   "toolTorque": 5.823599191464175,
+   "chipFormulaNeglected": 0.0,
+   "powerAvailable": 9.0,
+   "availableToNeededRatio": 1.608224735021095
+  },
+  "tolerance": 1e-06,
+  "basis": "textbook formula: milling power, mean chip (Sandvik/ISO style) and P = T omega",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "vc = pi D n; vf = fz z n; hmax = 2fz sqrt(a(1-a)) (a<1/2); hm = fz(1-cos phi_e)/phi_e = 2 ae fz/(D phi_e); Q = ae ap vf; Pc = kc Q; P_need = Pc/eta; T = Pc/omega; Ft = Pc/vc = 2T/D. ae/D = 2/3 > 1/2 -> hmax = fz, neglected 0; P_avail = 9 kW (constant power).",
+  "note": "tangentialForce = time mean of all teeth together, Pc/vc = 2T/D (the interface now says so). For reference only, the mean force on one engaged tooth, kc ap hm, is 1063.95072 N; mean teeth in cut z phi_e/2pi = 0.91226."
+ },
+ {
+  "id": "cutting.millingCut",
+  "case": "slot, two flutes, no spindle rating (power available null)",
+  "args": {
+   "D": 8.0,
+   "z": 2,
+   "n": 11000,
+   "fz": 0.035,
+   "ae": 8.0,
+   "ap": 4.0,
+   "kc": 2300.0,
+   "efficiency": 0.9
+  },
+  "expect": {
+   "surfaceSpeed": 276.4601535159018,
+   "feedRate": 770.0000000000001,
+   "maxChipThickness": 0.035,
+   "meanChipThickness": 0.02228169203286535,
+   "removalRate": 24640.0,
+   "specificCuttingForce": 2300.0,
+   "cuttingPower": 0.9445333333333334,
+   "spindlePowerNeeded": 1.0494814814814815,
+   "tangentialForce": 204.9915667023612,
+   "toolTorque": 0.8199662668094448,
+   "chipFormulaNeglected": 0.0,
+   "powerAvailable": null,
+   "availableToNeededRatio": null
+  },
+  "tolerance": 1e-06,
+  "basis": "textbook formula: milling power, mean chip (Sandvik/ISO style) and P = T omega",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "vc = pi D n; vf = fz z n; hmax = 2fz sqrt(a(1-a)) (a<1/2); hm = fz(1-cos phi_e)/phi_e = 2 ae fz/(D phi_e); Q = ae ap vf; Pc = kc Q; P_need = Pc/eta; T = Pc/omega; Ft = Pc/vc = 2T/D. Slot: phi_e = pi, hm = 2 fz/pi = 0.022282 mm; mean teeth = 1 so Pc/vc = kc ap hm = 204.99157 N (both readings agree).",
+  "note": "powerAvailable and availableToNeededRatio null (no rating)."
+ },
+ {
+  "id": "cutting.millingCut",
+  "case": "very light radial cut: max chip null (neglected > 0.25)",
+  "args": {
+   "D": 3.0,
+   "z": 2,
+   "n": 18000,
+   "fz": 0.12,
+   "ae": 0.015,
+   "ap": 3.0,
+   "kc": 2600.0,
+   "efficiency": 0.8,
+   "ratedPowerKw": 2.2,
+   "ratedSpeedRpm": 24000
+  },
+  "expect": {
+   "surfaceSpeed": 169.64600329384882,
+   "feedRate": 4320.0,
+   "maxChipThickness": null,
+   "meanChipThickness": 0.008478200263254064,
+   "removalRate": 194.4,
+   "specificCuttingForce": 2600.0,
+   "cuttingPower": 0.008424000000000001,
+   "spindlePowerNeeded": 0.010530000000000001,
+   "tangentialForce": 2.9793805346802813,
+   "toolTorque": 0.004469070802020422,
+   "chipFormulaNeglected": 0.2779097876114679,
+   "powerAvailable": 1.65,
+   "availableToNeededRatio": 156.69515669515667
+  },
+  "tolerance": 1e-06,
+  "basis": "textbook formula: milling power, mean chip (Sandvik/ISO style) and P = T omega",
+  "confidence": "sure",
+  "summaryCheck": "agrees",
+  "derivation": "vc = pi D n; vf = fz z n; hmax = 2fz sqrt(a(1-a)) (a<1/2); hm = fz(1-cos phi_e)/phi_e = 2 ae fz/(D phi_e); Q = ae ap vf; Pc = kc Q; P_need = Pc/eta; T = Pc/omega; Ft = Pc/vc = 2T/D. a = 0.005, sin = 2 sqrt(a(1-a)) = 0.141067, cos = 0.99: neglected = (0.12/3)(0.9801)/0.141067 = 0.27791 > 0.25 -> maxChipThickness null; the rest still follows.",
+  "note": "tangentialForce = time mean of all teeth together, Pc/vc = 2T/D (the interface now says so). For reference only, the mean force on one engaged tooth, kc ap hm, is 66.12996 N; mean teeth in cut z phi_e/2pi = 0.04505."
+ }
+]

@@ -101,7 +101,7 @@ export function unitLabelCoverage(calcs: CalcDef[], solvers = SOLVERS, runs: Sol
     const basisOf = (used: string[] | undefined, usedOther: string[] | undefined, n: string): Basis => ((used ?? []).includes(n) ? "published-run" : (usedOther ?? []).includes(n) ? "other-run" : "not-run");
     if (s) {
       for (const [n, a] of numericArgs) {
-        if (!Object.hasOwn(s.args, n)) continue;
+        if (!s.args || !Object.hasOwn(s.args, n)) continue;
         if (plain(a.unit) !== plain(s.args[n])) mismatches.push({ id: c.id, message: `argument ${n} is labelled ${a.unit}; the solver declares ${s.args[n]}` });
         else {
           argsConfirmed++;
@@ -109,7 +109,7 @@ export function unitLabelCoverage(calcs: CalcDef[], solvers = SOLVERS, runs: Sol
         }
       }
       for (const [n, r] of numericResults) {
-        const declared = n in s.result ? s.result[n] : s.result["*"];
+        const declared = s.result ? (n in s.result ? s.result[n] : s.result["*"]) : undefined;
         if (!declared) continue;
         if (plain(r.unit) !== plain(declared)) mismatches.push({ id: c.id, message: `result ${n} is labelled ${r.unit}; the solver declares ${declared}` });
         else {

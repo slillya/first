@@ -5,11 +5,15 @@
 import * as eng from "../src/eng";
 import { convert } from "./units";
 import type { Problem } from "./schema";
-import { objectArg, positional, type ArgValues, type SolverDef } from "./solver-types";
+import { objectArg, positional, usesBoundary, type ArgValues, type Call, type SolverDef } from "./solver-types";
+import { callCalc } from "../server/mcp/boundary";
 import { MACHINES_SOLVERS } from "./solvers-machines";
 import { MECHANICS_SOLVERS } from "./solvers-mechanics";
 
 export type { ArgValues, SolverDef } from "./solver-types";
+
+/** The call function the new kind of solver receives: the tool boundary itself. */
+export const boundaryCall: Call = (id, args) => callCalc(id, args).run.results;
 
 
 const SNAP_RESULT = { strain: "1", C: "1", Q: "1", P: "N", W: "N", retention: "N", strainRatio: "1", minLength: "mm", maxThickness: "mm", Kt: "1", permissibleStrain: "1" };
@@ -82,8 +86,9 @@ export function resolveArgs(p: Problem): ArgValues {
     if (typeof v === "string" && v in p.givens) {
       const g = p.givens[v];
       if (typeof g.value !== "number") out[param] = g.value;
+      else if (usesBoundary(solver)) out[param] = { value: g.value, unit: g.unit };
       else {
-        const want = solver.args[param];
+        const want = solver.args![param];
         if (!want) throw new Error(`solver "${p.solver!.fn}" declares no unit for argument "${param}"`);
         out[param] = convert(g.value, g.unit, want);
       }
@@ -95,10 +100,11 @@ export function resolveArgs(p: Problem): ArgValues {
 
 /** Unit a solver reports a result path in, or undefined when not declared. */
 export function resultUnit(solver: SolverDef, path: string): string | undefined {
-  if (path in solver.result) return solver.result[path];
+  const table = solver.result ?? {};
+  if (path in table) return table[path];
   const first = path.split(".")[0];
-  if (first in solver.result) return solver.result[first];
-  return solver.result["*"];
+  if (first in table) return table[first];
+  return table["*"];
 }
 
 export function getByPath(obj: unknown, path: string): unknown {

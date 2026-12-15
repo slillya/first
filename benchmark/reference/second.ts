@@ -1,6 +1,6 @@
 // Second-author examples: independent worked examples for calculations that no published key checks. Authors saw only each entry's
 // interface (id, title, summary, arguments, results), never its code or its first example, and derived the cases from first principles
-// (benchmark/reference/second-examples/{A,B,C}/derive.py writes examples.json; the files are copied byte for byte and never edited).
+// (benchmark/reference/second-examples/{A,B,C,D}/derive.py writes examples.json; the files are copied byte for byte and never edited).
 // Each case is run through the catalog in this process and each expected result compared at the case's own relative tolerance.
 // A case that differs, or is refused, is listed in RULINGS with the lead's ruling; anything else that differs is a difference.
 // No grade is raised by a second example: it is reported beside the grade (secondExample).
@@ -10,14 +10,14 @@ import { fileURLToPath } from "node:url";
 import { runCalc } from "../../src/eng/catalog";
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), "second-examples");
-export const SECOND_FILES = ["A/derive.py", "A/examples.json", "A/left-out.json", "B/derive.py", "B/examples.json", "B/left-out.json", "C/derive.py", "C/examples.json", "C/left-out.json"].map((f) => join("benchmark", "reference", "second-examples", f));
+export const SECOND_FILES = ["A/derive.py", "A/examples.json", "A/left-out.json", "B/derive.py", "B/examples.json", "B/left-out.json", "C/derive.py", "C/examples.json", "C/left-out.json", "D/derive.py", "D/examples.json", "D/left-out.json"].map((f) => join("benchmark", "reference", "second-examples", f));
 
 export interface SecondCase {
-  group: "A" | "B" | "C";
+  group: "A" | "B" | "C" | "D";
   id: string;
   case: string;
   args: Record<string, unknown>;
-  expect: Record<string, number>;
+  expect: Record<string, number | null>;
   tolerance: number;
   summaryCheck: string;
 }
@@ -65,17 +65,17 @@ export const RULINGS: Record<string, Ruling> = {
 
 type Raw = Omit<SecondCase, "group">;
 export function loadSecondCases(): SecondCase[] {
-  return (["A", "B", "C"] as const).flatMap((g) => (JSON.parse(readFileSync(join(DIR, g, "examples.json"), "utf8")) as Raw[]).map((c) => ({ ...c, group: g })));
+  return (["A", "B", "C", "D"] as const).flatMap((g) => (JSON.parse(readFileSync(join(DIR, g, "examples.json"), "utf8")) as Raw[]).map((c) => ({ ...c, group: g })));
 }
-export function loadLeftOut(): { id: string; reason: string; group: "A" | "B" | "C" }[] {
-  return (["A", "B", "C"] as const).flatMap((g) => (JSON.parse(readFileSync(join(DIR, g, "left-out.json"), "utf8")) as { id: string; reason: string }[]).map((x) => ({ ...x, group: g })));
+export function loadLeftOut(): { id: string; reason: string; group: "A" | "B" | "C" | "D" }[] {
+  return (["A", "B", "C", "D"] as const).flatMap((g) => (JSON.parse(readFileSync(join(DIR, g, "left-out.json"), "utf8")) as { id: string; reason: string }[]).map((x) => ({ ...x, group: g })));
 }
 
 export type CaseStatus = "agrees" | "ruled" | "differs";
 export interface CaseOutcome {
   key: string;
   id: string;
-  group: "A" | "B" | "C";
+  group: "A" | "B" | "C" | "D";
   status: CaseStatus;
   /** Expected results the run produced a number for and that were compared (after any mapping). */
   compared: number;
@@ -108,6 +108,14 @@ function evaluate(c: SecondCase, ruling: Ruling | undefined): CaseOutcome {
   for (const [name, want] of Object.entries(c.expect)) {
     const mapped = ruling?.map?.[name];
     const got = results[mapped ?? name];
+    // The author expects the result to be absent (null): a helix-free cut has no axial force, a case without a spindle rating no power available.
+    // The function agrees when it gives no number either; a number where the author has none is a difference.
+    if (want === null) {
+      out.compared++;
+      if (got === null || got === undefined) out.agree++;
+      else out.detail.push(`${name}: got ${String(got)}, the author expects no value (null)`);
+      continue;
+    }
     if (typeof got !== "number") {
       out.detail.push(`${name}${mapped ? ` (as ${mapped})` : ""}: ${got === undefined ? "no such result" : `not a number (${String(got)})`}`);
       continue;

@@ -22,6 +22,7 @@ import { PAYLOAD_CAP, cappedPart } from "../../src/review/runner";
 import type { Vec3 } from "../../src/review/types";
 import { getProcess } from "../../src/eng/processes";
 import { ReviewEngine } from "./review-engine";
+import { callCalc, ToolError } from "./boundary";
 import { seenBefore } from "./seen-before";
 import { WorkerEngine } from "../../pipeline/ingest/engine";
 
@@ -77,7 +78,6 @@ export interface ToolDef {
 }
 
 /** A problem the caller can act on; the message is returned to it as a tool error. */
-class ToolError extends Error {}
 
 const json = (v: unknown): string =>
   JSON.stringify(v, (_k, x) => (typeof x === "number" && !Number.isFinite(x) ? (Number.isNaN(x) ? "nan" : x > 0 ? "infinite" : "-infinite") : x), 2);
@@ -252,42 +252,11 @@ const calcDescribe = async (a: Record<string, unknown>): Promise<ToolResult> => 
   });
 };
 
-/** A numeric argument may be given as {value, unit}: it is converted to the unit the catalog declares. */
-function convertInputs(def: CalcDef | undefined, args: Record<string, unknown>): { args: Record<string, unknown>; given: Record<string, { value: number; unit: string }> } {
-  if (!def) return { args, given: {} };
-  const out: Record<string, unknown> = {};
-  const given: Record<string, { value: number; unit: string }> = {};
-  const units = knownUnits();
-  for (const [k, v] of Object.entries(args)) {
-    if (!Object.hasOwn(def.args, k)) throw new ToolError(`${def.id}: unknown argument "${k}".\nArguments:\n${describeArgs(def)}`);
-    const spec = def.args[k];
-    if (spec && (spec.kind ?? "number") === "number" && v !== null && typeof v === "object" && !Array.isArray(v)) {
-      const o = v as Record<string, unknown>;
-      const extra = Object.keys(o).filter((x) => x !== "value" && x !== "unit");
-      if (extra.length || typeof o.value !== "number" || !Number.isFinite(o.value) || typeof o.unit !== "string")
-        throw new ToolError(`${def.id}: argument "${k}" must be a number in ${spec.unit}, or an object {"value": number, "unit": string}`);
-      if (spec.unit === "-")
-        throw new ToolError(`${def.id}: argument "${k}" takes a plain number with no unit conversion (${spec.description}); do not give {value, unit}`);
-      if (!units.includes(o.unit)) throw new ToolError(`${def.id}: argument "${k}": unknown unit "${o.unit}". Known units: ${units.join(", ")}`);
-      try {
-        out[k] = convert(o.value, o.unit, spec.unit);
-      } catch (e) {
-        throw new ToolError(`${def.id}: argument "${k}" is declared in ${spec.unit} but was given in ${o.unit}: ${(e as Error).message}`);
-      }
-      given[k] = { value: o.value, unit: o.unit };
-    } else out[k] = v;
-  }
-  return { args: out, given };
-}
-
 const calcRun = async (a: Record<string, unknown>): Promise<ToolResult> => {
   const id = a.id as string;
-  const def = findCalc(id);
   const rawArgs = (a.args ?? {}) as Record<string, unknown>;
   try {
-    const { args, given } = convertInputs(def, rawArgs);
-    const run = runCalc(id, args);
-    const d = def!;
+    const { def: d, args, given, run } = callCalc(id, rawArgs);
     const ev = await verifiedEvidence();
     const inputs = Object.fromEntries(
       Object.entries(args).filter(([, v]) => v !== null && v !== undefined).map(([k, v]) => [k, { value: v, unit: Object.hasOwn(d.args, k) ? d.args[k].unit : null, ...(Object.hasOwn(given, k) ? { given: given[k] } : {}) }]),

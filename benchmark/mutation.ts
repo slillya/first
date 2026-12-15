@@ -18,7 +18,7 @@
 // (information only: the smallest factor killed in both directions, or "never").
 import { spawn, execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
 import { dirname, join, relative, sep } from "node:path";
 import { createInterface } from "node:readline";
@@ -101,6 +101,9 @@ function benchmarkImports(root: string): string[] {
   return [...seen].sort().map((f) => `benchmark/${f}`);
 }
 
+/** Files outside benchmark/ and src/eng that the solvers run through: the tool boundary (units and argument conversion). A change there changes what a solver computes. */
+const BOUNDARY_FILES = ["server/mcp/boundary.ts"];
+
 /** sha256 over the sorted (path, sha256 of bytes) of every file under src/eng (whatever its extension), the benchmark files the run imports, problems, spec.json and mutation.ts. */
 export function currentInputsHash(root: string = ROOT): string {
   const files = [
@@ -108,6 +111,7 @@ export function currentInputsHash(root: string = ROOT): string {
     ...benchmarkImports(root),
     ...walk(join(root, "benchmark", "problems"), () => true).map((p) => posix(relative(root, p))),
     "benchmark/spec.json",
+    ...BOUNDARY_FILES,
   ];
   const h = createHash("sha256");
   for (const f of [...new Set(files)].sort()) h.update(`${f}\0${sha(readFileSync(join(root, f)))}\n`);
@@ -621,6 +625,10 @@ function mkdirCopy(copy: string): void {
   cpSync(join(ROOT, "src"), join(copy, "src"), { recursive: true, filter: skip });
   cpSync(join(ROOT, "benchmark"), join(copy, "benchmark"), { recursive: true, filter: (p) => skip(p) && !p.endsWith("agent.ts") });
   for (const f of ["package.json", "tsconfig.json"]) cpSync(join(ROOT, f), join(copy, f));
+  for (const f of BOUNDARY_FILES) {
+    mkdirSync(join(copy, dirname(f)), { recursive: true });
+    cpSync(join(ROOT, f), join(copy, f));
+  }
   symlinkSync(join(ROOT, "node_modules"), join(copy, "node_modules"), "dir");
 }
 

@@ -4,7 +4,8 @@ import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
 import spec from "./spec.json";
 import { ProblemSchema, type Problem } from "./schema";
-import { SOLVERS, getByPath, resolveArgs, resultUnit } from "./solvers";
+import { SOLVERS, boundaryCall, getByPath, resolveArgs, resultUnit } from "./solvers";
+import { usesBoundary } from "./solver-types";
 import { convert, unitDimension } from "./units";
 
 export type Status = "pass" | "fail" | "notCovered" | "keySuspect";
@@ -135,7 +136,7 @@ export function runProblem(p: Problem): ProblemResult {
   if (!solver) return { ...base, status: p.keySuspect ? "keySuspect" : "fail", asks: empty, message: `no solver named "${p.solver.fn}" in benchmark/solvers.ts` };
   let result: unknown;
   try {
-    result = solver.run(resolveArgs(p));
+    result = solver.run(resolveArgs(p), boundaryCall);
   } catch (e) {
     return { ...base, status: p.keySuspect ? "keySuspect" : "fail", asks: empty, message: `solver threw: ${(e as Error).message}` };
   }
@@ -144,7 +145,10 @@ export function runProblem(p: Problem): ProblemResult {
   for (const a of p.asks) {
     const pick = p.solver.pick[a.quantity];
     const path = typeof pick === "string" ? pick : pick.path;
-    const declared = resultUnit(solver, path);
+    // New kind of solver: the leaf the path names is {value, unit}, the unit being the entry's own; old kind: the solver's table.
+    const leaf = path === "" || path === "." ? result : getByPath(result, path);
+    const pairUnit = usesBoundary(solver) && leaf !== null && typeof leaf === "object" && typeof (leaf as { unit?: unknown }).unit === "string" ? (leaf as { unit: string }).unit : undefined;
+    const declared = pairUnit ?? resultUnit(solver, path);
     const fail = (why: string) => {
       problems.push(`"${a.quantity}": ${why}`);
       asks.push({ quantity: a.quantity, unit: a.unit, expected: a.answer, actual: null, error: null, tolerance: a.tolerance, pass: false });
@@ -160,7 +164,7 @@ export function runProblem(p: Problem): ProblemResult {
       fail(`result unit for "${path}" is not declared by solver "${p.solver.fn}" or by the pick`);
       continue;
     }
-    const raw = path === "" || path === "." ? result : getByPath(result, path);
+    const raw = pairUnit !== undefined ? (leaf as { value: unknown }).value : leaf;
     if (typeof raw !== "number") {
       fail(`result field "${path}" is ${raw === undefined ? "missing" : "not a number"}`);
       continue;
