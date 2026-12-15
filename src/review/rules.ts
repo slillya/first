@@ -4,7 +4,9 @@
 import { analyzeSnap, friction, getMaterial, getProcess, matchClearanceHole, type Material, permissibleStrain, type Process, rootKt, SCREWS, type Section, SECTION_C } from "../eng";
 import { defaultScrewSeries } from "../eng/processes";
 import { seedRule } from "../../knowledge/seed-search";
-import type { CantileverFeature, Finding, HoleFeature, PartFeatures, ThinWallFeature } from "./types";
+import type {
+  BossFeature, CantileverFeature, CoaxialPairFeature, Finding, HoleFeature, InsideCornerFeature, PartFeatures, RibFeature, ThinWallFeature, Vec3, VoidFeature,
+} from "./types";
 
 export interface ReviewContext {
   /** Material id, name or alias (materials.json) */
@@ -13,6 +15,13 @@ export interface ReviewContext {
   process: string;
   /** Material of the mating part for snap-fit friction; default the same material. "steel" for a steel mate. */
   matingMaterial?: string | "steel";
+  /**
+   * Mould pull direction the part was analysed with (recognize's pullDirection). Omitted: whatever the analysis used.
+   * null: the draft and undercut rules are not applied. A direction that differs from the analysis is reported, not used.
+   */
+  pullDirection?: Vec3 | null;
+  /** Print build direction, as pullDirection, for the overhang rule. */
+  buildDirection?: Vec3 | null;
 }
 
 /**
@@ -29,15 +38,27 @@ export const RULE_SETTINGS = {
   tapDrillTol: 0.05,
   /** Edge-distance check uses the part bounding box, so it can only miss, never invent, a close edge. */
   edgeFactor: 2,
+  /** im.boss: the screw-diameter check (OD 2 to 2.5 x d) runs only when the hole is within this of a tap-drill size, mm. */
+  bossTapDrillTol: 0.05,
+  /** fdm.overhang: downward faces smaller than this (mm^2) are ignored; slicers print tiny overhangs without support. */
+  minOverhangArea: 1,
+  /** Slack when comparing measured values with process limits (measurement is rounded to 4 decimals). */
+  limitSlack: 1e-3,
 };
 
 const fmt = (v: number, d = 2) => (Number.isFinite(v) ? Number(v.toFixed(d)).toString() : "infinite");
 const pct = (v: number) => `${fmt(v * 100, 2)}%`;
 
-function finding(ruleId: string, featureId: string | null, f: Omit<Finding, "id" | "ruleId" | "source" | "featureId">): Finding {
-  const rule = seedRule(ruleId);
-  return { id: `${ruleId}:${featureId ?? "part"}`, featureId, ruleId, source: rule?.source ?? null, ...f };
+/**
+ * `key` makes the id unique when one rule gives several whole-part findings. A null ruleId is a finding no seed
+ * rule covers yet (reported as such); it carries no source.
+ */
+function finding(ruleId: string | null, featureId: string | null, f: Omit<Finding, "id" | "ruleId" | "source" | "featureId">, key?: string): Finding {
+  const rule = ruleId ? seedRule(ruleId) : undefined;
+  return { id: `${ruleId ?? "review"}:${key ?? featureId ?? "part"}`, featureId, ruleId, source: rule?.source ?? null, ...f };
 }
+
+const xyz = (c: Vec3) => ({ x: c[0], y: c[1], z: c[2] });
 
 /** Section used for the snap-fit formula, from the measured root and tip thickness. */
 export function sectionOf(c: CantileverFeature): Section {
@@ -45,7 +66,11 @@ export function sectionOf(c: CantileverFeature): Section {
   return r >= RULE_SETTINGS.taperBand[0] && r <= RULE_SETTINGS.taperBand[1] ? "taper-thickness" : "constant";
 }
 
-export function snapFindings(c: CantileverFeature, mat: Material, proc: Process | undefined, mating: ReviewContext["matingMaterial"]): Finding[] {
+/**
+ * `undercut`: from the undercut analysis, the trapped area on this arm (null: none, the hook can be moulded straight).
+ * Undefined when no analysis ran: then every moulded hook is flagged, as the seed rule states.
+ */
+export function snapFindings(c: CantileverFeature, mat: Material, proc: Process | undefined, mating: ReviewContext["matingMaterial"], undercut?: { area: number } | null): Finding[] {
   const out: Finding[] = [];
   const section = sectionOf(c);
   const C = SECTION_C[section];
@@ -203,20 +228,34 @@ export function snapFindings(c: CantileverFeature, mat: Material, proc: Process 
         fix: "Orient the part so the arm lies flat on the bed, or along the print plane.",
       }),
     );
-  if (proc?.id === "im" && c.hook)
+  if (proc?.id === "im" && c.hook && undercut !== null)
     out.push(
       finding("snap.im-undercut", c.id, {
         severity: "info",
         title: "Hook is an undercut",
-        detail: "A moulded hook needs a pass-through window in the wall under it, or a side action in the tool.",
-        values: {},
+        detail: undercut
+          ? `${fmt(undercut.area, 1)} mm^2 of this arm and hook can be released by neither mould half along the pull; it needs a pass-through window in the wall under it, or a side action in the tool.`
+          : "A moulded hook needs a pass-through window in the wall under it, or a side action in the tool.",
+        values: undercut ? { undercutArea: undercut.area } : {},
         fix: "Add a window under the hook in the line of draw.",
       }),
     );
   return out;
 }
 
-export function wallFindings(walls: ThinWallFeature[], mat: Material, proc: Process | undefined): Finding[] {
+/** Nominal wall: area-weighted median of the thin walls, else the median sampled thickness. */
+export function nominalWall(walls: ThinWallFeature[], pf: PartFeatures): number {
+  if (!walls.length) return pf.thickness.median;
+  const sorted = walls.slice().sort((a, b) => a.thickness - b.thickness);
+  const total = sorted.reduce((a, w) => a + w.area, 0);
+  let acc = 0;
+  return sorted.find((w) => (acc += w.area) >= total / 2)!.thickness;
+}
+
+const isRibWall = (w: ThinWallFeature, ribFaces: Set<number>) => w.faceIds.length > 0 && w.faceIds.every((id) => ribFaces.has(id));
+
+/** `ribs`: walls that are ribs are left to im.rib, not compared with the nominal wall. */
+export function wallFindings(walls: ThinWallFeature[], mat: Material, proc: Process | undefined, ribs: RibFeature[] = []): Finding[] {
   const out: Finding[] = [];
   if (!proc) return out;
   for (const w of walls) {
@@ -252,13 +291,14 @@ export function wallFindings(walls: ThinWallFeature[], mat: Material, proc: Proc
         }),
       );
   }
-  if (proc.id === "im" && walls.length > 1) {
-    // Nominal wall: area-weighted median.
-    const sorted = walls.slice().sort((a, b) => a.thickness - b.thickness);
+  const ribFaces = new Set(ribs.flatMap((r) => r.faceIds));
+  const plain = walls.filter((w) => !isRibWall(w, ribFaces));
+  if (proc.id === "im" && plain.length > 1) {
+    const sorted = plain.slice().sort((a, b) => a.thickness - b.thickness);
     const total = sorted.reduce((a, w) => a + w.area, 0);
     let acc = 0;
     const nominal = sorted.find((w) => (acc += w.area) >= total / 2)!.thickness;
-    for (const w of walls) {
+    for (const w of plain) {
       const dev = Math.abs(w.thickness - nominal) / nominal;
       if (dev > RULE_SETTINGS.uniformWall)
         out.push(
@@ -339,15 +379,286 @@ export function holeFindings(holes: HoleFeature[], pf: PartFeatures, mat: Materi
   return out;
 }
 
+// ---------------------------------------------------------------------------
+// Package 25: bosses, same-part pairs, ribs, corners, draft, undercuts, overhangs, voids
+
+export function bossFindings(bosses: BossFeature[], nominal: number, proc: Process | undefined): Finding[] {
+  const out: Finding[] = [];
+  if (proc?.id !== "im") return out;
+  for (const b of bosses) {
+    const limit = 0.6 * nominal;
+    if (b.wall > limit + RULE_SETTINGS.limitSlack)
+      out.push(
+        finding("im.boss", b.id, {
+          severity: "warn",
+          title: "Thick boss wall",
+          detail: `Boss wall ${fmt(b.wall)} mm (OD ${fmt(b.outerDiameter)}, hole ${fmt(b.holeDiameter)} mm) is over 60% of the ${fmt(nominal)} mm nominal wall (${fmt(limit)} mm); expect sink marks opposite it.`,
+          values: { wall: b.wall, nominalWall: nominal, maxWall: limit, outerDiameter: b.outerDiameter, holeDiameter: b.holeDiameter },
+          fix: `Reduce the OD to <= ${fmt(b.holeDiameter + 2 * limit)} mm, or core it out, and tie it to the walls with ribs.`,
+        }),
+      );
+    const screw = SCREWS.find((s) => Math.abs(s.tapDrill - b.holeDiameter) <= RULE_SETTINGS.bossTapDrillTol);
+    if (screw) {
+      const r = b.outerDiameter / screw.d;
+      if (r < 2 - RULE_SETTINGS.limitSlack || r > 2.5 + RULE_SETTINGS.limitSlack)
+        out.push(
+          finding("im.boss", b.id, {
+            severity: "info",
+            title: r < 2 ? "Screw boss too slim" : "Screw boss oversized",
+            detail: `Hole ${fmt(b.holeDiameter)} mm suits ${screw.size}; the boss OD ${fmt(b.outerDiameter)} mm is ${fmt(r)} x d, against about 2 to 2.5 x d for a screw boss.`,
+            values: { outerDiameter: b.outerDiameter, screwDiameter: screw.d, ratio: r },
+            fix: `Make the OD ${fmt(2 * screw.d, 1)} to ${fmt(2.5 * screw.d, 1)} mm.`,
+          }, `${b.id}:od`),
+        );
+    }
+  }
+  return out;
+}
+
+export function pairFindings(pairs: CoaxialPairFeature[], proc: Process | undefined): Finding[] {
+  const out: Finding[] = [];
+  if (!proc || !["fdm", "sla", "sls", "mjf"].includes(proc.id)) return out;
+  const { snug, free } = proc.clearance;
+  for (const p of pairs) {
+    const c = p.clearance;
+    if (c >= free - RULE_SETTINGS.limitSlack) continue;
+    const fused = c < snug - RULE_SETTINGS.limitSlack;
+    out.push(
+      finding("print.clearance", p.id, {
+        severity: fused ? "error" : "warn",
+        title: fused ? "Printed joint will fuse" : "Printed joint will bind",
+        detail: `Pin d ${fmt(p.shaftDiameter)} mm in hole d ${fmt(p.holeDiameter)} mm has ${fmt(c, 3)} mm diametral clearance; ${proc.name} needs ${free} mm to move freely${fused ? `, and below ${snug} mm the parts fuse` : ""}.`,
+        values: { clearance: c, free, snug, holeDiameter: p.holeDiameter, shaftDiameter: p.shaftDiameter },
+        fix: `Open the hole to >= ${fmt(p.shaftDiameter + free, 3)} mm, or thin the pin to <= ${fmt(p.holeDiameter - free, 3)} mm.`,
+      }),
+    );
+  }
+  return out;
+}
+
+export function ribFindings(ribs: RibFeature[], proc: Process | undefined): Finding[] {
+  const out: Finding[] = [];
+  if (proc?.id !== "im") return out;
+  for (const r of ribs) {
+    const w = r.wallThickness;
+    if (!(w > 0)) continue;
+    const ratio = r.thickness / w;
+    const problems: string[] = [];
+    const fixes: string[] = [];
+    if (ratio > 0.6 + RULE_SETTINGS.limitSlack) {
+      problems.push(`thickness ${fmt(r.thickness)} mm is ${pct(ratio)} of the ${fmt(w)} mm wall (over 60%: sink marks)`);
+      fixes.push(`thin it to ${fmt(0.4 * w)}-${fmt(0.6 * w)} mm`);
+    } else if (ratio < 0.4 - RULE_SETTINGS.limitSlack) {
+      problems.push(`thickness ${fmt(r.thickness)} mm is ${pct(ratio)} of the ${fmt(w)} mm wall (under 40%: hard to fill)`);
+      fixes.push(`thicken it to ${fmt(0.4 * w)}-${fmt(0.6 * w)} mm`);
+    }
+    if (r.height > 3 * w + RULE_SETTINGS.limitSlack) {
+      problems.push(`height ${fmt(r.height)} mm is over 3 x the wall (${fmt(3 * w)} mm)`);
+      fixes.push(`lower it to <= ${fmt(3 * w)} mm or use two shorter ribs`);
+    }
+    if (r.spacing != null && r.spacing < 2 * w - RULE_SETTINGS.limitSlack) {
+      problems.push(`spacing ${fmt(r.spacing)} mm to the next rib is under 2 x the wall (${fmt(2 * w)} mm)`);
+      fixes.push(`space the ribs >= ${fmt(2 * w)} mm apart`);
+    }
+    if (!problems.length) continue;
+    out.push(
+      finding("im.rib", r.id, {
+        severity: "warn",
+        title: "Rib proportions",
+        detail: `Rib ${problems.join("; ")}.`,
+        values: { thickness: r.thickness, height: r.height, wallThickness: w, thicknessRatio: ratio, ...(r.spacing != null ? { spacing: r.spacing } : {}) },
+        fix: `${fixes.join("; ")}.`.replace(/^./, (c) => c.toUpperCase()),
+      }),
+    );
+  }
+  return out;
+}
+
+/** One finding for all inside corners under r = 0.5 t, located at the worst one. */
+export function cornerFindings(corners: InsideCornerFeature[], proc: Process | undefined): Finding[] {
+  if (proc?.id !== "im") return [];
+  const bad = corners.filter((c) => c.wallThickness > 0 && c.radius < 0.5 * c.wallThickness - RULE_SETTINGS.limitSlack);
+  if (!bad.length) return [];
+  const worst = bad.slice().sort((a, b) => a.radius / a.wallThickness - b.radius / b.wallThickness || b.length - a.length)[0];
+  const sharp = bad.filter((c) => c.radius === 0).length;
+  return [
+    finding("im.corner", worst.id, {
+      severity: "warn",
+      title: sharp ? "Sharp inside corners" : "Small inside radii",
+      detail: `${bad.length} inside corner${bad.length > 1 ? "s" : ""} ${bad.length > 1 ? "have" : "has"} less than half the wall as radius (${sharp} sharp); the worst is r ${fmt(worst.radius)} mm at a ${fmt(worst.wallThickness)} mm wall. Sharp corners concentrate stress and disturb flow.`,
+      values: { corners: bad.length, sharp, radius: worst.radius, wallThickness: worst.wallThickness, required: 0.5 * worst.wallThickness },
+      fix: `Radius inside corners to >= half the wall (${fmt(0.5 * worst.wallThickness)} mm here).`,
+    }),
+  ];
+}
+
+/** Whether the analysis direction agrees with the one in the context. Pull is a line (sign ignored); build is not. */
+function sameDirection(a: Vec3, b: Vec3, line: boolean): boolean {
+  const la = Math.hypot(...a), lb = Math.hypot(...b);
+  if (!(la > 0 && lb > 0)) return false;
+  const c = (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (la * lb);
+  return (line ? Math.abs(c) : c) > 1 - 1e-6;
+}
+
+function directionNote(what: "pull" | "build", used: Vec3, wanted: Vec3): Finding {
+  return finding(null, null, {
+    severity: "info",
+    title: what === "pull" ? "Draft and undercuts not checked" : "Overhangs not checked",
+    detail: `The part was analysed with ${what} direction (${used.map((v) => fmt(v, 3)).join(", ")}), not the chosen (${wanted.map((v) => fmt(v, 3)).join(", ")}).`,
+    values: {},
+    fix: "Analyse the part again with the chosen direction.",
+  }, `${what}-direction`);
+}
+
+export function draftFindings(pf: PartFeatures, proc: Process | undefined): Finding[] {
+  const d = pf.draft;
+  if (proc?.id !== "im" || !d || !proc.draft) return [];
+  const { min, recommended } = proc.draft;
+  const out: Finding[] = [];
+  const pull = d.pull.map((v) => fmt(v, 3)).join(", ");
+  const under = d.faces.filter((f) => f.draftDeg < min - RULE_SETTINGS.limitSlack);
+  const low = d.faces.filter((f) => f.draftDeg >= min - RULE_SETTINGS.limitSlack && f.draftDeg < recommended - RULE_SETTINGS.limitSlack);
+  const summary = (fs: typeof d.faces) => {
+    const area = fs.reduce((a, f) => a + f.area, 0);
+    const worst = fs.reduce((a, f) => (f.draftDeg < a.draftDeg || (f.draftDeg === a.draftDeg && f.area > a.area) ? f : a));
+    return { area, worst };
+  };
+  if (under.length) {
+    const { area, worst } = summary(under);
+    out.push(
+      finding("im.draft", null, {
+        severity: "warn",
+        title: "Faces without draft",
+        detail: `${under.length} face${under.length > 1 ? "s" : ""} (${fmt(area, 0)} mm^2) along the pull (${pull}) have under ${min} deg of draft; the least is ${fmt(worst.draftDeg, 2)} deg. They scuff or stick on ejection.`,
+        values: { faces: under.length, area, minDraftDeg: worst.draftDeg, requiredDeg: min, recommendedDeg: recommended, ...xyz(worst.center) },
+        fix: `Draft them >= ${min} deg, ${recommended} deg recommended (more for textured faces).`,
+      }, "under-min"),
+    );
+  }
+  if (low.length) {
+    const { area, worst } = summary(low);
+    out.push(
+      finding("im.draft", null, {
+        severity: "info",
+        title: "Draft below recommended",
+        detail: `${low.length} face${low.length > 1 ? "s" : ""} (${fmt(area, 0)} mm^2) have ${min} to ${recommended} deg of draft; the least is ${fmt(worst.draftDeg, 2)} deg.`,
+        values: { faces: low.length, area, minDraftDeg: worst.draftDeg, recommendedDeg: recommended, ...xyz(worst.center) },
+        fix: `Use ${recommended} deg where the design allows.`,
+      }, "below-recommended"),
+    );
+  }
+  return out;
+}
+
+/** Undercut area per cantilever, and the undercut faces on no cantilever. */
+function undercutsByArm(pf: PartFeatures): { perArm: Map<string, number>; loose: { area: number; center: Vec3 }[] } {
+  const perArm = new Map<string, number>();
+  const loose: { area: number; center: Vec3 }[] = [];
+  const arms = pf.features.filter((f): f is CantileverFeature => f.type === "cantilever");
+  for (const u of pf.undercuts?.faces ?? []) {
+    const arm = arms.find((a) => a.faceIds.includes(u.faceId));
+    if (arm) perArm.set(arm.id, (perArm.get(arm.id) ?? 0) + u.area);
+    else loose.push(u);
+  }
+  return { perArm, loose };
+}
+
+export function looseUndercutFindings(loose: { area: number; center: Vec3 }[], proc: Process | undefined): Finding[] {
+  if (proc?.id !== "im" || !loose.length) return [];
+  const area = loose.reduce((a, f) => a + f.area, 0);
+  const big = loose.reduce((a, f) => (f.area > a.area ? f : a));
+  // No seed rule covers undercuts other than snap hooks yet; the process notes in processes.json do.
+  return [
+    finding(null, null, {
+      severity: "warn",
+      title: "Undercut",
+      detail: `${fmt(area, 1)} mm^2 of surface on ${loose.length} face${loose.length > 1 ? "s" : ""} can be released by neither mould half along the pull; it needs a side action or a pass-through core.`,
+      values: { area, faces: loose.length, ...xyz(big.center) },
+      fix: "Open the trapped surface in the line of draw, or accept a side action in the tool.",
+    }, "undercut"),
+  ];
+}
+
+export function overhangFindings(pf: PartFeatures, proc: Process | undefined): Finding[] {
+  const o = pf.overhangs;
+  if (proc?.id !== "fdm" || !o || proc.maxOverhangDeg == null) return [];
+  const out: Finding[] = [];
+  const limit = proc.maxOverhangDeg;
+  const bridge = proc.maxBridge ?? 0;
+  o.faces.forEach((f, k) => {
+    if (f.area < RULE_SETTINGS.minOverhangArea || f.angleDeg <= limit + RULE_SETTINGS.limitSlack) return;
+    const isBridge = f.span != null && f.span <= bridge + RULE_SETTINGS.limitSlack;
+    out.push(
+      finding("fdm.overhang", null, {
+        severity: isBridge ? "info" : "warn",
+        title: isBridge ? "Bridge" : f.span != null ? "Unsupported ceiling" : "Steep overhang",
+        detail: isBridge
+          ? `A flat ceiling ${fmt(f.span!)} mm across (${fmt(f.area, 0)} mm^2) prints as a bridge up to ${bridge} mm, if it is supported along both long edges.`
+          : f.span != null
+            ? `A flat ceiling ${fmt(f.span)} mm across (${fmt(f.area, 0)} mm^2) is wider than the ${bridge} mm FDM bridge limit; it needs support.`
+            : `${fmt(f.area, 0)} mm^2 faces down at ${fmt(f.angleDeg, 1)} deg from vertical, past the ${limit} deg FDM limit; it needs support.`,
+        values: { angleDeg: f.angleDeg, area: f.area, maxOverhangDeg: limit, ...(f.span != null ? { span: f.span, maxBridge: bridge } : {}), ...xyz(f.center) },
+        fix: isBridge ? "None needed if both ends are supported." : `Add support, chamfer it to <= ${limit} deg from vertical, or reorient the part.`,
+      }, `face-${k + 1}`),
+    );
+  });
+  return out;
+}
+
+export function escapeFindings(voids: VoidFeature[], proc: Process | undefined): Finding[] {
+  if (!proc || !["sls", "mjf", "sla"].includes(proc.id) || proc.escapeHole == null) return [];
+  return voids.map((v) =>
+    finding("print.escape", v.id, {
+      severity: "info",
+      title: "Enclosed void traps material",
+      detail: `A closed cavity of ${fmt(v.volume, 0)} mm^3 will stay full of ${proc.id === "sla" ? "uncured resin" : "unfused powder"}.`,
+      values: { volume: v.volume, escapeHole: proc.escapeHole!, ...xyz(v.center) },
+      fix: `Add an escape hole of d >= ${proc.escapeHole} mm into it, or make it solid.`,
+    }),
+  );
+}
+
 /** All deterministic findings for a part. */
 export function reviewPart(pf: PartFeatures, ctx: ReviewContext): Finding[] {
   const mat = getMaterial(ctx.material);
   if (!mat) throw new Error(`unknown material "${ctx.material}"`);
   const proc = getProcess(ctx.process);
   const out: Finding[] = [];
-  for (const f of pf.features) if (f.type === "cantilever") out.push(...snapFindings(f, mat, proc, ctx.matingMaterial));
-  out.push(...wallFindings(pf.features.filter((f): f is ThinWallFeature => f.type === "thin-wall"), mat, proc));
-  out.push(...holeFindings(pf.features.filter((f): f is HoleFeature => f.type === "hole"), pf, mat, proc));
+  const of = <T extends PartFeatures["features"][number]["type"]>(t: T) => pf.features.filter((f) => f.type === t) as Extract<PartFeatures["features"][number], { type: T }>[];
+
+  // Direction analyses: used only when present, wanted, and made along the direction the context names.
+  let pullOk = !!pf.draft && ctx.pullDirection !== null;
+  if (pullOk && ctx.pullDirection && !sameDirection(pf.draft!.pull, ctx.pullDirection, true)) {
+    if (proc?.id === "im") out.push(directionNote("pull", pf.draft!.pull, ctx.pullDirection));
+    pullOk = false;
+  }
+  let buildOk = !!pf.overhangs && ctx.buildDirection !== null;
+  if (buildOk && ctx.buildDirection && !sameDirection(pf.overhangs!.build, ctx.buildDirection, false)) {
+    if (proc?.id === "fdm") out.push(directionNote("build", pf.overhangs!.build, ctx.buildDirection));
+    buildOk = false;
+  }
+  const undercuts = pullOk && pf.undercuts ? undercutsByArm(pf) : null;
+
+  for (const f of of("cantilever")) {
+    // With an analysis, a hook is flagged only if its arm has trapped surface; with none (or a direction the user
+    // set aside), the seed rule's blanket statement applies.
+    const u = undercuts ? (undercuts.perArm.has(f.id) ? { area: undercuts.perArm.get(f.id)! } : null) : ctx.pullDirection === null ? null : undefined;
+    out.push(...snapFindings(f, mat, proc, ctx.matingMaterial, u));
+  }
+  const walls = of("thin-wall");
+  const ribs = of("rib");
+  out.push(...wallFindings(walls, mat, proc, ribs));
+  out.push(...holeFindings(of("hole"), pf, mat, proc));
+  const ribFaces = new Set(ribs.flatMap((r) => r.faceIds));
+  const nominal = nominalWall(walls.filter((w) => !isRibWall(w, ribFaces)), pf);
+  out.push(...bossFindings(of("boss"), nominal, proc));
+  out.push(...pairFindings(of("coaxial-pair"), proc));
+  out.push(...ribFindings(ribs, proc));
+  out.push(...cornerFindings(of("inside-corner"), proc));
+  if (pullOk) out.push(...draftFindings(pf, proc));
+  if (undercuts) out.push(...looseUndercutFindings(undercuts.loose, proc));
+  if (buildOk) out.push(...overhangFindings(pf, proc));
+  out.push(...escapeFindings(of("void"), proc));
   if (["pa6", "pa12", "pa66-gf30"].includes(mat.id))
     out.push(
       finding("fit.moisture", null, {

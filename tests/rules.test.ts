@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { recognize } from "../src/review/recognize";
 import { reviewPart } from "../src/review/rules";
-import type { CantileverFeature, Finding, PartFeatures } from "../src/review/types";
+import type { CantileverFeature, Feature, Finding, PartFeatures, Vec3 } from "../src/review/types";
 import { SEED_RULES } from "../knowledge/seed-search";
 import * as F from "./fixtures/parts";
 
@@ -112,9 +112,17 @@ describe("walls and holes", () => {
     expect(byRule(thin, "im.wall-range")[0].values).toMatchObject({ min: 1.14, max: 3.56 });
   });
 
-  it("uniform wall: the thick base of a rib plate differs from the rib", () => {
+  it("uniform wall: a rib is judged as a rib, not as a non-uniform wall; plain walls still are", () => {
+    // Before ribs were recognised, the rib plate's 1.5 mm rib was flagged against its 3 mm base by im.uniform-wall.
     const fs = reviewPart(features(F.ribPlate()), { material: "abs", process: "im" });
-    expect(byRule(fs, "im.uniform-wall").length).toBeGreaterThan(0);
+    expect(byRule(fs, "im.uniform-wall")).toHaveLength(0);
+    expect(byRule(fs, "im.rib")).toHaveLength(1);
+    const wall = (id: string, thickness: number, area: number) => ({ type: "thin-wall" as const, id, thickness, area, center: [0, 0, 0] as Vec3, normal: [0, 0, 1] as Vec3, faceIds: [] });
+    const pf: PartFeatures = { bbox: { min: [0, 0, 0], max: [1, 1, 1] }, thickness: { min: 1, minAt: [0, 0, 0], median: 2 }, features: [wall("w1", 2, 1000), wall("w2", 3.2, 100)] };
+    const u = byRule(reviewPart(pf, { material: "abs", process: "im" }), "im.uniform-wall");
+    expect(u).toHaveLength(1);
+    expect(u[0].featureId).toBe("w2");
+    expect(u[0].values.nominal).toBe(2);
   });
 
   it("holes: printed minimum, clearance series, nylon moisture", () => {
@@ -140,5 +148,146 @@ describe("walls and holes", () => {
 
   it("rejects an unknown material", () => {
     expect(() => reviewPart({ bbox: { min: [0, 0, 0], max: [1, 1, 1] }, thickness: { min: 1, minAt: [0, 0, 0], median: 1 }, features: [] }, { material: "cheese", process: "fdm" })).toThrow(/unknown material/);
+  });
+});
+
+describe("package 25 rules: bosses, printed joints, ribs, corners, draft, undercuts, overhangs, voids", () => {
+  const blank = (features: Feature[], extra: Partial<PartFeatures> = {}): PartFeatures => ({
+    bbox: { min: [0, 0, 0], max: [50, 50, 20] },
+    thickness: { min: 2, minAt: [0, 0, 0], median: 2 },
+    features,
+    ...extra,
+  });
+  const arm = { L: 16, b: 8, t: 1.5, H: 1.2, leadDeg: 30, returnDeg: 90, rootFillet: 0.75 };
+
+  it("im.boss: boss wall over 60% of the nominal wall; screw boss OD check", () => {
+    const fs = reviewPart(features(F.bossPlate()), { material: "abs", process: "im" });
+    const [b] = byRule(fs, "im.boss");
+    expect(b.severity).toBe("warn");
+    expect(b.values.wall).toBeCloseTo(2.5, 3);
+    expect(b.values.nominalWall).toBeCloseTo(4, 2); // the 4 mm base
+    expect(b.values.maxWall).toBeCloseTo(2.4, 2);
+    expect(b.source).toBe("bayer-partmold");
+    expect(byRule(reviewPart(features(F.bossPlate()), { material: "abs", process: "fdm" }), "im.boss")).toHaveLength(0);
+    // M3 tap drill 2.5 mm in a 10 mm boss: OD 3.33 x d, oversized.
+    const boss = { type: "boss" as const, id: "boss-1", outerDiameter: 10, holeDiameter: 2.5, wall: 3.75, height: 10, holeDepth: 8, axis: [0, 0, 1] as Vec3, center: [0, 0, 5] as Vec3, shaftId: "s", holeId: "h", faceIds: [] };
+    const od = byRule(reviewPart(blank([boss], { thickness: { min: 2, minAt: [0, 0, 0], median: 8 } }), { material: "abs", process: "im" }), "im.boss");
+    expect(od).toHaveLength(1);
+    expect(od[0].title).toBe("Screw boss oversized");
+    expect(od[0].values.ratio).toBeCloseTo(10 / 3, 3);
+  });
+
+  it("print.clearance: same-part pin and hole against the process clearances", () => {
+    // 0.5 mm clearance: free for FDM (0.5) and SLS (0.3).
+    for (const process of ["fdm", "sls"]) expect(byRule(reviewPart(features(F.pinInHole()), { material: "pla", process }), "print.clearance"), process).toHaveLength(0);
+    const pair = (clearance: number) => ({ type: "coaxial-pair" as const, id: "pair-1", holeDiameter: 6 + clearance, shaftDiameter: 6, clearance, overlap: 6, axis: [0, 0, 1] as Vec3, center: [0, 0, 3] as Vec3, shaftId: "s", holeId: "h", faceIds: [] });
+    const bind = byRule(reviewPart(blank([pair(0.3)]), { material: "pla", process: "fdm" }), "print.clearance");
+    expect(bind[0].severity).toBe("warn");
+    expect(bind[0].fix).toContain(">= 6.5 mm");
+    const fuse = byRule(reviewPart(blank([pair(0.1)]), { material: "pla", process: "fdm" }), "print.clearance");
+    expect(fuse[0].severity).toBe("error");
+    expect(byRule(reviewPart(blank([pair(0.1)]), { material: "abs", process: "im" }), "print.clearance")).toHaveLength(0);
+  });
+
+  it("im.rib: proportions against the wall it stands on", () => {
+    const [r] = byRule(reviewPart(features(F.twoRibPlate()), { material: "abs", process: "im" }), "im.rib");
+    // 1.5 mm on a 3 mm wall is 50%: fine; 10 mm tall is over 3 x 3 mm; 8 mm spacing is over 2 x 3 mm.
+    expect(r.detail).toContain("height 10 mm is over 3 x the wall");
+    expect(r.detail).not.toContain("spacing");
+    expect(r.detail).not.toContain("thickness");
+    const rib = (thickness: number, spacing: number | null) => ({ type: "rib" as const, id: "rib-1", thickness, height: 5, length: 30, wallThickness: 2, spacing, normal: [0, 1, 0] as Vec3, center: [0, 0, 0] as Vec3, faceIds: [] });
+    const thick = byRule(reviewPart(blank([rib(1.6, 3)]), { material: "abs", process: "im" }), "im.rib")[0];
+    expect(thick.detail).toContain("over 60%");
+    expect(thick.detail).toContain("spacing 3 mm");
+    expect(byRule(reviewPart(blank([rib(1, 6)]), { material: "abs", process: "im" }), "im.rib")).toHaveLength(0);
+  });
+
+  it("im.corner: sharp and small inside radii, one finding at the worst corner", () => {
+    const sharp = byRule(reviewPart(features(F.lBracket()), { material: "abs", process: "im" }), "im.corner");
+    expect(sharp).toHaveLength(1);
+    expect(sharp[0].values).toMatchObject({ corners: 1, sharp: 1, radius: 0 });
+    expect(sharp[0].values.required).toBeCloseTo(1, 2);
+    // r 1 on a 2 mm wall is exactly half: passes.
+    expect(byRule(reviewPart(features(F.filletedBracket(1)), { material: "abs", process: "im" }), "im.corner")).toHaveLength(0);
+    expect(byRule(reviewPart(features(F.filletedBracket(0.5)), { material: "abs", process: "im" }), "im.corner")[0].title).toBe("Small inside radii");
+    expect(byRule(reviewPart(features(F.lBracket()), { material: "abs", process: "fdm" }), "im.corner")).toHaveLength(0);
+  });
+
+  it("im.draft: square walls fail, a 1.5 degree drafted block passes, and the pull direction is checked", () => {
+    const box = byRule(reviewPart(features(F.box(1.2)), { material: "abs", process: "im" }), "im.draft");
+    expect(box).toHaveLength(1);
+    expect(box[0].severity).toBe("warn");
+    expect(box[0].values).toMatchObject({ faces: 8, minDraftDeg: 0, requiredDeg: 0.5, recommendedDeg: 1.5 });
+    expect(byRule(reviewPart(features(F.draftedBlock(1.5)), { material: "abs", process: "im" }), "im.draft")).toHaveLength(0);
+    const one = byRule(reviewPart(features(F.draftedBlock(1)), { material: "abs", process: "im" }), "im.draft");
+    expect(one.map((f) => f.severity)).toEqual(["info"]);
+    // Analysed along +Z: a context asking for X is reported, not silently checked; -Z is the same line.
+    const pf = features(F.box(1.2));
+    const other = reviewPart(pf, { material: "abs", process: "im", pullDirection: [1, 0, 0] });
+    expect(byRule(other, "im.draft")).toHaveLength(0);
+    expect(other.some((f) => f.ruleId === null && f.title === "Draft and undercuts not checked")).toBe(true);
+    expect(byRule(reviewPart(pf, { material: "abs", process: "im", pullDirection: [0, 0, -1] }), "im.draft")).toHaveLength(1);
+    expect(byRule(reviewPart(pf, { material: "abs", process: "im", pullDirection: null }), "im.draft")).toHaveLength(0);
+  });
+
+  it("snap.im-undercut follows the geometry: a hook over its base is flagged, one over a window is not", () => {
+    const trapped = byRule(reviewPart(features(F.hookedArm(arm)), { material: "abs", process: "im" }), "snap.im-undercut");
+    expect(trapped).toHaveLength(1);
+    expect(trapped[0].values.undercutArea).toBeGreaterThan(9);
+    expect(byRule(reviewPart(features(F.hookedArmWindow(arm)), { material: "abs", process: "im" }), "snap.im-undercut")).toHaveLength(0);
+    // Without an analysis, every moulded hook is flagged as the seed rule states.
+    const blanket = recognize(F.meshOfShape(F.hookedArmWindow(arm)), { pullDirection: null });
+    expect(byRule(reviewPart(blanket, { material: "abs", process: "im" }), "snap.im-undercut")).toHaveLength(1);
+  });
+
+  it("fdm.overhang: a wide ledge needs support, a short bridge does not, a supported part has none", () => {
+    const ledge = byRule(reviewPart(features(F.ledge()), { material: "pla", process: "fdm" }), "fdm.overhang");
+    expect(ledge).toHaveLength(1);
+    expect(ledge[0].severity).toBe("warn");
+    expect(ledge[0].values).toMatchObject({ angleDeg: 90, maxOverhangDeg: 45, maxBridge: 10 });
+    expect(ledge[0].values.span).toBeCloseTo(16, 3);
+    const bridge = byRule(reviewPart(features(F.bridge()), { material: "pla", process: "fdm" }), "fdm.overhang");
+    expect(bridge.map((f) => [f.severity, f.title])).toEqual([["info", "Bridge"]]);
+    for (const shape of [F.pinPlate(), F.plateWithHoles(), F.box(1.2)])
+      expect(byRule(reviewPart(features(shape), { material: "pla", process: "fdm" }), "fdm.overhang")).toHaveLength(0);
+    expect(byRule(reviewPart(features(F.ledge()), { material: "pa12", process: "sls" }), "fdm.overhang")).toHaveLength(0);
+  });
+
+  it("print.escape: an enclosed void in powder and resin processes", () => {
+    const pf = features(F.voidBlock());
+    const sls = byRule(reviewPart(pf, { material: "pa12", process: "sls" }), "print.escape");
+    expect(sls).toHaveLength(1);
+    expect(sls[0].values).toMatchObject({ volume: 800, escapeHole: 5 });
+    expect(byRule(reviewPart(pf, { material: "pla", process: "sla" }), "print.escape")[0].values.escapeHole).toBe(4);
+    expect(byRule(reviewPart(pf, { material: "pla", process: "fdm" }), "print.escape")).toHaveLength(0);
+  });
+
+  it("new findings name a seed rule and its source, and ids are unique within a part", () => {
+    const ids = new Set(SEED_RULES.map((r) => r.id));
+    const parts = [
+      reviewPart(features(F.bossPlate()), { material: "abs", process: "im" }),
+      reviewPart(features(F.twoRibPlate()), { material: "abs", process: "im" }),
+      reviewPart(features(F.hookedArm(arm)), { material: "abs", process: "im" }),
+      reviewPart(features(F.ledge()), { material: "pla", process: "fdm" }),
+      reviewPart(features(F.bridge()), { material: "pla", process: "fdm" }),
+      reviewPart(features(F.voidBlock()), { material: "pa12", process: "sls" }),
+    ];
+    for (const fs of parts) {
+      for (const f of fs) {
+        expect(ids.has(f.ruleId!), f.id).toBe(true);
+        expect(f.source, f.id).toBeTruthy();
+      }
+      expect(new Set(fs.map((f) => f.id)).size).toBe(fs.length);
+    }
+  });
+
+  it("an undercut on no snap arm is reported without a seed rule (none covers it yet)", () => {
+    // Holes across the pull: the plate with holes, pulled along X.
+    const pf = recognize(F.meshOfShape(F.plateWithHoles()), { pullDirection: [1, 0, 0] });
+    const fs = reviewPart(pf, { material: "abs", process: "im", pullDirection: [1, 0, 0] });
+    const u = fs.filter((f) => f.title === "Undercut");
+    expect(u).toHaveLength(1);
+    expect(u[0].ruleId).toBeNull();
+    expect(u[0].source).toBeNull();
   });
 });
