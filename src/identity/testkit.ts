@@ -4,7 +4,10 @@
 import { exportSTEP, getOC, importSTEP, type Shape3D } from "replicad";
 import type { RawMesh } from "./surface";
 import type { Body } from "./body";
-import { compare } from "./compare";
+import { compare, type Comparison } from "./compare";
+
+/** The verdicts that say "the same part": identical (exact) or the same within the stated resolution (mesh). */
+export const isSame = (r: Comparison) => r.verdict === "identical" || r.verdict === "same-within-tolerance";
 import type { ShapeKey } from "./key";
 import type { Vec3 } from "../review/types";
 
@@ -91,9 +94,9 @@ export interface FoundReport {
   copies: number;
   /** Copies whose original was not among the lookup candidates */
   missedLookup: string[];
-  /** Copies whose original was a candidate but the comparison did not say identical */
+  /** Copies whose original was a candidate but the comparison did not say the same (identical, or the same within its resolution for a mesh) */
   notConfirmed: string[];
-  /** Copies confirmed identical to a candidate other than their original */
+  /** Copies confirmed the same as a candidate other than their original */
   wrongIdentical: string[];
   /** Largest measured difference and largest ratio of difference to tolerance among confirmed copies */
   maxDistance: number;
@@ -111,8 +114,9 @@ export function emptyReport(): FoundReport {
 }
 
 /**
- * Look up a copy in the index and confirm it against every candidate. The copy must be confirmed identical to its
- * original and to nothing else (other fixtures are distinct by construction).
+ * Look up a copy in the index and confirm it against every candidate. The copy must be confirmed the same as its
+ * original (identical for exact solids, the same within its resolution for a mesh) and as nothing else (other
+ * fixtures are distinct by construction).
  */
 export function lookupAndConfirm(
   report: FoundReport,
@@ -136,28 +140,28 @@ export function lookupAndConfirm(
     const r = compare(bodies.get(c.id)!, copy, { faces: false });
     if (c.id === originalId) report.confirmMs.push(performance.now() - t);
     if (c.id === originalId) {
-      if (r.verdict !== "identical") report.notConfirmed.push(`${label}: ${r.verdict} (${r.reason})`);
+      if (!isSame(r)) report.notConfirmed.push(`${label}: ${r.verdict} (${r.reason})`);
       else {
         report.maxDistance = Math.max(report.maxDistance, r.maxDistance);
         report.maxRatio = Math.max(report.maxRatio, r.tolerance > 0 ? r.maxDistance / r.tolerance : 0);
       }
-    } else if (r.verdict === "identical") report.wrongIdentical.push(`${label} ~ ${c.id}`);
+    } else if (isSame(r)) report.wrongIdentical.push(`${label} ~ ${c.id} (${r.verdict})`);
   }
   // A copy whose original was missed by the lookup is still compared with it, so the report shows both failures.
   if (!cands.some((c) => c.id === originalId)) {
     const r = compare(bodies.get(originalId)!, copy, { faces: false });
-    if (r.verdict !== "identical") report.notConfirmed.push(`${label}: ${r.verdict} (${r.reason})`);
+    if (!isSame(r)) report.notConfirmed.push(`${label}: ${r.verdict} (${r.reason})`);
   }
 }
 
 export function formatReport(name: string, r: FoundReport): string {
   const ms = (xs: number[]) => `median ${median(xs).toFixed(0)} / max ${maxOf(xs).toFixed(0)} ms`;
   return [
-    `${name}: ${r.copies} copies; missed by lookup ${r.missedLookup.length}; not confirmed ${r.notConfirmed.length}; wrongly identical ${r.wrongIdentical.length}`,
+    `${name}: ${r.copies} copies; missed by lookup ${r.missedLookup.length}; not confirmed ${r.notConfirmed.length}; wrongly the same ${r.wrongIdentical.length}`,
     `  largest difference ${r.maxDistance.toFixed(4)} mm, largest difference / tolerance ${r.maxRatio.toFixed(3)}, most candidates ${r.maxCandidates}`,
     `  key ${ms(r.keyMs)}; lookup ${ms(r.lookupMs)}; confirmation ${ms(r.confirmMs)}`,
     ...r.missedLookup.map((x) => `  missed: ${x}`),
     ...r.notConfirmed.map((x) => `  not confirmed: ${x}`),
-    ...r.wrongIdentical.map((x) => `  wrongly identical: ${x}`),
+    ...r.wrongIdentical.map((x) => `  wrongly the same: ${x}`),
   ].join("\n");
 }

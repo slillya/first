@@ -14,14 +14,15 @@ import { measuredChordError, type Analytic } from "./chord";
 import { curvatureIntegral, estimateChordError, foldEdges, IdentityInputError, maxRadius, roundingError, surfaceFromMesh, type MassProps, type Surface } from "./surface";
 
 /**
- * Chord tolerance of the confirmation tessellation: 1e-4 of the diagonal, at least 0.0005 mm and at most
- * 0.02 mm up to a diagonal of 1 m. The smallest change to be found is a fillet grown by 0.2 mm, which moves the
+ * Chord tolerance of the confirmation tessellation: 1e-4 of the diagonal, and at most 0.02 mm up to a diagonal of
+ * 1 m. It follows the part's size down to any size (a fixed floor made a loft scaled by 1/25.4 too coarse to
+ * close). The smallest change to be found is a fillet grown by 0.2 mm, which moves the
  * surface by (sqrt(2) - 1) * 0.2 = 0.083 mm; two surfaces at 0.02 mm give a tolerance of 0.04 mm, half of that.
  * Beyond 1 m the cap grows as 2e-5 of the diagonal: a fixed 0.02 mm would give a sphere of 3 m half a million
  * triangles (40 s for the key), and a change of 0.1 mm on a 5 m part is below what its key can carry anyway.
  */
 export function confirmChord(diag: number): number {
-  return Math.min(Math.max(0.02, diag * 2e-5), Math.max(5e-4, diag * 1e-4));
+  return Math.min(Math.max(0.02, diag * 2e-5), diag * 1e-4);
 }
 /** Angular tolerance of the confirmation tessellation, radians. */
 export const CONFIRM_ANGLE = 0.15;
@@ -50,18 +51,37 @@ function unify(shape: Shape3D, edges: boolean): Shape3D {
 
 /**
  * Merge faces and edges that lie on the same underlying surface or curve (exporters split them differently).
- * The merge must not damage the geometry: merging the two halves of a hole's rim on a sphere read back from STEP
- * gave one circle 3.4 mm off its faces (its tolerance). A result whose tolerance grew beyond ten times the
- * input's (and 1e-4 mm) is dropped: faces are merged without edges, and failing that the input is used as is.
+ * The merge must not damage the geometry. Two failures seen: merging the two halves of a hole's rim on a sphere
+ * read back from STEP gave one circle 3.4 mm off its faces (its tolerance), and merging the seam faces of a
+ * revolved torus left a shell of no volume. A result is dropped when its tolerance grew beyond ten times the
+ * input's (and 1e-4 mm), or when its volume or area moved by more than the key's own error bound allows (see
+ * unifyKeeps); then faces are merged without edges, and failing that the input is used as it is.
  */
 export function unifiedSolid(shape: Shape3D): Shape3D {
   const limit = Math.max(10 * shapeTolerance(shape), 1e-4);
+  let before: ReturnType<typeof exactProps> | null = null;
   for (const edges of [true, false]) {
     const u = unify(shape, edges);
-    if (shapeTolerance(u) <= limit) return u;
+    if (shapeTolerance(u) <= limit) {
+      before ??= exactProps(shape);
+      if (unifyKeeps(before, exactProps(u), Math.max(1e-7, shapeTolerance(shape)))) return u;
+    }
     u.delete();
   }
   return shape.clone();
+}
+
+/**
+ * Whether unification kept the solid: volume and area may move only by the key's own error bound, the
+ * quadrature's error (twice, two integrations) plus eps * area for the volume, and for the area eps times area
+ * over the length V / A (offsetting a surface by eps changes its area by about eps times its curvature, and
+ * A / V is the mean curvature scale of a solid). Unification only regroups faces; it does not move the surface.
+ */
+function unifyKeeps(a: ReturnType<typeof exactProps>, b: ReturnType<typeof exactProps>, eps: number): boolean {
+  const num = 2 * Math.max(a.numeric, b.numeric);
+  const V = a.props.volume, A = a.props.area;
+  if (!(V > 0) || !(A > 0)) return b.props.volume > 0;
+  return Math.abs(b.props.volume - V) <= eps * A + num * V && Math.abs(b.props.area - A) <= (eps * A * A) / V + num * A;
 }
 
 /** Second moment matrix (integral of x x^T about the centroid) from the inertia about six axes through it. */

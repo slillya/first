@@ -2,6 +2,15 @@
 // any scale, by the first scale-free number); a query takes the range from
 // keyRanges(), binary-searches it, then checks every invariant pairwise with
 // keysAgree(). A later package runs the same ranges as an SQL query.
+//
+// Stated limits:
+// - Key lookup finds the same shape (moved, re-saved, converted, re-tessellated) and, with candidatesAtAnyScale,
+//   the same shape at another scale. A changed revision of a part is NOT found by key lookup: its volume, area or
+//   moments moved beyond the windows. It is found only by Likeness (likeness.ts), ranked, and then confirmed.
+// - The Family hash describes topology only (face types and how faces meet): different shapes share it, and a
+//   Family match groups parts; it proves nothing about their shape.
+// - Text shown to people says "matches part X in the registry (shape only)" (compare.ts, matchSentence), never
+//   that a part belongs to anyone: a key match is about shape, not about ownership.
 import { inRange, keyRanges, keysAgree, scaleFreeAgree, type ShapeKey } from "./key";
 
 export interface Candidate {

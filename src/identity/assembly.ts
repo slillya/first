@@ -10,6 +10,13 @@
 // for a child with equal moments (a round part) only the components along its
 // distinct axis and across it are used. The rows are sorted and hashed after
 // rounding to the stated quantum; the numbers are kept for a tolerant compare.
+// The hash is a lookup accelerator for exact repeats only: it finds an assembly
+// whose every rounded number is the same, and a placement that moves across a
+// rounding boundary (by as little as 2 micrometres) changes it. It is not
+// probed in neighbouring cells (each key holds dozens of rounded numbers, so
+// the neighbours are too many); a tolerant lookup narrows by the parts list
+// (part keys and counts) and confirms with sameAssembly, which compares the
+// numbers within the larger of the children's resolutions.
 // Limits: magnitudes make an assembly and its mirror image share a key, and a
 // mirror placement of a part (determinant -1) is recorded as a separate class.
 import type { Vec3 } from "../review/types";
@@ -44,9 +51,14 @@ export interface AssemblyKey {
   parts: { code: string; count: number; volume: number; mirrored: boolean }[];
   /** One row per pair of children, in canonical order */
   relations: Relation[];
+  /** Exact-repeat lookup only (see the header) */
   hash: string;
   /** Rounding used for the hash: lengths (mm) and cosines */
   quantum: { length: number; cosine: number };
+  /** Largest accuracy of the children's keys, mm: placements are known no better than this */
+  resolution: number;
+  /** Smallest child size (rmax), mm: turns a length resolution into an angle */
+  smallestSize: number;
 }
 
 type AxisSet = Vec3[];
@@ -130,19 +142,49 @@ export function assemblyKey(children: AssemblyChild[], opts: AssemblyOptions = {
   rows.sort((a, b) => lex(flat(a), flat(b)));
   const parts = classOrder.map((c) => ({ code: reps[c].key.code, count: reps[c].count, volume: reps[c].key.volume, mirrored: reps[c].mirrored }));
   const hash = hash64(JSON.stringify({ parts: parts.map((p) => [p.code, p.count, p.mirrored]), rows: rows.map(flat) }));
-  return { count: children.length, parts, relations: rows, hash, quantum: { length: qLen, cosine: qCos } };
+  const resolution = children.reduce((m, ch) => Math.max(m, ch.key.accuracy), 0);
+  const smallestSize = children.reduce((m, ch) => Math.min(m, ch.key.rmax), Infinity);
+  return { count: children.length, parts, relations: rows, hash, quantum: { length: qLen, cosine: qCos }, resolution, smallestSize };
 }
 
-/** Tolerant comparison of two assembly keys: same parts and counts, every relation within the tolerances. */
-export function sameAssembly(a: AssemblyKey, b: AssemblyKey, lengthTol = 1e-3, cosineTol = 1e-6): boolean {
-  if (a.count !== b.count || a.parts.length !== b.parts.length || a.relations.length !== b.relations.length) return false;
-  for (let i = 0; i < a.parts.length; i++) if (a.parts[i].count !== b.parts[i].count || a.parts[i].mirrored !== b.parts[i].mirrored) return false;
+export interface AssemblyComparison {
+  same: boolean;
+  /** Lengths (mm) and cosines were compared within these */
+  lengthTolerance: number;
+  cosineTolerance: number;
+  reason: string;
+}
+
+/** Floor of the length tolerance, mm: below the rounding of exact keys' centroids. */
+const LENGTH_FLOOR = 1e-3;
+
+/**
+ * Tolerant comparison of two assembly keys: same parts and counts, every relation within the tolerances. Lengths
+ * are compared within the larger of the children's resolutions (the accuracy of their keys: a centroid taken from
+ * a mesh is known no better), at least 1 micrometre, and cosines within that length over the smallest child's
+ * size; explicit tolerances override them.
+ */
+export function compareAssemblies(a: AssemblyKey, b: AssemblyKey, lengthTol?: number, cosineTol?: number): AssemblyComparison {
+  const res = Math.max(a.resolution ?? 0, b.resolution ?? 0);
+  const lt = lengthTol ?? Math.max(LENGTH_FLOOR, res);
+  const ct = cosineTol ?? Math.max(1e-6, lt / Math.max(1e-9, Math.min(a.smallestSize ?? Infinity, b.smallestSize ?? Infinity)));
+  const within = `placements compared within ${lt.toPrecision(3)} mm (${lengthTol != null ? "as given" : res > LENGTH_FLOOR ? "the larger of the children's resolutions" : "1 micrometre, the children being exact"}) and cosines within ${ct.toPrecision(3)}`;
+  const out = (same: boolean, why: string): AssemblyComparison => ({ same, lengthTolerance: lt, cosineTolerance: ct, reason: `${why}; ${within}` });
+  if (a.count !== b.count || a.parts.length !== b.parts.length || a.relations.length !== b.relations.length) return out(false, "different numbers of children or parts");
+  for (let i = 0; i < a.parts.length; i++) if (a.parts[i].count !== b.parts[i].count || a.parts[i].mirrored !== b.parts[i].mirrored) return out(false, "different counts of a part");
   for (let r = 0; r < a.relations.length; r++) {
     const x = a.relations[r], y = b.relations[r];
-    if (x.classes[0] !== y.classes[0] || x.classes[1] !== y.classes[1]) return false;
-    if (x.lengths.length !== y.lengths.length || x.cosines.length !== y.cosines.length) return false;
-    if (x.lengths.some((v, k) => Math.abs(v - y.lengths[k]) > lengthTol)) return false;
-    if (x.cosines.some((v, k) => Math.abs(v - y.cosines[k]) > cosineTol)) return false;
+    if (x.classes[0] !== y.classes[0] || x.classes[1] !== y.classes[1]) return out(false, "different parts in a relation");
+    if (x.lengths.length !== y.lengths.length || x.cosines.length !== y.cosines.length) return out(false, "relations of different form");
+    const dl = Math.max(0, ...x.lengths.map((v, k) => Math.abs(v - y.lengths[k])));
+    if (dl > lt) return out(false, `a relative placement differs by ${dl.toPrecision(3)} mm`);
+    const dc = Math.max(0, ...x.cosines.map((v, k) => Math.abs(v - y.cosines[k])));
+    if (dc > ct) return out(false, `a relative orientation differs by ${dc.toPrecision(3)} in cosine`);
   }
-  return true;
+  return out(true, "the same assembly");
+}
+
+/** compareAssemblies(...).same */
+export function sameAssembly(a: AssemblyKey, b: AssemblyKey, lengthTol?: number, cosineTol?: number): boolean {
+  return compareAssemblies(a, b, lengthTol, cosineTol).same;
 }

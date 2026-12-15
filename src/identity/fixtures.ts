@@ -311,3 +311,80 @@ export function plantChange(f: Fixture, change: Change): { params: Params; analy
     }
   }
 }
+
+// ---------------------------------------------------------------- planted local changes (fix round R3, R4)
+
+export type LocalChange = "hole-moved" | "hole-enlarged" | "boss" | "pad";
+export const LOCAL_CHANGES: LocalChange[] = ["hole-moved", "hole-enlarged", "boss", "pad"];
+
+export interface PlantedPlate {
+  base: Shape3D;
+  changed: Shape3D;
+  /** Largest distance between the surfaces of base and changed, from the construction (see plantedPlate) */
+  analytic: number;
+  /** Where the change is, in the base's coordinates: a disc about (x, y) of radius r, seen from above */
+  region: { x: number; y: number; r: number };
+  describe: string;
+}
+
+/**
+ * A plate L x W x T (thin: T 0.5 to 2 mm; thick: 5 to 25 mm) with two anchoring holes off its symmetry lines and
+ * one local change of the given size at (0.5 L, 0.45 W), far (more than the size) from every other face:
+ * - hole-moved: a through hole of radius 1.4 size + 1.5 moves by `size` in a random direction in the plane. The
+ *   new top face fills a lune of the old hole whose deepest point lies `size` from the old wall (and the same the
+ *   other way), and no point lies farther: the difference is `size`.
+ * - hole-enlarged: a through hole of radius 2 to 6 grows by `size`. The old rim lies `size` from the new wall and
+ *   from the new rim: the difference is `size`.
+ * - boss: a cylinder of radius 3 to 6 and height `size` stands on the top face; its top lies `size` above the old
+ *   top face: the difference is `size`.
+ * - pad: a local thickening, a block 8 mm to L / 4 wide and long and `size` high on the top face: `size`.
+ * The changed area is at most 20% of the surface for the sizes used (up to 5 mm).
+ */
+export function plantedPlate(r: () => number, kind: LocalChange, size: number, thin: boolean): PlantedPlate {
+  const L = 80 + 80 * r(), W = L * (0.55 + 0.3 * r());
+  const T = thin ? 0.5 + 1.5 * r() : 5 + 20 * r();
+  const m = Math.min(L, W);
+  let base: Shape3D = makeBox([0, 0, 0], [L, W, T])
+    .cut(cylZ(0.05 * m, T + 2, 0.2 * L, 0.25 * W, -1))
+    .cut(cylZ(0.04 * m, T + 2, 0.78 * L, 0.72 * W, -1));
+  const fx = 0.5 * L, fy = 0.45 * W;
+  // An added body is sunk into the plate by half its thickness so that it fuses, never through the bottom face.
+  const sink = T / 2;
+  let changed: Shape3D;
+  let region: PlantedPlate["region"];
+  let what: string;
+  switch (kind) {
+    case "hole-moved": {
+      const rf = 1.4 * size + 1.5, ang = 2 * Math.PI * r();
+      const nx = fx + size * Math.cos(ang), ny = fy + size * Math.sin(ang);
+      changed = base.clone().cut(cylZ(rf, T + 2, nx, ny, -1));
+      base = base.cut(cylZ(rf, T + 2, fx, fy, -1));
+      region = { x: fx, y: fy, r: rf + size };
+      what = `hole r ${rf.toFixed(2)} moved ${size.toPrecision(3)}`;
+      break;
+    }
+    case "hole-enlarged": {
+      const rf = 2 + 4 * r();
+      changed = base.clone().cut(cylZ(rf + size, T + 2, fx, fy, -1));
+      base = base.cut(cylZ(rf, T + 2, fx, fy, -1));
+      region = { x: fx, y: fy, r: rf + size };
+      what = `hole r ${rf.toFixed(2)} enlarged by ${size.toPrecision(3)}`;
+      break;
+    }
+    case "boss": {
+      const rb = 3 + 3 * r();
+      changed = base.clone().fuse(cylZ(rb, size + sink, fx, fy, T - sink));
+      region = { x: fx, y: fy, r: rb };
+      what = `boss r ${rb.toFixed(2)} height ${size.toPrecision(3)}`;
+      break;
+    }
+    case "pad": {
+      const w = 8 + (L / 4 - 8) * r(), l = 8 + (L / 4 - 8) * r();
+      changed = base.clone().fuse(makeBox([fx - w / 2, fy - l / 2, T - sink], [fx + w / 2, fy + l / 2, T + size]));
+      region = { x: fx, y: fy, r: Math.hypot(w, l) / 2 };
+      what = `pad ${w.toFixed(1)} x ${l.toFixed(1)} height ${size.toPrecision(3)}`;
+      break;
+    }
+  }
+  return { base, changed, analytic: size, region, describe: `${thin ? "thin" : "thick"} plate ${L.toFixed(1)} x ${W.toFixed(1)} x ${T.toFixed(2)}, ${what}` };
+}

@@ -180,6 +180,30 @@ export function keysAgree(a: ShapeKey, b: ShapeKey): boolean {
   return true;
 }
 
+/** One invariant on which two keys disagree beyond the sum of their error bounds. */
+export interface KeyDifference {
+  field: string;
+  a: number;
+  b: number;
+  /** Sum of the two error bounds */
+  window: number;
+  unit: string;
+}
+
+/** The invariants on which a and b disagree (empty exactly when keysAgree). */
+export function keyDifferences(a: ShapeKey, b: ShapeKey): KeyDifference[] {
+  const ea = keyErrors(a), eb = keyErrors(b);
+  const out: KeyDifference[] = [];
+  const check = (field: string, x: number, y: number, w: number, unit: string) => {
+    if (!within(x, y, w)) out.push({ field, a: x, b: y, window: w, unit });
+  };
+  check("volume", a.volume, b.volume, ea.volume + eb.volume, "mm³");
+  check("area", a.area, b.area, ea.area + eb.area, "mm²");
+  for (let i = 0; i < 3; i++) check(`volume moment ${i + 1}`, a.volumeMoments[i], b.volumeMoments[i], ea.volumeMoments[i] + eb.volumeMoments[i], "mm⁵");
+  for (let i = 0; i < 3; i++) check(`surface moment ${i + 1}`, a.surfaceMoments[i], b.surfaceMoments[i], ea.surfaceMoments[i] + eb.surfaceMoments[i], "mm⁴");
+  return out;
+}
+
 /** True when the scale-free invariants agree: the same shape at some scale. */
 export function scaleFreeAgree(a: ShapeKey, b: ShapeKey): boolean {
   const ea = keyErrors(a), eb = keyErrors(b);

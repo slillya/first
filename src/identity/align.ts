@@ -212,3 +212,57 @@ export function refineExact(cp: ClosestPoint, normals: Float64Array, pts: PointS
   }
   return { R, t, inliers, rms };
 }
+
+/**
+ * Trimmed ICP with a fixed overlap (Chetverikov et al. 2002): each step fits the share `keep` of the points that
+ * lie closest, however far that is (never closer than `floor`). From a pose that splits a difference evenly (a
+ * plate made thicker, aligned on its mid-plane, has no point within tolerance on its large faces) this slides
+ * onto the pose on which that share coincides, which a shrinking distance threshold cannot do.
+ */
+export function refineOverlap(cp: ClosestPoint, normals: Float64Array, pts: PointSet, pose: Pose, keep: number, floor: number, iters: number): Pose {
+  let { R, t } = pose;
+  const hint = new Int32Array(pts.n).fill(-1);
+  const d = new Float64Array(pts.n), r = new Float64Array(pts.n), tri = new Int32Array(pts.n);
+  const q = new Float64Array(3 * pts.n);
+  for (let it = 0; it < iters; it++) {
+    for (let i = 0; i < pts.n; i++) {
+      const px = pts.p[3 * i], py = pts.p[3 * i + 1], pz = pts.p[3 * i + 2];
+      const qx = R[0] * px + R[1] * py + R[2] * pz + t[0];
+      const qy = R[3] * px + R[4] * py + R[5] * pz + t[1];
+      const qz = R[6] * px + R[7] * py + R[8] * pz + t[2];
+      d[i] = Math.sqrt(cp.query(qx, qy, qz, hint[i]));
+      hint[i] = tri[i] = cp.tri;
+      const nx = normals[3 * cp.tri], ny = normals[3 * cp.tri + 1], nz = normals[3 * cp.tri + 2];
+      r[i] = (qx - cp.x) * nx + (qy - cp.y) * ny + (qz - cp.z) * nz;
+      q[3 * i] = qx; q[3 * i + 1] = qy; q[3 * i + 2] = qz;
+    }
+    const sorted = Float64Array.from(d).sort();
+    const cut = Math.max(floor, sorted[Math.min(pts.n - 1, Math.floor(keep * pts.n))]);
+    const JtJ = new Array<number>(36).fill(0), Jtr = new Array<number>(6).fill(0);
+    let used = 0;
+    for (let i = 0; i < pts.n; i++) {
+      if (d[i] > cut) continue;
+      const k = tri[i];
+      const nx = normals[3 * k], ny = normals[3 * k + 1], nz = normals[3 * k + 2];
+      const ux = q[3 * i] - t[0], uy = q[3 * i + 1] - t[1], uz = q[3 * i + 2] - t[2];
+      const J = [uy * nz - uz * ny, uz * nx - ux * nz, ux * ny - uy * nx, nx, ny, nz];
+      for (let a = 0; a < 6; a++) {
+        Jtr[a] += J[a] * r[i];
+        for (let b = a; b < 6; b++) JtJ[6 * a + b] += J[a] * J[b];
+      }
+      used++;
+    }
+    if (used < 6) break;
+    for (let a = 0; a < 6; a++) for (let b = 0; b < a; b++) JtJ[6 * a + b] = JtJ[6 * b + a];
+    // A light damping keeps directions the kept points do not constrain (a plate's sliding along its faces) still.
+    let tr = 0;
+    for (let a = 0; a < 6; a++) tr += JtJ[7 * a];
+    for (let a = 0; a < 6; a++) JtJ[7 * a] += 1e-9 * tr;
+    const x = solveSPD(JtJ, Jtr, 6);
+    if (!x) break;
+    R = mul3(expRot([-x[0], -x[1], -x[2]]), R);
+    t = [t[0] - x[3], t[1] - x[4], t[2] - x[5]];
+    if (Math.hypot(x[0], x[1], x[2]) < 1e-10 && Math.hypot(x[3], x[4], x[5]) < floor * 1e-4) break;
+  }
+  return { R, t };
+}

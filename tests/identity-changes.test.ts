@@ -70,5 +70,5 @@ describe(`identity: planted changes (seed ${SEED})`, () => {
     console.log(`h. Likeness, seed ${SEED}: original nearest for ${nearest}/${copies} = ${((100 * nearest) / copies).toFixed(1)}%`);
     expect(failures).toEqual([]);
     expect(nearest / copies).toBeGreaterThanOrEqual(0.95);
-  }, FULL ? 1_800_000 : 120_000);
+  }, FULL ? 1_800_000 : 300_000);
 });

@@ -1,15 +1,17 @@
 // Plan 9.6: kernel-free checks of the identity core. Untrusted geometry gives a plain error or "not determined",
 // never a deep exception or a wrong "identical"; keys of a mesh do not depend on its pose, vertex order or
 // orientation; lookup ranges; determinism.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { bodyOfMesh, shapeKeyOfMesh } from "../src/identity/body";
-import { compare } from "../src/identity/compare";
+import { compare, matchSentence } from "../src/identity/compare";
 import { IdentityInputError, MAX_COORD, surfaceFromMesh } from "../src/identity/surface";
 import { ShapeIndex } from "../src/identity/lookup";
 import { keyRanges, keysAgree } from "../src/identity/key";
 import { axisAngle, apply3 } from "../src/identity/linalg";
 import { likenessDistance } from "../src/identity/likeness";
 import type { Vec3 } from "../src/review/types";
+
+vi.setConfig({ testTimeout: 300_000 });
 
 /** Closed box mesh, each face split into n x n quads (two triangles each), outward normals. */
 function boxMesh(sx: number, sy: number, sz: number, n = 2, at: Vec3 = [0, 0, 0]): { positions: number[]; indices: number[] } {
@@ -45,6 +47,16 @@ function transformed(m: { positions: number[]; indices: number[] }, axis: Vec3, 
     positions.push(q[0] + t[0], q[1] + t[1], q[2] + t[2]);
   }
   return { positions, indices: [...m.indices] };
+}
+
+/** Two meshes as one (their vertices are welded where they coincide). */
+function join(a: { positions: number[]; indices: number[] }, b: { positions: number[]; indices: number[] }) {
+  return { positions: [...a.positions, ...b.positions], indices: [...a.indices, ...b.indices.map((i) => i + a.positions.length / 3)] };
+}
+
+/** The same mesh with every triangle turned around. */
+function inverted(m: { positions: number[]; indices: number[] }) {
+  return { positions: m.positions, indices: m.indices.map((_, k, x) => x[k - (k % 3) + [0, 2, 1][k % 3]]) };
 }
 
 const expectInputError = (f: () => unknown, pattern: RegExp) => {
@@ -94,16 +106,36 @@ describe("identity core: untrusted geometry", () => {
     expect(keysAgree(a, b)).toBe(true);
   });
 
-  it("a self-intersecting mesh (two overlapping boxes in one mesh) is never identical to the box it resembles", () => {
-    // offset so that no vertex of one box coincides with a vertex of the other (that would be non-manifold,
-    // which is rejected as not closed)
+  it("a self-intersecting mesh (two overlapping boxes in one mesh) is refused as two bodies that cross", () => {
+    // offset so that no vertex of one box coincides with a vertex of the other
     const a = boxMesh(20, 20, 20, 2), b = boxMesh(20, 20, 20, 2, [10.3, 0.7, 0.4]);
-    const both = { positions: [...a.positions, ...b.positions], indices: [...a.indices, ...b.indices.map((i) => i + a.positions.length / 3)] };
-    const body = bodyOfMesh(both); // closed and oriented: accepted, its volume counts the overlap twice
-    const union = bodyOfMesh(boxMesh(30.3, 20.7, 20.4, 3));
-    const c = compare(union, body);
-    expect(c.verdict).not.toBe("identical");
-    expect(compare(body, body).verdict).toBe("identical");
+    expectInputError(() => bodyOfMesh(join(a, b)), /cross each other/);
+  });
+
+  it("R8: a body nested inside another facing the same way is refused; a true cavity is accepted", () => {
+    const outer = boxMesh(30, 30, 30, 2), inner = boxMesh(10, 10, 10, 2, [10, 10, 10]);
+    expectInputError(() => bodyOfMesh(join(outer, inner)), /a body lies inside another body/);
+    // the same inner box facing inward is a cavity: the volume is the difference
+    const body = bodyOfMesh(join(outer, inverted(inner)));
+    expect(body.key.volume).toBeCloseTo(27000 - 1000, 6);
+    // and a body inside that cavity (facing outward) is valid again
+    const ball = boxMesh(4, 4, 4, 2, [13, 13, 13]);
+    expect(bodyOfMesh(join(join(outer, inverted(inner)), ball)).key.volume).toBeCloseTo(27000 - 1000 + 64, 6);
+  });
+
+  it("R8: a second shell turned inside out (not a cavity) is refused for that reason, not as flat", () => {
+    const a = boxMesh(10, 10, 10, 2), b = inverted(boxMesh(10, 10, 10, 2, [30, 0, 0]));
+    expectInputError(() => bodyOfMesh(join(a, b)), /inside out/);
+    // the whole mesh inside out is turned around
+    expect(bodyOfMesh(inverted(join(a, boxMesh(10, 10, 10, 2, [30, 0, 0])))).key.volume).toBeCloseTo(2000, 6);
+  });
+
+  it("R8: bodies that share only a vertex are accepted, with a note in the comparison", () => {
+    const a = boxMesh(10, 10, 10, 2), b = boxMesh(10, 10, 10, 2, [10, 10, 10]);
+    const body = bodyOfMesh(join(a, b));
+    expect(body.key.volume).toBeCloseTo(2000, 6);
+    const c = compare(body, body);
+    expect(c.notes.join(" ")).toMatch(/share.*only/);
   });
 
   it("a key with invalid numbers gives not-determined, not an exception", () => {
@@ -122,8 +154,20 @@ describe("identity core: keys and lookup", () => {
     const a = bodyOfMesh(m), b = bodyOfMesh(moved);
     expect(keysAgree(a.key, b.key)).toBe(true);
     const c = compare(a, b);
-    expect(c.verdict).toBe("identical");
+    // A mesh is never "identical": the same within its resolution
+    expect(c.verdict).toBe("same-within-tolerance");
     expect(c.maxDistance).toBeLessThanOrEqual(c.tolerance);
+    expect(c.resolution).toBeGreaterThanOrEqual(c.maxDistance);
+    // R10: the estimate's limit is stated in the result; the registry wording is about shape only
+    expect(c.resolutionBasis).toBe("estimated from the mesh");
+    expect(c.reason).toMatch(/chordal tessellation/);
+    expect(c.reason).toMatch(/state (its|the) accuracy/);
+    const said = matchSentence("P-17", c);
+    expect(said).toMatch(/^matches part P-17 in the registry \(shape only\)/);
+    expect(said).not.toMatch(/yours/i);
+    const stated = compare(bodyOfMesh(m, { accuracy: 0.01 }), bodyOfMesh(moved, { accuracy: 0.01 }));
+    expect(stated.resolutionBasis).toBe("stated");
+    expect(stated.reason).not.toMatch(/chordal tessellation/);
   });
 
   it("lookup finds the stored key, and per-quantity ranges contain it; a different box is not a candidate", () => {

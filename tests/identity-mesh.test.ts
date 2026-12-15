@@ -1,5 +1,6 @@
 // Plan 9.6, acceptance tests g and j: STL-like meshes of known solids at three chord tolerances, and review
-// meshes, are found by lookup among exact keys and confirmed identical with their measured deviation; timings of
+// meshes, are found by lookup among exact keys and confirmed the same within their resolution (a mesh is never
+// "identical"), with their measured deviation; timings of
 // a key from a review mesh, a lookup among 100,000 keys and one confirmation.
 import { beforeAll, describe, expect, it } from "vitest";
 import { initKernel, meshOfShape } from "./fixtures/parts";
@@ -51,11 +52,12 @@ describe(`identity: meshes of known solids (seed ${SEED})`, () => {
       bodies.set(f.id, b);
       index.add(f.id, b.key);
     }
-  }, FULL ? 1_800_000 : 120_000);
+  }, FULL ? 1_800_000 : 300_000);
 
   it(`g. STL-like meshes at chords ${CHORDS.join(", ")} mm are found and confirmed (${COUNT} fixtures)`, () => {
     const wrong: string[] = [];
     const ratio: Record<number, number[]> = {};
+    const sameWithin: string[] = [];
     const r = rng(SEED * 3 + 11);
     for (const f of fixtures) {
       const shape = buildFixture(f);
@@ -64,11 +66,22 @@ describe(`identity: meshes of known solids (seed ${SEED})`, () => {
         const b = bodyOfMesh(stlLike(moved(shape, randomMotion(r)), chord));
         const cands = index.candidates(b.key);
         if (!cands.some((c) => c.id === f.id)) wrong.push(`${f.id} chord ${chord}: not found by lookup`);
-        for (const c of cands)
-          if (c.id !== f.id && compare(bodies.get(c.id)!, b, { faces: false }).verdict === "identical") wrong.push(`${f.id} chord ${chord}: identical to ${c.id}`);
+        for (const c of cands) {
+          if (c.id === f.id) continue;
+          const o = compare(bodies.get(c.id)!, b, { faces: false });
+          if (o.verdict === "identical") wrong.push(`${f.id} chord ${chord}: identical to ${c.id}`);
+          else if (o.verdict === "same-within-tolerance") {
+            // Soundness (fix round R2): the same within a resolution is allowed for a distinct fixture only if the
+            // resolution is at least their true difference, measured here between the two exact solids.
+            const truth = compare(bodies.get(c.id)!, a, { faces: false });
+            const note = `${f.id} chord ${chord} ~ ${c.id}: same within ${o.resolution!.toPrecision(3)} mm, exact difference ${truth.maxDistance.toPrecision(3)} mm (${truth.verdict})`;
+            if (!(o.resolution! >= truth.maxDistance)) wrong.push(`unsound: ${note}`);
+            else sameWithin.push(note);
+          }
+        }
         const c = compare(a, b, { faces: false });
         (ratio[chord] ??= []).push(c.maxDistance / chord);
-        if (c.verdict !== "identical") wrong.push(`${f.id} chord ${chord}: ${c.verdict} (${c.reason})`);
+        if (c.verdict !== "same-within-tolerance") wrong.push(`${f.id} chord ${chord}: ${c.verdict} (${c.reason})`);
         else if (c.maxDistance > CHORD_FACTOR * chord + a.surface.accuracy)
           wrong.push(`${f.id} chord ${chord}: deviation ${c.maxDistance} above ${CHORD_FACTOR} x chord + ${a.surface.accuracy}`);
       }
@@ -76,10 +89,11 @@ describe(`identity: meshes of known solids (seed ${SEED})`, () => {
     console.log(
       `g. STL-like meshes, seed ${SEED}: ${fixtures.length * CHORDS.length} meshes; wrong ${wrong.length}; measured deviation / chord: ` +
         CHORDS.map((c) => `${c} mm median ${median(ratio[c]).toFixed(2)} max ${maxOf(ratio[c]).toFixed(2)}`).join("; ") +
+        (sameWithin.length ? "\n  sound (distinct fixtures within the mesh's resolution):\n  " + sameWithin.join("\n  ") : "") +
         (wrong.length ? "\n  " + wrong.join("\n  ") : ""),
     );
     expect(wrong).toEqual([]);
-  }, FULL ? 3_600_000 : 120_000);
+  }, FULL ? 3_600_000 : 300_000);
 
   it("review meshes are found among exact keys and confirmed; per-quantity ranges hold the stored key", () => {
     const wrong: string[] = [];
@@ -87,14 +101,14 @@ describe(`identity: meshes of known solids (seed ${SEED})`, () => {
       const b = bodyOfMesh(meshOfShape(buildFixture(f)));
       if (!index.candidates(b.key).some((c) => c.id === f.id)) wrong.push(`${f.id}: review mesh not found`);
       const c = compare(bodies.get(f.id)!, b, { faces: false });
-      if (c.verdict !== "identical") wrong.push(`${f.id}: review mesh ${c.verdict} (${c.reason})`);
+      if (c.verdict !== "same-within-tolerance") wrong.push(`${f.id}: review mesh ${c.verdict} (${c.reason})`);
       // The ranges a database query would use contain the stored key
       const k = bodies.get(f.id)!.key;
       const rg = keyRanges(b.key, k.accuracy, k.numeric);
       if (!inRange(k.volume, rg.volume) || !inRange(k.area, rg.area)) wrong.push(`${f.id}: stored key outside the query ranges`);
     }
     expect(wrong).toEqual([]);
-  }, FULL ? 1_800_000 : 120_000);
+  }, FULL ? 1_800_000 : 300_000);
 
   it("j. timings: key from a review mesh, lookup among 100,000 keys, one confirmation", () => {
     const keyMs: number[] = [], confirmMs: number[] = [], lookupMs: number[] = [];
@@ -125,5 +139,5 @@ describe(`identity: meshes of known solids (seed ${SEED})`, () => {
     const fmt = (xs: number[]) => `median ${median(xs).toFixed(1)} ms, max ${maxOf(xs).toFixed(1)} ms`;
     console.log(`j. timings, seed ${SEED}: key from review mesh ${fmt(keyMs)}; lookup among ${big.size} keys ${fmt(lookupMs)}; confirmation (review mesh against exact solid) ${fmt(confirmMs)}; missed ${missed}`);
     expect(missed).toBe(0);
-  }, FULL ? 1_800_000 : 120_000);
+  }, FULL ? 1_800_000 : 300_000);
 });

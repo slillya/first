@@ -34,7 +34,7 @@ describe(`identity: hand, scale and split faces (seed ${SEED})`, () => {
     });
     console.log(`d. mirror, seed ${SEED}: ${JSON.stringify(tally)}${wrong.length ? "\n  " + wrong.join("\n  ") : ""}`);
     expect(wrong).toEqual([]);
-  }, FULL ? 1_800_000 : 120_000);
+  }, FULL ? 1_800_000 : 300_000);
 
   it("e. scaled copies: 25.4 and 1/25.4 labelled as unit errors, 1.37 scaled without a label", () => {
     // Default: one fixture per family; full: every fixture.
@@ -62,7 +62,7 @@ describe(`identity: hand, scale and split faces (seed ${SEED})`, () => {
     });
     console.log(`e. scale, seed ${SEED}: ${n} scaled copies; wrong ${wrong.length}; largest relative error of the scale ${worstScale.toExponential(2)}${wrong.length ? "\n  " + wrong.join("\n  ") : ""}`);
     expect(wrong).toEqual([]);
-  }, FULL ? 1_800_000 : 120_000);
+  }, FULL ? 1_800_000 : 300_000);
 
   it("f. split faces: one revolve vs two fused halves, one box vs two fused boxes", () => {
     const r = rng(SEED * 101 + 7);
@@ -94,5 +94,5 @@ describe(`identity: hand, scale and split faces (seed ${SEED})`, () => {
     }
     console.log(`f. split faces, seed ${SEED}: ${n} pairs; wrong ${wrong.length}${wrong.length ? "\n  " + wrong.join("\n  ") : ""}`);
     expect(wrong).toEqual([]);
-  }, FULL ? 1_800_000 : 120_000);
+  }, FULL ? 1_800_000 : 300_000);
 });

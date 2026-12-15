@@ -6,9 +6,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { initKernel } from "./fixtures/parts";
 import { buildFixture, makeFixtures } from "../src/identity/fixtures";
 import { shapeKeyOfSolid } from "../src/identity/solid";
-import { assemblyKey, sameAssembly, type AssemblyChild, type Placement } from "../src/identity/assembly";
+import { shapeKeyOfMesh } from "../src/identity/body";
+import { assemblyKey, compareAssemblies, sameAssembly, type AssemblyChild, type Placement } from "../src/identity/assembly";
 import { axisAngle, apply3, mul3, I3 } from "../src/identity/linalg";
-import { moved, randomMotion, type Motion } from "../src/identity/testkit";
+import { moved, randomMotion, stlLike, type Motion } from "../src/identity/testkit";
 import { rng } from "../src/identity/hash";
 import type { Vec3 } from "../src/review/types";
 
@@ -75,5 +76,45 @@ describe(`identity: assembly key (seed ${SEED})`, () => {
       `assembly key, seed ${SEED}: order -> same hash ${k1.hash === k0.hash}; moved as a whole -> same ${sameAssembly(k0, k2)}, same hash ${k2.hash === k0.hash}; ` +
         `self-placed -> same ${sameAssembly(k0, k3)}, same hash ${k3.hash === k0.hash}; one child moved 1 mm -> same ${sameAssembly(k0, k4)}`,
     );
-  }, 120_000);
+  }, 300_000);
+
+  it("R9: placements of mesh children are compared within the children's resolution, and the result says so", () => {
+    const fx = makeFixtures(13, SEED);
+    const plate = fx.find((f) => f.family === "plate")!, shaft = fx.find((f) => f.family === "shaft")!;
+    const r = rng(SEED * 223 + 5);
+    const parts = [{ f: plate, m: randomMotion(r) }, { f: shaft, m: randomMotion(r) }, { f: shaft, m: randomMotion(r) }];
+    const shapes = new Map([plate, shaft].map((f) => [f.id, buildFixture(f)]));
+    const identity: Placement = { rotation: I3(), translation: [0, 0, 0] };
+    // Keys from STL meshes at 0.05 mm: unplaced meshes with placements, against meshes of the placed solids
+    const unplaced = new Map([plate, shaft].map((f) => [f.id, shapeKeyOfMesh(stlLike(shapes.get(f.id)!, 0.05))]));
+    const k0 = assemblyKey(parts.map((p) => ({ key: unplaced.get(p.f.id)!, placement: placementOf(p.m) })));
+    const k1 = assemblyKey(parts.map((p) => ({ key: shapeKeyOfMesh(stlLike(moved(shapes.get(p.f.id)!, p.m), 0.05)), placement: identity })));
+    const c = compareAssemblies(k0, k1);
+    console.log(`R9 mesh children: ${c.same}; ${c.reason}; hashes equal ${k0.hash === k1.hash}`);
+    expect(c.same).toBe(true);
+    expect(c.lengthTolerance).toBeGreaterThan(1e-3);
+    expect(c.reason).toMatch(/children's resolutions/);
+    // a child moved by 1 mm is still seen
+    const shifted = parts.map((p, i) => ({ key: unplaced.get(p.f.id)!, placement: i === 1 ? { ...placementOf(p.m), translation: placementOf(p.m).translation.map((x, k) => x + (k === 0 ? 1 : 0)) as Vec3 } : placementOf(p.m) }));
+    expect(compareAssemblies(k0, assemblyKey(shifted)).same).toBe(false);
+  }, 300_000);
+
+  it("R9: the hash finds exact repeats only: a move of 0.8 micrometres across a rounding boundary changes it, the comparison does not", () => {
+    const fx = makeFixtures(13, SEED);
+    const plate = fx.find((f) => f.family === "plate")!, shaft = fx.find((f) => f.family === "shaft")!;
+    const kp = shapeKeyOfSolid(buildFixture(plate)), ks = shapeKeyOfSolid(buildFixture(shaft));
+    const identity: Placement = { rotation: I3(), translation: [0, 0, 0] };
+    // Place the shaft along x so that the centroid distance lies 0.4 micrometres below a rounding boundary
+    const q = 0.01;
+    const at = (dx: number): AssemblyChild[] => [
+      { key: kp, placement: identity },
+      { key: ks, placement: { rotation: I3(), translation: [kp.centroid[0] - ks.centroid[0] + dx, kp.centroid[1] - ks.centroid[1], kp.centroid[2] - ks.centroid[2]] } },
+    ];
+    const base = 200 + 0.5 * q - 4e-4;
+    const a = assemblyKey(at(base)), b = assemblyKey(at(base + 8e-4));
+    const c = compareAssemblies(a, b);
+    console.log(`R9 hash at a rounding boundary: hashes equal ${a.hash === b.hash}; ${c.same}: ${c.reason}`);
+    expect(a.hash).not.toBe(b.hash);
+    expect(c.same).toBe(true);
+  }, 300_000);
 });

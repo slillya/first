@@ -6,6 +6,7 @@
 import { weld } from "../review/mesh/model";
 import type { FaceKind, ReviewMesh, Vec3 } from "../review/types";
 import { measuredChordError } from "./chord";
+import { checkShells } from "./shells";
 import { rng } from "./hash";
 import type { Mat3 } from "./linalg";
 
@@ -44,6 +45,8 @@ export interface Surface {
   accuracyStated: boolean;
   /** Degenerate triangles dropped on input */
   dropped: number;
+  /** Remarks on the input that did not stop it (for instance bodies that share only a vertex) */
+  notes?: string[];
 }
 
 export interface RawMesh {
@@ -123,17 +126,14 @@ export function surfaceFromMesh(mesh: RawMesh, opts: { accuracy?: number } = {})
   if (open) throw new IdentityInputError(`the mesh is not closed: ${open} edge(s) are not shared by exactly two triangles`);
   if (flipped) throw new IdentityInputError(`the mesh is not consistently oriented: ${flipped} edge(s) are used twice in the same direction`);
 
-  // Signed volume decides orientation; an inside-out mesh is turned around.
-  let vol = 0;
+  // Signed volume decides orientation; an inside-out mesh is turned around. With several shells, each must face
+  // the way its nesting says (shells.ts): a body outward, a cavity inward.
   const o: Vec3 = [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2];
-  for (let t = 0; t < nT; t++) {
-    const a = 3 * T[3 * t], b = 3 * T[3 * t + 1], c = 3 * T[3 * t + 2];
-    const ax = P[a] - o[0], ay = P[a + 1] - o[1], az = P[a + 2] - o[2];
-    const bx = P[b] - o[0], by = P[b + 1] - o[1], bz = P[b + 2] - o[2];
-    const cx = P[c] - o[0], cy = P[c + 1] - o[1], cz = P[c + 2] - o[2];
-    vol += (ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6;
-  }
-  if (vol < 0)
+  const sh = checkShells(P, T, o);
+  if (sh.error) throw new IdentityInputError(sh.error);
+  const notes = sh.notes;
+  const vol = sh.volume;
+  if (sh.flip)
     for (let t = 0; t < nT; t++) {
       const x = T[3 * t + 1];
       T[3 * t + 1] = T[3 * t + 2];
@@ -160,7 +160,7 @@ export function surfaceFromMesh(mesh: RawMesh, opts: { accuracy?: number } = {})
 
   const surface: Surface = {
     P, T, triFace, faceIds, faceKinds, triArea, N, area, bbox: { min, max }, diag,
-    accuracy: 0, accuracyStated: opts.accuracy != null, dropped,
+    accuracy: 0, accuracyStated: opts.accuracy != null, dropped, notes,
   };
   // Float32 storage rounds each coordinate by up to 2^-24 of its magnitude.
   const rounding = maxAbs * 2 ** -23;

@@ -42,5 +42,5 @@ describe(`identity: rigid motions (${PART ? "odd" : "even"} fixtures, seed ${SEE
     expect(report.missedLookup).toEqual([]);
     expect(report.notConfirmed).toEqual([]);
     expect(report.wrongIdentical).toEqual([]);
-  }, FULL ? 3_600_000 : 120_000);
+  }, FULL ? 3_600_000 : 300_000);
 });

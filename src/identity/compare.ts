@@ -16,16 +16,40 @@
 // Cost of the fine surface on the test parts: key 25 to 50 ms (median), 400 ms
 // for a sphere; 400 to 4,000 triangles, 30,000 to 60,000 for a sphere, which
 // holds 1.8 MB of arrays, 7 MB with the search caches (distance grid, BVH).
+//
+// Stated limits (also in the result text where they apply):
+// - The accuracy of a mesh whose accuracy is not stated is estimated on the assumption that it is a chordal
+//   tessellation of a CAD model (every vertex on the true surface, flat facets between). For a scan or a noisy
+//   mesh this can be far too small (a faceted lantern of 512 thin facets: estimated 2.4e-6 mm, true 0.048 mm);
+//   such meshes need a stated accuracy (MeshOptions.accuracy).
+// - A changed revision is not found by key lookup, only by Likeness; Family is topology only (lookup.ts).
+// - A result never says whose a part is: "matches part X in the registry (shape only)" (matchSentence).
+// - Where a part changed over much of its surface, the alignment with the largest coinciding share is not always
+//   found (a plate made uniformly thicker can be aligned with its hole off); below SETTLED_SHARE the size of the
+//   change is therefore given only as a lower bound, which for such parts is weak.
 import type { FaceKind, Vec3 } from "../review/types";
-import { candidateRotations, fieldScore, pickDistinct, refineExact, refineOnField, type Frame, type PointSet, type Pose } from "./align";
+import { candidateRotations, fieldScore, refineOverlap, searchMode, pickDistinct, refineExact, refineOnField, type Frame, type PointSet, type Pose } from "./align";
 import { closestOf, gridOf, type Body } from "./body";
 import type { ClosestPoint } from "./closest";
 import { rng } from "./hash";
-import { keyErrors, keysAgree, scaleFreeAgree } from "./key";
-import { apply3, eigSym3, expRot, mul3, scale3, transpose3, type Mat3 } from "./linalg";
+import { keyDifferences, keyErrors, keysAgree, scaleFreeAgree, type KeyDifference } from "./key";
+import { apply3, eigSym3, expRot, mul3, rotationAngle, scale3, transpose3, type Mat3 } from "./linalg";
 import { faceBalancedMoments, sampleFaces, sampleSurface } from "./surface";
 
-export type Verdict = "identical" | "opposite-hand" | "scaled" | "changed" | "different" | "not-determined";
+/**
+ * - identical: two exact solids whose exact keys agree and whose surfaces fit within the tolerance. Never for a mesh.
+ * - same-within-tolerance: the surfaces fit within the tolerance and one side is a mesh: no difference larger than
+ *   `resolution` was found, and files this coarse cannot tell apart parts closer than that.
+ * - opposite-hand: only the mirrored alignment fits.
+ * - scaled: one uniform scale explains the difference (`scale`, and `unitError` for a unit ratio).
+ * - changed: related but not the same (at least half the surface coincides, or the largest difference is at most
+ *   1% of the size); also two exact solids that fit within the tolerance but whose keys differ (`belowTolerance`).
+ * - different: unrelated (less than half the surface coincides and the largest difference exceeds 1% of the size).
+ * - not-determined: the files cannot decide (the edge zone, an undecided hand, a failed comparison).
+ */
+export type Verdict = "identical" | "same-within-tolerance" | "opposite-hand" | "scaled" | "changed" | "different" | "not-determined";
+
+export type ResolutionBasis = "stated" | "estimated from the mesh" | "exact, keys differ";
 
 export interface FaceChange {
   /** Which body the face belongs to */
@@ -78,11 +102,48 @@ export interface Comparison {
   /** Point of the largest difference in a's and in b's coordinates */
   where: { a: Vec3; b: Vec3; on: "a" | "b" } | null;
   faces: FaceChanges | null;
+  /** same-within-tolerance (and changed below the tolerance): no true difference larger than this, mm */
+  resolution: number | null;
+  resolutionBasis: ResolutionBasis | null;
+  /** changed: two exact solids fit within the tolerance but their keys differ */
+  belowTolerance: boolean;
+  /** Exact keys: the invariants on which they disagree */
+  keyDifferences: KeyDifference[];
+  /** Area share of the surfaces that coincide at the alignment the reported difference was measured at */
+  alignedShare: number;
+  /** Diameter of the smaller body's bounding sphere about its centroid (2 rmax), mm in a's units */
+  diameter: number;
+  /** maxDistance / diameter */
+  relativeDifference: number;
+  /**
+   * The difference as reported: measured at an alignment on the coinciding majority, or, where less than
+   * SETTLED_SHARE of the surface coincides, a lower bound that holds for every alignment.
+   */
+  difference: { value: number; bound: "measured" | "at least"; basis: string } | null;
+  /** Remarks on the inputs (for instance bodies that share only a vertex) */
+  notes: string[];
   timeMs: number;
 }
 
-/** "Most of the surface coincides": more than half the area of each body lies within tolerance of the other. */
+/**
+ * Definition of "changed" against "different" (a definition of the words, not a detection parameter): related
+ * parts share at least half their surface, or differ nowhere by more than 1% of the smaller one's size (a uniform
+ * thickening or offset moves every point, yet the parts are plainly related).
+ */
 export const CHANGED_SHARE = 0.5;
+export const CHANGED_RELATIVE = 0.01;
+/**
+ * Definition of the edge zone (a definition, not a detection parameter): a largest difference above the tolerance
+ * but at most EDGE_FACTOR times it, with at least EDGE_SHARE of the surface coinciding, is "not determined": it
+ * is as likely a copy whose accuracy was underestimated a little as a change the size of the accuracy.
+ */
+export const EDGE_FACTOR = 2;
+export const EDGE_SHARE = 0.99;
+/**
+ * Definition: below this coinciding share the alignment of a changed part is not settled by its unchanged majority,
+ * and the size of the change is given only as a lower bound that holds for every alignment.
+ */
+export const SETTLED_SHARE = 0.8;
 /** Points farther than this many tolerances are taken as the changed part and do not pull the final fit. */
 const TRIM_FACTOR = 3;
 
@@ -209,7 +270,15 @@ function balancedFrame(b: Body): Frame {
   return f;
 }
 
-function search(a: Body, b: Body, s: number, handed: 1 | -1, tol: number): Placed {
+/**
+ * Candidate placements of b on a at scale s and hand `handed`, each refined by trimmed ICP on the exact closest
+ * points. The surfaces decide between them (compareInner), never the moments or the coarse field alone: with
+ * defined axes every sign choice of the principal frame is refined (the coarse field cannot tell them apart on a
+ * flat or slender part, whose thickness is below its cell); with undefined axes the best distinct starts of the
+ * sweep or the SO(3) samples; and for the proper hand the pose b already has (a copy that was not moved, or was
+ * moved by less than its tolerance, must not depend on the search).
+ */
+function search(a: Body, b: Body, s: number, handed: 1 | -1, tol: number): Placed[] {
   const fa: Frame = { c: a.key.centroid, E: a.key.axes, lam: a.key.volumeMoments };
   const fb: Frame = { c: b.key.centroid, E: b.key.axes, lam: b.key.volumeMoments };
   const byVolume = candidateRotations(fa, fb, handed);
@@ -237,22 +306,57 @@ function search(a: Body, b: Body, s: number, handed: 1 | -1, tol: number): Place
     const cut = [...s0].sort((x, y) => x - y)[Math.max(16 * keep, Math.ceil(list.length / 8)) - 1];
     list = list.filter((_, i) => s0[i] <= cut);
   }
-  const scores = list.map((R) => fieldScore(grid, coarse, R, fa.c, cap));
-  const picks = pickDistinct(list, scores, keep, (10 * Math.PI) / 180);
-  const refined = picks.map((R) => {
-    const pose = refineOnField(grid, coarse, { R, t: fa.c }, 8, cap);
-    return { pose, score: fieldScore(grid, coarse, pose.R, pose.t, cap) };
-  });
-  refined.sort((x, y) => x.score - y.score);
   const cp = closestOf(a);
-  // The field cannot tell apart poses whose surfaces differ by less than its cell (about 1/64 of the diagonal):
-  // a nearly square plate turned a quarter turn scores as well as the right pose. With undefined axes several
-  // starts therefore go on to the exact fit, which separates them.
-  const exact = refined.slice(0, mode === "axes" ? 2 : 8).map((r) => refineExact(cp, a.surface.N, fine, r.pose, 2 * grid.h, TRIM_FACTOR * tol, 18));
-  exact.sort((x, y) => y.inliers - x.inliers || x.rms - y.rms);
-  const best = exact[0];
-  return { R: best.R, t: best.t, s, cb: fb.c, mirrored: handed < 0 };
+  // About a free axis the field cannot rank the sweep when the cross-section is not much larger than its cell (a
+  // slender rod: the cell is 1/64 of the length): there the sweep is scored on exact closest points instead.
+  // (Spread across the free axis: the two equal moments are the ones about axes other than the free one.)
+  const free = searchMode(fa, fb).axis;
+  const across = a.key.volumeMoments[free === 0 ? 1 : 0];
+  const slender = mode === "sweep" && Math.sqrt(across / a.key.volume) < SLENDER_CELLS * grid.h;
+  const exactScore = (R: Mat3) => {
+    let sum = 0;
+    for (let i = 0; i < coarse.n; i++) {
+      const x = coarse.p[3 * i], y = coarse.p[3 * i + 1], z = coarse.p[3 * i + 2];
+      const d2 = cp.query(R[0] * x + R[1] * y + R[2] * z + fa.c[0], R[3] * x + R[4] * y + R[5] * z + fa.c[1], R[6] * x + R[7] * y + R[8] * z + fa.c[2]);
+      sum += Math.min(d2, cap * cap);
+    }
+    return sum / coarse.n;
+  };
+  const scores = list.map((R) => (slender ? exactScore(R) : fieldScore(grid, coarse, R, fa.c, cap)));
+  const picks = pickDistinct(list, scores, keep, (10 * Math.PI) / 180);
+  const refined = slender
+    ? picks.map((R, i) => ({ pose: { R, t: fa.c } as Pose, score: i }))
+    : picks.map((R) => {
+        const pose = refineOnField(grid, coarse, { R, t: fa.c }, 8, cap);
+        return { pose, score: fieldScore(grid, coarse, pose.R, pose.t, cap) };
+      });
+  refined.sort((x, y) => x.score - y.score);
+  // Every sign choice of defined axes goes on to the exact fit, both as the frames give it and after the field
+  // refinement; with undefined axes the best EXACT_STARTS (the field cannot separate poses closer than its cell,
+  // about 1/64 of the diagonal).
+  const starts: Pose[] = refined.slice(0, mode === "axes" ? refined.length : EXACT_STARTS).map((r) => r.pose);
+  if (mode === "axes") for (const R of picks) starts.push({ R, t: fa.c });
+  // The pose b already has: x_a = x_b, i.e. R = I and t = c_b / s.
+  const asIs: Pose | null = handed > 0 ? { R: [1, 0, 0, 0, 1, 0, 0, 0, 1], t: [fb.c[0] / s, fb.c[1] / s, fb.c[2] / s] } : null;
+  if (asIs) starts.push(asIs);
+  const out: Placed[] = starts.map((p) => {
+    const f = refineExact(cp, a.surface.N, fine, p, 2 * grid.h, TRIM_FACTOR * tol, 18);
+    return { R: f.R, t: f.t, s, cb: fb.c, mirrored: handed < 0 };
+  });
+  // The unrefined pose as it is, too: ICP never moves a placement that already fits by more than it gains.
+  if (asIs) out.push({ ...asIs, s, cb: fb.c, mirrored: false });
+  return out;
 }
+
+/** Most distinct placements slid onto their best half (refineOverlap) for a change (the search makes up to 26). */
+const OVERLAP_STARTS = 24;
+/** Starts that go on to the exact fit when the axes are not defined (sweep or SO(3) modes). */
+const EXACT_STARTS = 8;
+/**
+ * A body whose radius of gyration about its long axis is below this many field cells is slender for the field:
+ * a feature on its cross-section moves the field score by less than the field's own error (about one cell).
+ */
+const SLENDER_CELLS = 4;
 
 /** Placements that miss by less than this many tolerances are polished towards the minimax fit. */
 const POLISH_RANGE = 2;
@@ -588,7 +692,9 @@ const fmt = (x: number) => (x === 0 ? "0" : Math.abs(x) >= 0.01 ? x.toFixed(3) :
 function result(partial: Partial<Comparison> & Pick<Comparison, "verdict" | "reason">, t0: number): Comparison {
   return {
     tolerance: NaN, maxDistance: NaN, maxAtoB: NaN, maxBtoA: NaN, coincident: { a: 0, b: 0 }, scale: NaN, unitError: null,
-    mirrored: false, transform: null, where: null, faces: null, ...partial, timeMs: performance.now() - t0,
+    mirrored: false, transform: null, where: null, faces: null, resolution: null, resolutionBasis: null, belowTolerance: false,
+    keyDifferences: [], alignedShare: 0, diameter: NaN, relativeDifference: NaN, difference: null, notes: [],
+    ...partial, timeMs: performance.now() - t0,
   };
 }
 
@@ -598,16 +704,162 @@ export interface CompareOptions {
 }
 
 /**
+ * Stated limit of the mesh accuracy estimate, repeated in every result that rests on it.
+ */
+export const ESTIMATE_LIMIT =
+  "the accuracy was estimated on the assumption that the mesh is a chordal tessellation of a CAD model; for a scan or a noisy mesh it can be far too small, so state the accuracy";
+
+/**
  * Compare body b with reference body a. Never throws on bad geometry: a failure gives "not-determined" with the reason.
  */
 export function compare(a: Body, b: Body, opts: CompareOptions = {}): Comparison {
   const t0 = performance.now();
+  const notes = [...(a.surface.notes ?? []).map((n) => `a: ${n}`), ...(b.surface.notes ?? []).map((n) => `b: ${n}`)];
   try {
-    return compareInner(a, b, opts, t0);
+    const r = compareInner(a, b, opts, t0);
+    r.notes = notes;
+    return r;
   } catch (e) {
-    return result({ verdict: "not-determined", reason: `the comparison failed: ${e instanceof Error ? e.message : String(e)}` }, t0);
+    return result({ verdict: "not-determined", reason: `the comparison failed: ${e instanceof Error ? e.message : String(e)}`, notes }, t0);
   }
 }
+
+/**
+ * Whether a comparison says "the same part" at a resolution the caller accepts: identical, or the same within a
+ * resolution of at most `maxResolution` mm. The caller chooses maxResolution; the counting default (the lead's
+ * definition) is max(0.05 mm, 0.2% of the bounding-box diagonal).
+ */
+export function samePart(r: Comparison, opts: { maxResolution: number }): boolean {
+  if (r.verdict === "identical") return true;
+  return r.verdict === "same-within-tolerance" && r.resolution != null && r.resolution <= opts.maxResolution;
+}
+
+/**
+ * The sentence for people about a registry match: "matches part X in the registry (shape only)" and the like.
+ * Never says whose a part is.
+ */
+export function matchSentence(partId: string, c: Comparison): string {
+  switch (c.verdict) {
+    case "identical":
+    case "same-within-tolerance":
+      return `matches part ${partId} in the registry (shape only): ${c.reason}`;
+    case "opposite-hand":
+      return `the mirror image of part ${partId} in the registry (shape only): ${c.reason}`;
+    case "scaled":
+      return `part ${partId} in the registry at another scale (shape only): ${c.reason}`;
+    case "changed":
+      return `a changed form of part ${partId} in the registry (shape only): ${c.reason}`;
+    case "different":
+      return `does not match part ${partId} in the registry: ${c.reason}`;
+    default:
+      return `not determined against part ${partId} in the registry: ${c.reason}`;
+  }
+}
+
+interface Cand {
+  x: Placed;
+  quick: Measured;
+}
+
+interface Fit {
+  fits: boolean;
+  x: Placed;
+  /** the full measurement when one was made, else the quick one */
+  m: Measured;
+  full: boolean;
+}
+
+const minShare = (m: Measured) => Math.min(m.a.share, m.b.share);
+
+/**
+ * Fit test of one placement: quick measurement first, the full one only if the quick one fits. A placement that
+ * misses by less than POLISH_RANGE times the tolerance is polished towards the smallest largest distance and
+ * measured again (the RMS fit is not the minimax fit; the polish never replaces a placement it does not improve).
+ */
+function tryFit(a: Body, b: Body, c: Cand, tol: number): Fit {
+  let x = c.x;
+  let quick = c.quick;
+  if (quick.max > tol && quick.max <= POLISH_RANGE * tol) {
+    const p = polish(a, b, x, tol);
+    if (p.max < quick.max) [x, quick] = [p.x, measure(a, b, p.x, tol, true)];
+  }
+  if (quick.max > tol) return { fits: false, x, m: quick, full: false };
+  let full = measure(a, b, x, tol, false);
+  if (full.max > tol && full.max <= POLISH_RANGE * tol) {
+    // The full measurement found a larger distance than the quick one: polish, then measure in full again.
+    const p = polish(a, b, x, tol, true);
+    const fp = measure(a, b, p.x, tol, false);
+    if (fp.max < full.max) [x, full] = [p.x, fp];
+  }
+  return { fits: full.max <= tol, x, m: full, full: true };
+}
+
+/**
+ * The best fit among candidates, chosen by the surfaces: every candidate within POLISH_RANGE tolerances is
+ * polished and measured; the first that fits wins, else the one with the smallest largest distance.
+ */
+function bestFit(a: Body, b: Body, cands: Cand[], tol: number): Fit {
+  const order = [...cands].sort((p, q) => p.quick.max - q.quick.max || minShare(q.quick) - minShare(p.quick));
+  let best: Fit | null = null;
+  for (let i = 0; i < order.length; i++) {
+    if (i > 0 && order[i].quick.max > POLISH_RANGE * tol) break;
+    const f = tryFit(a, b, order[i], tol);
+    if (f.fits) return f;
+    if (!best || f.m.max < best.m.max) best = f;
+  }
+  return best!;
+}
+
+/** Diameter bounds of a surface's vertex set: [lower, upper]. */
+const diameterCache = new WeakMap<Body, [number, number]>();
+const DIAMETER_DIRS = (() => {
+  // Fibonacci points on the half sphere; their covering angle is measured once and doubled for the bound.
+  const n = 600, out: Vec3[] = [];
+  for (let i = 0; i < n; i++) {
+    const z = (i + 0.5) / n, r = Math.sqrt(1 - z * z), ph = i * Math.PI * (3 - Math.sqrt(5));
+    out.push([r * Math.cos(ph), r * Math.sin(ph), z]);
+  }
+  const rand = rng(0xd1a);
+  let worst = 0;
+  for (let k = 0; k < 4000; k++) {
+    const z = rand(), r = Math.sqrt(1 - z * z), ph = 2 * Math.PI * rand();
+    const u: Vec3 = [r * Math.cos(ph), r * Math.sin(ph), z];
+    let best = -1;
+    for (const d of out) best = Math.max(best, Math.abs(d[0] * u[0] + d[1] * u[1] + d[2] * u[2]));
+    worst = Math.max(worst, Math.acos(Math.min(1, best)));
+  }
+  return { dirs: out, cos: Math.cos(Math.min(Math.PI / 4, 2 * worst)) };
+})();
+
+function diameterBounds(b: Body): [number, number] {
+  let r = diameterCache.get(b);
+  if (r) return r;
+  const P = b.surface.P, nv = P.length / 3;
+  const ext: number[] = [];
+  let width = 0;
+  for (const d of DIAMETER_DIRS.dirs) {
+    let lo = Infinity, hi = -Infinity, il = 0, ih = 0;
+    for (let v = 0; v < nv; v++) {
+      const x = P[3 * v] * d[0] + P[3 * v + 1] * d[1] + P[3 * v + 2] * d[2];
+      if (x < lo) [lo, il] = [x, v];
+      if (x > hi) [hi, ih] = [x, v];
+    }
+    width = Math.max(width, hi - lo);
+    ext.push(il, ih);
+  }
+  const pts = [...new Set(ext)];
+  let lower = 0;
+  for (let i = 0; i < pts.length; i++)
+    for (let j = i + 1; j < pts.length; j++) {
+      const p = 3 * pts[i], q = 3 * pts[j];
+      lower = Math.max(lower, Math.hypot(P[p] - P[q], P[p + 1] - P[q + 1], P[p + 2] - P[q + 2]));
+    }
+  r = [lower, Math.max(lower, width / DIAMETER_DIRS.cos)];
+  diameterCache.set(b, r);
+  return r;
+}
+
+const pct = (x: number) => `${Math.floor(100 * x)}%`;
 
 function compareInner(a: Body, b: Body, opts: CompareOptions, t0: number): Comparison {
   const ka = a.key, kb = b.key;
@@ -618,85 +870,134 @@ function compareInner(a: Body, b: Body, opts: CompareOptions, t0: number): Compa
   const s0 = Math.cbrt(kb.volume / ka.volume);
   // Uncertainty of the scale from the volume error bounds of both keys.
   const ws = (keyErrors(ka).volume / ka.volume + keyErrors(kb).volume / kb.volume) / 3;
+  const bothExact = ka.exact && kb.exact;
+  const estimated = (!ka.exact && !a.surface.accuracyStated) || (!kb.exact && !b.surface.accuracyStated);
+  const limit = estimated ? `; ${ESTIMATE_LIMIT}` : "";
 
-  const tol1 = ea + eb;
-  const finish = (x: Placed, m: Measured, verdict: Comparison["verdict"], reason: string, tol: number, extra: Partial<Comparison> = {}): Comparison =>
-    result({
-      verdict, reason, tolerance: tol, maxDistance: m.max, maxAtoB: m.a.max, maxBtoA: m.b.max,
-      coincident: { a: m.a.share, b: m.b.share }, scale: x.s, mirrored: x.mirrored,
-      transform: { rotation: x.R, translation: x.t, scale: x.s, centroidB: x.cb }, where: m.where, ...extra,
+  const tol = ea + eb;
+  const finish = (x: Placed, m: Measured, verdict: Verdict, reason: string, tolUsed: number, extra: Partial<Comparison> = {}): Comparison => {
+    const diameter = 2 * Math.min(ka.rmax, kb.rmax / x.s);
+    return result({
+      verdict, reason, tolerance: tolUsed, maxDistance: m.max, maxAtoB: m.a.max, maxBtoA: m.b.max,
+      coincident: { a: m.a.share, b: m.b.share }, alignedShare: minShare(m), scale: x.s, mirrored: x.mirrored,
+      transform: { rotation: x.R, translation: x.t, scale: x.s, centroidB: x.cb }, where: m.where,
+      diameter, relativeDifference: m.max / diameter, ...extra,
     }, t0);
-
-  // Fit test: quick measurement first, the full one only if the quick one fits. A placement that misses by less
-  // than POLISH_RANGE times the tolerance is polished towards the smallest largest distance and measured again
-  // (the RMS fit is not the minimax fit; the polish never replaces a placement it does not improve).
-  const tryFit = (x0: Placed, tol: number): { fits: boolean; quick: Measured; full: Measured | null; x: Placed } => {
-    let x = x0;
-    let quick = measure(a, b, x, tol, true);
-    if (quick.max > tol && quick.max <= POLISH_RANGE * tol) {
-      const p = polish(a, b, x, tol);
-      if (p.max < quick.max) [x, quick] = [p.x, measure(a, b, p.x, tol, true)];
-    }
-    if (quick.max > tol) return { fits: false, quick, full: null, x };
-    let full = measure(a, b, x, tol, false);
-    if (full.max > tol && full.max <= POLISH_RANGE * tol) {
-      // The full measurement found a larger distance than the quick one: polish, then measure in full again.
-      const p = polish(a, b, x, tol, true);
-      const fp = measure(a, b, p.x, tol, false);
-      if (fp.max < full.max) [x, full] = [p.x, fp];
-    }
-    return { fits: full.max <= tol, quick, full, x };
   };
+  const evalAll = (xs: Placed[], t: number): Cand[] => xs.map((x) => ({ x, quick: measure(a, b, x, t, true) }));
+  const full = (f: Fit, t: number): Measured => (f.full ? f.m : measure(a, b, f.x, t, false));
 
-  const prop = search(a, b, 1, 1, tol1);
-  const fp = tryFit(prop, tol1);
+  // 1. Unscaled, proper: the same part?
+  const P = evalAll(search(a, b, 1, 1, tol), tol);
+  const fp = bestFit(a, b, P, tol);
   if (fp.fits) {
-    return finish(fp.x, fp.full!, "identical", `identical within ${fmt(fp.full!.max)} mm (tolerance ${fmt(tol1)} mm)`, tol1, { scale: 1 });
+    const m = fp.m;
+    const resolution = m.max + tol;
+    if (bothExact) {
+      const diffs = keyDifferences(ka, kb);
+      if (!diffs.length)
+        return finish(fp.x, m, "identical", `identical: exact solids whose exact keys agree; the surfaces coincide within ${fmt(m.max)} mm (tolerance ${fmt(tol)} mm)`, tol, { scale: 1 });
+      // A uniform scale that the exact keys see but the surfaces cannot (below the tolerance) explains the
+      // difference: "scaled", not "changed".
+      if (Math.abs(s0 - 1) > ws && scaleFreeAgree(ka, kb)) {
+        const tolS = ea + eb / s0;
+        const fs = bestFit(a, b, evalAll(search(a, b, s0, 1, tolS), tolS), tolS);
+        if (fs.fits)
+          return finish(fs.x, fs.m, "scaled", `the same shape at scale ${s0.toPrecision(8)}, within ${fmt(fs.m.max)} mm: below the comparison tolerance (${fmt(tol)} mm) unscaled, but the exact keys differ as that scale predicts`, tolS, { unitError: null, keyDifferences: diffs });
+      }
+      const what = diffs.map((d) => `the exact ${d.field} differs by ${fmt(Math.abs(d.b - d.a))} ${d.unit} (allowed ${fmt(d.window)})`).join("; ");
+      return finish(fp.x, m, "changed", `changed: differs by less than the comparison tolerance (${fmt(tol)} mm); ${what}`, tol,
+        { scale: 1, belowTolerance: true, keyDifferences: diffs, resolution, resolutionBasis: "exact, keys differ", difference: { value: m.max, bound: "measured", basis: "below the comparison tolerance; the exact keys differ" } });
+    }
+    const basis: ResolutionBasis = estimated ? "estimated from the mesh" : "stated";
+    const how = estimated ? "estimated from the mesh's folds" : "from the stated accuracy";
+    return finish(fp.x, m, "same-within-tolerance",
+      `the same shape within ±${fmt(resolution)} mm (${how}); a mesh this coarse cannot tell apart parts closer than that.${estimated ? ` If it was exported finer, state its accuracy. Note: ${ESTIMATE_LIMIT}.` : ""}`,
+      tol, { scale: 1, resolution, resolutionBasis: basis });
   }
-  const mir = search(a, b, 1, -1, tol1);
-  const fm = tryFit(mir, tol1);
+  // 2. Mirror image?
+  const M = evalAll(search(a, b, 1, -1, tol), tol);
+  const fm = bestFit(a, b, M, tol);
+  const direct = fp.m.max;
   if (fm.fits) {
-    const direct = fp.full?.max ?? fp.quick.max;
-    // A direct alignment that misses by less than POLISH_RANGE tolerances means a nearly mirror-symmetric body
+    // A direct alignment that misses by less than EDGE_FACTOR tolerances means a nearly mirror-symmetric body
     // at the edge of its tolerance: the hand is not decided by a margin that small.
-    if (direct <= POLISH_RANGE * tol1)
-      return finish(fm.x, fm.full!, "not-determined",
-        `the mirrored alignment fits within ${fmt(fm.full!.max)} mm and the direct one misses by ${fmt(direct)} mm, within ${POLISH_RANGE} tolerances (${fmt(tol1)} mm): the body is nearly mirror-symmetric at the edge of its tolerance and its hand is not decided`, tol1, { scale: 1 });
-    return finish(fm.x, fm.full!, "opposite-hand", `mirror image: only the mirrored alignment fits, within ${fmt(fm.full!.max)} mm; the best direct alignment leaves ${fmt(direct)} mm`, tol1, { scale: 1 });
+    if (direct <= EDGE_FACTOR * tol)
+      return finish(fm.x, fm.m, "not-determined",
+        `the mirrored alignment fits within ${fmt(fm.m.max)} mm and the direct one misses by ${fmt(direct)} mm, within ${EDGE_FACTOR} tolerances (${fmt(tol)} mm): the body is nearly mirror-symmetric at the edge of its tolerance and its hand is not decided${limit}`, tol, { scale: 1 });
+    return finish(fm.x, fm.m, "opposite-hand", `mirror image: only the mirrored alignment fits, within ${fmt(fm.m.max)} mm; the best direct alignment leaves ${fmt(direct)} mm${limit}`, tol, { scale: 1 });
   }
-
-  const scaleTolRel = Math.max(ws, tol1 / ka.rmax);
-  if (Math.abs(s0 - 1) > scaleTolRel && scaleFreeAgree(ka, kb)) {
+  // 3. One uniform scale explains the difference? (Tried whenever the volumes give a scale distinguishable from 1.)
+  if (Math.abs(s0 - 1) > ws && scaleFreeAgree(ka, kb)) {
     const tolS = ea + eb / s0;
     const relS = Math.max(ws, tolS / ka.rmax);
     for (const handed of [1, -1] as const) {
-      const xs = search(a, b, s0, handed, tolS);
-      const fs = tryFit(xs, tolS);
+      const fs = bestFit(a, b, evalAll(search(a, b, s0, handed, tolS), tolS), tolS);
       if (fs.fits) {
         const unit = unitLabel(s0, relS);
-        return finish(fs.x, fs.full!, "scaled",
-          `the same shape at scale ${s0.toPrecision(6)}${handed < 0 ? ", mirrored" : ""}, within ${fmt(fs.full!.max)} mm${unit ? `; probable unit error (${unit})` : ""}`,
+        return finish(fs.x, fs.m, "scaled",
+          `the same shape at scale ${s0.toPrecision(6)}${handed < 0 ? ", mirrored" : ""}, within ${fmt(fs.m.max)} mm${unit ? `; probable unit error (${unit})` : ""}${limit}`,
           tolS, { unitError: unit });
       }
     }
   }
-
-  const shareOf = (m: Measured) => Math.min(m.a.share, m.b.share);
-  const [bx, bq] = shareOf(fp.quick) >= shareOf(fm.quick) ? [fp.x, fp.quick] : [fm.x, fm.quick];
-  if (shareOf(bq) >= CHANGED_SHARE) {
-    const full = measure(a, b, bx, tol1, false);
-    if (shareOf(full) >= CHANGED_SHARE) {
-      const faces = opts.faces === false ? null : faceChanges(a, b, full, tol1);
-      const at = full.where ? ` at (${full.where.a.map((v) => v.toFixed(2)).join(", ")}) in a` : "";
-      return finish(bx, full, "changed",
-        `changed: ${Math.round(100 * Math.min(full.a.share, full.b.share))}% of the surface coincides within ${fmt(tol1)} mm; the largest difference is ${fmt(full.max)} mm${at}${bx.mirrored ? " (mirrored alignment)" : ""}`,
-        tol1, { faces });
-    }
+  // 4. The edge zone: between one and EDGE_FACTOR tolerances with nearly all the surface coinciding.
+  const near = fm.m.max < fp.m.max ? fm : fp;
+  if (near.m.max <= EDGE_FACTOR * tol) {
+    const m = full(near, tol);
+    if (m.max > tol && m.max <= EDGE_FACTOR * tol && minShare(m) >= EDGE_SHARE)
+      return finish(near.x, m, "not-determined",
+        `at the edge of what these files can show: largest difference ${fmt(m.max)} mm against a tolerance of ${fmt(tol)} mm${limit}`, tol, { scale: 1 });
+  }
+  // 5. Changed or different, at the alignment on which the largest share of the surface coincides (the unchanged
+  // majority decides the alignment, so the reported difference is that of the change).
+  // Each of the best starts slides to the pose on which half its points coincide (fixed-overlap trimmed ICP):
+  // the trimmed fit of the search stops where a difference is split evenly, with nothing within tolerance.
+  const pool = [...P, ...M, ...[fp, fm].map((f) => ({ x: f.x, quick: f.full ? measure(a, b, f.x, tol, true) : f.m }))];
+  const byShare = (p: Cand, q: Cand) => minShare(q.quick) - minShare(p.quick) || p.quick.max - q.quick.max;
+  pool.sort(byShare);
+  const fine = toSource(b, 1, kb.centroid, 512);
+  const cpA = closestOf(a);
+  // Every distinct placement is slid: the right one can start with a small share (a thickened plate aligned on its
+  // mid-plane has nothing within tolerance on its large faces) while wrong ones start with half.
+  const distinct: Cand[] = [];
+  for (const c of pool)
+    if (distinct.length < OVERLAP_STARTS && distinct.every((d) => d.x.mirrored !== c.x.mirrored || rotationAngle(d.x.R, c.x.R) > (2 * Math.PI) / 180 || Math.hypot(d.x.t[0] - c.x.t[0], d.x.t[1] - c.x.t[1], d.x.t[2] - c.x.t[2]) > 0.01 * ka.rmax))
+      distinct.push(c);
+  const slid = distinct.map((c) => {
+    const pose = refineOverlap(cpA, a.surface.N, fine, c.x, CHANGED_SHARE, tol, 20);
+    const x: Placed = { ...c.x, R: pose.R, t: pose.t };
+    return { x, quick: measure(a, b, x, tol, true) };
+  });
+  const all = [...pool, ...slid].sort(byShare);
+  const bx = all[0].x;
+  const m = measure(a, b, bx, tol, false);
+  const share = minShare(m);
+  const diameter = 2 * Math.min(ka.rmax, kb.rmax);
+  const related = share >= CHANGED_SHARE || m.max <= CHANGED_RELATIVE * diameter;
+  const at = m.where ? ` at (${m.where.a.map((v) => v.toFixed(2)).join(", ")}) in a` : "";
+  const numbers = `${pct(share)} of the surface coincides within ${fmt(tol)} mm; the largest difference is ${fmt(m.max)} mm, ${(100 * m.max / diameter).toPrecision(2)}% of the smaller part's size (${fmt(diameter)} mm)`;
+  let difference: Comparison["difference"];
+  let said: string;
+  if (share >= SETTLED_SHARE) {
+    difference = { value: m.max, bound: "measured", basis: `aligned on the ${pct(share)} of the surface that coincides` };
+    said = `the largest difference is ${fmt(m.max)} mm${at}, aligned on the ${pct(share)} of the surface that coincides${bx.mirrored ? " (mirrored alignment)" : ""}`;
+  } else {
+    // Too little coincides to settle the alignment: a bound that holds for every alignment. The diameters of two
+    // surfaces at Hausdorff distance h differ by at most 2h; each true surface lies within its accuracy of its mesh.
+    const [la, ua] = diameterBounds(a), [lb, ub] = diameterBounds(b);
+    const lower = Math.max(0, Math.max(la - ub, lb - ua) / 2 - tol);
+    difference = { value: lower, bound: "at least", basis: `only ${pct(share)} of the surface coincides at the best alignment found, so the alignment is not settled; the bound holds for every alignment (from the diameters)` };
+    said = `the difference is at least ${fmt(lower)} mm (from the diameters, for every alignment); only ${pct(share)} of the surface coincides at the best alignment found, so its largest distance there (${fmt(m.max)} mm${at}) is not a measure of the change`;
+  }
+  const extra: Partial<Comparison> = { difference, scale: 1, keyDifferences: bothExact ? keyDifferences(ka, kb) : [] };
+  if (related) {
+    const faces = opts.faces === false ? null : faceChanges(a, b, m, tol);
+    return finish(bx, m, "changed", `changed: ${said}; ${numbers}${limit}`, tol, { ...extra, faces });
   }
   if (keysAgree(ka, kb))
-    return finish(bx, bq, "not-determined",
-      `the shape keys agree but no alignment could be established (best: ${Math.round(100 * shareOf(bq))}% coincides)`, tol1);
-  return finish(bx, bq, "different", `different: at the best alignment ${Math.round(100 * shareOf(bq))}% of the surface coincides`, tol1);
+    return finish(bx, m, "not-determined", `the shape keys agree but no alignment could be established: ${numbers}${limit}`, tol, extra);
+  return finish(bx, m, "different", `different: ${numbers}${limit}`, tol, extra);
 }
 
 /** Map a point of b into a's coordinates with a comparison's transform. */

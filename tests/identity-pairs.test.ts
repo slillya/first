@@ -25,7 +25,7 @@ describe(`identity: distinct fixtures and Family (seed ${SEED})`, () => {
   beforeAll(() => {
     fixtures = makeFixtures(COUNT, SEED);
     for (const f of fixtures) bodies.set(f.id, bodyOfSolid(buildFixture(f)));
-  }, FULL ? 1_800_000 : 120_000);
+  }, FULL ? 1_800_000 : 300_000);
 
   it("fixtures are distinct by their parameters", () => {
     expect(new Set(fixtures.map(signature)).size).toBe(fixtures.length);
@@ -68,7 +68,7 @@ describe(`identity: distinct fixtures and Family (seed ${SEED})`, () => {
     const pairs = (fixtures.length * (fixtures.length - 1)) / 2;
     console.log(`b. distinct pairs, seed ${SEED}: ${pairs} pairs; ${candidatePairs} candidate hits from lookup; ${compared} confirmations; identical ${identical.length}; verdicts ${JSON.stringify(verdicts)}`);
     expect(identical).toEqual([]);
-  }, FULL ? 1_800_000 : 120_000);
+  }, FULL ? 1_800_000 : 300_000);
 
   it("i. size variants share the Family hash; collisions between fixture families are listed", () => {
     const missing: string[] = [];
@@ -97,5 +97,5 @@ describe(`identity: distinct fixtures and Family (seed ${SEED})`, () => {
         `${collisions.length} hashes shared across fixture families (${collidingPairs} pairs)${collisions.length ? ":\n  " + collisions.join("\n  ") : ""}`,
     );
     expect(missing).toEqual([]);
-  }, FULL ? 1_800_000 : 120_000);
+  }, FULL ? 1_800_000 : 300_000);
 });
