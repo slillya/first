@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { recognize } from "../src/review/recognize";
-import { reviewPart } from "../src/review/rules";
+import { strainAtRoot } from "../src/eng";
+import { reviewPart, roundDown, roundUp } from "../src/review/rules";
 import type { CantileverFeature, Feature, Finding, PartFeatures, Vec3 } from "../src/review/types";
 import { SEED_RULES } from "../knowledge/seed-search";
 import * as F from "./fixtures/parts";
@@ -27,9 +28,58 @@ describe("snap-fit review on recognised fixtures", () => {
     expect(s.values.strain).toBeCloseTo(strain(1.5, 1.2, 8), 4);
     expect(s.values.strainRatio).toBeCloseTo(strain(1.5, 1.2, 8) / 0.018, 3);
     expect(s.values.minLength).toBeCloseTo(lmin(1.5, 1.2, 0.018), 3); // 12.25 mm
-    expect(s.fix).toContain(">= 12.2 mm");
+    expect(s.fix).toContain(">= 12.3 mm"); // rounded up: 12.2 would still fail (ratio 1.008)
     expect(s.source).toBe("bayer-snapfit");
     expect(fs[0].severity).toBe("error"); // errors sort first
+  });
+
+  it("every bound printed in the fix, when applied, passes the check it came from", () => {
+    const fs = reviewPart(features(F.hookedArm(tab)), { material: "abs", process: "im" });
+    const [s] = byRule(fs, "snap.strain");
+    const { length: L, thickness: t, deflection: y, permissibleStrain: eps } = s.values;
+    const num = (re: RegExp) => Number(s.fix.match(re)![1]);
+    const longer = num(/Lengthen to >= ([\d.]+) mm/);
+    const thinner = num(/root to <= ([\d.]+) mm/);
+    const lower = num(/hook to <= ([\d.]+) mm/);
+    expect(strainAtRoot(t, y, longer)).toBeLessThanOrEqual(eps * (1 + 1e-9));
+    expect(strainAtRoot(thinner, y, L)).toBeLessThanOrEqual(eps * (1 + 1e-9));
+    expect(strainAtRoot(t, lower, L)).toBeLessThanOrEqual(eps * (1 + 1e-9));
+    // And the bounds are tight: one step (0.1 mm for length, 0.01 for the others) the other way fails.
+    expect(strainAtRoot(t, y, longer - 0.1)).toBeGreaterThan(eps);
+    expect(strainAtRoot(thinner + 0.01, y, L)).toBeGreaterThan(eps);
+    expect(strainAtRoot(t, lower + 0.01, L)).toBeGreaterThan(eps);
+  });
+
+  it("bounds in the pin, rib and corner fixes pass when applied", () => {
+    const pf = {
+      bbox: { min: [0, 0, 0], max: [40, 40, 20] },
+      thickness: { min: 2, minAt: [0, 0, 0], median: 2 },
+      features: [
+        { type: "coaxial-pair", id: "cp", holeDiameter: 6.013, shaftDiameter: 5.9, clearance: 0.113, overlap: 4, axis: [0, 0, 1], center: [0, 0, 0], shaftId: "s", holeId: "h", faceIds: [] },
+        { type: "rib", id: "rb", thickness: 2, height: 9.7, length: 20, wallThickness: 2.7, spacing: 4.9, normal: [0, 0, 1], center: [0, 0, 0], faceIds: [] },
+        { type: "inside-corner", id: "ic", radius: 0.1, wallThickness: 2.333, length: 10, center: [0, 0, 0], faceIds: [] },
+      ],
+    } as unknown as PartFeatures;
+    const num = (text: string, re: RegExp) => Number(text.match(re)![1]);
+    const pin = byRule(reviewPart(pf, { material: "abs", process: "fdm" }), "print.clearance")[0];
+    const free = pin.values.free;
+    expect(num(pin.fix, /hole to >= ([\d.]+) mm/) - 5.9).toBeGreaterThanOrEqual(free - 1e-9);
+    expect(6.013 - num(pin.fix, /pin to <= ([\d.]+) mm/)).toBeGreaterThanOrEqual(free - 1e-9);
+    const rib = byRule(reviewPart(pf, { material: "abs", process: "im" }), "im.rib")[0];
+    const w = 2.7;
+    expect(num(rib.fix, /to <= ([\d.]+) mm/)).toBeLessThanOrEqual(3 * w);
+    expect(num(rib.fix, /ribs >= ([\d.]+) mm/)).toBeGreaterThanOrEqual(2 * w);
+    const corner = byRule(reviewPart(pf, { material: "abs", process: "im" }), "im.corner")[0];
+    expect(num(corner.fix, /wall \(([\d.]+) mm/)).toBeGreaterThanOrEqual(0.5 * 2.333);
+  });
+
+  it("roundUp and roundDown keep a bound on the safe side and leave exact values alone", () => {
+    expect(roundUp(12.247, 1)).toBe(12.3);
+    expect(roundDown(12.247, 1)).toBe(12.2);
+    expect(roundUp(0.75, 2)).toBe(0.75);
+    expect(roundDown(0.75, 2)).toBe(0.75);
+    expect(roundUp(0.1 + 0.2, 1)).toBe(0.3);
+    expect(roundDown(3 - 4e-16, 3)).toBe(3);
   });
 
   it("the same tab at 16 mm passes", () => {

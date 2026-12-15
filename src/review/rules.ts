@@ -47,6 +47,15 @@ export const RULE_SETTINGS = {
 };
 
 const fmt = (v: number, d = 2) => (Number.isFinite(v) ? Number(v.toFixed(d)).toString() : "infinite");
+/**
+ * A bound printed in a fix must still pass the check it came from, so a lower
+ * bound is rounded up and an upper bound down, at the displayed precision.
+ * (The tiny guard keeps a value that is already exact from stepping a place.)
+ */
+export const roundUp = (v: number, d = 2) => Math.ceil(v * 10 ** d - 1e-9) / 10 ** d;
+export const roundDown = (v: number, d = 2) => Math.floor(v * 10 ** d + 1e-9) / 10 ** d;
+const fmtUp = (v: number, d = 2) => (Number.isFinite(v) ? Number(roundUp(v, d).toFixed(d)).toString() : "infinite");
+const fmtDown = (v: number, d = 2) => (Number.isFinite(v) ? Number(roundDown(v, d).toFixed(d)).toString() : "infinite");
 const pct = (v: number) => `${fmt(v * 100, 2)}%`;
 
 /**
@@ -114,7 +123,7 @@ export function snapFindings(c: CantileverFeature, mat: Material, proc: Process 
     if (s.retention != null) values.retentionForce = s.retention;
     const useText = s.use === "repeated" ? `${pct(s.permissibleStrain!)} permissible for repeated use (releasable or unknown return angle)` : `${pct(s.permissibleStrain!)} permissible for a single, permanent assembly`;
     const core = `Root strain ${pct(s.strain)} at ${fmt(c.hook.height)} mm hook deflection (L ${fmt(L)} mm, t ${fmt(t)} mm, ${section === "constant" ? "constant section" : "thickness tapered to half"}) against ${useText} for ${mat.name}: ratio ${fmt(ratio)}.`;
-    const fix = `Lengthen to >= ${fmt(s.minLength!, 1)} mm, or thin the root to <= ${fmt(s.maxThickness!, 2)} mm, or cut the hook to <= ${fmt(yMax, 2)} mm.`;
+    const fix = `Lengthen to >= ${fmtUp(s.minLength!, 1)} mm, or thin the root to <= ${fmtDown(s.maxThickness!, 2)} mm, or cut the hook to <= ${fmtDown(yMax, 2)} mm.`;
     if (s.verdict === "over-strained")
       out.push(finding("snap.strain", c.id, { severity: "error", title: "Snap tab over-strained", detail: `${core} It will crack or set on assembly.`, values, fix }));
     else if (s.verdict === "marginal")
@@ -127,9 +136,9 @@ export function snapFindings(c: CantileverFeature, mat: Material, proc: Process 
         finding("snap.lengthen-first", c.id, {
           severity: "info",
           title: "Lengthen before thinning",
-          detail: `Strain falls with 1/L^2 but force with t^3: lengthening to ${fmt(s.minLength!, 1)} mm meets the limit without making the tab weaker.`,
+          detail: `Strain falls with 1/L^2 but force with t^3: lengthening to ${fmtUp(s.minLength!, 1)} mm meets the limit without making the tab weaker.`,
           values: { minLength: s.minLength!, length: L },
-          fix: `Lengthen the arm to >= ${fmt(s.minLength!, 1)} mm (the root can move into the wall with a U-slot).`,
+          fix: `Lengthen the arm to >= ${fmtUp(s.minLength!, 1)} mm (the root can move into the wall with a U-slot).`,
         }),
       );
       if (section === "constant") {
@@ -203,7 +212,7 @@ export function snapFindings(c: CantileverFeature, mat: Material, proc: Process 
           title: r > 0 ? "Small root fillet" : "Sharp root",
           detail: `Root radius ${fmt(r, 2)} mm is r/t = ${fmt(r / t, 2)} (below 0.25)${kt ? `; stress concentration about Kt ${fmt(kt, 2)} (approximate)` : ", a stress raiser"}.`,
           values: { rootRadius: r, rOverT: r / t, ...(kt ? { Kt: kt } : {}) },
-          fix: `Fillet the root with r >= ${fmt(0.5 * t, 2)} mm (0.5 t).`,
+          fix: `Fillet the root with r >= ${fmtUp(0.5 * t, 2)} mm (0.5 t).`,
         }),
       );
     }
@@ -352,9 +361,9 @@ export function holeFindings(holes: HoleFeature[], pf: PartFeatures, mat: Materi
             finding("fastener.edge", h.id, {
               severity: "warn",
               title: "Fastener hole near an edge",
-              detail: `${clear.screw.size} hole centre is ${fmt(edge)} mm from the edge; keep at least 2 d = ${fmt(need)} mm.`,
+              detail: `${clear.screw.size} hole centre is ${fmt(edge)} mm from the edge; keep at least 2 d = ${fmtUp(need)} mm.`,
               values: { edgeDistance: edge, required: need },
-              fix: `Move the hole in to >= ${fmt(need)} mm from the edge.`,
+              fix: `Move the hole in to >= ${fmtUp(need)} mm from the edge.`,
             }),
           );
       }
@@ -369,9 +378,9 @@ export function holeFindings(holes: HoleFeature[], pf: PartFeatures, mat: Materi
           finding("fastener.engagement", h.id, {
             severity: "warn",
             title: "Short thread engagement",
-            detail: `${tapped.size} tapped hole ${fmt(h.depth)} mm deep; ${mat.name} needs about ${factor} x d = ${fmt(need)} mm of engagement.`,
+            detail: `${tapped.size} tapped hole ${fmt(h.depth)} mm deep; ${mat.name} needs about ${factor} x d = ${fmtUp(need)} mm of engagement.`,
             values: { depth: h.depth, required: need },
-            fix: `Deepen to >= ${fmt(need)} mm, or use an insert.`,
+            fix: `Deepen to >= ${fmtUp(need)} mm, or use an insert.`,
           }),
         );
     }
@@ -392,9 +401,9 @@ export function bossFindings(bosses: BossFeature[], nominal: number, proc: Proce
         finding("im.boss", b.id, {
           severity: "warn",
           title: "Thick boss wall",
-          detail: `Boss wall ${fmt(b.wall)} mm (OD ${fmt(b.outerDiameter)}, hole ${fmt(b.holeDiameter)} mm) is over 60% of the ${fmt(nominal)} mm nominal wall (${fmt(limit)} mm); expect sink marks opposite it.`,
+          detail: `Boss wall ${fmt(b.wall)} mm (OD ${fmt(b.outerDiameter)}, hole ${fmt(b.holeDiameter)} mm) is over 60% of the ${fmt(nominal)} mm nominal wall (${fmtDown(limit)} mm); expect sink marks opposite it.`,
           values: { wall: b.wall, nominalWall: nominal, maxWall: limit, outerDiameter: b.outerDiameter, holeDiameter: b.holeDiameter },
-          fix: `Reduce the OD to <= ${fmt(b.holeDiameter + 2 * limit)} mm, or core it out, and tie it to the walls with ribs.`,
+          fix: `Reduce the OD to <= ${fmtDown(b.holeDiameter + 2 * limit)} mm, or core it out, and tie it to the walls with ribs.`,
         }),
       );
     const screw = SCREWS.find((s) => Math.abs(s.tapDrill - b.holeDiameter) <= RULE_SETTINGS.bossTapDrillTol);
@@ -429,7 +438,7 @@ export function pairFindings(pairs: CoaxialPairFeature[], proc: Process | undefi
         title: fused ? "Printed joint will fuse" : "Printed joint will bind",
         detail: `Pin d ${fmt(p.shaftDiameter)} mm in hole d ${fmt(p.holeDiameter)} mm has ${fmt(c, 3)} mm diametral clearance; ${proc.name} needs ${free} mm to move freely${fused ? `, and below ${snug} mm the parts fuse` : ""}.`,
         values: { clearance: c, free, snug, holeDiameter: p.holeDiameter, shaftDiameter: p.shaftDiameter },
-        fix: `Open the hole to >= ${fmt(p.shaftDiameter + free, 3)} mm, or thin the pin to <= ${fmt(p.holeDiameter - free, 3)} mm.`,
+        fix: `Open the hole to >= ${fmtUp(p.shaftDiameter + free, 3)} mm, or thin the pin to <= ${fmtDown(p.holeDiameter - free, 3)} mm.`,
       }),
     );
   }
@@ -447,18 +456,18 @@ export function ribFindings(ribs: RibFeature[], proc: Process | undefined): Find
     const fixes: string[] = [];
     if (ratio > 0.6 + RULE_SETTINGS.limitSlack) {
       problems.push(`thickness ${fmt(r.thickness)} mm is ${pct(ratio)} of the ${fmt(w)} mm wall (over 60%: sink marks)`);
-      fixes.push(`thin it to ${fmt(0.4 * w)}-${fmt(0.6 * w)} mm`);
+      fixes.push(`thin it to ${fmtUp(0.4 * w)}-${fmtDown(0.6 * w)} mm`);
     } else if (ratio < 0.4 - RULE_SETTINGS.limitSlack) {
       problems.push(`thickness ${fmt(r.thickness)} mm is ${pct(ratio)} of the ${fmt(w)} mm wall (under 40%: hard to fill)`);
-      fixes.push(`thicken it to ${fmt(0.4 * w)}-${fmt(0.6 * w)} mm`);
+      fixes.push(`thicken it to ${fmtUp(0.4 * w)}-${fmtDown(0.6 * w)} mm`);
     }
     if (r.height > 3 * w + RULE_SETTINGS.limitSlack) {
-      problems.push(`height ${fmt(r.height)} mm is over 3 x the wall (${fmt(3 * w)} mm)`);
-      fixes.push(`lower it to <= ${fmt(3 * w)} mm or use two shorter ribs`);
+      problems.push(`height ${fmt(r.height)} mm is over 3 x the wall (${fmtDown(3 * w)} mm)`);
+      fixes.push(`lower it to <= ${fmtDown(3 * w)} mm or use two shorter ribs`);
     }
     if (r.spacing != null && r.spacing < 2 * w - RULE_SETTINGS.limitSlack) {
-      problems.push(`spacing ${fmt(r.spacing)} mm to the next rib is under 2 x the wall (${fmt(2 * w)} mm)`);
-      fixes.push(`space the ribs >= ${fmt(2 * w)} mm apart`);
+      problems.push(`spacing ${fmt(r.spacing)} mm to the next rib is under 2 x the wall (${fmtUp(2 * w)} mm)`);
+      fixes.push(`space the ribs >= ${fmtUp(2 * w)} mm apart`);
     }
     if (!problems.length) continue;
     out.push(
@@ -487,7 +496,7 @@ export function cornerFindings(corners: InsideCornerFeature[], proc: Process | u
       title: sharp ? "Sharp inside corners" : "Small inside radii",
       detail: `${bad.length} inside corner${bad.length > 1 ? "s" : ""} ${bad.length > 1 ? "have" : "has"} less than half the wall as radius (${sharp} sharp); the worst is r ${fmt(worst.radius)} mm at a ${fmt(worst.wallThickness)} mm wall. Sharp corners concentrate stress and disturb flow.`,
       values: { corners: bad.length, sharp, radius: worst.radius, wallThickness: worst.wallThickness, required: 0.5 * worst.wallThickness },
-      fix: `Radius inside corners to >= half the wall (${fmt(0.5 * worst.wallThickness)} mm here).`,
+      fix: `Radius inside corners to >= half the wall (${fmtUp(0.5 * worst.wallThickness)} mm here).`,
     }),
   ];
 }

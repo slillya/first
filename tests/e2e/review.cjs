@@ -66,8 +66,8 @@ async function hookedArmStep() {
 
   // The arm has a square return face, so it is a permanent catch: single-use strain limit of ABS
   // (1.8 %), shortest length sqrt(t*y / (2/3 * 0.018)) = sqrt(1.5 * 1.2 / 0.012) = 12.25 mm.
-  // (A releasable hook would use the repeated-use limit and give 15.67 mm.) The panel rounds it to
-  // one decimal, and the measured geometry gives 12.247, so the text reads "12.2 mm".
+  // (A releasable hook would use the repeated-use limit and give 15.67 mm.) The measured geometry
+  // gives 12.247 mm and a lower bound is printed rounded up, so the text reads "12.3 mm".
   const err = page.locator('.finding[data-severity="error"]').first();
   assert.match(await err.textContent(), /over-strained/i);
   const summary = await page.locator('[data-testid="review-summary"]').textContent();
@@ -86,7 +86,7 @@ async function hookedArmStep() {
   await err.locator(".finding-more").waitFor();
   const more = await err.locator(".finding-more").textContent();
   assert.match(more, /Fix/);
-  assert.match(more, /Lengthen to >= 12\.2\d? mm/, "expected the shortest passing length, 12.25 mm");
+  assert.match(more, /Lengthen to >= 12\.3 mm/, "expected the shortest passing length, rounded up from 12.247 mm");
   assert.doesNotMatch(await err.locator(".values div", { hasText: "Strain ratio" }).textContent(), /mm|%/, "ratios carry no unit");
   assert.match(more, /snap\./, "the rule id is shown");
   assert.match(more, /Source:/);
