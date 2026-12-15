@@ -252,5 +252,5 @@ export const NOT_EXTERNALLY_VERIFIED: string[] = [
   "shaftCriticalSpeedRayleigh", "shaftCriticalSpeedSingleMass", "keyShearStress", "keyBearingStress", "wahlFactor", "helicalSpringRate", "helicalSpringWahlStress",
   "vehicleRampWheelLoads", "minimumFrictionCoefficient", "radPerSecToHertz", "capstanTensionRatio", "beltDriveTorque", "powerFromTorqueAndSpeed", "torqueFromPowerAndSpeed",
   "spurGearNormalToothForce", "spurGearPitchDiameterFromModule", "dcMotorStallTorque", "dcMotorNoLoadSpeed", "dcMotorMaximumPower", "dcMotorTorqueConstantFromGeometry",
-  "linearServoSpeedAtTorque", "dampingRatioFromLogarithmicDecrement", "resonantAmplitude",
+  "dampingRatioFromLogarithmicDecrement", "resonantAmplitude",
 ];
