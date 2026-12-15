@@ -72,6 +72,10 @@ describe("units", () => {
     // wear.archardDepth argument s: m to mm
     const s = CALCS.find((c) => c.id === "wear.archardDepth")!.args.s.unit;
     expect(unitLabelCoverage(withUnit("wear.archardDepth", "args", "s", s === "m" ? "mm" : "m")).mismatches.map((m) => m.id)).toContain("wear.archardDepth");
+    // a label that disagrees with its solver is not counted as confirmed
+    const before = unitLabelCoverage(CALCS).entries.find((e) => e.id === "wear.archardDepth")!;
+    const after = unitLabelCoverage(withUnit("wear.archardDepth", "args", "s", s === "m" ? "mm" : "m")).entries.find((e) => e.id === "wear.archardDepth")!;
+    expect(after.argsConfirmed).toBe(before.argsConfirmed - 1);
     // vibration.staticDeflection and machineelements.shaftCriticalSpeedSingleMass have no declaration elsewhere: each is listed as unconfirmed
     const base = unitLabelCoverage(CALCS);
     expect(base.unconfirmed).toContain("vibration.staticDeflection");

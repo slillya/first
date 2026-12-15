@@ -66,6 +66,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [
      "fit-10-h8-f7",
      "fit-25-h7-g6",
@@ -102,6 +104,8 @@
     "down": [
      "2007-exam2a-pneumatic-end-of-stroke-pressure"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -125,6 +129,8 @@
     "down": [
      "2003-ps10-light-station-resonance"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -148,6 +154,8 @@
     "down": [
      "2007-hw3-pneumatic-tank"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -171,6 +179,8 @@
     "down": [
      "2007-exam2a-pneumatic-end-of-stroke-pressure"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -194,6 +204,8 @@
     "down": [
      "2007-hw3-pneumatic-tank"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -213,6 +225,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -225,6 +239,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -237,6 +253,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -249,6 +267,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -261,6 +281,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -273,6 +295,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -285,6 +309,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -297,6 +323,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -309,6 +337,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -356,6 +386,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -375,6 +407,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -398,6 +432,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [
      "snapfit-bayer-pc"
     ],
@@ -420,6 +456,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -435,6 +473,8 @@
      "down": [
       "2003-final-isolation-bearings"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -451,6 +491,8 @@
      "down": [
       "2003-final-isolation-bearings"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -478,6 +520,8 @@
     "down": [
      "2003-final-isolation-bearings"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -499,6 +543,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -518,6 +564,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -537,6 +585,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -556,6 +606,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -575,6 +627,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -601,6 +655,8 @@
      "1050-ps9-w10x60-bending-stress",
      "2002-hw5-4340-bending-fracture"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -629,6 +685,8 @@
     "down": [
      "1050-ps10-wire-on-drum"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -652,6 +710,8 @@
     "down": [
      "1050-ps9-wood-chip-i-beam"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -675,6 +735,8 @@
     "down": [
      "1050-ps9-w10x60-bending-stress"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -696,6 +758,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -715,6 +779,8 @@
      "down": [
       "2002-hw1-cantilever-strain-gauges"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -731,6 +797,8 @@
      "down": [
       "2002-hw1-cantilever-strain-gauges"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -747,6 +815,8 @@
      "down": [
       "2002-hw1-cantilever-strain-gauges"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -774,6 +844,8 @@
     "down": [
      "2002-hw1-cantilever-strain-gauges"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -795,6 +867,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -814,6 +888,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -852,6 +928,8 @@
      "2002-hw1-afm-cantilever-stiffness",
      "2002-hw1-bacteria-cantilever"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -874,6 +952,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -893,6 +973,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -912,6 +994,8 @@
      "down": [
       "2003-ps10-cart-rod-two-dof"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -928,6 +1012,8 @@
      "down": [
       "2003-ps10-cart-rod-two-dof"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -939,6 +1025,8 @@
      "down": [
       "2003-ps10-cart-rod-two-dof"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -950,6 +1038,8 @@
      "down": [
       "2003-ps10-cart-rod-two-dof"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -973,6 +1063,8 @@
     "down": [
      "2003-ps10-cart-rod-two-dof"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -996,6 +1088,8 @@
     "down": [
      "2007-exam1-bike-chain-tension"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -1015,6 +1109,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -1027,6 +1123,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -1039,6 +1137,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -1062,6 +1162,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -1079,6 +1181,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -1091,6 +1195,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -1110,6 +1216,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -1129,6 +1237,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -1150,6 +1260,8 @@
     "down": [
      "2002-hw6-fatigue-life-stress"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -1177,6 +1289,8 @@
     "down": [
      "2002-hw5-bridge-steel-crack-sizes"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -1200,6 +1314,8 @@
     "down": [
      "2002-hw5-bridge-steel-crack-sizes"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -1232,6 +1348,8 @@
      "2002-hw6-fatigue-life-stress",
      "2002-quiz2-fatigue-life-actual-range"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -1256,6 +1374,8 @@
     "down": [
      "2003-ps9-sdof-initial-conditions"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -1277,6 +1397,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -1296,6 +1418,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -1315,6 +1439,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -1334,6 +1460,8 @@
      "down": [
       "2007-exam1a-motor-double-windings"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -1351,6 +1479,8 @@
       "2007-exam1-motor-larger-armature",
       "2007-exam1a-motor-double-windings"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -1369,6 +1499,8 @@
       "2007-exam1-motor-larger-armature",
       "2007-exam1a-motor-double-windings"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -1398,6 +1530,8 @@
      "2007-exam1-motor-larger-armature",
      "2007-exam1a-motor-double-windings"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -1420,6 +1554,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -1439,6 +1575,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -1453,6 +1591,8 @@
    "whole": {
     "catalog": {},
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -1480,6 +1620,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [
      "snapfit-bayer-pc"
     ],
@@ -1515,6 +1657,8 @@
      "2003-final-propeller-torsion",
      "2003-ps9-sdof-forced-response"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -1537,6 +1681,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -1556,6 +1702,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -1575,6 +1723,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -1600,6 +1750,8 @@
     "down": [
      "2002-hw6-fatigue-life-stress"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -1623,6 +1775,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -1644,6 +1798,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [
       "fit-10-h8-f7",
       "fit-25-h7-g6",
@@ -1667,6 +1823,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [
       "fit-25-h7-k6-transition",
       "fit-25-h7-p6",
@@ -1696,6 +1854,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [
       "fit-10-h8-f7",
       "fit-25-h7-g6",
@@ -1717,6 +1877,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [
       "fit-25-h7-p6",
       "fit-40-h7-s6"
@@ -1748,6 +1910,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -1756,6 +1920,8 @@
     "size": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -1824,6 +1990,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [
      "fit-10-h8-f7",
      "fit-25-h7-g6",
@@ -1856,6 +2024,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -1868,6 +2038,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -1880,6 +2052,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -1892,6 +2066,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -1904,6 +2080,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -1920,6 +2098,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -1927,6 +2107,8 @@
     "size": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -1966,6 +2148,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -1985,6 +2169,8 @@
      "down": [
       "2002-hw6-paris-law-fit"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -2001,6 +2187,8 @@
      "down": [
       "2002-hw6-paris-law-fit"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -2024,6 +2212,8 @@
     "down": [
      "2002-hw6-paris-law-fit"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -2045,6 +2235,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -2070,6 +2262,8 @@
     "down": [
      "2003-ps9-sdof-forced-response"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -2093,6 +2287,8 @@
     "down": [
      "2002-hw5-7075-edge-crack-stress"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -2109,6 +2305,8 @@
    "whole": {
     "catalog": {},
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -2131,6 +2329,8 @@
      "2007-exam2a-pneumatic-end-of-stroke-pressure",
      "2007-hw3-pneumatic-tank"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -2153,6 +2353,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -2165,6 +2367,8 @@
     "E": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -2172,6 +2376,8 @@
     "cte": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -2179,6 +2385,8 @@
     "density": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -2186,6 +2394,8 @@
     "elongBreak": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -2193,6 +2403,8 @@
     "elongYield": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -2200,6 +2412,8 @@
     "friction": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -2207,6 +2421,8 @@
     "maxServiceC": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -2214,6 +2430,8 @@
     "poisson": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -2226,6 +2444,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -2233,6 +2453,8 @@
     "uts": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -2240,6 +2462,8 @@
     "yield": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -2255,6 +2479,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -2267,6 +2493,8 @@
     "anisotropy": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -2274,6 +2502,8 @@
     "clearance": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -2281,6 +2511,8 @@
     "maxBridge": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -2288,6 +2520,8 @@
     "maxOverhangDeg": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -2295,6 +2529,8 @@
     "minFeature": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -2302,6 +2538,8 @@
     "minHole": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -2309,6 +2547,8 @@
     "minWall": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -2316,6 +2556,8 @@
     "recommendedWall": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -2328,6 +2570,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -2343,6 +2587,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -2362,6 +2608,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -2381,6 +2629,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -2400,6 +2650,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -2419,6 +2671,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -2446,6 +2700,8 @@
      "2003-ps10-light-station-resonance",
      "2003-ps10-vibration-isolation-table"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -2462,6 +2718,8 @@
     "lower": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -2499,6 +2757,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [
       "fit-10-h8-f7",
       "fit-25-h7-g6",
@@ -2553,6 +2813,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [
      "fit-10-h8-f7",
      "fit-25-h7-g6",
@@ -2587,6 +2849,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -2606,6 +2870,8 @@
      "down": [
       "1050-ps9-w10x60-shear-stress"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -2622,6 +2888,8 @@
      "down": [
       "1050-ps9-w10x60-shear-stress"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -2645,6 +2913,8 @@
     "down": [
      "1050-ps9-w10x60-shear-stress"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -2666,6 +2936,8 @@
      "down": [
       "1050-ps10-w18x50-properties"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -2682,6 +2954,8 @@
      "down": [
       "1050-ps10-w18x50-properties"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -2698,6 +2972,8 @@
      "down": [
       "1050-ps10-w18x50-properties"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -2725,6 +3001,8 @@
     "down": [
      "1050-ps10-w18x50-properties"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -2746,6 +3024,8 @@
      "down": [
       "1050-ps1-block-on-incline"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -2762,6 +3042,8 @@
      "down": [
       "1050-ps1-block-on-incline"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -2785,6 +3067,8 @@
     "down": [
      "1050-ps1-block-on-incline"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -2808,6 +3092,8 @@
     "down": [
      "2003-ps10-hinged-body-inertia"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -2824,6 +3110,8 @@
    "whole": {
     "catalog": {},
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -2843,6 +3131,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -2864,6 +3154,8 @@
     "down": [
      "2007-hw3-pneumatic-tank"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -2887,6 +3179,8 @@
     "down": [
      "2007-exam2a-pneumatic-end-of-stroke-pressure"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -2916,6 +3210,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -2935,6 +3231,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -2954,6 +3252,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -2973,6 +3273,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -2990,6 +3292,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -3003,6 +3307,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -3016,6 +3322,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -3040,6 +3348,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [],
@@ -3062,6 +3372,8 @@
     "down": [
      "2002-hw2-bcc-iron-density"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -3089,6 +3401,8 @@
     "down": [
      "2002-hw4-compression-specimen-diameter"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -3120,6 +3434,8 @@
     "down": [
      "2007-hw2-servo-vehicle-ramp"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -3141,6 +3457,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -3166,6 +3484,8 @@
     "down": [
      "2003-ps10-mortar-rail-car"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -3187,6 +3507,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -3201,6 +3523,8 @@
    "whole": {
     "catalog": {},
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -3234,6 +3558,8 @@
     "down": [
      "2003-ps10-block-on-oscillating-block"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -3257,6 +3583,8 @@
     "down": [
      "2002-hw4-compression-specimen-diameter"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -3278,6 +3606,8 @@
      "down": [
       "2002-hw2-thermal-gradient-cantilever"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -3294,6 +3624,8 @@
      "down": [
       "2002-hw2-thermal-gradient-cantilever"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -3317,6 +3649,8 @@
     "down": [
      "2002-hw2-thermal-gradient-cantilever"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -3340,6 +3674,8 @@
     "down": [
      "2002-hw4-cold-rolled-bar"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -3363,6 +3699,8 @@
     "down": [
      "2002-hw6-fatigue-life-stress"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -3384,6 +3722,8 @@
      "down": [
       "2002-hw1-bacteria-cantilever"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -3398,6 +3738,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -3413,6 +3755,8 @@
      "down": [
       "2002-hw1-bacteria-cantilever"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -3427,6 +3771,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -3457,6 +3803,8 @@
     "down": [
      "2002-hw1-bacteria-cantilever"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -3482,6 +3830,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [
      "snapfit-abs-min-length"
     ],
@@ -3508,6 +3858,8 @@
     "down": [
      "2002-quiz2-plastic-zone-specimen-size"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -3529,6 +3881,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -3548,6 +3902,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [],
@@ -3568,6 +3924,8 @@
      "down": [
       "2003-final-modal-two-dof"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -3584,6 +3942,8 @@
      "down": [
       "2003-final-modal-two-dof"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -3607,6 +3967,8 @@
     "down": [
      "2003-final-modal-two-dof"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -3621,6 +3983,8 @@
     "hole": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -3633,6 +3997,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -3640,6 +4006,8 @@
     "maxInterference": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -3652,6 +4020,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -3659,6 +4029,8 @@
     "minInterference": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -3666,6 +4038,8 @@
     "shaft": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -3673,6 +4047,8 @@
     "size": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -3692,6 +4068,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -3718,6 +4096,8 @@
      "1050-ps8-square-around-circle-shaft",
      "1050-ps8-square-in-circle-shaft"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -3747,6 +4127,8 @@
      "1050-ps8-square-around-circle-shaft",
      "1050-ps8-square-in-circle-shaft"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -3771,6 +4153,8 @@
     "down": [
      "2002-quiz2-fatigue-life-actual-range"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -3790,6 +4174,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -3802,6 +4188,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -3821,6 +4209,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -3930,22 +4320,10 @@
       }
      },
      "down": [],
-     "refDown": [
-      "fit-10-h8-f7",
-      "fit-25-h7-g6",
-      "fit-25-h7-k6-transition",
-      "fit-25-h7-p6",
-      "fit-40-h7-s6",
-      "fit-50-h11-c11"
-     ],
-     "refUp": [
-      "fit-10-h8-f7",
-      "fit-25-h7-g6",
-      "fit-25-h7-k6-transition",
-      "fit-25-h7-p6",
-      "fit-40-h7-s6",
-      "fit-50-h11-c11"
-     ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
+     "refDown": [],
+     "refUp": [],
      "up": [],
      "weak": "never"
     }
@@ -4052,22 +4430,10 @@
      }
     },
     "down": [],
-    "refDown": [
-     "fit-10-h8-f7",
-     "fit-25-h7-g6",
-     "fit-25-h7-k6-transition",
-     "fit-25-h7-p6",
-     "fit-40-h7-s6",
-     "fit-50-h11-c11"
-    ],
-    "refUp": [
-     "fit-10-h8-f7",
-     "fit-25-h7-g6",
-     "fit-25-h7-k6-transition",
-     "fit-25-h7-p6",
-     "fit-40-h7-s6",
-     "fit-50-h11-c11"
-    ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
+    "refDown": [],
+    "refUp": [],
     "up": [],
     "weak": "never"
    }
@@ -4088,6 +4454,8 @@
     "down": [
      "2002-quiz2-part-mass"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -4111,6 +4479,8 @@
     "down": [
      "2003-ps10-mortar-rail-car"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -4132,6 +4502,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -4151,6 +4523,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [],
@@ -4171,6 +4545,8 @@
      "down": [
       "2002-quiz1-tube-axial-load-pressure"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -4185,6 +4561,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -4207,6 +4585,8 @@
     "down": [
      "2002-quiz1-tube-axial-load-pressure"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -4228,6 +4608,8 @@
      "down": [
       "1050-ps4-stress-transform-30deg"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -4244,6 +4626,8 @@
      "down": [
       "1050-ps4-stress-transform-30deg"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -4260,6 +4644,8 @@
      "down": [
       "1050-ps4-stress-transform-30deg"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -4287,6 +4673,8 @@
     "down": [
      "1050-ps4-stress-transform-30deg"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -4315,6 +4703,8 @@
      "2002-hw5-4340-bending-fracture",
      "2002-quiz2-plastic-zone-specimen-size"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -4340,6 +4730,8 @@
      "2007-exam2-pneumatic-piston-force",
      "2007-hw3-pneumatic-tank"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -4360,6 +4752,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -4373,6 +4767,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -4386,6 +4782,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -4399,6 +4797,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -4412,6 +4812,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -4435,6 +4837,8 @@
      "down": [
       "2002-hw4-diamond-square-bending"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -4449,6 +4853,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -4499,6 +4905,8 @@
     "down": [
      "2002-hw4-diamond-square-bending"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -4520,6 +4928,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -4538,14 +4948,17 @@
       "up": 1.07
      }
     },
-    "down": [
+    "down": [],
+    "noAnswerDown": [
      "2002-hw4-cold-rolled-bar"
     ],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
      "2002-hw4-cold-rolled-bar"
-    ]
+    ],
+    "weak": "never"
    }
   },
   "powerScrewEfficiency": {
@@ -4562,6 +4975,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -4581,6 +4996,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -4604,6 +5021,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -4621,6 +5040,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [
       "pressfit-lame-steel"
      ],
@@ -4638,6 +5059,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -4651,6 +5074,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -4664,6 +5089,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [
       "pressfit-lame-steel"
      ],
@@ -4696,6 +5123,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [
      "pressfit-lame-steel"
     ],
@@ -4722,6 +5151,8 @@
     "down": [
      "2002-quiz1-tube-axial-load-pressure"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -4743,6 +5174,8 @@
      "down": [
       "1050-ps4-stress-transform-30deg"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -4759,6 +5192,8 @@
      "down": [
       "1050-ps4-tube-pressure-torque"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -4779,6 +5214,8 @@
      "down": [
       "1050-ps4-tube-pressure-torque"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -4799,6 +5236,8 @@
      "down": [
       "1050-ps4-tube-pressure-torque"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -4813,6 +5252,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -4852,6 +5293,8 @@
      "1050-ps4-stress-transform-30deg",
      "1050-ps4-tube-pressure-torque"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -4878,6 +5321,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -4897,6 +5342,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -4924,6 +5371,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -4938,6 +5387,8 @@
    "whole": {
     "catalog": {},
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -4957,6 +5408,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -4984,6 +5437,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -5005,6 +5460,8 @@
     "down": [
      "2003-ps10-mortar-rail-car"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -5027,6 +5484,8 @@
       "1050-ps9-wood-chip-i-beam",
       "2002-hw5-4340-bending-fracture"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -5042,6 +5501,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -5055,6 +5516,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -5068,6 +5531,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -5084,6 +5549,8 @@
       "1050-ps9-wood-chip-i-beam",
       "2002-hw5-4340-bending-fracture"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -5118,6 +5585,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [],
@@ -5136,6 +5605,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -5143,6 +5614,8 @@
     "tauPerTorque": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -5158,6 +5631,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -5179,6 +5654,8 @@
     "down": [
      "2002-hw4-cold-rolled-bar"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -5215,6 +5692,8 @@
      "2002-hw1-afm-cantilever-stiffness",
      "2002-hw1-bacteria-cantilever"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -5237,6 +5716,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -5249,6 +5730,8 @@
     "E": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -5256,6 +5739,8 @@
     "cte": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -5263,6 +5748,8 @@
     "density": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -5270,6 +5757,8 @@
     "elongBreak": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -5277,6 +5766,8 @@
     "elongYield": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -5284,6 +5775,8 @@
     "friction": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -5291,6 +5784,8 @@
     "maxServiceC": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -5298,6 +5793,8 @@
     "poisson": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -5310,6 +5807,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -5317,6 +5816,8 @@
     "uts": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -5324,6 +5825,8 @@
     "yield": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -5339,6 +5842,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -5351,6 +5856,8 @@
     "anisotropy": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -5358,6 +5865,8 @@
     "clearance": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -5365,6 +5874,8 @@
     "maxBridge": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -5372,6 +5883,8 @@
     "maxOverhangDeg": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -5379,6 +5892,8 @@
     "minFeature": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -5386,6 +5901,8 @@
     "minHole": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -5393,6 +5910,8 @@
     "minWall": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -5400,6 +5919,8 @@
     "recommendedWall": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -5412,6 +5933,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": []
@@ -5427,6 +5950,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -5446,6 +5971,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -5465,6 +5992,8 @@
      "down": [
       "2003-ps10-light-station-resonance"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -5481,6 +6010,8 @@
      "down": [
       "2003-ps10-light-station-resonance"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -5504,6 +6035,8 @@
     "down": [
      "2003-ps10-light-station-resonance"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -5529,6 +6062,8 @@
      "down": [
       "1050-ps5-rigid-beam-two-springs"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -5549,6 +6084,8 @@
      "down": [
       "1050-ps5-rigid-beam-two-springs"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -5569,6 +6106,8 @@
      "down": [
       "1050-ps5-rigid-beam-two-springs"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -5589,6 +6128,8 @@
      "down": [
       "1050-ps5-rigid-beam-two-springs"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -5636,6 +6177,8 @@
     "down": [
      "1050-ps5-rigid-beam-two-springs"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -5657,6 +6200,8 @@
      "down": [
       "1050-ps5-rigid-beam-two-springs"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -5673,6 +6218,8 @@
      "down": [
       "1050-ps5-rigid-beam-two-springs"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -5689,6 +6236,8 @@
      "down": [
       "1050-ps5-rigid-beam-two-springs"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -5705,6 +6254,8 @@
      "down": [
       "1050-ps5-rigid-beam-two-springs"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -5736,6 +6287,8 @@
     "down": [
      "1050-ps5-rigid-beam-two-springs"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -5757,6 +6310,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -5776,6 +6331,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -5795,6 +6352,8 @@
      "down": [
       "1050-ps7-strain-rosette"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -5811,6 +6370,8 @@
      "down": [
       "1050-ps7-strain-rosette"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -5825,6 +6386,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -5853,6 +6416,8 @@
     "down": [
      "1050-ps7-strain-rosette"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -5869,6 +6434,8 @@
    "whole": {
     "catalog": {},
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -5906,6 +6473,8 @@
     "down": [
      "2003-ps9-sdof-initial-conditions"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -5935,6 +6504,8 @@
      "2003-final-propeller-torsion",
      "2003-ps10-mortar-rail-car"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -5959,6 +6530,8 @@
       "2003-final-propeller-torsion",
       "2003-ps9-sdof-forced-response"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -5974,6 +6547,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -5989,6 +6564,8 @@
      "down": [
       "2003-ps9-sdof-forced-response"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -6017,6 +6594,8 @@
      "2003-final-propeller-torsion",
      "2003-ps9-sdof-forced-response"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -6039,6 +6618,8 @@
      "down": [
       "2003-ps9-sdof-initial-conditions"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -6053,6 +6634,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -6068,6 +6651,8 @@
      "down": [
       "2003-ps9-sdof-initial-conditions"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -6084,6 +6669,8 @@
      "down": [
       "2003-ps9-sdof-initial-conditions"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -6115,6 +6702,8 @@
     "down": [
      "2003-ps9-sdof-initial-conditions"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -6166,6 +6755,8 @@
      "2003-ps10-mortar-rail-car",
      "2003-ps9-sdof-initial-conditions"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -6191,6 +6782,8 @@
      "down": [
       "2007-hw2-servo-vehicle-ramp"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -6205,6 +6798,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -6220,6 +6815,8 @@
      "down": [
       "2007-hw2-servo-vehicle-ramp"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -6247,6 +6844,8 @@
     "down": [
      "2007-hw2-servo-vehicle-ramp"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -6270,6 +6869,8 @@
     "down": [
      "2007-hw2-servo-vehicle-ramp"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -6291,6 +6892,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -6310,6 +6913,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -6351,6 +6956,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [
       "fit-10-h8-f7",
       "fit-25-h7-g6",
@@ -6402,6 +7009,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [
       "fit-10-h8-f7",
       "fit-25-h7-g6",
@@ -6486,6 +7095,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [
      "fit-10-h8-f7",
      "fit-25-h7-g6",
@@ -6534,6 +7145,8 @@
      "1050-ps8-square-around-circle-shaft",
      "1050-ps8-square-in-circle-shaft"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -6559,6 +7172,8 @@
     "down": [
      "1050-ps8-aluminium-shaft-twist"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -6582,6 +7197,8 @@
     "down": [
      "1050-ps8-aluminium-shaft-twist"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -6603,6 +7220,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -6622,6 +7241,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -6643,6 +7264,8 @@
     "down": [
      "1050-ps9-w10x60-bending-stress"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -6666,6 +7289,8 @@
     "down": [
      "1050-ps9-w10x60-shear-stress"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -6687,6 +7312,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -6714,6 +7341,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -6731,6 +7360,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -6746,6 +7377,8 @@
      "down": [
       "2003-ps10-block-on-oscillating-block"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -6762,6 +7395,8 @@
      "down": [
       "2003-ps10-block-on-oscillating-block"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -6789,6 +7424,8 @@
     "down": [
      "2003-ps10-block-on-oscillating-block"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -6810,6 +7447,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -6835,6 +7474,8 @@
     "down": [
      "1050-ps8-plastic-torque-ratio"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -6858,6 +7499,8 @@
     "down": [
      "1050-ps8-plastic-torque-ratio"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -6881,6 +7524,8 @@
     "down": [
      "1050-ps8-aluminium-shaft-twist"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -6918,6 +7563,8 @@
      "1050-ps8-square-around-circle-shaft",
      "1050-ps8-square-in-circle-shaft"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -6947,6 +7594,8 @@
     "down": [
      "1050-ps8-plastic-torque-ratio"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -6971,6 +7620,8 @@
      "2007-exam2-gear-pair-px24",
      "2007-exam2a-gear-pair-px32"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -6993,6 +7644,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [],
@@ -7013,6 +7666,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -7034,6 +7689,8 @@
     "down": [
      "2007-exam2a-gear-pair-px32"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -7055,6 +7712,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -7080,6 +7739,8 @@
     "down": [
      "2007-exam2a-gear-pair-px32"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -7105,6 +7766,8 @@
      "2007-exam2a-gear-pair-px32",
      "2007-hw3-gear-separation-force"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -7132,6 +7795,8 @@
      "2007-exam2a-gear-pair-px32",
      "2007-hw3-gear-separation-force"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -7155,6 +7820,8 @@
      "down": [
       "2002-hw4-diamond-square-bending"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -7171,6 +7838,8 @@
      "down": [
       "2002-hw4-diamond-square-bending"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -7187,6 +7856,8 @@
      "down": [
       "2002-hw4-diamond-square-bending"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -7214,6 +7885,8 @@
     "down": [
      "2002-hw4-diamond-square-bending"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -7236,6 +7909,8 @@
       "1050-ps8-square-around-circle-shaft",
       "1050-ps8-square-in-circle-shaft"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -7254,6 +7929,8 @@
       "1050-ps8-square-around-circle-shaft",
       "1050-ps8-square-in-circle-shaft"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -7279,6 +7956,8 @@
      "1050-ps8-square-around-circle-shaft",
      "1050-ps8-square-in-circle-shaft"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -7296,6 +7975,8 @@
    "whole": {
     "catalog": {},
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [],
@@ -7318,6 +7999,8 @@
     "down": [
      "2003-ps9-sdof-forced-response"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -7345,6 +8028,8 @@
     "down": [
      "2003-ps10-light-station-resonance"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -7368,6 +8053,8 @@
     "down": [
      "1050-ps7-strain-rosette"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -7405,6 +8092,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -7419,6 +8108,8 @@
    "whole": {
     "catalog": {},
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -7442,6 +8133,8 @@
      "2002-hw6-fatigue-life-stress",
      "2002-quiz2-tank-fracture-toughness"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -7467,6 +8160,8 @@
     "down": [
      "2002-quiz2-fatigue-life-actual-range"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -7488,6 +8183,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -7507,6 +8204,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -7526,6 +8225,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -7538,6 +8239,8 @@
     "freeCurvature": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -7551,6 +8254,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -7574,6 +8279,8 @@
      "down": [
       "2002-hw2-thermal-gradient-cantilever"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -7588,6 +8295,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -7622,6 +8331,8 @@
     "down": [
      "2002-hw2-thermal-gradient-cantilever"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -7643,6 +8354,8 @@
      "down": [
       "2002-hw3-thermoelastic-stress-tensor"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -7654,6 +8367,8 @@
      "down": [
       "2002-hw3-thermoelastic-stress-tensor"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -7665,6 +8380,8 @@
      "down": [
       "2002-hw3-thermoelastic-stress-tensor"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -7681,6 +8398,8 @@
      "down": [
       "2002-hw3-thermoelastic-stress-tensor"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -7690,6 +8409,8 @@
     "s23": {
      "catalog": {},
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -7705,6 +8426,8 @@
      "down": [
       "2002-hw3-thermoelastic-stress-tensor"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -7732,6 +8455,8 @@
     "down": [
      "2002-hw3-thermoelastic-stress-tensor"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -7757,6 +8482,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [
      "snapfit-bayer-pc"
     ],
@@ -7787,6 +8514,8 @@
       "1050-ps4-tube-pressure-torque",
       "2002-quiz1-tube-axial-load-pressure"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -7811,6 +8540,8 @@
       "1050-ps4-tube-pressure-torque",
       "2002-quiz1-tube-axial-load-pressure"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -7829,6 +8560,8 @@
      "down": [
       "1050-ps4-tube-pressure-torque"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -7862,6 +8595,8 @@
      "1050-ps4-tube-pressure-torque",
      "2002-quiz1-tube-axial-load-pressure"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -7887,6 +8622,8 @@
     "down": [
      "2002-quiz1-tube-axial-load-pressure"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -7910,6 +8647,8 @@
     "down": [
      "2007-exam1-motor-larger-armature"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -7933,6 +8672,8 @@
     "down": [
      "2007-exam1a-motor-double-windings"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -7954,6 +8695,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -7975,6 +8718,8 @@
     "down": [
      "2003-ps10-hinged-body-inertia"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -8003,6 +8748,8 @@
      "2003-final-isolation-bearings",
      "2003-ps10-vibration-isolation-table"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -8027,6 +8774,8 @@
     "down": [
      "1050-ps9-w10x60-shear-stress"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -8048,6 +8797,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -8071,6 +8822,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -8094,6 +8847,8 @@
      "down": [
       "2003-ps10-cart-rod-two-dof"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -8114,6 +8869,8 @@
      "down": [
       "2003-ps10-cart-rod-two-dof"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -8130,6 +8887,8 @@
      "down": [
       "2003-ps10-cart-rod-two-dof"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -8146,6 +8905,8 @@
      "down": [
       "2003-ps10-cart-rod-two-dof"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -8185,6 +8946,8 @@
     "down": [
      "2003-ps10-cart-rod-two-dof"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -8206,6 +8969,8 @@
      "down": [
       "2003-ps10-vibration-isolation-table"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -8222,6 +8987,8 @@
      "down": [
       "2003-ps10-vibration-isolation-table"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -8238,6 +9005,8 @@
      "down": [
       "2003-ps10-vibration-isolation-table"
      ],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [
@@ -8265,6 +9034,8 @@
     "down": [
      "2003-ps10-vibration-isolation-table"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -8286,6 +9057,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -8303,6 +9076,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -8316,6 +9091,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -8329,6 +9106,8 @@
       }
      },
      "down": [],
+     "noAnswerDown": [],
+     "noAnswerUp": [],
      "refDown": [],
      "refUp": [],
      "up": [],
@@ -8353,6 +9132,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [],
@@ -8375,6 +9156,8 @@
     "down": [
      "2003-final-propeller-torsion"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -8402,6 +9185,8 @@
     "down": [
      "2002-quiz1-tube-axial-load-pressure"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -8423,6 +9208,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -8446,6 +9233,8 @@
      }
     },
     "down": [],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": []
@@ -8480,6 +9269,8 @@
      "2007-exam1-bike-chain-tension",
      "2007-hw2-servo-vehicle-ramp"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -8504,6 +9295,8 @@
     "down": [
      "1050-ps10-w18x50-properties"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -8527,6 +9320,8 @@
     "down": [
      "1050-ps10-wire-on-drum"
     ],
+    "noAnswerDown": [],
+    "noAnswerUp": [],
     "refDown": [],
     "refUp": [],
     "up": [
@@ -8535,7 +9330,7 @@
    }
   }
  },
- "inputsHash": "afc5775c0affa71011af382142f3b822fa44dc27475cb72a56be54676d92e92a",
+ "inputsHash": "c14d41f5597bbfc9b1595709cf83a010fa9e9bbc8602f555d4c3344dfd9b2961",
  "method": {
   "candidates": "every exported function of the modules of src/eng except catalog.ts, catalog/ and index.ts",
   "catalog": "ratio by which a catalog result of the entry's example changes under the mutant, when it changes by more than 1e-9 relative; mixed when its numbers do not all change by one ratio",
@@ -8545,7 +9340,7 @@
    2
   ],
   "factor": 1.07,
-  "kill": "a problem with a published key that is not suspect passes in the baseline and does not pass under the mutant; problems of other key origins are listed apart (refUp, refDown)",
+  "kill": "a problem with a published key that is not suspect passes in the baseline and, under the mutant, the solver still returns a finite number for an ask and that number misses the key at the ask tolerance (a solver that throws or returns no number is listed under noAnswerUp/noAnswerDown and does not count); problems of other key origins are listed apart (refUp, refDown)",
   "weak": "smallest of 1.3 and 2 killed in both directions, for a unit the benchmark runs that 1.07 does not kill both ways"
  }
 }

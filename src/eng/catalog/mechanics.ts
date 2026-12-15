@@ -978,7 +978,8 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("MPa", "Flow strength") },
     run: scalar(powerLawFlowStrength, ["sigmaY", "e", "c", "n"]),
     example: { args: { sigmaY: 300, e: 0.03, c: 0.01, n: 0.5 }, expect: { value: 600 }, tolerance: 1e-9, origin: T("e = 3c, n = 1/2: 2 sigma_y = 600", MECH, "capacity and flow-strength laws") },
-    keyed: "published",
+    keyed: "none",
+    keyedNote: "Only one direction of an error is noticed by a published-key problem with a number; the other makes the solver return no answer.",
   },
   {
     id: "plasticity.linearHardeningFlowStrength",

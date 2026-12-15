@@ -2,7 +2,8 @@
 // function of src/eng returns are changed. A grade of V2 rests on this file only (benchmark/reference/mutation.json).
 //
 //   npx tsx benchmark/mutation.ts            run the mutants and write benchmark/reference/mutation.json
-//   npx tsx benchmark/mutation.ts --check    recompute the inputs hash only: prints fresh or stale, exits 0 or 1
+//   npx tsx benchmark/mutation.ts --check    run the mutants again and require the result to equal the committed file byte for byte
+//                                            (a forged or edited file fails; about 5 to 10 s): prints fresh or the reason, exits 0 or 1
 //
 // Method. A temporary copy of src/ and the benchmark (never benchmark/private, never results) is made under the OS temp directory
 // and instrumented: every exported function of the calculation modules of src/eng (all but catalog.ts, catalog/ and index.ts) is
@@ -41,6 +42,9 @@ export interface Unit {
   /** The same for problems whose key is not published (plan-reference and original keys). */
   refUp: string[];
   refDown: string[];
+  /** Published-key problems that fail under the mutant with no numeric miss (the solver threw or returned no number): not kills. */
+  noAnswerUp: string[];
+  noAnswerDown: string[];
   /** Catalog results that changed ("<entry id>.<result>") with the ratio, up and down. */
   catalog: Record<string, { up: Ratio; down: Ratio }>;
   /** Smallest factor among 1.3 and 2 killed in both directions by a published-key problem; "never"; absent when 1.07 kills both ways or the function is not run by the benchmark. */
@@ -97,10 +101,10 @@ function benchmarkImports(root: string): string[] {
   return [...seen].sort().map((f) => `benchmark/${f}`);
 }
 
-/** sha256 over the sorted (path, sha256 of bytes) of src/eng/**.ts, the benchmark files the run imports, problems, spec.json and mutation.ts. */
+/** sha256 over the sorted (path, sha256 of bytes) of every file under src/eng (whatever its extension), the benchmark files the run imports, problems, spec.json and mutation.ts. */
 export function currentInputsHash(root: string = ROOT): string {
   const files = [
-    ...walk(join(root, "src", "eng"), (p) => p.endsWith(".ts")).map((p) => posix(relative(root, p))),
+    ...walk(join(root, "src", "eng"), () => true).map((p) => posix(relative(root, p))),
     ...benchmarkImports(root),
     ...walk(join(root, "benchmark", "problems"), () => true).map((p) => posix(relative(root, p))),
     "benchmark/spec.json",
@@ -133,6 +137,23 @@ export function serializeEvidence(e: Evidence): string {
 export function readEvidence(root: string = ROOT): Evidence | undefined {
   const f = join(root, EVIDENCE_FILE);
   return existsSync(f) ? (JSON.parse(readFileSync(f, "utf8")) as Evidence) : undefined;
+}
+
+const MESSAGE_EDITED = "mutation evidence does not equal a fresh run of the mutants: the file was edited or is not reproducible; run npm run mutation and commit benchmark/reference/mutation.json";
+let fresh: Promise<string> | undefined;
+/** The evidence text a full run of the mutants gives now (computed once per process). */
+export function freshEvidenceText(log: (s: string) => void = () => {}): Promise<string> {
+  fresh ??= runMutation({ log }).then(serializeEvidence);
+  return fresh;
+}
+/** The problem with a stored evidence text (a string, as committed) against a full re-derivation; undefined when it is byte-equal. */
+export async function verifyEvidenceText(stored: string | undefined, log?: (s: string) => void): Promise<string | undefined> {
+  if (stored === undefined) return "mutation evidence is missing: run npm run mutation and commit benchmark/reference/mutation.json";
+  return stored === (await freshEvidenceText(log)) ? undefined : MESSAGE_EDITED;
+}
+export async function verifyEvidence(root: string = ROOT, log?: (s: string) => void): Promise<string | undefined> {
+  const f = join(root, EVIDENCE_FILE);
+  return verifyEvidenceText(existsSync(f) ? readFileSync(f, "utf8") : undefined, log);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -216,7 +237,7 @@ function instrument(copy: string, list: { fn: string; module: string }[]): void 
 
 interface Snapshot {
   /** Problem id -> status and key origin. */
-  problems: Record<string, { status: string; origin: string }>;
+  problems: Record<string, { status: string; origin: string; miss: boolean }>;
   /** "<entry>.<result>" -> every number of the result, or null when the entry threw. */
   catalog: Record<string, number[] | null>;
 }
@@ -230,6 +251,7 @@ interface Job {
 export interface JobResult {
   killed: string[];
   killedRef: string[];
+  noAnswer: string[];
   catalog: Record<string, Ratio>;
 }
 
@@ -247,7 +269,13 @@ async function worker(): Promise<void> {
   const g = globalThis as unknown as { __MUT?: unknown };
   const bench = (): Snapshot["problems"] => {
     const rep = buildReport(loaded);
-    return Object.fromEntries(rep.results.map((r: { id: string; status: string; keyOrigin: string }) => [r.id, { status: r.status, origin: r.keyOrigin }]));
+    // miss: the solver returned a finite number for an ask and that number misses the key at the ask's tolerance (a numeric miss)
+    return Object.fromEntries(
+      rep.results.map((r: { id: string; status: string; keyOrigin: string; asks: { actual: number | null; pass: boolean }[] }) => [
+        r.id,
+        { status: r.status, origin: r.keyOrigin, miss: r.asks.some((a) => typeof a.actual === "number" && Number.isFinite(a.actual) && !a.pass) },
+      ]),
+    );
   };
   const cat = (): Snapshot["catalog"] => {
     const out: Snapshot["catalog"] = {};
@@ -283,15 +311,21 @@ async function worker(): Promise<void> {
     try {
       problems = bench();
     } catch {
-      problems = Object.fromEntries(Object.keys(baseProblems).map((k) => [k, { status: "error", origin: baseProblems[k].origin }]));
+      problems = Object.fromEntries(Object.keys(baseProblems).map((k) => [k, { status: "error", origin: baseProblems[k].origin, miss: false }]));
     }
     if (job.withCatalog) catalog = cat();
     g.__MUT = undefined;
     const killed: string[] = [];
     const killedRef: string[] = [];
+    const noAnswer: string[] = [];
     for (const [pid, b] of Object.entries(baseProblems)) {
       if (b.status !== "pass") continue;
       if ((problems[pid]?.status ?? "missing") === "pass") continue;
+      // a kill is a numeric miss: the solver still returned a number and it misses the key
+      if (!problems[pid]?.miss) {
+        if (b.origin === "published") noAnswer.push(pid);
+        continue;
+      }
       (b.origin === "published" ? killed : killedRef).push(pid);
     }
     const changed: Record<string, Ratio> = {};
@@ -320,7 +354,7 @@ async function worker(): Promise<void> {
         changed[k] = uniform && !unchangedNonzero ? r0 : "mixed";
       }
     }
-    send({ id, killed: killed.sort(), killedRef: killedRef.sort(), catalog: changed });
+    send({ id, killed: killed.sort(), killedRef: killedRef.sort(), noAnswer: noAnswer.sort(), catalog: changed });
   }
 }
 
@@ -366,7 +400,7 @@ function startWorker(copy: string): Promise<{ w: Worker; ready: Ready }> {
   });
 }
 
-const emptyUnit = (): Unit => ({ up: [], down: [], refUp: [], refDown: [], catalog: {} });
+const emptyUnit = (): Unit => ({ up: [], down: [], refUp: [], refDown: [], noAnswerUp: [], noAnswerDown: [], catalog: {} });
 
 export async function runMutation(opts: { log?: (s: string) => void } = {}): Promise<Evidence> {
   const log = opts.log ?? (() => undefined);
@@ -443,9 +477,11 @@ export async function runMutation(opts: { log?: (s: string) => void } = {}): Pro
       if (t.dir === "up") {
         u.up = r.killed;
         u.refUp = r.killedRef;
+        u.noAnswerUp = r.noAnswer;
       } else {
         u.down = r.killed;
         u.refDown = r.killedRef;
+        u.noAnswerDown = r.noAnswer;
       }
       for (const [k, ratio] of Object.entries(r.catalog)) (u.catalog[k] ??= { up: "changed", down: "changed" })[t.dir] = ratio;
     });
@@ -483,7 +519,7 @@ export async function runMutation(opts: { log?: (s: string) => void } = {}): Pro
         factor: FACTOR,
         directions: "every number a function returns (whole function) or the numbers under one top-level field (field mutant), times 1.07 (up) and 1/1.07 (down)",
         extraFactors: EXTRA_FACTORS,
-        kill: "a problem with a published key that is not suspect passes in the baseline and does not pass under the mutant; problems of other key origins are listed apart (refUp, refDown)",
+        kill: "a problem with a published key that is not suspect passes in the baseline and, under the mutant, the solver still returns a finite number for an ask and that number misses the key at the ask tolerance (a solver that throws or returns no number is listed under noAnswerUp/noAnswerDown and does not count); problems of other key origins are listed apart (refUp, refDown)",
         catalog: "ratio by which a catalog result of the entry's example changes under the mutant, when it changes by more than 1e-9 relative; mixed when its numbers do not all change by one ratio",
         candidates: "every exported function of the modules of src/eng except catalog.ts, catalog/ and index.ts",
         weak: "smallest of 1.3 and 2 killed in both directions, for a unit the benchmark runs that 1.07 does not kill both ways",
@@ -513,10 +549,10 @@ async function main(): Promise<void> {
   const args = process.argv.slice(2);
   if (args.includes("--worker")) return worker();
   if (args.includes("--check")) {
-    const ev = readEvidence();
-    const fresh = !!ev && ev.inputsHash === currentInputsHash();
-    console.log(fresh ? "mutation evidence is fresh" : ev ? "mutation evidence is stale: run npm run mutation and commit benchmark/reference/mutation.json" : "mutation evidence is missing: run npm run mutation and commit benchmark/reference/mutation.json");
-    process.exitCode = fresh ? 0 : 1;
+    const t0 = Date.now();
+    const problem = await verifyEvidence(ROOT);
+    console.log(problem ?? `mutation evidence is fresh (byte-equal to a full re-run, ${Math.round((Date.now() - t0) / 1000)} s)`);
+    process.exitCode = problem ? 1 : 0;
     return;
   }
   const t = Date.now();

@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { findCalc } from "../src/eng/catalog";
 import { ROOT, RULE_TEST_FILES, computeGrades, countByGrade, nameOf, reviewRuleIds } from "../benchmark/grades";
-import { EVIDENCE_FILE, candidates, currentInputsHash, killedBothWays, readEvidence, serializeEvidence, type Evidence, type Unit } from "../benchmark/mutation";
+import { EVIDENCE_FILE, verifyEvidence, verifyEvidenceText, candidates, currentInputsHash, killedBothWays, readEvidence, serializeEvidence, type Evidence, type Unit } from "../benchmark/mutation";
 import { STALE_MESSAGE, evidenceProblem, gradeEntries } from "../benchmark/reference/evidence";
 import { COVERED } from "../benchmark/reference/covered";
 import { SOLVERS } from "../benchmark/solvers";
@@ -22,6 +22,35 @@ describe("mutation evidence", () => {
     expect(readEvidence(), "mutation evidence is missing: run npm run mutation and commit benchmark/reference/mutation.json").toBeTruthy();
     expect(readEvidence()!.inputsHash === currentInputsHash() ? "fresh" : STALE_MESSAGE, STALE_MESSAGE).toBe("fresh");
     expect(g.evidenceProblem).toBeUndefined();
+  });
+
+  it("equals a full re-run of the mutants, byte for byte; a forged file with a fixed hash fails", async () => {
+    // the whole check: the evidence is derived again from the code and the problems, never trusted for its content
+    expect(await verifyEvidence(ROOT)).toBeUndefined();
+    const stored = readFileSync(join(ROOT, EVIDENCE_FILE), "utf8");
+    const forged = JSON.parse(stored) as Evidence;
+    // a function the benchmark never calls gets made-up kills in both directions; the hash is the real one
+    const fn = "keyShearStress";
+    const e = forged.functions[fn];
+    expect(e.calledInBenchmark).toBe(false);
+    const pid = "2003-final-propeller-torsion";
+    e.whole.up = [pid];
+    e.whole.down = [pid];
+    forged.inputsHash = currentInputsHash();
+    expect(fn).toBeTruthy();
+    expect(evidenceProblem(forged)).toBeUndefined(); // the hash check alone accepts it
+    expect(await verifyEvidenceText(serializeEvidence(forged))).toMatch(/does not equal a fresh run/);
+    expect(await verifyEvidenceText(undefined)).toMatch(/missing/);
+  }, 180_000);
+
+  it("counts a kill only as a numeric miss: a direction that rests on a solver giving no answer is recorded and does not count", () => {
+    const plf = evidence.functions.powerLawFlowStrength.whole;
+    expect(plf.noAnswerUp.length + plf.noAnswerDown.length).toBeGreaterThan(0);
+    for (const e of Object.values(evidence.functions)) for (const u of [e.whole, ...Object.values(e.fields)]) {
+      for (const pid of u.up) expect(u.noAnswerUp).not.toContain(pid);
+      for (const pid of u.down) expect(u.noAnswerDown).not.toContain(pid);
+    }
+    expect(grade("plasticity.powerLawFlowStrength").results.value.grade).not.toBe("V2");
   });
 
   it("covers every exported function of the calculation modules, chosen from the source and not from a call map", () => {
@@ -55,6 +84,12 @@ describe("mutation evidence", () => {
       w("benchmark/agent.ts", "export {};");
       w("src/review/x.ts", "export {};");
       expect(currentInputsHash(dir)).toBe(h0);
+      w("src/eng/data/table.json", "{}");
+      const hj = currentInputsHash(dir);
+      expect(hj, "a file of src/eng whatever its extension is hashed").not.toBe(h0);
+      w("src/eng/data/table.json", '{"a":1}');
+      expect(currentInputsHash(dir)).not.toBe(hj);
+      w("src/eng/data/table.json", "{}");
       w("src/eng/a.ts", "export const a = 2;");
       const h1 = currentInputsHash(dir);
       expect(h1).not.toBe(h0);

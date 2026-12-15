@@ -58,6 +58,13 @@ describe("scoreboard command", () => {
     expect(page).toMatch(/P4 tool boundary: entries \d+   probes \d+   refusals \d+   finite answers \d+   failures 0   arguments open on purpose \d+/);
     expect(json.properties.unitLabels.confirmed + json.properties.unitLabels.unconfirmed.length).toBe(CALCS.length);
     expect(page).toContain("unit labels unconfirmed");
+    const b = json.properties.unitLabels.byBasis;
+    expect(page).toContain(`passes and runs the solver that declares the unit: ${b["published-run"]} of ${CALCS.length} entries`);
+    expect(page).toContain(`only passing plan-reference or original-key problems run: ${b["other-run"]} entries`);
+    expect(page).toContain(`no passing problem runs: ${b["not-run"]} entries (a second typing by the same hand, not evidence)`);
+    expect(b["published-run"] + b["other-run"] + b["not-run"]).toBe(json.properties.unitLabels.confirmed);
+    expect(page).toContain("P4 probes points");
+    expect(page).toContain("re-derived in this run by a full re-run of the mutants");
     // the three label faults the reviewer planted are not confirmed by anything here: each is listed as unconfirmed, or caught by a declaration
     for (const id of ["vibration.staticDeflection", "machineelements.shaftCriticalSpeedSingleMass"]) expect(json.properties.unitLabels.unconfirmed).toContain(id);
   });
