@@ -607,7 +607,7 @@ The loop closes on the bench: coupons, first-article measurements, cycle times a
 | Role | Choice | Notes |
 |---|---|---|
 | Main reasoning | Claude, through Claude Code on the owner's Mac, signed in with the owner's subscription | The project's tools appear through a local tool server declared in the repository. Scripted runs (exams, batch reviews) use print mode with structured output. The subscription's rolling limits apply. This is personal use; anything offered to other people needs paid API access instead. Command names to confirm on the Mac |
-| Same engine, other routes | Anthropic API client; any server that speaks the OpenAI-compatible format | Both exist in the code; chosen by a setting |
+| Same engine, other routes | Anthropic API client; any server that speaks the OpenAI-compatible format | The API client exists (the app's server and rule extraction). The OpenAI-compatible client exists for embeddings only; the chat client comes with package 28. Chosen by a setting |
 | Local model, as an experiment | An open-weight model served on the Mac by Ollama or LM Studio | Size depends on the Mac's memory. It runs the same frozen exams with the same tools, giving a baseline gap |
 | Fine-tuning | Low-rank adapters trained on the Mac, or on a rented graphics card for a few dollars | Trained on transcripts in which every number was produced and checked by the tools, plus verified rules and worked problems |
 | Search vectors | A small open embedding model on the Mac | Changing it means re-embedding the corpus |
@@ -665,7 +665,7 @@ Who: **B** a builder agent on the standard model; **S** a specialist agent on th
 | # | Package | Who | Needs | Done when |
 |---|---|---|---|---|
 | 27 | Tool server: the calculators, knowledge search, part review, records and benchmark exposed as tools over the standard tool protocol, declared in the repository | B | 1 to 4 | A scripted client lists the tools and reproduces the plan's reference values; the same tools answer inside Claude Code on the Mac |
-| 28 | Model clients and the agent exam (takes over package 14): a client that drives Claude Code in print mode, beside the two existing clients | B | 11, 13, 27 | One frozen exam runs through all three; answers graded by the tested functions; a score per client recorded |
+| 28 | Model clients and the agent exam (takes over package 14): three clients behind one interface (Claude Code in print mode, the Anthropic API, an OpenAI-compatible server). The exam is sat with the calculation tools only and no file access, so the keys cannot be read | B | 11, 13, 27 | One frozen exam runs through all three, with and without tools; answers graded by the tested functions; a score per client recorded |
 | 29 | Runbook and a `doctor` command (takes over package 10) | B | 22 to 24 | On a clean Mac with the drive attached, collect, ingest, embed, bundle and bench finish in the documented order; `doctor` names anything missing |
 | 30 | Grades and the scoreboard page | B, L | 11 | Every calculation, rule, check and solver has a grade with evidence; one command prints counts per grade |
 | 31 | Closed-form reference table, about 60 cases | B, S reviews | 1 | Each case has a source, inputs and expected value; covered calculators pass |
