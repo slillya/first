@@ -248,39 +248,93 @@ function search(a: Body, b: Body, s: number, handed: 1 | -1, tol: number): Place
 
 /** Placements that miss by less than this many tolerances are polished towards the minimax fit. */
 const POLISH_RANGE = 2;
+/** Worst samples per side the polish works on, and its budget of evaluations */
+const POLISH_ACTIVE = 64, POLISH_EVALS = 3000;
 
 /**
  * Polish a placement towards the smallest largest distance (the RMS fit is not the minimax fit: the uneven facets
  * of a coarse mesh pull it sideways by a few micrometres, which matters when a copy sits right at its
- * tolerance). Pattern search over the six rigid parameters on the quick two-sided measurement, from steps of
- * half the tolerance down to a hundredth of it (rotations about b's centroid, as steps of that length at the
- * largest radius).
+ * tolerance). Pattern search with expanding steps over translations, rotations about b's centroid and rotations
+ * about points a largest radius away (the largest distance is not smooth in the pose, so moves along single
+ * parameters stall at its ridges), on the largest distance of the currently worst samples of both sides; the
+ * worst samples are taken again from the quick measurement each time the step is halved.
  */
-function polish(a: Body, b: Body, x0: Placed, tol: number, start: number): { x: Placed; max: number } {
-  let x = x0, best = start;
+function polish(a: Body, b: Body, x0: Placed, tol: number): { x: Placed; max: number } {
   const rmax = a.key.rmax;
-  let step = tol / 2;
-  let evals = 0;
-  while (step >= tol / 100 && evals < 400) {
-    let improved = false;
-    for (let k = 0; k < 6 && !improved; k++)
-      for (const sgn of [1, -1]) {
-        const v = sgn * step;
-        const y: Placed = k < 3
-          ? { ...x, t: x.t.map((c, j) => (j === k ? c + v : c)) as Vec3 }
-          : { ...x, R: mul3(expRot([k === 3 ? v / rmax : 0, k === 4 ? v / rmax : 0, k === 5 ? v / rmax : 0]), x.R) };
-        evals++;
-        const m = measure(a, b, y, tol, true).max;
-        if (m < best) {
-          best = m;
-          x = y;
-          improved = true;
-          break;
+  const moves: { w: Vec3; d: Vec3 }[] = [];
+  const e = (i: number, v: number): Vec3 => [i === 0 ? v : 0, i === 1 ? v : 0, i === 2 ? v : 0];
+  for (let k = 0; k < 3; k++) {
+    moves.push({ w: [0, 0, 0], d: e(k, 1) }, { w: e(k, 1 / rmax), d: [0, 0, 0] });
+    for (let j = 0; j < 3; j++)
+      if (j !== k)
+        for (const side of [1, -1]) {
+          // rotation w about the point t + o: R' = exp(w) R, t' = t - w x o
+          const w = e(k, 1 / rmax), o = e(j, side * rmax);
+          moves.push({ w, d: [-(w[1] * o[2] - w[2] * o[1]), -(w[2] * o[0] - w[0] * o[2]), -(w[0] * o[1] - w[1] * o[0])] });
         }
-      }
-    if (!improved) step /= 2;
   }
-  return { x, max: best };
+  const apply = (x: Placed, mv: { w: Vec3; d: Vec3 }, v: number): Placed => ({
+    ...x,
+    R: mul3(expRot([mv.w[0] * v, mv.w[1] * v, mv.w[2] * v]), x.R),
+    t: [x.t[0] + mv.d[0] * v, x.t[1] + mv.d[1] * v, x.t[2] + mv.d[2] * v],
+  });
+  // Worst samples of each side under placement x
+  const worst = (x: Placed) => {
+    const m = measure(a, b, x, tol, true);
+    const pick = (side: Side, body: Body) => {
+      const ms = measureSamples(body);
+      const idx = Array.from({ length: ms.n }, (_, i) => i).filter((i) => side.d[i] >= 0).sort((i, j) => side.d[j] - side.d[i] || i - j).slice(0, POLISH_ACTIVE);
+      return idx.map((i): Vec3 => [ms.p[3 * i], ms.p[3 * i + 1], ms.p[3 * i + 2]]);
+    };
+    return { max: m.max, pa: pick(m.a, a), pb: pick(m.b, b) };
+  };
+  const cpA = closestOf(a), cpB = closestOf(b);
+  const activeMax = (x: Placed, pa: Vec3[], pb: Vec3[]) => {
+    const fa = distFn(x, "a", cpB), fb = distFn(x, "b", cpA);
+    let m = 0;
+    for (const p of pa) m = Math.max(m, fa(p));
+    for (const p of pb) m = Math.max(m, fb(p));
+    return m;
+  };
+  let x = x0;
+  let w = worst(x);
+  let bestQuick = w.max, bestX = x;
+  let cur = activeMax(x, w.pa, w.pb);
+  let step = tol / 2, evals = 0;
+  while (step >= tol / 1000 && evals < POLISH_EVALS) {
+    let improved = false;
+    for (const mv of moves) {
+      for (const sgn of [1, -1]) {
+        let v = sgn * step;
+        let y = apply(x, mv, v);
+        let m = activeMax(y, w.pa, w.pb);
+        evals++;
+        if (m >= cur) continue;
+        // expand along a successful move
+        while (evals < POLISH_EVALS) {
+          const y2 = apply(x, mv, 2 * v);
+          const m2 = activeMax(y2, w.pa, w.pb);
+          evals++;
+          if (m2 >= m) break;
+          [y, m, v] = [y2, m2, 2 * v];
+        }
+        x = y;
+        cur = m;
+        improved = true;
+        break;
+      }
+      if (improved) break;
+    }
+    if (!improved) {
+      step /= 2;
+      w = worst(x);
+      if (w.max < bestQuick) [bestQuick, bestX] = [w.max, x];
+      cur = activeMax(x, w.pa, w.pb);
+    }
+  }
+  const final = measure(a, b, x, tol, true).max;
+  if (final < bestQuick) [bestQuick, bestX] = [final, x];
+  return { x: bestX, max: bestQuick };
 }
 
 // ---------------------------------------------------------------- measurement
@@ -549,14 +603,14 @@ function compareInner(a: Body, b: Body, opts: CompareOptions, t0: number): Compa
     let x = x0;
     let quick = measure(a, b, x, tol, true);
     if (quick.max > tol && quick.max <= POLISH_RANGE * tol) {
-      const p = polish(a, b, x, tol, quick.max);
+      const p = polish(a, b, x, tol);
       if (p.max < quick.max) [x, quick] = [p.x, measure(a, b, p.x, tol, true)];
     }
     if (quick.max > tol) return { fits: false, quick, full: null, x };
     let full = measure(a, b, x, tol, false);
     if (full.max > tol && full.max <= POLISH_RANGE * tol) {
       // The full measurement found a larger distance than the quick one: polish, then measure in full again.
-      const p = polish(a, b, x, tol, measure(a, b, x, tol, true).max);
+      const p = polish(a, b, x, tol);
       const fp = measure(a, b, p.x, tol, false);
       if (fp.max < full.max) [x, full] = [p.x, fp];
     }
