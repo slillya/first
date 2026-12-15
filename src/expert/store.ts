@@ -100,7 +100,7 @@ export class ExpertStore {
         c.dispositionId ?? null,
         c.featureId ?? null,
         c.featureType,
-        JSON.stringify(c.metrics),
+        JSON.stringify(c.metrics ?? {}),
         c.material ?? null,
         c.process ?? null,
         c.ruleId ?? null,
