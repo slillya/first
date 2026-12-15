@@ -41,5 +41,18 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "Published displacement 0.00075 m is rounded from 0.000746; force 161.67 N (36.33 lbf)."
+  "solver": {
+    "fn": "resonantDriveForAccelerationInG",
+    "args": {
+      "mass": "mass",
+      "naturalFrequencyHz": "natural_frequency",
+      "dampingRatio": "damping_ratio",
+      "accelerationG": "acceleration_amplitude_g"
+    },
+    "pick": {
+      "displacement amplitude": "displacement",
+      "force amplitude": "force"
+    }
+  },
+  "notes": "Published displacement 0.00075 m is rounded from 0.000746; force 161.67 N (36.33 lbf). The key's 161.67 N is 2*zeta*k*0.00075 m with the displacement already rounded; the unrounded value with g = 9.80665 is 160.6 N (0.6 percent lower), inside tolerance."
 }

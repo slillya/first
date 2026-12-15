@@ -48,5 +48,20 @@
       "answer": 3.77,
       "tolerance": 0.02
     }
-  ]
+  ],
+  "solver": {
+    "fn": "slipLimitedResonantDrive",
+    "args": {
+      "upperMass": "m_small",
+      "lowerMass": "M_large",
+      "stiffness": "k",
+      "dampingRatio": "zeta",
+      "frictionCoefficient": "mu",
+      "gravity": "g"
+    },
+    "pick": {
+      "max acceleration / g": "maxAccelerationInG",
+      "max force at resonance": "forceAmplitude"
+    }
+  }
 }

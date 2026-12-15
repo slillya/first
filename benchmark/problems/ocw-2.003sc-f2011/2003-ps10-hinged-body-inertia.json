@@ -40,5 +40,18 @@
       "answer": 0.811,
       "tolerance": 0.02
     }
-  ]
+  ],
+  "solver": {
+    "fn": "hingedBodyProperties",
+    "args": {
+      "force": "force",
+      "arm": "arm",
+      "staticRotation": "static_rotation",
+      "naturalFrequencyHz": "natural_frequency"
+    },
+    "pick": {
+      "torsional stiffness": "torsionalStiffness",
+      "moment of inertia": "inertia"
+    }
+  }
 }

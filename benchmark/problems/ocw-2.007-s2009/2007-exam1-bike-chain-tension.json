@@ -30,5 +30,16 @@
       "answer": 700,
       "tolerance": 0.02
     }
-  ]
+  ],
+  "solver": {
+    "fn": "slopeDriveChainTension",
+    "args": {
+      "weight": "weight",
+      "slopeDeg": "slope",
+      "wheelToSprocketDiameterRatio": "wheel_to_sprocket_diameter_ratio"
+    },
+    "pick": {
+      "chain tension": "chainTension"
+    }
+  }
 }

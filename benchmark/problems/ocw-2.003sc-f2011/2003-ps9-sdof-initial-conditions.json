@@ -68,5 +68,25 @@
       "answer": 0.98,
       "tolerance": 0.02
     }
-  ]
+  ],
+  "solver": {
+    "fn": "sdofFreeResponseAndFrequencyRatios",
+    "args": {
+      "mass": "M",
+      "stiffness": "K",
+      "dampingRatio": "zeta",
+      "x0": "x0",
+      "v0": "v0",
+      "zetaB": 0.1,
+      "zetaC": 0.2
+    },
+    "pick": {
+      "natural frequency": "naturalFrequency",
+      "amplitude": "amplitude",
+      "phase": "phase",
+      "wd/wn at zeta 0.05": "ratioA",
+      "wd/wn at zeta 0.10": "ratioB",
+      "wd/wn at zeta 0.20": "ratioC"
+    }
+  }
 }

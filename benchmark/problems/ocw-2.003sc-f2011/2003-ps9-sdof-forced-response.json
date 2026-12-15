@@ -59,5 +59,23 @@
       "tolerance": 0.02
     }
   ],
+  "solver": {
+    "fn": "sdofForcedResponseAtRatios",
+    "args": {
+      "forceAmplitude": "F0",
+      "stiffness": "K",
+      "dampingRatio": "zeta",
+      "ratioA": 0.5,
+      "ratioB": 1.0,
+      "ratioC": 3.0
+    },
+    "pick": {
+      "amplitude at r = 0.5": "a.amplitude",
+      "amplitude at r = 1.0": "b.amplitude",
+      "amplitude at r = 3.0": "c.amplitude",
+      "phase at r = 0.5": "a.phaseLag",
+      "phase at r = 3.0": "c.phaseLag"
+    }
+  },
   "notes": "The phase at r = 1.0 is missing from the extracted solution text and is not recorded."
 }

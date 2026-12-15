@@ -53,8 +53,24 @@
       "tolerance": 0.02
     }
   ],
+  "solver": {
+    "fn": "vehicleRampTraction",
+    "args": {
+      "weight": "weight_per_side",
+      "wheelbase": "wheelbase",
+      "cgFractionFromRear": 0.5,
+      "cgHeight": "cg_height",
+      "rampDeg": "ramp_angle"
+    },
+    "pick": {
+      "front normal force": "frontNormal",
+      "rear normal force": "rearNormal",
+      "min friction coefficient, rear drive": "muRearDrive",
+      "min friction coefficient, front drive": "muFrontDrive"
+    }
+  },
   "keySuspect": {
     "reason": "Published front normal force 2.692 N omits the cos(20 deg) on the centre-of-gravity lever arm along the ramp; correct per-side value is 2.511 N, giving friction coefficients 0.656 (rear drive) and 0.817 (front drive) against the published 0.697 and 0.762."
   },
-  "notes": "Hand calculation: moment about the rear contact point gives Nf = W(10cos20 - 3sin20)/20 = 2.511 N per 6 N; Nr = 3.127 N; mu_rear = 0.656; mu_front = 0.817. The published Nf = 2.692 N follows from (10 - 3 sin20) with the cos20 on the 10 cm lever arm omitted. Tangential force 2.052 N agrees."
+  "notes": "Hand calculation: moment about the rear contact point gives Nf = W(10cos20 - 3sin20)/20 = 2.511 N per 6 N; Nr = 3.127 N; mu_rear = 0.656; mu_front = 0.817. The published Nf = 2.692 N follows from (10 - 3 sin20) with the cos20 on the 10 cm lever arm omitted. Tangential force 2.052 N agrees. Independent re-derivation (package 13): moments about the rear contact with x along the ramp and n normal to it give Nf = W (a cos(theta) - h sin(theta)) / L = 6 (10 cos20 - 3 sin20)/20 = 2.511 N. The source PDF (mit2_007s09_sol_hw02, page 2 moment equation and part C) writes the lever arm as 10 cm, without the cos(20 deg); its own normal-force and friction numbers follow from that. Agree the key is wrong; the solver returns 2.511, 3.127, 0.656 and 0.817."
 }

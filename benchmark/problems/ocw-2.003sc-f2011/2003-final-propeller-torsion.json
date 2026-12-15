@@ -51,5 +51,20 @@
       "tolerance": 0.02
     }
   ],
+  "solver": {
+    "fn": "torsionalForcedResponse",
+    "args": {
+      "Izz": "Izz",
+      "kt": "kt",
+      "ct": "ct",
+      "driveFrequency": "drive_frequency",
+      "staticRotation": "static_rotation"
+    },
+    "pick": {
+      "natural frequency": "naturalFrequency",
+      "damping ratio": "dampingRatio",
+      "steady-state rotation amplitude": "amplitude"
+    }
+  },
   "notes": "Torsional damping 8*pi N.m.s/rad is carried as a bare number because that unit is not in the table."
 }

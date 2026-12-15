@@ -34,5 +34,17 @@
       "answer": 1,
       "tolerance": 0.02
     }
-  ]
+  ],
+  "solver": {
+    "fn": "dcMotorWindingScaling",
+    "args": {
+      "windingRatio": "winding_ratio",
+      "resistanceRatio": 1
+    },
+    "pick": {
+      "stall torque ratio": "stallTorqueRatio",
+      "no-load speed ratio": "noLoadSpeedRatio",
+      "max power ratio": "maxPowerRatio"
+    }
+  }
 }

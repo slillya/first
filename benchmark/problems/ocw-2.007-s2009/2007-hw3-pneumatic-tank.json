@@ -61,5 +61,22 @@
       "tolerance": 0.02
     }
   ],
+  "solver": {
+    "fn": "pneumaticTankFillAndRelease",
+    "args": {
+      "tankVolume": "tank_volume",
+      "gaugePressure": "gauge_pressure",
+      "ambientPressure": "ambient_pressure",
+      "ambientTemperature": "ambient_temperature",
+      "pistonBore": "piston_bore",
+      "gamma": "gamma"
+    },
+    "pick": {
+      "isothermal fill energy": "isothermalFillEnergy",
+      "adiabatic fill temperature": "adiabaticFillTemperature",
+      "piston force": "pistonForce",
+      "adiabatic release energy": "adiabaticReleaseEnergy"
+    }
+  },
   "notes": "Published values rounded: 850 J, 467 K (194 C), 47 lbf (209 N), 513 J."
 }

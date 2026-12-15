@@ -29,5 +29,15 @@
       "tolerance": 0.02
     }
   ],
+  "solver": {
+    "fn": "dcMotorArmatureRadiusScaling",
+    "args": {
+      "radiusRatio": "radius_ratio"
+    },
+    "pick": {
+      "stall torque ratio": "stallTorqueRatio",
+      "no-load speed ratio": "noLoadSpeedRatio"
+    }
+  },
   "notes": "Published as a 50 percent increase and a decrease proportional to 1/1.5 (33 percent)."
 }

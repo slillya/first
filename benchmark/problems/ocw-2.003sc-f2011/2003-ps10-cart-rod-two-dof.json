@@ -57,5 +57,21 @@
       "tolerance": 0.02
     }
   ],
+  "solver": {
+    "fn": "cartWithHingedRodModes",
+    "args": {
+      "cartMass": "m_cart",
+      "rodMass": "m_rod",
+      "rodLength": "rod_length",
+      "springStiffness": "spring",
+      "gravity": "g"
+    },
+    "pick": {
+      "first natural frequency": "omega1",
+      "second natural frequency": "omega2",
+      "angle/displacement ratio, mode 1": "shapeRatio1",
+      "angle/displacement ratio, mode 2": "shapeRatio2"
+    }
+  },
   "notes": "Second frequency is printed as 3.747 in the worked text and 3.746 in the summary (3.746 recorded). Mode-2 ratio is negative (rod swings against the cart). Ratio is rod angle in rad per metre of cart travel."
 }

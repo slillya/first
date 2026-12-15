@@ -56,5 +56,22 @@
       "answer": 0.73,
       "tolerance": 0.02
     }
-  ]
+  ],
+  "solver": {
+    "fn": "recoilingCarOnSuspension",
+    "args": {
+      "carMass": "M",
+      "stiffness": "k",
+      "damping": "R",
+      "shellMass": "shell_mass",
+      "shellSpeed": "shell_speed",
+      "cycles": 5
+    },
+    "pick": {
+      "natural frequency": "naturalFrequency",
+      "damping ratio": "dampingRatio",
+      "car recoil speed": "recoilSpeed",
+      "peak ratio after five periods": "peakRatio"
+    }
+  }
 }

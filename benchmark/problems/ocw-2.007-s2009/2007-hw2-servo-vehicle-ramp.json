@@ -50,5 +50,21 @@
       "answer": 56.443,
       "tolerance": 0.02
     }
-  ]
+  ],
+  "solver": {
+    "fn": "servoVehicleRamp",
+    "args": {
+      "weight": "weight",
+      "rampDeg": "ramp_angle",
+      "wheelRadius": "wheel_radius",
+      "servoCount": 2,
+      "stallTorque": "servo_stall_torque",
+      "noLoadSpeed": "servo_no_load_speed"
+    },
+    "pick": {
+      "shaft speed": "shaftSpeed",
+      "vehicle speed": "vehicleSpeed",
+      "max ramp angle": "maxRampAngle"
+    }
+  }
 }

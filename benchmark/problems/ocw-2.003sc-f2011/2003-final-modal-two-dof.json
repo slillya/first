@@ -50,5 +50,20 @@
       "answer": 0.0493,
       "tolerance": 0.02
     }
-  ]
+  ],
+  "solver": {
+    "fn": "modalFrequenciesAndDamping",
+    "args": {
+      "M1": "M1",
+      "M2": "M2",
+      "K1": "K1",
+      "K2": "K2",
+      "C1": "C1"
+    },
+    "pick": {
+      "first natural frequency": "omega1",
+      "second natural frequency": "omega2",
+      "first modal damping ratio": "zeta1"
+    }
+  }
 }

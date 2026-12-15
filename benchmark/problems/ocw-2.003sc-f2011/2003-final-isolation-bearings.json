@@ -36,5 +36,17 @@
       "answer": 10,
       "tolerance": 0.02
     }
-  ]
+  ],
+  "solver": {
+    "fn": "baseMotionIsolation",
+    "args": {
+      "driveFrequency": "floor_frequency",
+      "naturalFrequency": "natural_frequency",
+      "dampingRatio": "damping_ratio"
+    },
+    "pick": {
+      "transmissibility": "transmissibility",
+      "response frequency": "responseFrequency"
+    }
+  }
 }

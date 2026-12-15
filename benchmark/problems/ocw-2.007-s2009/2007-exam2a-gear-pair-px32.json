@@ -60,5 +60,22 @@
       "answer": 56,
       "tolerance": 0.02
     }
-  ]
+  ],
+  "solver": {
+    "fn": "spurGearPairAnalysis",
+    "args": {
+      "pitchDiameter1": "d_small",
+      "pitchDiameter2": "d_large",
+      "torque": "torque",
+      "pressureAngleDeg": "pressure_angle",
+      "teethDriver": "teeth_small",
+      "teethDriven": "teeth_large"
+    },
+    "pick": {
+      "centre distance": "centreDistance",
+      "output torque": "outputTorque",
+      "tangential force": "tangentialForce",
+      "separation force": "separatingForce"
+    }
+  }
 }

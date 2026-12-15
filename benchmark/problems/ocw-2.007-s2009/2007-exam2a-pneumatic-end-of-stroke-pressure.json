@@ -45,5 +45,19 @@
       "tolerance": 0.02
     }
   ],
+  "solver": {
+    "fn": "pneumaticExpansionToVolume",
+    "args": {
+      "gaugePressure": "initial_gauge_pressure",
+      "atmosphericPressure": "atmospheric_pressure",
+      "initialVolume": "initial_volume",
+      "finalVolume": "final_volume",
+      "gamma": "gamma"
+    },
+    "pick": {
+      "isothermal gauge pressure": "isothermalGauge",
+      "adiabatic gauge pressure": "adiabaticGauge"
+    }
+  },
   "notes": "Volumes are in litres; only their ratio matters."
 }

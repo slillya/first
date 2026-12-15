@@ -30,5 +30,15 @@
       "answer": 47.124,
       "tolerance": 0.02
     }
-  ]
+  ],
+  "solver": {
+    "fn": "pneumaticPistonForce",
+    "args": {
+      "pressure": "gauge_pressure",
+      "bore": "bore"
+    },
+    "pick": {
+      "piston force": ""
+    }
+  }
 }
