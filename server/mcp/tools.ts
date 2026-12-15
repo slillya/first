@@ -142,15 +142,45 @@ const calcDescribe = (a: Record<string, unknown>): ToolResult => {
   return ok({ ...summary(def), note: KEYED, example: { args: def.example.args, expect: def.example.expect, tolerance: def.example.tolerance, origin: def.example.origin } });
 };
 
+/** A numeric argument may be given as {value, unit}: it is converted to the unit the catalog declares. */
+function convertInputs(def: CalcDef | undefined, args: Record<string, unknown>): { args: Record<string, unknown>; given: Record<string, { value: number; unit: string }> } {
+  if (!def) return { args, given: {} };
+  const out: Record<string, unknown> = {};
+  const given: Record<string, { value: number; unit: string }> = {};
+  const units = knownUnits();
+  for (const [k, v] of Object.entries(args)) {
+    const spec = def.args[k];
+    if (spec && (spec.kind ?? "number") === "number" && v !== null && typeof v === "object" && !Array.isArray(v)) {
+      const o = v as Record<string, unknown>;
+      const extra = Object.keys(o).filter((x) => x !== "value" && x !== "unit");
+      if (extra.length || typeof o.value !== "number" || !Number.isFinite(o.value) || typeof o.unit !== "string")
+        throw new ToolError(`${def.id}: argument "${k}" must be a number in ${spec.unit}, or an object {"value": number, "unit": string}`);
+      if (!units.includes(o.unit)) throw new ToolError(`${def.id}: argument "${k}": unknown unit "${o.unit}". Known units: ${units.join(", ")}`);
+      try {
+        out[k] = convert(o.value, o.unit, spec.unit);
+      } catch (e) {
+        throw new ToolError(`${def.id}: argument "${k}" is declared in ${spec.unit} but was given in ${o.unit}: ${(e as Error).message}`);
+      }
+      given[k] = { value: o.value, unit: o.unit };
+    } else out[k] = v;
+  }
+  return { args: out, given };
+}
+
 const calcRun = (a: Record<string, unknown>): ToolResult => {
   const id = a.id as string;
-  const args = (a.args ?? {}) as Record<string, unknown>;
+  const def = findCalc(id);
+  const rawArgs = (a.args ?? {}) as Record<string, unknown>;
   try {
+    const { args, given } = convertInputs(def, rawArgs);
     const run = runCalc(id, args);
-    const def = findCalc(id)!;
-    const inputs = Object.fromEntries(Object.entries(args).filter(([, v]) => v !== null && v !== undefined).map(([k, v]) => [k, { value: v, unit: def.args[k]?.unit ?? null }]));
-    return ok({ id, title: def.title, results: run.results, inputs, keyed: def.keyed, warnings: run.warnings });
+    const d = def!;
+    const inputs = Object.fromEntries(
+      Object.entries(args).filter(([, v]) => v !== null && v !== undefined).map(([k, v]) => [k, { value: v, unit: d.args[k]?.unit ?? null, ...(k in given ? { given: given[k] } : {}) }]),
+    );
+    return ok({ id, title: d.title, results: run.results, inputs, keyed: d.keyed, ...(d.keyedNote ? { keyedNote: d.keyedNote } : {}), warnings: run.warnings });
   } catch (e) {
+    if (e instanceof ToolError) return fail(e.message);
     if (e instanceof CalcError) return fail(e.message, e.suggestions.length ? { suggestions: e.suggestions } : {});
     throw e;
   }
@@ -462,8 +492,8 @@ export function createTools(env: ToolEnv = defaultEnv()): ToolDef[] {
     },
     {
       name: "calc_run",
-      description: "Run a calculation. Arguments are named and taken in the unit calc_describe states: nothing is converted for you (use unit_convert first). Returns results with units, the inputs echoed with units, the keyed flag and warnings. A wrong id or argument list returns an error that lists the nearest ids or every argument.",
-      inputSchema: schema({ id: S("Calculation id, e.g. snapfit.strainAtRoot"), args: { type: "object", description: "Named arguments, each in the unit calc_describe states" } }, ["id", "args"]),
+      description: "Run a calculation. Arguments are named. Give a number to take it in the unit calc_describe states, or {value: 0.08, unit: \"in\"} to have it converted to that unit (a unit of another dimension is an error naming both units); the inputs echo the converted value and what was given. Returns results with units, the inputs echoed with units, the keyed flag and warnings. A wrong id or argument list returns an error that lists the nearest ids or every argument.",
+      inputSchema: schema({ id: S("Calculation id, e.g. snapfit.strainAtRoot"), args: { type: "object", description: "Named arguments: a number in the declared unit, or {value, unit} for any numeric argument" } }, ["id", "args"]),
       handler: calcRun,
     },
     {
