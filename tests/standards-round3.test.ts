@@ -51,7 +51,7 @@ describe("A: the note reader (round 3)", () => {
   });
   it("A6: hardware words name a fastener (clearance for that size); insert words are unsupported with the nominal kept", () => {
     for (const n of ["M6 SHCS", "M6 BOLT", "M6 SCREW"]) { const r = readThreadNote(n); expect(r.kind, n).toBe("screw-clearance"); if (r.kind === "screw-clearance") expect(r.screw?.label).toBe("M6"); }
-    for (const n of ["M6 RIVNUT", "M6 PEM", "M6 INSERT", "M6 HELICOIL", "M6 COIL"]) {
+    for (const n of ["M6 INSERT", "M6 HELICOIL", "M6 COIL"]) { // RIVNUT and PEM became other-feature (a part that brings its own thread) in round 5
       const r = readThreadNote(n); expect(r.kind, n).toBe("unsupported");
       if (r.kind === "unsupported") { expect(r.what).toBe("insert"); expect(r.nominal, n).toBe("M6"); }
     }
@@ -90,12 +90,13 @@ describe("B1: a note is evidence of finite weight, never a setter", () => {
     const r = identifyHole({ ...BASE, diameter: 5.0, sigma: 0.02, threadNote: "TAPPED M6 / CLR M5" });
     expect(r.noteStatus!.stated).toBe("thread-internal/M/M6x1"); expect(r.noteStatus!.verdict).toBe("settled");
   });
-  it("N5: hardware words: 'M6 SHCS' is a clearance note (never a tapped M6); RIVNUT and COIL are unsupported", () => {
+  it("N5: hardware words: 'M6 SHCS' is a clearance note (never a tapped M6); COIL is unsupported, RIVNUT is another feature", () => {
     const a = identifyHole({ ...BASE, diameter: 6.6, sigma: 0.02, threadNote: "M6 SHCS" });
     expect(a.candidates[0].key).toBe("clearance-hole/metric/M6/medium");
     const b = identifyHole({ ...BASE, diameter: 5.0, sigma: 0.02, threadNote: "M6 SHCS" });
     expect(b.noteStatus!.verdict).not.toBe("settled");
-    for (const n of ["M6 RIVNUT", "M6 COIL"]) expect(identifyHole({ ...BASE, diameter: 9.0, sigma: 0.05, threadNote: n }).noteStatus!.result).toBe("unsupported");
+    expect(identifyHole({ ...BASE, diameter: 9.0, sigma: 0.05, threadNote: "M6 COIL" }).noteStatus!.result).toBe("unsupported");
+    expect(identifyHole({ ...BASE, diameter: 9.0, sigma: 0.05, threadNote: "M6 RIVNUT" }).noteStatus!.result).toBe("other-feature");
   });
   it("N6: a clearance note keeps its size without a pitch; 2.7 mm with M3x0.35 (2.65 mm tap drill by D - P) is not settled", () => {
     const a = identifyHole({ ...BASE, diameter: 5.105, sigma: 0.02, threadNote: "CLEARANCE FOR #10 SCREW" });
@@ -170,7 +171,7 @@ describe("B4: disputed cells stay in identification, one alternative per value, 
 });
 
 describe("B5: the count key records what is observed, with no prior in it", () => {
-  const ck = (diameter: number, kind: HoleObservation["kind"] = "exact-solid", sigma?: number): CountKey => countKeyOf({ unit: "mm", kind, diameter, ...(sigma !== undefined ? { sigma } : {}) });
+  const ck = (diameter: number, kind: HoleObservation["kind"] = "exact-solid", sigma?: number): CountKey => countKeyOf({ unit: "mm", kind, diameter, ...(sigma !== undefined ? { sigma } : {}), ...(kind === "mesh" ? { systematic: 0 } : {}) }); // mesh: a stated systematic bound of 0 (round 5 needs one)
   const roleKeys = (k: CountKey) => (k.kind === "size" ? k.roles.map((r) => r.key) : []);
   it("exact 2.7000 mm: size 2.7 mm, and #36 is not in it", () => {
     const k = ck(2.7); expect(k.kind).toBe("size"); if (k.kind === "size") { expect(k.diameter).toBe(2.7); expect(k.name).toBe("2.7 mm"); expect(roleKeys(k)).not.toContain("drilled-hole/number/36"); }
@@ -201,13 +202,13 @@ describe("B5: the count key records what is observed, with no prior in it", () =
     const b = identifyHole({ ...BASE, diameter: 5.1054, unitEvidence: { inch: 0.02 } }, { priors: { "thread-internal/UNC/0.250-20": 0 } }).countKey;
     expect(b).toEqual(a);
   });
-  it("confirmedRole: a consistent note naming a role of the size confirms it; nothing else does", () => {
+  it("noted: a consistent note naming a role of the size is recorded with its role and the settled flag; nothing else is", () => {
     const a = identifyHole({ ...BASE, diameter: 5.1054, threadNote: "1/4-20" }).countKey;
-    expect(a.kind === "size" && a.confirmedRole).toBe("thread-internal/UNC/0.250-20");
+    expect(a.kind === "size" && a.noted?.key).toBe("thread-internal/UNC/0.250-20"); expect(a.kind === "size" && a.noted?.role).toBe("tap-drill");
     const b = identifyHole({ ...BASE, diameter: 5.1054, threadNote: "M6" }).countKey;
-    expect(b.kind === "size" && b.confirmedRole).toBeFalsy();
+    expect(b.kind === "size" && b.noted).toBeFalsy();
     const c = identifyHole({ ...BASE, diameter: 5.1054 }).countKey;
-    expect(c.kind === "size" && c.confirmedRole).toBeFalsy();
+    expect(c.kind === "size" && c.noted).toBeFalsy();
   });
   it("formatCountKey prints every kind", () => {
     for (const k of [ck(5.1054), ck(5.1054, "mesh", 0.005), ck(7.77), ck(5.1, "measured-part", 0.05)]) expect(formatCountKey(k).length).toBeGreaterThan(5);
@@ -266,7 +267,7 @@ describe("D2: what the count key does on three populations and three inputs", ()
       const c = { size: 0, ambiguous: 0, none: 0, "off-size": 0 }; let sizeRight = 0, sizeAll = 0;
       for (let n = 0; n < N; n++) {
         const d = draw(r), x = f(d, r);
-        const k = countKeyOf({ unit: "mm", kind, diameter: x, ...(sigma !== undefined ? { sigma } : {}) });
+        const k = countKeyOf({ unit: "mm", kind, diameter: x, ...(sigma !== undefined ? { sigma } : {}), ...(kind === "mesh" ? { systematic: 0 } : {}) });
         c[k.kind]++;
         if (k.kind === "size") { sizeAll++; if (Math.abs(k.diameter - d) < 1e-6) sizeRight++; }
         if (pi === 0 && ii === 0) { if (k.kind === "size" ? Math.abs(k.diameter - d) < 1e-6 : k.kind === "ambiguous" && k.sizes.some((s) => Math.abs(s.diameter - d) < 1e-6)) typedExact.ok++; if (k.kind === "size" && Math.abs(k.diameter - d) >= 1e-6) typedExact.wrongSize++; }

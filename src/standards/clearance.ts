@@ -28,7 +28,7 @@ const REC = "recall";
 // [size, fine, medium, coarse] mm
 const METRIC: [string, number, number, number][] = [
   ["M1", 1.1, 1.2, 1.3], ["M1.2", 1.3, 1.4, 1.5], ["M1.4", 1.5, 1.6, 1.8], ["M1.6", 1.7, 1.8, 2.0],
-  ["M1.8", 1.9, 2.0, 2.1], ["M2", 2.2, 2.4, 2.6], ["M2.5", 2.7, 2.9, 3.1], ["M3", 3.2, 3.4, 3.6],
+  ["M1.8", 2.0, 2.1, 2.2], ["M2", 2.2, 2.4, 2.6], ["M2.5", 2.7, 2.9, 3.1], ["M3", 3.2, 3.4, 3.6],
   ["M3.5", 3.7, 3.9, 4.2], ["M4", 4.3, 4.5, 4.8], ["M5", 5.3, 5.5, 5.8], ["M6", 6.4, 6.6, 7.0],
   ["M7", 7.4, 7.6, 8.0], ["M8", 8.4, 9, 10], ["M10", 10.5, 11, 12], ["M12", 13, 13.5, 14.5],
   ["M14", 15, 15.5, 16.5], ["M16", 17, 17.5, 18.5], ["M18", 19, 20, 21], ["M20", 21, 22, 24],
@@ -36,10 +36,8 @@ const METRIC: [string, number, number, number][] = [
   ["M33", 34, 36, 38], ["M36", 37, 39, 42],
 ];
 const L1 = "second-author", L2 = "second-author-2";
-/** M1.8: 1.9 / 2.0 / 2.1 here, 2.0 / 2.1 / 2.2 in both other lists. */
-const METRIC_DISPUTES: Record<string, Record<string, { table: number; others: { list: string; value: number }[] }>> = {
-  "M1.8": { fine: { table: 1.9, others: [{ list: L1, value: 2.0 }, { list: L2, value: 2.0 }] }, medium: { table: 2.0, others: [{ list: L1, value: 2.1 }, { list: L2, value: 2.1 }] }, coarse: { table: 2.1, others: [{ list: L1, value: 2.2 }, { list: L2, value: 2.2 }] } },
-};
+/** Metric cells on which lists disagree. M1.8 was one (1.9 / 2.0 / 2.1 here, 2.0 / 2.1 / 2.2 in both other lists): corrected in round 5, recorded in disputes.ts as resolved. */
+const METRIC_DISPUTES: Record<string, Record<string, { table: number; others: { list: string; value: number }[] }>> = {};
 
 // Inch values are stored as the drill they are (a number, letter or fraction name), never as a 4-place decimal,
 // so each equals the drill table's value exactly. [size, then one drill name per class]

@@ -195,7 +195,7 @@ describe("other tables", () => {
     expect(clearanceHole("inch-asme", "0.190", "free")).toBeUndefined();
     expect(clearanceHole("metric", "M6", "constructor")).toBeUndefined();
   });
-  it("M1.8 is marked disputed", () => { expect(clearanceRow("metric", "M1.8")!.status).toBe("disputed"); });
+  it("M1.8 was corrected in round 5 (2.0 / 2.1 / 2.2) and is no longer disputed", () => { const r = clearanceRow("metric", "M1.8")!; expect(r.status).toBe("recall"); expect([r.fits.fine, r.fits.medium, r.fits.coarse]).toEqual([2.0, 2.1, 2.2]); });
   it("inch socket head hex keys: #4 3/32, #5 3/32, #6 7/64, #8 9/64, #10 5/32; rows #0 to #3 exist", () => {
     const key = (n: string) => socketHead(n)!.hexKey / IN;
     near(key("0.112"), 3 / 32, 1e-9); near(key("0.125"), 3 / 32, 1e-9); near(key("0.138"), 7 / 64, 1e-9); near(key("0.164"), 9 / 64, 1e-9); near(key("0.190"), 5 / 32, 1e-9);
@@ -443,7 +443,7 @@ describe("disputed cells and exact fractions (clearance)", () => {
       }
     }
     console.log(`disputed clearance cells: ${cells} ${JSON.stringify(perTable)}`);
-    expect(cells).toBe(18);
+    expect(cells).toBe(15); // the ASME B18.2.8 cells; M1.8 was corrected in round 5
   });
   it("every inch clearance value that is a numbered, lettered or fractional drill equals that drill exactly (1e-9 mm)", () => {
     let checked = 0;

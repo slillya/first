@@ -7,6 +7,10 @@
 // it. A countKey of kind "size" means "a hole modelled at a standard size within tau of the measurement" (tau = max(0.0015 mm,
 // 3 sigma)); its roles are a LIST of what that size could be (a drill, a tap drill, a clearance diameter), never a
 // probability. Only countKey may be counted; kinds ambiguous, none and off-size are counted as such and never assigned to a size.
+//
+// STATED LIMITS (not held by this package, so never a role or a candidate): thread-forming (roll-form) tap drills, wire-insert
+// (STI, coil insert) tap drills, and drill steps of 0.05 mm (only the listed metric and inch sets are held). A hole of such a
+// size is "ambiguous", "none" or "off-size" as the tables say, never one of these.
 import { THREADS, Thread } from "./threads";
 import { CLEARANCE_ROWS, clearanceCellDisputed } from "./clearance";
 import { SOCKET_HEAD_TABLE, FLAT_HEAD_TABLE, HEX_TABLE } from "./heads";
@@ -15,6 +19,7 @@ import { NUMBER_DRILLS, LETTER_DRILLS, FRACTIONAL_DRILLS, METRIC_DRILLS, Drill, 
 import { featureKey, describeKey, CLEARANCE_KEY_SERIES } from "./keys";
 import { readThreadNote, describeReading, ThreadNoteResult, UnsupportedKind } from "./notes";
 import { inchSpelling, IN } from "./types";
+import { DISPUTES } from "./disputes";
 
 export type HoleClass = "tapped" | "clearance" | "dowel" | "drilled" | "plain";
 const CLASSES: HoleClass[] = ["tapped", "clearance", "dowel", "drilled", "plain"];
@@ -314,6 +319,13 @@ export interface HoleObservation {
   unit: "mm" | "in";
   /** where the numbers come from. REQUIRED, no default: sets a floor on sigma (measured part: at least 0.05 mm) */
   kind: ObservationKind;
+  /**
+   * Mesh only: a bound b on the ABSOLUTE SYSTEMATIC error of the diameter as measured (same unit as diameter), for example twice the chord
+   * sag of the facets around the hole. The code that measures the mesh supplies it; nothing here guesses it. Without it a mesh diameter
+   * is identified as before (with a warning) but is not counted (count key "none"). With it the measurement spread is
+   * sqrt(sigma^2 + b^2/3) (an error anywhere in [-b, b] with equal chance) and the count tolerance is max(0.0015, 3 sigma + b).
+   */
+  systematic?: number;
   depth?: number;
   through?: boolean;
   bottom?: "flat" | "cone" | "unknown";
@@ -382,7 +394,7 @@ export interface Identification {
   ambiguity: Ambiguity | null;
   noteStatus: NoteStatus | null;
   /** the inputs as used, in mm */
-  input: { diameter: number; sigma: number; sigmaRaisedFrom: number | null; kind: ObservationKind };
+  input: { diameter: number; sigma: number; sigmaRaisedFrom: number | null; kind: ObservationKind; /** mesh: the stated bound on the absolute systematic error, mm */ systematic?: number };
   /** what the observation is, observed not inferred: see CountKey. The only field a count of holes may use. */
   countKey: CountKey;
   modelGrade: "V0";
@@ -392,7 +404,7 @@ export interface Identification {
 // ----- input -----
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const COMPANION_KINDS = ["counterbore", "countersink", "hex-pocket", "mating-clearance-hole"];
-function validate(obs: HoleObservation, options?: IdentifyOptions): { x: number; sigma: number; kind: ObservationKind; sigmaRaisedFrom: number | null; companions: Companion[]; warnings: string[] } {
+function validate(obs: HoleObservation, options?: IdentifyOptions): { x: number; sigma: number; sigmaEff: number; systematic: number | null; kind: ObservationKind; sigmaRaisedFrom: number | null; companions: Companion[]; warnings: string[] } {
   const warnings: string[] = [];
   if (obs === null || typeof obs !== "object") throw new HoleInputError("observation", "pass an object: { diameter, sigma, unit: \"mm\" or \"in\", kind: \"exact-solid\", \"mesh\" or \"measured-part\", ... }");
   if (obs.unit === undefined) throw new HoleInputError("unit", "unit is required and has no default: pass unit: \"mm\" or unit: \"in\" (0.75 is a 0.75 mm hole or a 3/4 in hole)");
@@ -404,6 +416,7 @@ function validate(obs: HoleObservation, options?: IdentifyOptions): { x: number;
   if (!isNum(obs.diameter) || obs.diameter <= 0) throw new HoleInputError("diameter", `diameter must be a finite number greater than 0, got ${String(obs.diameter)}`);
   if (obs.sigma === undefined && obs.kind !== "exact-solid") throw new HoleInputError("sigma", `sigma is required for a ${obs.kind}: pass the standard uncertainty of the diameter (only an exact-solid may omit it)`);
   if (obs.sigma !== undefined && (!isNum(obs.sigma) || obs.sigma < 0)) throw new HoleInputError("sigma", `sigma must be a finite number of at least 0 (0 means exact), got ${String(obs.sigma)}`);
+  if (obs.systematic !== undefined && (!isNum(obs.systematic) || obs.systematic < 0)) throw new HoleInputError("systematic", `systematic must be a finite number of at least 0 (a bound on the absolute systematic error of a mesh diameter), got ${String(obs.systematic)}`);
   if (obs.unitEvidence !== undefined && (obs.unitEvidence === null || typeof obs.unitEvidence !== "object" || !isNum(obs.unitEvidence.inch) || obs.unitEvidence.inch < 0 || obs.unitEvidence.inch > 1))
     throw new HoleInputError("unitEvidence", `unitEvidence must be { inch: p } with p in [0, 1], got ${JSON.stringify(obs.unitEvidence)}`);
   if (obs.threadNote !== undefined && typeof obs.threadNote !== "string") throw new HoleInputError("threadNote", `threadNote must be a string, got ${obs.threadNote === null ? "null" : typeof obs.threadNote}`);
@@ -431,8 +444,14 @@ function validate(obs: HoleObservation, options?: IdentifyOptions): { x: number;
   }
   if (x < MODEL.flat.min || x > MODEL.flat.max) warnings.push(`diameter ${fmt(x)} mm is outside the 0.3 to 50 mm the tables cover${unit === "mm" && x < MODEL.flat.min ? "; if the number is in inches, pass unit: \"in\"" : ""}`);
   const companions = (obs.companions ?? []).map((c) => ({ ...c, diameter: c.diameter * f }));
+  let systematic: number | null = null;
+  if (obs.kind === "mesh") {
+    if (obs.systematic === undefined) warnings.push("mesh diameter with no stated systematic bound: identified as for an exact reading with this sigma, and not counted (count key none); the code that measures the mesh must supply `systematic`");
+    else systematic = obs.systematic * f;
+  } else if (obs.systematic !== undefined) warnings.push("systematic is only used for a mesh: ignored");
+  const sigmaEff = systematic === null ? sigma : Math.sqrt(sigma * sigma + (systematic * systematic) / 3);
   if (obs.kind === "measured-part") warnings.push("a measured (made) hole is identified only as its nearest standard sizes: the diameter says which standard sizes it is near, not which one it was made to");
-  return { x, sigma, kind: obs.kind, sigmaRaisedFrom: raised, companions, warnings };
+  return { x, sigma, sigmaEff, systematic, kind: obs.kind, sigmaRaisedFrom: raised, companions, warnings };
 }
 
 // ----- context factors -----
@@ -580,6 +599,8 @@ interface NoteVerdict {
   kind: NoteStatus["verdict"];
   nearWhat?: NoteStatus["nearWhat"];
   distance?: number;
+  /** the role the diameter has for the thread or screw the note names, and the key of that role (at size only) */
+  noted?: { key: string; role: NotedRole["role"] };
   keyBoost: Map<string, { factor: number; evidence: Evidence }>;
   nominalBoost: Map<string, { factor: number; evidence: Evidence }>;
   recess: boolean;
@@ -593,9 +614,9 @@ interface NoteVerdict {
 }
 const NO_VERDICT: NoteVerdict = { kind: "no-thread", keyBoost: new Map(), nominalBoost: new Map(), recess: false, conflict: null, threadIndex: null, fits: false, text: "" };
 
-function score(obs: HoleObservation, v: { x: number; sigma: number; kind: ObservationKind; companions: Companion[] }, options?: IdentifyOptions, verdict: NoteVerdict = NO_VERDICT): Scored {
+function score(obs: HoleObservation, v: { x: number; sigmaEff: number; kind: ObservationKind; companions: Companion[] }, options?: IdentifyOptions, verdict: NoteVerdict = NO_VERDICT): Scored {
   const x = v.x;
-  const L = makeLik(v.kind, v.sigma);
+  const L = makeLik(v.kind, v.sigmaEff);
   const ctx = buildContext(obs, v.companions, verdict);
   const uf = unitFactors(obs);
   const priors = options?.priors ? priorsFor(options) : DEFAULT_PRIORS;
@@ -619,7 +640,7 @@ function score(obs: HoleObservation, v: { x: number; sigma: number; kind: Observ
     const wgt = priors[i] * l * f;
     weights[i] = wgt; total += wgt;
   }
-  return { weights, lik, ctx, priors, total, x, sigma: v.sigma, L, kind: v.kind };
+  return { weights, lik, ctx, priors, total, x, sigma: v.sigmaEff, L, kind: v.kind };
 }
 
 interface NoteInfo { read: ThreadNoteResult; text: string }
@@ -655,7 +676,7 @@ function planReading(r: ThreadNoteResult, noteText: string, sc0: Scored): NoteVe
   if (r.kind !== "thread") return NO_VERDICT;
   const t = r.thread, ti = HYP_INDEX.get(t.key)!, h = HYPS[ti];
   const lh = lhText(r.leftHand), name = desig(t, r.leftHand);
-  const options: { cat: "tap" | "major" | "minor" | "clearance"; d: number; label: string }[] = [
+  const options: { cat: "tap" | "major" | "minor" | "clearance"; d: number; label: string; ckey?: string; cls?: string }[] = [
     { cat: "tap", d: h.alts[0].d, label: `tap drill ${h.alts[0].d.toFixed(4)} mm` },
     { cat: "major", d: h.alts[1].d, label: `major diameter ${h.alts[1].d.toFixed(4)} mm` },
     { cat: "minor", d: h.alts[2].d, label: `basic minor diameter ${h.alts[2].d.toFixed(4)} mm` },
@@ -665,7 +686,7 @@ function planReading(r: ThreadNoteResult, noteText: string, sc0: Scored): NoteVe
     if (row.nominal !== t.nominal) continue;
     for (const [cls, d] of Object.entries(row.fits)) {
       const cell = row.disputes?.[cls];
-      for (const val of cell ? [d, ...cell.others.map((o) => o.value)] : [d]) options.push({ cat: "clearance", d: val, label: `${cls} clearance diameter ${val.toFixed(4)} mm for a ${row.label} screw (${row.series})${cell ? " (value disputed between two lists)" : ""}` });
+      for (const val of cell ? [d, ...cell.others.map((o) => o.value)] : [d]) options.push({ cat: "clearance", d: val, ckey: featureKey({ feature: "clearance-hole", series: CLEARANCE_KEY_SERIES[row.series], size: row.nominal, cls }), cls, label: `${cls} clearance diameter ${val.toFixed(4)} mm for a ${row.label} screw (${row.series})${cell ? " (value disputed between two lists)" : ""}` });
     }
   }
   let best = options[0], bd = Infinity;
@@ -691,7 +712,7 @@ function planReading(r: ThreadNoteResult, noteText: string, sc0: Scored): NoteVe
   }
   if (best.cat === "clearance") {
     const nominalBoost = new Map([[t.nominal, { factor: N.clearanceForStatedScrew, evidence: { kind: "thread-note" as const, detail: `the file says "${noteText}" but the measurement agrees with the ${best.label}: probably a clearance hole for that screw, not tapped`, factor: N.clearanceForStatedScrew } }]]);
-    return { ...NO_VERDICT, kind: "clearance", nominalBoost, fits: true, threadIndex: ti, text: `${base} agrees with the ${best.label}, not with the thread itself (tap drill ${tapD.toFixed(4)} mm): probably a clearance hole for that screw, not tapped. Not settled.${lh}` };
+    return { ...NO_VERDICT, kind: "clearance", nominalBoost, fits: true, threadIndex: ti, noted: { key: best.ckey!, role: `clearance-${best.cls!}` }, text: `${base} agrees with the ${best.label}, not with the thread itself (tap drill ${tapD.toFixed(4)} mm): probably a clearance hole for that screw, not tapped. Not settled.${lh}` };
   }
   const bestLik = Math.max(...sc0.lik);
   if (sc0.lik[ti] * MODEL.noteWeight < bestLik) {
@@ -701,7 +722,7 @@ function planReading(r: ThreadNoteResult, noteText: string, sc0: Scored): NoteVe
   const keyBoost = new Map([[t.key, { factor: W, evidence: { kind: "thread-note" as const, detail: `the file says "${noteText}" and the measurement agrees with its ${best.label}: the note's weight multiplies the odds by ${W} (a guess: one callout in ${W} is wrong or misread)`, factor: W } }]]);
   const kind = best.cat === "tap" ? "tap-drill" : best.cat === "major" ? "major-diameter" : "minor-diameter";
   const which = best.cat === "tap" ? "" : `, not its tap drill ${tapD.toFixed(4)} mm: modelled at the ${best.cat === "major" ? "major" : "basic minor"} diameter`;
-  return { ...NO_VERDICT, kind, keyBoost, fits: true, threadIndex: ti, text: `${base} agrees with its ${best.label}${which}. Note weight ${W}.${lh}` };
+  return { ...NO_VERDICT, kind, keyBoost, fits: true, threadIndex: ti, noted: { key: t.key, role: best.cat === "tap" ? "tap-drill" : best.cat === "major" ? "major-diameter" : "minor-diameter" }, text: `${base} agrees with its ${best.label}${which}. Note weight ${W}.${lh}` };
 }
 
 /** One verdict for the whole note: a note with several readings pins a thread only when exactly one reading fits the hole. */
@@ -836,28 +857,47 @@ function buildAmbiguity(order: number[], p: Float64Array, obs: HoleObservation, 
 
 // ----- the count key: what is observed, not what is inferred -----
 export interface SizeRole { key: string; label: string; disputed: boolean }
-export interface SizeRecord { diameter: number; name: string; roles: SizeRole[] }
+export interface SizeRecord {
+  diameter: number; name: string; roles: SizeRole[];
+  /** other tabled sizes that land on this diameter when typed rounded (to 0.01 mm, or to 0.001 in and converted back): a count says what diameter was modelled, not what was intended */
+  roundsFrom?: { name: string; by: "0.01 mm" | "0.001 in" }[];
+}
+/** What the note says about the diameter of a size key: the role the diameter has for the thread or screw the note names, and the identification's own settled flag. */
+export interface NotedRole { key: string; role: "tap-drill" | "major-diameter" | "minor-diameter" | `clearance-${string}`; settled: boolean }
 /**
  * The only field the counts package may count. It records what the measurement is consistent with, and it does not use the
- * prior at all. Let tau = max(0.0015 mm, 3 x sigma) and N the distinct nominal diameters (over every hypothesis and every
- * alternative; two nominals are one when they differ by less than 1e-6 mm) within tau of the measured diameter.
- *  - a measured part: none (a made hole);
+ * prior at all. Let tau = max(0.0015 mm, 3 x sigma + systematic) (systematic: a mesh's stated bound on its absolute systematic
+ * error, else 0) and N the distinct nominal diameters (over every hypothesis and every alternative; two nominals are one when
+ * they differ by less than 1e-6 mm) within tau of the measured diameter.
+ *  - a measured part: none (a made hole); a mesh with no stated systematic bound: none (not counted);
  *  - one nominal: "size": a hole modelled at a standard size within tau; roles is a LIST of what that size could be, not a probability;
  *  - two or three: "ambiguous", one record each, by diameter;
  *  - more than three: none (the measurement cannot separate the standard sizes near it);
  *  - none within tau: "off-size", with the nearest nominal and its distance.
- * confirmedRole is set only when a consistent thread note names a role that is among the roles of a "size" key.
+ * Every "size" and "ambiguous" key carries `window` = 2 tau, the width of the diameter range that gives the key: a hole of no
+ * standard size falls into some size's window by chance, at a rate of (the total width of the windows) / (the range), see
+ * windowWidths. A count says what diameter was modelled, not what was intended: a rounded value can land on another standard size
+ * (roundsFrom). `noted` is set only when a consistent (not near) thread note names a role among the roles of a "size" key.
  * The posterior probabilities are for display and ranking only and stay labelled as a guess.
  */
 export type CountKey =
-  | ({ kind: "size"; confirmedRole?: string } & SizeRecord)
-  | { kind: "ambiguous"; sizes: SizeRecord[] }
+  | ({ kind: "size"; window: number; noted?: NotedRole } & SizeRecord)
+  | { kind: "ambiguous"; sizes: SizeRecord[]; window: number }
   | { kind: "none"; reason: string }
   | { kind: "off-size"; nearest: { diameter: number; distance: number } };
 
 const NOMINALS: SizeRecord[] = (() => {
   const all: { d: number; role: SizeRole }[] = [];
   for (const h of HYPS) for (const a of h.alts) all.push({ d: a.d, role: { key: h.key, label: a.phrase, disputed: a.disputed === true } });
+  // counterbores are roles too: the face of a counterbore for a socket head cap screw, from the diameters the heads table holds
+  // (a cell two lists disagree on keeps both values and says so). They are roles of a size, not hypotheses with a prior.
+  for (const r of SOCKET_HEAD_TABLE.rows) {
+    if (r.cbDiameter === null) continue;
+    const dis = DISPUTES.find((x) => !x.resolved && x.id === `second-author-2-ext/metricSocketHeadCapScrew/${r.nominal}/counterboreDiameter`);
+    const key = featureKey({ feature: "counterbore", series: "socket-head", size: r.nominal });
+    const values = dis ? [r.cbDiameter, dis.other] : [r.cbDiameter];
+    for (const v of values) all.push({ d: v, role: { key, label: `a counterbore for ${r.system === "inch" ? "a " : "an "}${r.label} socket head cap screw${dis ? " (value disputed between two lists)" : ""}`, disputed: dis !== undefined } });
+  }
   all.sort((p, q) => p.d - q.d);
   const out: SizeRecord[] = [];
   for (const e of all) {
@@ -874,14 +914,61 @@ const NOMINALS: SizeRecord[] = (() => {
   return out;
 })();
 
-function countKeyFor(x: number, sigma: number, kind: ObservationKind, noteConsistent: string[]): CountKey {
+/**
+ * For each tabled nominal A, the other tabled nominals B that land on A when typed rounded: B rounded to 0.01 mm, or B converted to
+ * inches, rounded to 0.001 in and converted back, lies within 0.0015 mm of A. Computed once, from the tables.
+ */
+export const ROUNDS_FROM: { diameter: number; name: string; from: { name: string; diameter: number; by: "0.01 mm" | "0.001 in" }[] }[] = (() => {
+  const out = NOMINALS.map((r) => ({ diameter: r.diameter, name: r.name, from: [] as { name: string; diameter: number; by: "0.01 mm" | "0.001 in" }[] }));
+  for (const b of NOMINALS) {
+    const mm = Math.round(b.diameter * 100) / 100, inch = (Math.round((b.diameter / IN) * 1000) / 1000) * IN;
+    for (const [v, by] of [[mm, "0.01 mm"], [inch, "0.001 in"]] as const) {
+      for (let i = 0; i < NOMINALS.length; i++) {
+        const a = NOMINALS[i];
+        if (Math.abs(a.diameter - b.diameter) < 1e-6 || Math.abs(a.diameter - v) > 0.0015) continue;
+        out[i].from.push({ name: b.name, diameter: b.diameter, by });
+      }
+    }
+  }
+  NOMINALS.forEach((r, i) => { if (out[i].from.length) r.roundsFrom = out[i].from.map((f) => ({ name: f.name, by: f.by })); });
+  return out.filter((x) => x.from.length > 0);
+})();
+
+/** The count tolerance for a source: max(0.0015 mm, 3 sigma + systematic). */
+export function countTolerance(sigma: number, systematic = 0): number { return Math.max(0.0015, 3 * sigma + systematic); }
+
+/**
+ * The total width (mm) of the count windows inside a diameter range [lo, hi], for a source kind, sigma and systematic bound: the chance
+ * that a hole of NO standard size, with a flat density over the range, gets a "size" key is size / (hi - lo); likewise ambiguous and none
+ * (four or more nominals in reach). `any` is the width where at least one nominal is within tau. A measured part, or a mesh with no
+ * stated systematic bound, is never counted: all zero.
+ */
+export function windowWidths(kind: ObservationKind, sigma: number, systematic: number | null, lo: number, hi: number): { tau: number; window: number; range: number; size: number; ambiguous: number; none: number; any: number } {
+  const tau = countTolerance(sigma, systematic ?? 0);
+  const r = { tau, window: 2 * tau, range: hi - lo, size: 0, ambiguous: 0, none: 0, any: 0 };
+  if (kind === "measured-part" || (kind === "mesh" && systematic === null)) return r;
+  const ev: [number, number][] = [];
+  for (const n of NOMINALS) { if (n.diameter + tau < lo || n.diameter - tau > hi) continue; ev.push([n.diameter - tau, 1], [n.diameter + tau, -1]); }
+  ev.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+  let c = 0, prev = lo;
+  for (const [pos, dlt] of ev) {
+    const at = Math.min(Math.max(pos, lo), hi);
+    const w = at - prev;
+    if (w > 0 && c > 0) { r.any += w; if (c === 1) r.size += w; else if (c <= 3) r.ambiguous += w; else r.none += w; }
+    prev = Math.max(prev, at); c += dlt;
+  }
+  return r;
+}
+
+function countKeyFor(x: number, sigma: number, kind: ObservationKind, noted: NotedRole | null, systematic: number | null): CountKey {
   if (kind === "measured-part") return { kind: "none", reason: "a made hole" };
-  const tau = Math.max(0.0015, 3 * sigma);
+  if (kind === "mesh" && systematic === null) return { kind: "none", reason: "a mesh diameter without a stated bound on its systematic error is not counted" };
+  const tau = countTolerance(sigma, systematic ?? 0), window = 2 * tau;
   let lo = 0, hi = NOMINALS.length;
   while (lo < hi) { const m = (lo + hi) >> 1; if (NOMINALS[m].diameter < x - tau) lo = m + 1; else hi = m; }
   const within: SizeRecord[] = [];
   for (let i = lo; i < NOMINALS.length && NOMINALS[i].diameter <= x + tau; i++) within.push(NOMINALS[i]);
-  const rec = (r: SizeRecord): SizeRecord => ({ diameter: r.diameter, name: r.name, roles: r.roles.map((q) => ({ ...q })) });
+  const rec = (r: SizeRecord): SizeRecord => ({ diameter: r.diameter, name: r.name, roles: r.roles.map((q) => ({ ...q })), ...(r.roundsFrom ? { roundsFrom: r.roundsFrom.map((q) => ({ ...q })) } : {}) });
   if (within.length === 0) {
     let best = NOMINALS[0];
     for (const r of NOMINALS) if (Math.abs(r.diameter - x) < Math.abs(best.diameter - x)) best = r;
@@ -889,17 +976,16 @@ function countKeyFor(x: number, sigma: number, kind: ObservationKind, noteConsis
   }
   if (within.length === 1) {
     const r = rec(within[0]);
-    const confirmed = noteConsistent.find((k) => r.roles.some((q) => q.key === k));
-    return { kind: "size", ...r, ...(confirmed ? { confirmedRole: confirmed } : {}) };
+    return { kind: "size", window, ...r, ...(noted && r.roles.some((q) => q.key === noted.key) ? { noted } : {}) };
   }
-  if (within.length <= 3) return { kind: "ambiguous", sizes: within.map(rec) };
+  if (within.length <= 3) return { kind: "ambiguous", sizes: within.map(rec), window };
   return { kind: "none", reason: "the measurement cannot separate the standard sizes near it" };
 }
 
 /** Only the count key of an observation (no ranking, no note): cheap enough for large simulations. */
 export function countKeyOf(obs: HoleObservation): CountKey {
   const v = validate(obs);
-  return countKeyFor(v.x, v.sigma, v.kind, []);
+  return countKeyFor(v.x, v.sigma, v.kind, null, v.systematic);
 }
 
 /** Rank the hypotheses for a measured hole. Throws HoleInputError for input that cannot be ranked. */
@@ -915,12 +1001,13 @@ export function identifyHole(obs: HoleObservation, options?: IdentifyOptions): I
   const warnings = [...v.warnings, ...sc.ctx.warnings];
   // settled: a tap-drill agreement that leaves the noted hypothesis at settledAt or more after the factor
   let settledIdx: number | null = null;
-  if (verdict.kind === "tap-drill" && verdict.threadIndex !== null && p[verdict.threadIndex] >= MODEL.settledAt) { verdict = { ...verdict, kind: "settled" }; settledIdx = verdict.threadIndex; }
+  const secondUnread = note?.read.kind === "thread" && note.read.unreadSecondFeature === true;
+  if (verdict.kind === "tap-drill" && !secondUnread && verdict.threadIndex !== null && p[verdict.threadIndex] >= MODEL.settledAt) { verdict = { ...verdict, kind: "settled" }; settledIdx = verdict.threadIndex; }
 
   // order: probability, then prior preference, then key (an exact tie in probability is listed by prior, then key)
   const order = Array.from(p.keys()).sort((a, b) => p[b] - p[a] || sc.priors[b] - sc.priors[a] || (HYPS[a].key < HYPS[b].key ? -1 : 1));
   let noteStatus: NoteStatus | null = null;
-  let consistentKeys: string[] = [];
+  let noted: NotedRole | null = null;
   if (note) {
     const r = note.read;
     const base = { note: note.text };
@@ -941,14 +1028,14 @@ export function identifyHole(obs: HoleObservation, options?: IdentifyOptions): I
     } else if (verdict.kind === "near" && thread && (r.kind === "thread" || r.kind === "multiple")) {
       noteStatus = { ...base, result: r.kind, verdict: "near", nearWhat: verdict.nearWhat, distance: verdict.distance, leftHand: lh, stated: thread.key, readings: verdict.readings, text: verdict.text };
       warnings.push(verdict.text);
-      // consistentKeys stays empty: a near verdict confirms no role
+      // a near verdict names no role of a size
     } else if ((r.kind === "thread" || r.kind === "multiple") && thread && verdict.kind !== "no-thread") {
       const text = verdict.kind === "settled" ? `${verdict.text.replace(/ Note weight \d+\./, "")} The noted thread holds ${fmt(p[verdict.threadIndex!])} after the note's weight of ${MODEL.noteWeight}: settled.${lh ? "" : ""}`
-        : verdict.kind === "tap-drill" ? `${verdict.text.replace(/\.( Note weight)/, ";$1")} It holds ${fmt(p[verdict.threadIndex!])}, under ${MODEL.settledAt}: probable, not settled.` : verdict.kind === "major-diameter" || verdict.kind === "minor-diameter" ? `${verdict.text} Probable, not settled.` : verdict.text;
+        : verdict.kind === "tap-drill" ? `${verdict.text.replace(/\.( Note weight)/, ";$1")} It holds ${fmt(p[verdict.threadIndex!])}, under ${MODEL.settledAt}: probable, not settled.${secondUnread ? " A second operation in the note was not read, so the note alone does not settle it." : ""}` : verdict.kind === "major-diameter" || verdict.kind === "minor-diameter" ? `${verdict.text} Probable, not settled.` : verdict.text;
       noteStatus = { ...base, result: r.kind, verdict: verdict.kind, leftHand: lh, stated: thread.key, readings: verdict.readings, text };
       if (r.kind === "thread") for (const n of r.notes) warnings.push(`thread note: ${n}`);
       if (verdict.kind !== "settled") warnings.push(text);
-      if (verdict.kind !== "clearance") consistentKeys = [thread.key];
+      if (verdict.noted) noted = { ...verdict.noted, settled: verdict.kind === "settled" };
     } else if (r.kind === "screw-clearance") {
       noteStatus = { ...base, result: "screw-clearance", verdict: "no-thread", screw: r.screw ? { label: r.screw.label, nominal: r.screw.nominal, recess: r.recess } : undefined, text: `thread note "${note.text}": ${verdict.text}` };
     } else if (r.kind === "multiple") {
@@ -1008,20 +1095,29 @@ export function identifyHole(obs: HoleObservation, options?: IdentifyOptions): I
   const ambiguity = settled ? null : buildAmbiguity(order, p, obs, v.companions, sc);
   return {
     candidates, other: { probability: Math.max(0, rest), count: HYPS.length - picked.length }, nearby, warnings, ambiguity, noteStatus,
-    input: { diameter: sc.x, sigma: sc.sigma, sigmaRaisedFrom: v.sigmaRaisedFrom, kind: obs.kind },
-    countKey: countKeyFor(sc.x, sc.sigma, obs.kind, consistentKeys),
+    input: { diameter: sc.x, sigma: sc.sigma, sigmaRaisedFrom: v.sigmaRaisedFrom, kind: obs.kind, ...(v.systematic !== null ? { systematic: v.systematic } : {}) },
+    countKey: countKeyFor(sc.x, v.sigma, obs.kind, noted, v.systematic),
     modelGrade: MODEL.grade, calibration: CALIBRATION_STATEMENT,
   };
 }
 
 export function formatCountKey(k: CountKey): string {
-  const rec = (x: SizeRecord) => `${x.name}: ${x.roles.map((q) => `${q.label}${q.disputed ? " [disputed]" : ""}`).join("; ")}`;
+  const rounds = (x: SizeRecord) => (x.roundsFrom ?? []).map((q) => ` (also where a ${q.name} lands when typed to ${q.by === "0.01 mm" ? "two decimals in mm" : "three decimals in inches"})`).join("");
+  const rec = (x: SizeRecord) => `${x.name}: ${x.roles.map((q) => `${q.label}${q.disputed ? " [disputed]" : ""}`).join("; ")}${rounds(x)}`;
   switch (k.kind) {
-    case "size": return `size ${rec(k)}${k.confirmedRole ? ` (the note confirms ${k.confirmedRole})` : ""}`;
-    case "ambiguous": return `ambiguous: ${k.sizes.map(rec).join(" | ")}`;
+    case "size": return `size ${rec(k)} [window ${fmt(k.window)} mm]${k.noted ? ` (${notedText(k.noted)})` : ""}`;
+    case "ambiguous": return `ambiguous: ${k.sizes.map(rec).join(" | ")} [window ${fmt(k.window)} mm each]`;
     case "none": return `none (${k.reason})`;
     case "off-size": return `off-size (nearest standard ${fmt(k.nearest.diameter)} mm, ${fmt(k.nearest.distance)} mm away)`;
   }
+}
+function notedText(n: NotedRole): string {
+  const t = THREADS.find((x) => x.key === n.key);
+  const who = t ? t.designation : `a ${n.key.split("/")[2]} screw`;
+  if (n.role === "tap-drill") return `the note names ${who}; this diameter is its tap drill${n.settled ? ", settled" : ""}`;
+  if (n.role === "major-diameter") return `the note names ${who}; the hole is modelled at the thread's major diameter, so the drilled size is not shown`;
+  if (n.role === "minor-diameter") return `the note names ${who}; the hole is modelled at the thread's basic minor diameter, so the drilled size is not shown`;
+  return `the note names ${who}; this diameter is its ${n.role.slice("clearance-".length)} clearance`;
 }
 
 /** Plain text for a result: probabilities to two significant figures, the prior marked as guessed. */

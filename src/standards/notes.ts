@@ -10,7 +10,7 @@ import { parseFraction } from "./types";
 export type UnsupportedKind = "insert" | "UNJ" | "ACME" | "trapezoidal" | "pipe" | "buttress";
 export interface ScrewSize { nominal: string; label: string; system: "metric" | "inch" }
 export type ThreadNoteResult =
-  | { kind: "thread"; thread: Thread; notes: string[]; leftHand: boolean }
+  | { kind: "thread"; thread: Thread; notes: string[]; leftHand: boolean; /** the number of holes the note states ("(3) 1/4-20 TAP", "3X"), never part of the size */ quantity?: number; /** a countersink or counterbore after a stated thread: a lead-in chamfer or recess, a second feature, not read further */ secondFeature?: "counterbore" | "countersink"; /** a second operation with its own size ("& 3/8 REAM") was not read: the note alone never settles */ unreadSecondFeature?: boolean }
   /** a note that names more than one feature ("TAPPED M6 / CLR M5"): every part read on its own */
   | { kind: "multiple"; readings: ThreadNoteResult[]; detail: string }
   /** a counterbore or countersink dimension that belongs to another feature of the part (detail not supported) */
@@ -24,10 +24,10 @@ export type ThreadNoteResult =
   | { kind: "unreadable"; detail?: string };
 
 const ISO_PITCHES = [0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.6, 0.7, 0.75, 0.8, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6];
-/** hardware words that name a part, not a thread (NUT unless it is an insert name already handled or a weld / T nut) */
-const HARDWARE_WORD = /\b(DOWEL PIN|DOWEL|SPRING PIN|ROLL PIN|PIN|WASHER|(?<!WELD )(?<!T-)NUT|RIVET|BEARING|BUSHING|MAGNET)\b/;
+/** hardware words that name a part, not a thread; parts that bring their own thread (weld, clinch, rivet, cage, T nuts, PEM, NUTSERT) are not a tapped hole either */
+const HARDWARE_WORD = /\b(DOWEL PIN|DOWEL|SPRING PIN|ROLL PIN|PIN|WASHER|WELD NUT|CLINCH NUT|RIV-?ET NUT|RIV-?NUT|NUTSERT|CAGE NUT|T-NUT|PEM(?: NUT)?|NUT|RIVET|BEARING|BUSHING|MAGNET)\b/;
 const UNSUPPORTED: [RegExp, UnsupportedKind, string][] = [
-  [/\b(STI|HELI-?\s?COIL|INSERT|KEENSERT|TIME-?SERT|RECOIL|RIVNUT|RIV-?NUT|PEM|COIL|NUTSERT)\b/, "insert", "a threaded insert: the hole is larger than the plain tap drill"],
+  [/\b(STI|HELI-?\s?COIL|INSERT|KEENSERT|TIME-?SERT|RECOIL|COIL)\b/, "insert", "a threaded insert: the hole is larger than the plain tap drill"],
   [/\bUNJ[FCE]?\b/, "UNJ", "UNJ thread (controlled root radius)"],
   [/\bACME\b/, "ACME", "ACME or stub ACME thread"],
   [/\bTR\s?\d/, "trapezoidal", "trapezoidal (Tr) thread"],
@@ -45,16 +45,18 @@ function normalise(note: string, decimalComma: boolean): string {
   return t.replace(/[,;()]/g, " ").replace(/\bno\.?\s*(?=\d)/gi, "#");
 }
 
-interface Found { thread: Thread | null; note: string; unlisted?: string; mismatch?: ThreadNoteResult; screw?: ScrewSize }
+interface Found { thread: Thread | null; note: string; explicitPitch?: boolean; unlisted?: string; mismatch?: ThreadNoteResult; screw?: ScrewSize }
 const screwOf = (t: Thread): ScrewSize => ({ nominal: t.nominal, label: t.system === "unified" ? t.designation.slice(0, t.designation.lastIndexOf("-")) : t.nominal, system: t.system === "unified" ? "inch" : "metric" });
 
 // A count is only ever a leading "2X" (optionally in brackets) or a trailing "(2X)", "2 PLACES", "2 PLCS", "TYP".
 // A number followed by X inside a thread designation ("M8 X 1 X 12") is never a count.
-function stripCounts(t: string): { text: string; count: boolean } {
-  let c = false;
-  let u = t.replace(/^\s*[\[(]?\s*\d+\s*X\s*[\])]?\s+(?=[A-Za-z#.\u00d8\d])(?![\d.]+\s*(?:X|DP|DEEP)\b)/i, () => { c = true; return ""; });
-  u = u.replace(/[\s,;]*(?:\(\s*\d+\s*X\s*\)|\(\s*TYP\.?\s*\)|\b\d+\s*(?:PLACES|PLCS|PL)\b\.?|\bTYP\.?)\s*$/i, () => { c = true; return ""; });
-  return { text: u, count: c };
+function stripCounts(t: string): { text: string; count: boolean; quantity?: number } {
+  let c = false, q: number | undefined;
+  let u = t.replace(/^\s*[\[(]?\s*(\d+)\s*X\s*[\])]?\s+(?=[A-Za-z#.\u00d8\d])(?![\d.]+\s*(?:X|DP|DEEP)\b)/i, (_m, n) => { c = true; q = Number(n); return ""; });
+  // "(3) 1/4-20 TAP": a bracketed quantity, never the whole part of a mixed number
+  u = u.replace(/^\s*\(\s*(\d+)\s*\)\s*(?=[A-Za-z#.\u00d8\d])/, (_m, n) => { c = true; q = Number(n); return ""; });
+  u = u.replace(/[\s,;]*(?:\(\s*(\d+)\s*X\s*\)|\(\s*TYP\.?\s*\)|\b(\d+)\s*(?:PLACES?|PLCS|PL|HOLES)\b\.?|\bTYP\.?)\s*$/i, (_m, a1, a2) => { c = true; if (q === undefined && (a1 || a2)) q = Number(a1 ?? a2); return ""; });
+  return { text: u, count: c, ...(q !== undefined ? { quantity: q } : {}) };
 }
 
 function readOnce(note: string, decimalComma: boolean): ThreadNoteResult {
@@ -70,8 +72,9 @@ function readOnce(note: string, decimalComma: boolean): ThreadNoteResult {
 
   const recess = /\b(CBORE|CSK|CSINK|COUNTERBORE|COUNTERSINK)\b/.test(s);
   const hardware = /\b(SHCS|FHCS|BHCS|SHSS|BOLT|SCREW)\b/.test(s);
-  const clearance = recess || hardware || /\b(CLEARANCE|CLR|CLEAR)\b/.test(s) || (/\bFOR\s+(M\d|#\d|\d+\/\d)/.test(s) && !/\bTAP(PED)?\b/.test(s));
-  const leftHand = /\bLH\b|(?<=\d[AB])LH\b|LEFT[ -]?HAND/.test(s);
+  const clearanceWords = hardware || /\b(CLEARANCE|CLR|CLEAR)\b/.test(s) || (/\bFOR\s+(M\d|#\d|\d+\/\d)/.test(s) && !/\bTAP(PED)?\b/.test(s));
+  let clearance = recess || clearanceWords;
+  const leftHand = /\bLH\b|(?<=\d[AB])LH\b|\bL\.H\b|LEFT[ -]?HAND/.test(s);
 
   s = s.replace(/\s+/g, " ").trim();
   s = s.replace(/\bM\s+(?=\d)/g, "M").replace(/(\d)\s+X\s+(?=[\d.])/g, "$1X"); // "M 6", "M4 X 10"
@@ -97,7 +100,7 @@ function readOnce(note: string, decimalComma: boolean): ThreadNoteResult {
       const P = Number(m[2]);
       const listed = sizes.find((t) => Math.abs(t.P - P) < 1e-9);
       const extra = m[3] ? /X([\d.]+)/.exec(m[3])![1] : null;
-      if (listed) { found.push({ thread: listed, note: extra ? `"${extra}" after the pitch is a depth, not a count` : "", screw }); return; }
+      if (listed) { found.push({ thread: listed, note: extra ? `"${extra}" after the pitch is a depth, not a count` : "", screw, explicitPitch: true }); return; }
       const depthWord = tokens.slice(i + 1, i + 3).some((w) => /^(DP|DEEP|DEPTH)$/.test(w));
       if (depthWord || P >= D) {
         if (!coarse) found.push({ thread: null, note: "", unlisted: `M${D} is not a listed metric size`, screw });
@@ -128,7 +131,7 @@ function readOnce(note: string, decimalComma: boolean): ThreadNoteResult {
     } else if (series && hit.series !== series) {
       const listed = THREADS.find((t) => t.series === series && t.nominal === hit!.nominal);
       found.push({ thread: hit, note: "", mismatch: { kind: "series-mismatch", written: series, thread: hit, leftHand, detail: `the written series ${series} does not list ${hit.designation}${listed ? ` (${series} lists ${listed.designation})` : ""}; ${hit.designation} is ${hit.series}` }, screw: screwOf(hit) });
-    } else found.push({ thread: hit, note: "", screw: screwOf(hit) });
+    } else found.push({ thread: hit, note: "", screw: screwOf(hit), explicitPitch: true });
   }
   if (!anyUnified) {
     const v = new RegExp(`(?:^|[^A-Z0-9./#-])${SIZE}\\s*(UNC|UNF|UNEF)\\b`).exec(s);
@@ -139,6 +142,14 @@ function readOnce(note: string, decimalComma: boolean): ThreadNoteResult {
     }
   }
 
+  // a designation that states its pitch, series, class or a TAP word is a thread callout even when a countersink or counterbore follows it:
+  // the recess is a second feature (a lead-in chamfer), not a clearance for a screw. A bare "M8" with a recess stays a screw clearance.
+  const statesThread = found.some((f) => f.thread && (f.explicitPitch || series)) || /(^|[\s-])([123][AB]|[4-9][HG]\d?)\b/.test(s) || /\b(TAP|TAPPED|THD|THREAD)\b/.test(s);
+  let secondFeature: "counterbore" | "countersink" | undefined;
+  if (clearance && recess && !clearanceWords && statesThread && found.some((f) => f.thread)) {
+    clearance = false;
+    secondFeature = /\b(CSK|CSINK|COUNTERSINK)\b/.test(s) ? "countersink" : "counterbore";
+  }
   // a bare screw size in a clearance note ("CLR 1/4", "#10 CLEARANCE", "FOR #10 SCREW"): the nominal size, with no pitch
   if (clearance && !found.some((f) => f.screw)) {
     for (const tok of tokens) {
@@ -168,7 +179,8 @@ function readOnce(note: string, decimalComma: boolean): ThreadNoteResult {
   if (first.mismatch) return first.mismatch;
   const thread = first.thread!;
   if (external) return { kind: "external", thread, leftHand, detail: "the note names an external thread: this is an internal-hole identifier, so no internal-thread key is reported" };
-  return { kind: "thread", thread, notes: first.note ? [first.note] : [], leftHand };
+  const second = /\b(REAM(?:ED)?|SPOT-?FACE|BORE[D]?)\b/.test(s.replace(/\b(CBORE|COUNTERBORE)\b/g, ""));
+  return { kind: "thread", thread, notes: first.note ? [first.note] : [], leftHand, ...(counted.quantity !== undefined ? { quantity: counted.quantity } : {}), ...(secondFeature ? { secondFeature } : {}), ...(second ? { unreadSecondFeature: true } : {}) };
 }
 
 /** Split a note that names more than one feature: " / ", ";" and a comma between features (never a comma between digits, which is a decimal mark). */
@@ -198,7 +210,17 @@ export function readThreadNote(note: string): ThreadNoteResult {
   const whole = readDecimal(note);
   const parts = splitFeatures(note);
   if (parts.length < 2) return whole;
-  const pairs = parts.map((q) => ({ q, r: readDecimal(q) })).filter((x) => x.r.kind !== "unreadable");
+  const raw = parts.map((q) => ({ q, r: readDecimal(q) }));
+  // a part that is only a left-hand word ("LEFT HAND", "LH") belongs to the thread read just before it, up to the next thread designation
+  raw.forEach((x, i) => {
+    if (x.r.kind !== "unreadable" || !/\b(LH|L\.H|LEFT[ -]?HAND)\b/i.test(x.q)) return;
+    for (let j = i - 1; j >= 0; j--) {
+      const y = raw[j].r;
+      if (y.kind === "thread" || y.kind === "external") { raw[j] = { q: raw[j].q, r: { ...y, leftHand: true } }; break; }
+      if (y.kind !== "unreadable") break;
+    }
+  });
+  const pairs = raw.filter((x) => x.r.kind !== "unreadable");
   if (pairs.length === 0) return whole;
   const anchorClearance = pairs.some((x) => x.r.kind === "screw-clearance" && x.r.screw !== null && /\b(CLEARANCE|CLR|CLEAR|SHCS|FHCS|BHCS|BOLT|SCREW|FOR)\b/i.test(x.q));
   const hasThread = pairs.some((x) => x.r.kind === "thread" || x.r.kind === "external" || x.r.kind === "ambiguous");

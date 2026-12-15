@@ -16,9 +16,10 @@ const A2 = l2 as unknown as Record<string, { rows: Record<string, { value: any }
 const nominalOf = (label: string) => (label.startsWith("#") ? 0.06 + 0.013 * Number(label.slice(1)) : parseFraction(label));
 const spell = (label: string) => inchSpelling(nominalOf(label));
 
-interface Col { table: string; column: string; cells: string[]; l1?: string[]; l2?: string[]; note?: string }
+interface Col { table: string; column: string; cells: string[]; l1?: string[]; l2?: string[]; note?: string; /** every cell of the sibling columns (all series of a thread column): a list value that is in a sibling is held, just under its own series */ universe?: string[] }
 const cols: Col[] = [];
-const add = (c: Col) => cols.push(c);
+const allThreads = THREADS.map((t) => t.designation), allNominals = THREADS.map((t) => t.nominal);
+const add = (c: Col) => cols.push(/ threads$/.test(c.table) ? { ...c, universe: [...allThreads, ...allNominals] } : c);
 const keys = (o: object | undefined) => Object.keys(o ?? {});
 
 // drills
@@ -146,12 +147,21 @@ describe("coverage of the package by independent lists", () => {
     console.log(`COVERAGE (values in the package; with a second value in list 1 / list 2 / list 3 ext)\n${"table".padEnd(34)} ${"column".padEnd(18)} ${"n".padStart(4)} ${"l1".padStart(5)} ${"l2".padStart(5)} ${"l3".padStart(5)}\n${lines.map((l) => l.line).join("\n")}\nTOTAL ${total} values; ${anyT} with at least one independent second value; ${total - anyT} with none\nCOLUMNS WITH NO INDEPENDENT VALUE: ${lines.filter((l) => l.c.cells.length > 0 && l.any === 0).map((l) => `${l.c.table}/${l.c.column}`).join("; ")}`);
     expect(total).toBeGreaterThan(1000);
   });
-  it("every cell a list names is a cell the package holds, or is a recorded coverage difference (no list value is dropped silently)", () => {
+  it("a list value is compared only within its own series: nothing is reported 'not held' because it belongs to another series", () => {
+    const lines: string[] = [];
     for (const c of cols) for (const k of ["l1", "l2"] as const) {
-      const missing = (c[k] ?? []).filter((x) => !c.cells.includes(x));
-      // list values with no package cell are the coverage differences (recorded in disputes.ts) or belong to another column of the same group
-      if (missing.length > 0) console.log(`list ${k} names cells the package does not hold in ${c.table}/${c.column}: ${missing.join(", ")}`);
+      const missing = (c[k] ?? []).filter((x) => !c.cells.includes(x) && !(c.universe ?? []).includes(x));
+      if (missing.length > 0) lines.push(`list ${k} names cells the package does not hold in ${c.table}/${c.column}: ${missing.join(", ")}`);
     }
+    console.log(`LIST VALUES NOT HELD BY ANY SERIES OF THE PACKAGE (${lines.length} columns):\n${lines.join("\n")}`);
     expect(cols.length).toBeGreaterThan(40);
+    // thread columns: every designation a list names exists in some series, so the only 'not held' values are real gaps
+    for (const l of lines) expect(l, "a thread value listed under the wrong series would show here").not.toMatch(/threads\//);
+  });
+  it("values with no second value are counted, asserted, and named", () => {
+    const none = cols.filter((c) => c.cells.length > 0).reduce((s, c) => s + c.cells.filter((x) => !(n(c, "l1").has(x) || n(c, "l2").has(x) || EXT_COVERAGE(c.table, c.column).has(x))).length, 0);
+    const clr = cols.filter((c) => /clearance holes$/.test(c.table) && c.table.startsWith("metric")).map((c) => c.cells.filter((x) => !(n(c, "l1").has(x) || n(c, "l2").has(x))));
+    console.log(`${none} of the package's values have no second value in any list. A wrong edit to one of them is noticed only as "changed" by the frozen inventory (kept outside this package), not as "wrong". They include the ISO 273 cells of rows no list holds (${clr[0].join(", ")}; each of fine, medium and coarse), among them the reviewer's five missed plants (M1 medium and coarse, M1.2 medium, M1.4 fine, M33 coarse). No second value was invented for them.`);
+    expect(none).toBe(359);
   });
 });
