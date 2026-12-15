@@ -52,6 +52,12 @@ export const DEFINITIONS = {
   clearMinLengthOverWidth: 0.5,
   /** A lead-in face steeper than this to the arm axis is no ramp (90 degrees is a square step). */
   rampMaxDeg: 80,
+  /**
+   * The root is taken as a line across the width unless the wall under it differs in height across the width by
+   * more than this fraction of the length (an arm on a curved wall): then the root is where the wall is highest,
+   * the shortest free length, which gives the highest strain (RC19).
+   */
+  rootSpread: 0.01,
 };
 
 /**
@@ -59,7 +65,9 @@ export const DEFINITIONS = {
  * the end, so a clean review is not read as "nothing there".
  */
 export const LIMITS: readonly string[] = [
-  "Snap arms on curved walls (for example a U-slot in a tube) and annular or torsional snap joints are not recognised.",
+  "Snap arms cut in a curved wall (for example a U-slot in a tube) and annular or torsional snap joints are not recognised. An arm standing on a curved wall is read from where the wall under it is highest (its shortest free length, which gives the highest strain).",
+  "A hook on a narrow side of an arm (standing out across its width rather than from a broad face) is not found: the arm reads as a plain arm or plate with no hook.",
+  "A crush rib or other rib with a bump near its end reads as a snap arm with a hook; judge from the use whether it deflects.",
   "Arms curved in plan or bent along their length are not recognised; an arm is a straight strip between two flat faces.",
   "Arm sections other than a rectangle (round, T, L or ribbed sections) are not recognised as snap arms.",
   "Living hinges, ball-and-socket joints, press-fit pins and other compliant joints are not recognised.",
@@ -786,7 +794,7 @@ function nearby(ctx: Ctx, slabs: { n: Vec3; lo: number; hi: number }[]): { verts
   return { verts: [...vs].sort((a, b) => a - b), faces: [...fs].sort((a, b) => a - b) };
 }
 
-function measureCantilever(ctx: Ctx, st: Strip, pair: Pair, fa: PlaneFit, fb: PlaneFit): Omit<CantileverFeature, "id"> | null {
+function measureCantilever(ctx: Ctx, st: Strip, pair: Pair, fa: PlaneFit, fb: PlaneFit, rootFound = false): Omit<CantileverFeature, "id"> | null {
   const { m, bvh, fits, tol } = ctx;
   const { frame } = st;
   const n = frame.n;
@@ -832,6 +840,33 @@ function measureCantilever(ctx: Ctx, st: Strip, pair: Pair, fa: PlaneFit, fb: Pl
   })();
   if (!ownFaces) return null;
   [fa, fb] = [ownFaces[0][1], ownFaces[1][1]];
+
+  // The root across the width (RC19). The strip's root is where its straight sides end; on a curved wall (an arm
+  // standing on a tube) the root line across the width is not straight, and the free length is shortest where the
+  // wall is highest. Along each broad face, just outside it, a ray from part way up toward the root finds the wall at
+  // five points across the width; where they differ by more than ROOT_SPREAD of the length, the root is moved to
+  // the highest of them, so the length, the strain (which is highest for the shortest free length), the profile and
+  // the wall behind the root are read from there. A root fillet or a flat wall gives the same hit across the width.
+  if (!rootFound) {
+    const sFrom = Math.min(0.3 * Lb, 2.5 * t0, THRESHOLDS.hookFrom * Lb * 0.9);
+    const dW = Math.max(3 * tol, 0.05 * b), dOff = Math.max(3 * tol, 0.05 * t0);
+    let lo = Infinity, hi = -Infinity;
+    for (const [, face] of ownFaces) {
+      const dir = norm(sub(scale(axis, -1), scale(face.normal, dot(scale(axis, -1), face.normal))));
+      for (const w of [-(b / 2 - dW), -b / 4, 0, b / 4, b / 2 - dW]) {
+        if (win && win.s0 <= sFrom + tol && w >= win.w0 - dW && w <= win.w1 + dW) continue;
+        const q = at(st.sRoot + sFrom, w);
+        const o = madd(q, face.normal, face.d - dot(face.normal, q) + dOff);
+        const h = bvh.raycast(o, dir, 0, sFrom + 0.5 * Lb);
+        if (!h) continue;
+        const sHit = sFrom - h.t * dot(dir, scale(axis, -1));
+        lo = Math.min(lo, sHit);
+        hi = Math.max(hi, sHit);
+      }
+    }
+    if (hi - lo > Math.max(3 * tol, DEFINITIONS.rootSpread * Lb) && hi > 0 && hi < 0.5 * Lb)
+      return measureCantilever(ctx, { ...st, sRoot: st.sRoot + hi }, pair, fa, fb, true);
+  }
 
   const local = (p: Vec3) => {
     const d = sub(p, root3);

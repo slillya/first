@@ -296,7 +296,7 @@ describe("RC9: every review says what it did not look for", () => {
       const printed = cappedPart(pf) as Record<string, unknown>;
       const keys = Object.keys(printed);
       expect(keys[keys.length - 1]).toBe("notLookedFor");
-      expect((printed.notLookedFor as string[])[0]).toMatch(/snap arms on curved walls \(for example a U-slot in a tube\) and annular or torsional snap joints are not recognised/i);
+      expect((printed.notLookedFor as string[])[0]).toMatch(/snap arms cut in a curved wall \(for example a U-slot in a tube\) and annular or torsional snap joints are not recognised/i);
     });
   it("the list names curved arms, non-rectangular sections and living hinges", () => {
     const all = LIMITS.join(" ");

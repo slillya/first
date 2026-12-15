@@ -308,7 +308,8 @@ export function snapFindings(c: CantileverFeature, mat: Material, proc: Process 
         fix: "Orient the part so the arm lies flat on the bed, or along the print plane.",
       }),
     );
-  if (proc?.id === "im" && c.hook && undercut !== null)
+  // An undercut area of 0 along a known pull means the hook releases along it: no line (RC19).
+  if (proc?.id === "im" && c.hook && undercut !== null && !(undercut && !(undercut.area > 0)))
     out.push(
       finding("snap.im-undercut", c.id, {
         severity: "info",
