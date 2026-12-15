@@ -36,7 +36,7 @@ It works in two directions (section 3). **Understand**: take a model, drawing, s
 
 Each milestone leaves something usable. M2, M3 and M4 run in parallel once M1 is in place.
 
-State on 2026-12-15: 627 automated tests pass. The exam benchmark runs 68 problems: 65 pass, none fail, and three published keys are recorded as wrong with the arithmetic. The process catalog has 79 entries, none yet verified against a source. Collectors, ingestion and the fast bundle are built and tested on fixtures; the real crawl has not been run.
+State on 2026-12-15: 1,040 automated tests pass. The exam benchmark runs 68 problems: 65 pass, none fail, and three published keys are recorded as wrong with the arithmetic. The process catalog has 79 entries, none yet verified against a source. Collectors, ingestion and the fast bundle are built and tested on fixtures; the real crawl has not been run.
 
 ## 2. Ground rules
 
@@ -792,7 +792,7 @@ Packages 1 to 26 are tracked in `design-reviewer-plan.md`. A package not listed 
 | # | Package | State |
 |---|---|---|
 | 27 | Tool server | Done, lead-checked: 13 tools and 201 calculations; driven by a scripted client, hand-checked values reproduced, refusals read. Inputs may carry their unit and are converted. The 22 names left out of the catalog are constants, tables and helpers. Independent review running |
-| 28 | Model clients and the agent exam | Started |
+| 28 | Model clients and the agent exam | Built and lead-checked; not yet run against a real model (no login or key exists on the build machine). 55 frozen problems: published key, passing, not suspect. Three clients: Claude Code in print mode on the subscription, the API, and any OpenAI-compatible server for a local model. The model is offered eight calculation tools and nothing else, works in an empty folder, and is shown no problem id; the keys stay with the grader. One worked example in the calculation catalog was itself an exam problem; it is replaced, and a test now fails if that recurs. The Claude Code flags and result fields are assumptions until the first run on the Mac; the command checks the flags and stops if one is missing. Tool calls are not recorded for that client |
 | 30, 32 | Grades, property tests and the scoreboard command | Started |
 | 31 | Closed-form reference table | Done, lead-checked: 62 cases, each derived by two routes in a script that does not use the project's functions; 18 formulas checked by the lead. The 27 cases an existing function covers all agree. Sources are named from memory and still to be attached |
 | 33 | Collector hardening | Done, lead-checked (151 tests run; denylist read). Tested against the local fixture server only; rate-limit and large-file behaviour has not met a real host. Independent review running |
