@@ -1,7 +1,7 @@
 {
  "name": "filleted-bracket-1.brep",
  "triangles": 84,
- "input": "9dc4e1bda20eed16",
+ "input": "f618253d4b2368a6",
  "segmentation": null,
  "part": {
   "bbox": {
@@ -26,17 +26,7 @@
       6.416
      ],
      "draftDeg": 0,
-     "faceId": 821187378
-    },
-    {
-     "area": 440,
-     "center": [
-      2,
-      -10,
-      14
-     ],
-     "draftDeg": 0,
-     "faceId": 915340129
+     "faceId": 2
     },
     {
      "area": 40,
@@ -46,7 +36,7 @@
       1
      ],
      "draftDeg": 0,
-     "faceId": 1189700250
+     "faceId": 4
     },
     {
      "area": 106.2159,
@@ -56,7 +46,17 @@
       6.416
      ],
      "draftDeg": 0,
-     "faceId": 1398046217
+     "faceId": 5
+    },
+    {
+     "area": 440,
+     "center": [
+      2,
+      -10,
+      14
+     ],
+     "draftDeg": 0,
+     "faceId": 6
     },
     {
      "area": 500,
@@ -66,7 +66,7 @@
       12.5
      ],
      "draftDeg": 0,
-     "faceId": 1452089373
+     "faceId": 9
     }
    ],
    "listBelowDeg": 5,
@@ -84,11 +84,11 @@
      2.3719
     ],
     "faceIds": [
-     373109049,
-     821187378,
-     915340129,
-     1398046217,
-     1815139837
+     1,
+     2,
+     3,
+     5,
+     6
     ],
     "id": "corner-1",
     "length": 20,
@@ -104,8 +104,8 @@
      13.8864
     ],
     "faceIds": [
-     915340129,
-     1452089373
+     6,
+     9
     ],
     "id": "wall-2",
     "normal": [
@@ -124,8 +124,8 @@
      1
     ],
     "faceIds": [
-     1596186973,
-     1815139837
+     1,
+     7
     ],
     "id": "wall-1",
     "normal": [

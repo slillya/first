@@ -1,7 +1,7 @@
 {
  "name": "filleted-bracket-0.5.brep",
  "triangles": 84,
- "input": "e566c5ab870986fb",
+ "input": "8cb2e21549607fbb",
  "segmentation": null,
  "part": {
   "bbox": {
@@ -26,7 +26,7 @@
       6.4223
      ],
      "draftDeg": 0,
-     "faceId": 34451230
+     "faceId": 2
     },
     {
      "area": 40,
@@ -36,27 +36,7 @@
       1
      ],
      "draftDeg": 0,
-     "faceId": 294705314
-    },
-    {
-     "area": 500,
-     "center": [
-      0,
-      -10,
-      12.5
-     ],
-     "draftDeg": 0,
-     "faceId": 557112566
-    },
-    {
-     "area": 450,
-     "center": [
-      2,
-      -10,
-      13.75
-     ],
-     "draftDeg": 0,
-     "faceId": 1244998185
+     "faceId": 4
     },
     {
      "area": 106.054,
@@ -66,7 +46,27 @@
       6.4223
      ],
      "draftDeg": 0,
-     "faceId": 1619315569
+     "faceId": 5
+    },
+    {
+     "area": 450,
+     "center": [
+      2,
+      -10,
+      13.75
+     ],
+     "draftDeg": 0,
+     "faceId": 6
+    },
+    {
+     "area": 500,
+     "center": [
+      0,
+      -10,
+      12.5
+     ],
+     "draftDeg": 0,
+     "faceId": 9
     }
    ],
    "listBelowDeg": 5,
@@ -84,11 +84,11 @@
      2.1859
     ],
     "faceIds": [
-     34451230,
-     121508467,
-     683606017,
-     1244998185,
-     1619315569
+     1,
+     2,
+     3,
+     5,
+     6
     ],
     "id": "corner-1",
     "length": 20,
@@ -104,8 +104,8 @@
      13.7413
     ],
     "faceIds": [
-     557112566,
-     1244998185
+     6,
+     9
     ],
     "id": "wall-2",
     "normal": [
@@ -124,8 +124,8 @@
      1
     ],
     "faceIds": [
-     683606017,
-     1779969053
+     1,
+     7
     ],
     "id": "wall-1",
     "normal": [

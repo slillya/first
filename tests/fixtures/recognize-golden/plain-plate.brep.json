@@ -1,7 +1,7 @@
 {
  "name": "plain-plate.brep",
  "triangles": 12,
- "input": "162799078424cc2f",
+ "input": "5fa3c7adc89347c2",
  "segmentation": null,
  "part": {
   "bbox": {
@@ -19,14 +19,14 @@
   "draft": {
    "faces": [
     {
-     "area": 200,
+     "area": 100,
      "center": [
+      20,
       0,
-      -10,
       2.5
      ],
      "draftDeg": 0,
-     "faceId": 774200925
+     "faceId": 1
     },
     {
      "area": 200,
@@ -36,17 +36,7 @@
       2.5
      ],
      "draftDeg": 0,
-     "faceId": 941080984
-    },
-    {
-     "area": 100,
-     "center": [
-      20,
-      0,
-      2.5
-     ],
-     "draftDeg": 0,
-     "faceId": 1339989934
+     "faceId": 2
     },
     {
      "area": 100,
@@ -56,7 +46,17 @@
       2.5
      ],
      "draftDeg": 0,
-     "faceId": 1538626861
+     "faceId": 3
+    },
+    {
+     "area": 200,
+     "center": [
+      0,
+      -10,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 4
     }
    ],
    "listBelowDeg": 5,

@@ -1,7 +1,7 @@
 {
  "name": "ledge.brep",
  "triangles": 20,
- "input": "c552cf7b5fed9a66",
+ "input": "5f28d372a6e4aed9",
  "segmentation": null,
  "part": {
   "bbox": {
@@ -19,16 +19,6 @@
   "draft": {
    "faces": [
     {
-     "area": 320,
-     "center": [
-      10.625,
-      -8,
-      14.3125
-     ],
-     "draftDeg": 0,
-     "faceId": 662413582
-    },
-    {
      "area": 368,
      "center": [
       0,
@@ -36,7 +26,7 @@
       11.5
      ],
      "draftDeg": 0,
-     "faceId": 909174028
+     "faceId": 1
     },
     {
      "area": 48,
@@ -46,17 +36,7 @@
       21.5
      ],
      "draftDeg": 0,
-     "faceId": 1364641872
-    },
-    {
-     "area": 320,
-     "center": [
-      10.625,
-      8,
-      14.3125
-     ],
-     "draftDeg": 0,
-     "faceId": 1391616892
+     "faceId": 3
     },
     {
      "area": 320,
@@ -66,7 +46,27 @@
       10
      ],
      "draftDeg": 0,
-     "faceId": 1769675119
+     "faceId": 5
+    },
+    {
+     "area": 320,
+     "center": [
+      10.625,
+      8,
+      14.3125
+     ],
+     "draftDeg": 0,
+     "faceId": 6
+    },
+    {
+     "area": 320,
+     "center": [
+      10.625,
+      -8,
+      14.3125
+     ],
+     "draftDeg": 0,
+     "faceId": 8
     }
    ],
    "listBelowDeg": 5,
@@ -84,8 +84,8 @@
      20
     ],
     "faceIds": [
-     334839967,
-     1769675119
+     4,
+     5
     ],
     "id": "corner-1",
     "length": 16,
@@ -101,8 +101,8 @@
      21.5
     ],
     "faceIds": [
-     334839967,
-     650603367
+     2,
+     4
     ],
     "id": "wall-1",
     "normal": [
@@ -129,7 +129,7 @@
       0,
       20
      ],
-     "faceId": 334839967,
+     "faceId": 4,
      "span": 16
     }
    ],

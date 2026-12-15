@@ -40,7 +40,25 @@ export function inputHash(m: ModelInput): string {
 // ---------------------------------------------------------------------------
 // Kernel fixtures
 
-const brep = (shape: () => Shape3D, tolerance?: number) => async (): Promise<ModelInput> => ({ kind: "brep", mesh: F.meshOfShape(shape(), tolerance) });
+const brep = (shape: () => Shape3D, tolerance?: number) => async (): Promise<ModelInput> => ({ kind: "brep", mesh: stableIds(F.meshOfShape(shape(), tolerance)) });
+
+/**
+ * The kernel's face ids are hash codes that differ from run to run (and with what was built before), so the
+ * same model would give a different dump in another order or alone. Faces are numbered 1, 2, ... in mesh order
+ * instead; the geometry and the grouping are the kernel's, unchanged.
+ */
+export function stableIds(m: ReviewMesh): ReviewMesh {
+  const map = new Map<number, number>();
+  for (const g of m.faceGroups) if (!map.has(g.faceId)) map.set(g.faceId, map.size + 1);
+  const faceGroups = m.faceGroups.map((g) => ({ ...g, faceId: map.get(g.faceId)! }));
+  let faceKinds = m.faceKinds;
+  if (faceKinds) {
+    const k: NonNullable<ReviewMesh["faceKinds"]> = {};
+    for (const [id, v] of Object.entries(faceKinds)) if (map.has(Number(id))) k[map.get(Number(id))!] = v;
+    faceKinds = k;
+  }
+  return { ...m, faceGroups, faceKinds };
+}
 const stl = (shape: () => Shape3D, tolerance = 0.02, angularTolerance = 0.15) => async (): Promise<ModelInput> => {
   const bytes = await shape().blobSTL({ tolerance, angularTolerance }).arrayBuffer();
   const { positions, indices } = parseSTL(bytes);
@@ -116,11 +134,9 @@ export function mechanicalPart(g = 8): Shape3D {
   ]);
 }
 
-let mechCache: { g: number; shape: Shape3D } | null = null;
-const mech = (g: number) => {
-  if (mechCache?.g !== g) mechCache = { g, shape: mechanicalPart(g) };
-  return mechCache.shape;
-};
+// A fresh shape every time: the kernel keeps a shape's tessellation, so meshing a shared shape would depend on
+// what was meshed before (and on the order the cases run in).
+const mech = (g: number) => mechanicalPart(g);
 
 /** Family (a) as an STL soup, tessellated with chord tolerance `tol`. */
 export async function mechanicalSoup(tol: number, g = 8): Promise<ModelInput> {

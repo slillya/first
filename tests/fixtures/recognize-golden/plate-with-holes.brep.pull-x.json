@@ -1,7 +1,7 @@
 {
  "name": "plate-with-holes.brep.pull-x",
  "triangles": 520,
- "input": "4cf57113df927673",
+ "input": "89e5800d8945de04",
  "segmentation": null,
  "part": {
   "bbox": {
@@ -26,27 +26,7 @@
       6
      ],
      "draftDeg": 0,
-     "faceId": 146200411
-    },
-    {
-     "area": 240,
-     "center": [
-      0,
-      15,
-      3
-     ],
-     "draftDeg": 0,
-     "faceId": 164559333
-    },
-    {
-     "area": 1171.7725,
-     "center": [
-      0.2409,
-      0,
-      0
-     ],
-     "draftDeg": 0,
-     "faceId": 869788228
+     "faceId": 2
     },
     {
      "area": 19.6024,
@@ -56,7 +36,27 @@
       3
      ],
      "draftDeg": 0,
-     "faceId": 910883451
+     "faceId": 4
+    },
+    {
+     "area": 1171.7725,
+     "center": [
+      0.2409,
+      0,
+      0
+     ],
+     "draftDeg": 0,
+     "faceId": 7
+    },
+    {
+     "area": 240,
+     "center": [
+      0,
+      15,
+      3
+     ],
+     "draftDeg": 0,
+     "faceId": 8
     },
     {
      "area": 240,
@@ -66,7 +66,7 @@
       3
      ],
      "draftDeg": 0,
-     "faceId": 1964446577
+     "faceId": 9
     }
    ],
    "listBelowDeg": 5,
@@ -91,7 +91,7 @@
     "depth": 6,
     "diameter": 6,
     "faceIds": [
-     1485062054
+     5
     ],
     "id": "hole-2",
     "through": true,
@@ -111,7 +111,7 @@
     "depth": 3,
     "diameter": 5,
     "faceIds": [
-     818742790
+     3
     ],
     "id": "hole-1",
     "through": false,
@@ -124,8 +124,8 @@
      3
     ],
     "faceIds": [
-     818742790,
-     910883451
+     3,
+     4
     ],
     "id": "corner-1",
     "length": 15.7015,
@@ -161,7 +161,7 @@
       0.4839,
       4.4643
      ],
-     "faceId": 818742790
+     "faceId": 3
     },
     {
      "area": 19.6024,
@@ -170,7 +170,7 @@
       -0.4012,
       3
      ],
-     "faceId": 910883451
+     "faceId": 4
     },
     {
      "area": 113.0505,
@@ -179,7 +179,7 @@
       0.3763,
       3.0313
      ],
-     "faceId": 1485062054
+     "faceId": 5
     }
    ],
    "pull": [

@@ -1,7 +1,7 @@
 {
  "name": "perforated-plate-3.brep",
  "triangles": 2352,
- "input": "0321ba24e9b1a16a",
+ "input": "1931296be52637b6",
  "segmentation": null,
  "part": {
   "bbox": {
@@ -19,104 +19,14 @@
   "draft": {
    "faces": [
     {
-     "area": 18.842,
-     "center": [
-      55,
-      -56.2722,
-      1.5
-     ],
-     "draftDeg": 0,
-     "faceId": 153276372
-    },
-    {
-     "area": 18.842,
-     "center": [
-      0,
-      1.2722,
-      1.5
-     ],
-     "draftDeg": 0,
-     "faceId": 188871561
-    },
-    {
-     "area": 18.842,
-     "center": [
-      -55,
-      53.7278,
-      1.5
-     ],
-     "draftDeg": 0,
-     "faceId": 192281863
-    },
-    {
-     "area": 18.842,
-     "center": [
-      55,
-      1.2722,
-      1.5
-     ],
-     "draftDeg": 0,
-     "faceId": 412289962
-    },
-    {
-     "area": 18.842,
-     "center": [
-      0,
-      56.2722,
-      1.5
-     ],
-     "draftDeg": 0,
-     "faceId": 425524072
-    },
-    {
-     "area": 18.842,
-     "center": [
-      -55,
-      1.2722,
-      1.5
-     ],
-     "draftDeg": 0,
-     "faceId": 538366696
-    },
-    {
-     "area": 18.842,
-     "center": [
-      55,
-      -1.2722,
-      1.5
-     ],
-     "draftDeg": 0,
-     "faceId": 609975438
-    },
-    {
-     "area": 18.842,
-     "center": [
-      -55,
-      -1.2722,
-      1.5
-     ],
-     "draftDeg": 0,
-     "faceId": 622885360
-    },
-    {
-     "area": 18.842,
-     "center": [
-      -55,
-      56.2722,
-      1.5
-     ],
-     "draftDeg": 0,
-     "faceId": 676261809
-    },
-    {
      "area": 360,
      "center": [
+      60,
       0,
-      -60,
       1.5
      ],
      "draftDeg": 0,
-     "faceId": 867788264
+     "faceId": 1
     },
     {
      "area": 360,
@@ -126,7 +36,7 @@
       1.5
      ],
      "draftDeg": 0,
-     "faceId": 884744300
+     "faceId": 2
     },
     {
      "area": 360,
@@ -136,97 +46,17 @@
       1.5
      ],
      "draftDeg": 0,
-     "faceId": 927610249
-    },
-    {
-     "area": 18.842,
-     "center": [
-      0,
-      -53.7278,
-      1.5
-     ],
-     "draftDeg": 0,
-     "faceId": 1217921730
-    },
-    {
-     "area": 18.842,
-     "center": [
-      55,
-      -53.7278,
-      1.5
-     ],
-     "draftDeg": 0,
-     "faceId": 1227201020
+     "faceId": 3
     },
     {
      "area": 360,
      "center": [
-      60,
       0,
+      -60,
       1.5
      ],
      "draftDeg": 0,
-     "faceId": 1238874537
-    },
-    {
-     "area": 18.842,
-     "center": [
-      0,
-      -1.2722,
-      1.5
-     ],
-     "draftDeg": 0,
-     "faceId": 1407256804
-    },
-    {
-     "area": 18.842,
-     "center": [
-      0,
-      -56.2722,
-      1.5
-     ],
-     "draftDeg": 0,
-     "faceId": 1557007088
-    },
-    {
-     "area": 18.842,
-     "center": [
-      55,
-      53.7278,
-      1.5
-     ],
-     "draftDeg": 0,
-     "faceId": 1586310597
-    },
-    {
-     "area": 18.842,
-     "center": [
-      0,
-      53.7278,
-      1.5
-     ],
-     "draftDeg": 0,
-     "faceId": 1786097585
-    },
-    {
-     "area": 18.842,
-     "center": [
-      -55,
-      -56.2722,
-      1.5
-     ],
-     "draftDeg": 0,
-     "faceId": 1849325566
-    },
-    {
-     "area": 18.842,
-     "center": [
-      -55,
-      -53.7278,
-      1.5
-     ],
-     "draftDeg": 0,
-     "faceId": 2074348480
+     "faceId": 4
     },
     {
      "area": 18.842,
@@ -236,7 +66,177 @@
       1.5
      ],
      "draftDeg": 0,
-     "faceId": 2075479591
+     "faceId": 5
+    },
+    {
+     "area": 18.842,
+     "center": [
+      55,
+      53.7278,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 6
+    },
+    {
+     "area": 18.842,
+     "center": [
+      55,
+      1.2722,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 7
+    },
+    {
+     "area": 18.842,
+     "center": [
+      55,
+      -1.2722,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 8
+    },
+    {
+     "area": 18.842,
+     "center": [
+      55,
+      -53.7278,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 9
+    },
+    {
+     "area": 18.842,
+     "center": [
+      55,
+      -56.2722,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 10
+    },
+    {
+     "area": 18.842,
+     "center": [
+      0,
+      56.2722,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 11
+    },
+    {
+     "area": 18.842,
+     "center": [
+      0,
+      53.7278,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 12
+    },
+    {
+     "area": 18.842,
+     "center": [
+      0,
+      1.2722,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 13
+    },
+    {
+     "area": 18.842,
+     "center": [
+      0,
+      -1.2722,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 14
+    },
+    {
+     "area": 18.842,
+     "center": [
+      0,
+      -53.7278,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 15
+    },
+    {
+     "area": 18.842,
+     "center": [
+      0,
+      -56.2722,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 16
+    },
+    {
+     "area": 18.842,
+     "center": [
+      -55,
+      56.2722,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 17
+    },
+    {
+     "area": 18.842,
+     "center": [
+      -55,
+      53.7278,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 18
+    },
+    {
+     "area": 18.842,
+     "center": [
+      -55,
+      1.2722,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 19
+    },
+    {
+     "area": 18.842,
+     "center": [
+      -55,
+      -1.2722,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 20
+    },
+    {
+     "area": 18.842,
+     "center": [
+      -55,
+      -53.7278,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 21
+    },
+    {
+     "area": 18.842,
+     "center": [
+      -55,
+      -56.2722,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 22
     }
    ],
    "listBelowDeg": 5,
@@ -261,8 +261,8 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1849325566,
-     2074348480
+     21,
+     22
     ],
     "id": "hole-9",
     "through": true,
@@ -282,8 +282,8 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     538366696,
-     622885360
+     19,
+     20
     ],
     "id": "hole-8",
     "through": true,
@@ -303,8 +303,8 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     192281863,
-     676261809
+     17,
+     18
     ],
     "id": "hole-7",
     "through": true,
@@ -324,8 +324,8 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1217921730,
-     1557007088
+     15,
+     16
     ],
     "id": "hole-6",
     "through": true,
@@ -345,8 +345,8 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     188871561,
-     1407256804
+     13,
+     14
     ],
     "id": "hole-5",
     "through": true,
@@ -366,8 +366,8 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     425524072,
-     1786097585
+     11,
+     12
     ],
     "id": "hole-4",
     "through": true,
@@ -387,8 +387,8 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     153276372,
-     1227201020
+     9,
+     10
     ],
     "id": "hole-3",
     "through": true,
@@ -408,8 +408,8 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     412289962,
-     609975438
+     7,
+     8
     ],
     "id": "hole-2",
     "through": true,
@@ -429,8 +429,8 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1586310597,
-     2075479591
+     5,
+     6
     ],
     "id": "hole-1",
     "through": true,
@@ -444,8 +444,8 @@
      1.5
     ],
     "faceIds": [
-     1206128655,
-     1531113666
+     23,
+     24
     ],
     "id": "wall-1",
     "normal": [

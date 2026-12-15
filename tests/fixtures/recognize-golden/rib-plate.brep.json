@@ -1,7 +1,7 @@
 {
  "name": "rib-plate.brep",
  "triangles": 28,
- "input": "758bd1ef0062814f",
+ "input": "2d4717bd5a938732",
  "segmentation": null,
  "part": {
   "bbox": {
@@ -21,52 +21,12 @@
     {
      "area": 120,
      "center": [
-      -30,
+      30,
       0,
       1.5
      ],
      "draftDeg": 0,
-     "faceId": 133052363
-    },
-    {
-     "area": 300,
-     "center": [
-      0,
-      0.75,
-      8
-     ],
-     "draftDeg": 0,
-     "faceId": 138677778
-    },
-    {
-     "area": 180,
-     "center": [
-      0,
-      20,
-      1.5
-     ],
-     "draftDeg": 0,
-     "faceId": 413748041
-    },
-    {
-     "area": 15,
-     "center": [
-      -15,
-      0,
-      8
-     ],
-     "draftDeg": 0,
-     "faceId": 554179135
-    },
-    {
-     "area": 15,
-     "center": [
-      15,
-      0,
-      8
-     ],
-     "draftDeg": 0,
-     "faceId": 1422273444
+     "faceId": 1
     },
     {
      "area": 180,
@@ -76,7 +36,57 @@
       1.5
      ],
      "draftDeg": 0,
-     "faceId": 1581667707
+     "faceId": 2
+    },
+    {
+     "area": 180,
+     "center": [
+      0,
+      20,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 3
+    },
+    {
+     "area": 120,
+     "center": [
+      -30,
+      0,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 6
+    },
+    {
+     "area": 15,
+     "center": [
+      15,
+      0,
+      8
+     ],
+     "draftDeg": 0,
+     "faceId": 7
+    },
+    {
+     "area": 300,
+     "center": [
+      0,
+      0.75,
+      8
+     ],
+     "draftDeg": 0,
+     "faceId": 8
+    },
+    {
+     "area": 15,
+     "center": [
+      -15,
+      0,
+      8
+     ],
+     "draftDeg": 0,
+     "faceId": 9
     },
     {
      "area": 300,
@@ -86,17 +96,7 @@
       8
      ],
      "draftDeg": 0,
-     "faceId": 1821845895
-    },
-    {
-     "area": 120,
-     "center": [
-      30,
-      0,
-      1.5
-     ],
-     "draftDeg": 0,
-     "faceId": 2048174984
+     "faceId": 10
     }
    ],
    "listBelowDeg": 5,
@@ -114,8 +114,8 @@
      3
     ],
     "faceIds": [
-     438462034,
-     554179135
+     5,
+     9
     ],
     "id": "corner-3",
     "length": 1.5,
@@ -130,8 +130,8 @@
      3
     ],
     "faceIds": [
-     438462034,
-     1821845895
+     5,
+     10
     ],
     "id": "corner-4",
     "length": 30,
@@ -146,8 +146,8 @@
      3
     ],
     "faceIds": [
-     138677778,
-     438462034
+     5,
+     8
     ],
     "id": "corner-2",
     "length": 30,
@@ -162,8 +162,8 @@
      3
     ],
     "faceIds": [
-     438462034,
-     1422273444
+     5,
+     7
     ],
     "id": "corner-1",
     "length": 1.5,
@@ -178,11 +178,11 @@
      8
     ],
     "faceIds": [
-     138677778,
-     554179135,
-     715944991,
-     1422273444,
-     1821845895
+     7,
+     8,
+     9,
+     10,
+     11
     ],
     "height": 10,
     "id": "rib-1",
@@ -205,8 +205,8 @@
      1.5
     ],
     "faceIds": [
-     438462034,
-     1287145940
+     4,
+     5
     ],
     "id": "wall-1",
     "normal": [
@@ -225,8 +225,8 @@
      8.308
     ],
     "faceIds": [
-     138677778,
-     1821845895
+     8,
+     10
     ],
     "id": "wall-2",
     "normal": [

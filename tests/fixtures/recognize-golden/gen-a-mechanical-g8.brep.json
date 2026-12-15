@@ -1,7 +1,7 @@
 {
  "name": "gen-a-mechanical-g8.brep",
  "triangles": 17468,
- "input": "5d04f5efe434a333",
+ "input": "33a7337c3ba98cd5",
  "segmentation": null,
  "part": {
   "bbox": {
@@ -29,8 +29,8 @@
      8
     ],
     "faceIds": [
-     625777346,
-     2141576844
+     65,
+     94
     ],
     "height": 10,
     "holeDepth": 8,
@@ -54,8 +54,8 @@
      8
     ],
     "faceIds": [
-     812720701,
-     2135359067
+     88,
+     95
     ],
     "height": 10,
     "holeDepth": 8,
@@ -81,7 +81,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1368961275
+     31
     ],
     "id": "hole-17",
     "through": true,
@@ -101,7 +101,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1545089311
+     33
     ],
     "id": "hole-19",
     "through": true,
@@ -121,7 +121,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1451279963
+     25
     ],
     "id": "hole-11",
     "through": true,
@@ -141,7 +141,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     754790609
+     22
     ],
     "id": "hole-8",
     "through": true,
@@ -161,7 +161,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1195670329
+     21
     ],
     "id": "hole-7",
     "through": true,
@@ -181,7 +181,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     2081365541
+     59
     ],
     "id": "hole-45",
     "through": true,
@@ -201,7 +201,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1160418509
+     61
     ],
     "id": "hole-47",
     "through": true,
@@ -221,7 +221,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     524179803
+     66
     ],
     "id": "hole-51",
     "through": true,
@@ -241,7 +241,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     356163312
+     28
     ],
     "id": "hole-14",
     "through": true,
@@ -261,7 +261,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1195267109
+     30
     ],
     "id": "hole-16",
     "through": true,
@@ -281,7 +281,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1502303441
+     20
     ],
     "id": "hole-6",
     "through": true,
@@ -301,7 +301,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1975841132
+     18
     ],
     "id": "hole-4",
     "through": true,
@@ -321,7 +321,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     902047796
+     17
     ],
     "id": "hole-3",
     "through": true,
@@ -341,7 +341,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1227179972
+     56
     ],
     "id": "hole-42",
     "through": true,
@@ -361,7 +361,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1184845124
+     58
     ],
     "id": "hole-44",
     "through": true,
@@ -381,7 +381,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1520031291
+     64
     ],
     "id": "hole-50",
     "through": true,
@@ -401,7 +401,7 @@
     "depth": 8,
     "diameter": 3,
     "faceIds": [
-     625777346
+     94
     ],
     "id": "hole-65",
     "through": false,
@@ -421,7 +421,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1105127420
+     27
     ],
     "id": "hole-13",
     "through": true,
@@ -441,7 +441,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     176413529
+     29
     ],
     "id": "hole-15",
     "through": true,
@@ -461,7 +461,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     106477924
+     19
     ],
     "id": "hole-5",
     "through": true,
@@ -481,7 +481,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     997413791
+     16
     ],
     "id": "hole-2",
     "through": true,
@@ -501,7 +501,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1631189378
+     15
     ],
     "id": "hole-1",
     "through": true,
@@ -521,7 +521,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     734075609
+     55
     ],
     "id": "hole-41",
     "through": true,
@@ -541,7 +541,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     987770087
+     57
     ],
     "id": "hole-43",
     "through": true,
@@ -561,7 +561,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1965204656
+     63
     ],
     "id": "hole-49",
     "through": true,
@@ -581,7 +581,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     290795508
+     32
     ],
     "id": "hole-18",
     "through": true,
@@ -601,7 +601,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     684856449
+     34
     ],
     "id": "hole-20",
     "through": true,
@@ -621,7 +621,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1462745510
+     26
     ],
     "id": "hole-12",
     "through": true,
@@ -641,7 +641,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     719354261
+     24
     ],
     "id": "hole-10",
     "through": true,
@@ -661,7 +661,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     479210599
+     23
     ],
     "id": "hole-9",
     "through": true,
@@ -681,7 +681,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1638463028
+     60
     ],
     "id": "hole-46",
     "through": true,
@@ -701,7 +701,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1562121113
+     62
     ],
     "id": "hole-48",
     "through": true,
@@ -721,7 +721,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1938152800
+     67
     ],
     "id": "hole-52",
     "through": true,
@@ -741,7 +741,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1432198414
+     48
     ],
     "id": "hole-34",
     "through": true,
@@ -761,7 +761,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1692004966
+     50
     ],
     "id": "hole-36",
     "through": true,
@@ -781,7 +781,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     574876661
+     40
     ],
     "id": "hole-26",
     "through": true,
@@ -801,7 +801,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     147620612
+     38
     ],
     "id": "hole-24",
     "through": true,
@@ -821,7 +821,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     6136361
+     37
     ],
     "id": "hole-23",
     "through": true,
@@ -841,7 +841,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1457468786
+     73
     ],
     "id": "hole-54",
     "through": true,
@@ -861,7 +861,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     528440820
+     75
     ],
     "id": "hole-56",
     "through": true,
@@ -881,7 +881,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     848379566
+     81
     ],
     "id": "hole-62",
     "through": true,
@@ -901,7 +901,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     316013537
+     51
     ],
     "id": "hole-37",
     "through": true,
@@ -921,7 +921,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     784615587
+     53
     ],
     "id": "hole-39",
     "through": true,
@@ -941,7 +941,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1577849225
+     45
     ],
     "id": "hole-31",
     "through": true,
@@ -961,7 +961,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1046974899
+     42
     ],
     "id": "hole-28",
     "through": true,
@@ -981,7 +981,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     212621933
+     41
     ],
     "id": "hole-27",
     "through": true,
@@ -1001,7 +1001,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     232024500
+     76
     ],
     "id": "hole-57",
     "through": true,
@@ -1021,7 +1021,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1475958792
+     78
     ],
     "id": "hole-59",
     "through": true,
@@ -1041,7 +1041,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     773677496
+     86
     ],
     "id": "hole-63",
     "through": true,
@@ -1061,7 +1061,7 @@
     "depth": 8,
     "diameter": 3,
     "faceIds": [
-     812720701
+     95
     ],
     "id": "hole-66",
     "through": false,
@@ -1081,7 +1081,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1615198094
+     52
     ],
     "id": "hole-38",
     "through": true,
@@ -1101,7 +1101,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     965940917
+     54
     ],
     "id": "hole-40",
     "through": true,
@@ -1121,7 +1121,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1898723073
+     46
     ],
     "id": "hole-32",
     "through": true,
@@ -1141,7 +1141,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     5808456
+     44
     ],
     "id": "hole-30",
     "through": true,
@@ -1161,7 +1161,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     31797733
+     43
     ],
     "id": "hole-29",
     "through": true,
@@ -1181,7 +1181,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1436837318
+     77
     ],
     "id": "hole-58",
     "through": true,
@@ -1201,7 +1201,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1279018226
+     79
     ],
     "id": "hole-60",
     "through": true,
@@ -1221,7 +1221,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     282893229
+     87
     ],
     "id": "hole-64",
     "through": true,
@@ -1241,7 +1241,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     801508393
+     47
     ],
     "id": "hole-33",
     "through": true,
@@ -1261,7 +1261,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     481919164
+     49
     ],
     "id": "hole-35",
     "through": true,
@@ -1281,7 +1281,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1493100001
+     39
     ],
     "id": "hole-25",
     "through": true,
@@ -1301,7 +1301,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1919098242
+     36
     ],
     "id": "hole-22",
     "through": true,
@@ -1321,7 +1321,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1296778598
+     35
     ],
     "id": "hole-21",
     "through": true,
@@ -1341,7 +1341,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     1186344524
+     72
     ],
     "id": "hole-53",
     "through": true,
@@ -1361,7 +1361,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     364100666
+     74
     ],
     "id": "hole-55",
     "through": true,
@@ -1381,7 +1381,7 @@
     "depth": 3,
     "diameter": 4,
     "faceIds": [
-     2129044738
+     80
     ],
     "id": "hole-61",
     "through": true,
@@ -1394,8 +1394,8 @@
      3
     ],
     "faceIds": [
-     1201267362,
-     1985141887
+     9,
+     68
     ],
     "id": "corner-7",
     "length": 1.5,
@@ -1410,8 +1410,8 @@
      3
     ],
     "faceIds": [
-     1985141887,
-     2073460146
+     9,
+     69
     ],
     "id": "corner-8",
     "length": 30,
@@ -1426,8 +1426,8 @@
      3
     ],
     "faceIds": [
-     387149233,
-     1985141887
+     9,
+     70
     ],
     "id": "corner-9",
     "length": 30,
@@ -1442,8 +1442,8 @@
      3
     ],
     "faceIds": [
-     669305629,
-     1985141887
+     4,
+     9
     ],
     "id": "corner-2",
     "length": 1.5,
@@ -1458,8 +1458,8 @@
      3
     ],
     "faceIds": [
-     1575094068,
-     1985141887
+     9,
+     71
     ],
     "id": "corner-10",
     "length": 1.5,
@@ -1474,8 +1474,8 @@
      3
     ],
     "faceIds": [
-     1985141887,
-     2141576844
+     9,
+     65
     ],
     "id": "corner-6",
     "length": 25.1223,
@@ -1490,8 +1490,8 @@
      5
     ],
     "faceIds": [
-     625777346,
-     1461013972
+     94,
+     96
     ],
     "id": "corner-16",
     "length": 9.4209,
@@ -1506,8 +1506,8 @@
      3
     ],
     "faceIds": [
-     138411801,
-     1985141887
+     9,
+     10
     ],
     "id": "corner-5",
     "length": 8,
@@ -1522,8 +1522,8 @@
      15
     ],
     "faceIds": [
-     675018946,
-     781835031
+     3,
+     7
     ],
     "id": "corner-1",
     "length": 8,
@@ -1538,8 +1538,8 @@
      3
     ],
     "faceIds": [
-     781835031,
-     1985141887
+     7,
+     9
     ],
     "id": "corner-4",
     "length": 8,
@@ -1554,8 +1554,8 @@
      3
     ],
     "faceIds": [
-     141019160,
-     1985141887
+     9,
+     85
     ],
     "id": "corner-14",
     "length": 1.5,
@@ -1570,8 +1570,8 @@
      3
     ],
     "faceIds": [
-     1201958048,
-     1985141887
+     9,
+     83
     ],
     "id": "corner-12",
     "length": 30,
@@ -1586,8 +1586,8 @@
      3
     ],
     "faceIds": [
-     1507812605,
-     1985141887
+     9,
+     84
     ],
     "id": "corner-13",
     "length": 30,
@@ -1602,8 +1602,8 @@
      3
     ],
     "faceIds": [
-     235229163,
-     1985141887
+     5,
+     9
     ],
     "id": "corner-3",
     "length": 1.5,
@@ -1618,8 +1618,8 @@
      3
     ],
     "faceIds": [
-     1181742597,
-     1985141887
+     9,
+     82
     ],
     "id": "corner-11",
     "length": 1.5,
@@ -1634,8 +1634,8 @@
      3
     ],
     "faceIds": [
-     1985141887,
-     2135359067
+     9,
+     88
     ],
     "id": "corner-15",
     "length": 25.1223,
@@ -1650,8 +1650,8 @@
      5
     ],
     "faceIds": [
-     812720701,
-     1000148616
+     95,
+     97
     ],
     "id": "corner-17",
     "length": 9.4209,
@@ -1666,11 +1666,11 @@
      7
     ],
     "faceIds": [
-     387149233,
-     1201267362,
-     1575094068,
-     1875975360,
-     2073460146
+     68,
+     69,
+     70,
+     71,
+     91
     ],
     "height": 8,
     "id": "rib-2",
@@ -1692,10 +1692,10 @@
      10.0392
     ],
     "faceIds": [
-     138411801,
-     235229163,
-     669305629,
-     781835031
+     4,
+     5,
+     7,
+     10
     ],
     "height": 14.0785,
     "id": "rib-1",
@@ -1717,11 +1717,11 @@
      7
     ],
     "faceIds": [
-     141019160,
-     1181742597,
-     1201958048,
-     1507812605,
-     1866740956
+     82,
+     83,
+     84,
+     85,
+     92
     ],
     "height": 8,
     "id": "rib-3",
@@ -1749,7 +1749,7 @@
     ],
     "diameter": 8,
     "faceIds": [
-     2141576844
+     65
     ],
     "id": "shaft-1",
     "length": 10,
@@ -1768,7 +1768,7 @@
     ],
     "diameter": 8,
     "faceIds": [
-     2135359067
+     88
     ],
     "id": "shaft-2",
     "length": 10,
@@ -1782,8 +1782,8 @@
      1.5
     ],
     "faceIds": [
-     1421818154,
-     1985141887
+     9,
+     89
     ],
     "id": "wall-1",
     "normal": [
@@ -1802,8 +1802,8 @@
      7.7983
     ],
     "faceIds": [
-     387149233,
-     2073460146
+     69,
+     70
     ],
     "id": "wall-2",
     "normal": [
@@ -1822,8 +1822,8 @@
      6.7096
     ],
     "faceIds": [
-     1201958048,
-     1507812605
+     83,
+     84
     ],
     "id": "wall-3",
     "normal": [
@@ -1842,8 +1842,8 @@
      7.2476
     ],
     "faceIds": [
-     138411801,
-     781835031
+     7,
+     10
     ],
     "id": "wall-4",
     "normal": [

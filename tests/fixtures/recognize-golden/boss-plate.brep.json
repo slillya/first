@@ -1,7 +1,7 @@
 {
  "name": "boss-plate.brep",
  "triangles": 516,
- "input": "8772dc2f667702f9",
+ "input": "56adb9b577cb10ec",
  "segmentation": null,
  "part": {
   "bbox": {
@@ -19,26 +19,6 @@
   "draft": {
    "faces": [
     {
-     "area": 301.4679,
-     "center": [
-      0,
-      0,
-      10
-     ],
-     "draftDeg": 0,
-     "faceId": 417257238
-    },
-    {
-     "area": 120,
-     "center": [
-      -15,
-      0,
-      2
-     ],
-     "draftDeg": 0,
-     "faceId": 792438807
-    },
-    {
      "area": 120,
      "center": [
       15,
@@ -46,7 +26,17 @@
       2
      ],
      "draftDeg": 0,
-     "faceId": 1593251758
+     "faceId": 1
+    },
+    {
+     "area": 301.4679,
+     "center": [
+      0,
+      0,
+      10
+     ],
+     "draftDeg": 0,
+     "faceId": 3
     },
     {
      "area": 75.367,
@@ -56,17 +46,17 @@
       12
      ],
      "draftDeg": 0,
-     "faceId": 1799245285
+     "faceId": 5
     },
     {
      "area": 120,
      "center": [
-      0,
       -15,
+      0,
       2
      ],
      "draftDeg": 0,
-     "faceId": 1892768791
+     "faceId": 7
     },
     {
      "area": 120,
@@ -76,7 +66,17 @@
       2
      ],
      "draftDeg": 0,
-     "faceId": 2074905859
+     "faceId": 9
+    },
+    {
+     "area": 120,
+     "center": [
+      0,
+      -15,
+      2
+     ],
+     "draftDeg": 0,
+     "faceId": 10
     }
    ],
    "listBelowDeg": 5,
@@ -99,8 +99,8 @@
      10
     ],
     "faceIds": [
-     417257238,
-     1799245285
+     3,
+     5
     ],
     "height": 12,
     "holeDepth": 8,
@@ -126,7 +126,7 @@
     "depth": 8,
     "diameter": 3,
     "faceIds": [
-     1799245285
+     5
     ],
     "id": "hole-1",
     "through": false,
@@ -139,8 +139,8 @@
      4
     ],
     "faceIds": [
-     417257238,
-     781963012
+     2,
+     3
     ],
     "id": "corner-1",
     "length": 25.1223,
@@ -155,8 +155,8 @@
      8
     ],
     "faceIds": [
-     1549857857,
-     1799245285
+     5,
+     6
     ],
     "id": "corner-2",
     "length": 9.4209,
@@ -177,7 +177,7 @@
     ],
     "diameter": 8,
     "faceIds": [
-     417257238
+     3
     ],
     "id": "shaft-1",
     "length": 12,
@@ -191,8 +191,8 @@
      2
     ],
     "faceIds": [
-     374164245,
-     781963012
+     2,
+     8
     ],
     "id": "wall-1",
     "normal": [

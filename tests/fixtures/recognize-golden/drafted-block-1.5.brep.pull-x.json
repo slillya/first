@@ -1,7 +1,7 @@
 {
  "name": "drafted-block-1.5.brep.pull-x",
  "triangles": 20,
- "input": "4c1cc6e19a5db8ed",
+ "input": "3dcd22d4cb288a53",
  "segmentation": null,
  "part": {
   "bbox": {
@@ -22,11 +22,21 @@
      "area": 789.7963,
      "center": [
       0,
+      -14.7393,
+      9.9558
+     ],
+     "draftDeg": 0,
+     "faceId": 1
+    },
+    {
+     "area": 789.7963,
+     "center": [
+      0,
       14.7393,
       9.9558
      ],
      "draftDeg": 0,
-     "faceId": 613491693
+     "faceId": 3
     },
     {
      "area": 1200,
@@ -36,7 +46,7 @@
       0
      ],
      "draftDeg": 0,
-     "faceId": 892882280
+     "faceId": 5
     },
     {
      "area": 1127.7765,
@@ -46,17 +56,7 @@
       20
      ],
      "draftDeg": 0,
-     "faceId": 1029706054
-    },
-    {
-     "area": 789.7963,
-     "center": [
-      0,
-      -14.7393,
-      9.9558
-     ],
-     "draftDeg": 0,
-     "faceId": 1584059899
+     "faceId": 6
     }
    ],
    "listBelowDeg": 5,

@@ -1,7 +1,7 @@
 {
  "name": "pin-plate.brep",
  "triangles": 264,
- "input": "c2652cfe8f493b4d",
+ "input": "4b23f6d27bea02cf",
  "segmentation": null,
  "part": {
   "bbox": {
@@ -21,32 +21,12 @@
     {
      "area": 120,
      "center": [
-      0,
       15,
-      2
-     ],
-     "draftDeg": 0,
-     "faceId": 6196145
-    },
-    {
-     "area": 120,
-     "center": [
-      0,
-      -15,
-      2
-     ],
-     "draftDeg": 0,
-     "faceId": 148393124
-    },
-    {
-     "area": 120,
-     "center": [
-      -15,
       0,
       2
      ],
      "draftDeg": 0,
-     "faceId": 342069796
+     "faceId": 1
     },
     {
      "area": 301.4679,
@@ -56,17 +36,37 @@
       10
      ],
      "draftDeg": 0,
-     "faceId": 1209238023
+     "faceId": 3
     },
     {
      "area": 120,
      "center": [
-      15,
+      -15,
       0,
       2
      ],
      "draftDeg": 0,
-     "faceId": 1927552565
+     "faceId": 5
+    },
+    {
+     "area": 120,
+     "center": [
+      0,
+      15,
+      2
+     ],
+     "draftDeg": 0,
+     "faceId": 7
+    },
+    {
+     "area": 120,
+     "center": [
+      0,
+      -15,
+      2
+     ],
+     "draftDeg": 0,
+     "faceId": 8
     }
    ],
    "listBelowDeg": 5,
@@ -84,8 +84,8 @@
      4
     ],
     "faceIds": [
-     276058199,
-     1209238023
+     2,
+     3
     ],
     "id": "corner-1",
     "length": 25.1223,
@@ -106,7 +106,7 @@
     ],
     "diameter": 8,
     "faceIds": [
-     1209238023
+     3
     ],
     "id": "shaft-1",
     "length": 12,
@@ -120,8 +120,8 @@
      2
     ],
     "faceIds": [
-     276058199,
-     1553697233
+     2,
+     6
     ],
     "id": "wall-1",
     "normal": [
