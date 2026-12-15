@@ -5,6 +5,7 @@ import opencascade from "replicad-opencascadejs";
 import wasmUrl from "replicad-opencascadejs/wasm?url";
 import { setOC, type Shape3D } from "replicad";
 import { evaluate } from "./evaluate";
+import { analyzeShape } from "../review/analyze";
 import { importAsset } from "./importer";
 import { meshOf } from "./mesh";
 import type { KernelRequest, KernelResponse, MeshData } from "./protocol";
@@ -14,6 +15,8 @@ const ARTIFACT = import.meta.env.MODE === "artifact";
 
 let ready: Promise<void> | null = null;
 let current: Shape3D | null = null;
+// An imported STL is merged facets, so the recognizer must fit its faces instead of trusting B-rep kinds.
+let currentFromStl = false;
 // Imported solids by blob id, so a file is parsed once however often the part is rebuilt.
 const imported = new Map<string, Shape3D>();
 const importErrors = new Map<string, string>();
@@ -71,6 +74,7 @@ self.onmessage = async (ev: MessageEvent<KernelRequest>) => {
         if (f.type === "import" && !f.suppressed && importErrors.has(f.blob) && !imported.has(f.blob))
           r.status[f.id] = { ok: false, error: `Could not import ${f.fileName}: ${importErrors.get(f.blob)}` };
       current = r.shape;
+      currentFromStl = req.features.some((f) => f.type === "import" && !f.suppressed && f.format === "stl");
       let mesh: MeshData | null = null;
       if (r.shape) {
         try {
@@ -87,6 +91,9 @@ self.onmessage = async (ev: MessageEvent<KernelRequest>) => {
       if (!current) throw new Error("There is no solid to export yet");
       const blob = req.format === "step" ? current.blobSTEP() : current.blobSTL({ tolerance: 0.02, angularTolerance: 0.15 });
       post({ id: req.id, kind: "export", data: await blob.arrayBuffer() });
+    } else if (req.kind === "analyze") {
+      if (!current) throw new Error("There is no solid to measure yet");
+      post({ id: req.id, kind: "analyze", features: analyzeShape(current, currentFromStl, req.options), displayFaceIds: !currentFromStl });
     }
   } catch (e) {
     post({ id: req.id, kind: "error", message: e instanceof Error ? e.message : String(e) });

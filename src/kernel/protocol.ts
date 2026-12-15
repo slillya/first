@@ -1,3 +1,5 @@
+import type { RecognizeOptions } from "../review/recognize";
+import type { PartFeatures } from "../review/types";
 import type { Feature } from "../model/schema";
 import type { BodyInfo, FeatureStatus } from "./evaluate";
 
@@ -23,12 +25,16 @@ export interface AssetData {
 export type KernelRequest =
   | { id: number; kind: "init" }
   | { id: number; kind: "eval"; features: Feature[]; assets?: Record<string, AssetData> }
-  | { id: number; kind: "export"; format: "step" | "stl" };
+  | { id: number; kind: "export"; format: "step" | "stl" }
+  /** `options` goes straight to recognize(), so new recognizer settings need no protocol change. */
+  | { id: number; kind: "analyze"; options?: RecognizeOptions };
 
 export type KernelResponse =
   | { id: number; kind: "init" }
   | { id: number; kind: "eval"; status: Record<string, FeatureStatus>; body: BodyInfo | null; mesh: MeshData | null }
   | { id: number; kind: "export"; data: ArrayBuffer }
+  /** `displayFaceIds` is false for imported STL, where faceIds are segment numbers, not ids in the display mesh. */
+  | { id: number; kind: "analyze"; features: PartFeatures; displayFaceIds: boolean }
   | { id: number; kind: "error"; message: string };
 
 export interface EvalOutcome {

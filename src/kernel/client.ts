@@ -1,3 +1,5 @@
+import type { RecognizeOptions } from "../review/recognize";
+import type { PartFeatures } from "../review/types";
 import type { Feature } from "../model/schema";
 import { getBlob } from "../model/blobs";
 import type { AssetData, EvalOutcome, KernelRequest, KernelResponse } from "./protocol";
@@ -24,6 +26,10 @@ function get(): Worker {
     const err = new Error(ev.message || "The CAD kernel failed to load");
     for (const p of pending.values()) p.reject(err);
     pending.clear();
+    // The next call starts a fresh worker, which holds none of the files sent so far.
+    worker?.terminate();
+    worker = null;
+    sent.clear();
   };
   return worker;
 }
@@ -53,6 +59,10 @@ export const kernel = {
     const r = await call<"eval">({ kind: "eval", features, assets: fresh.length ? assets : undefined });
     for (const id of fresh) sent.add(id);
     return { status: r.status, body: r.body, mesh: r.mesh };
+  },
+  async analyze(options?: RecognizeOptions): Promise<{ features: PartFeatures; displayFaceIds: boolean }> {
+    const r = await call<"analyze">({ kind: "analyze", options });
+    return { features: r.features, displayFaceIds: r.displayFaceIds };
   },
   async export(format: "step" | "stl"): Promise<ArrayBuffer> {
     return (await call<"export">({ kind: "export", format })).data;
