@@ -45,6 +45,7 @@ export function createDatasets(cfg: { zenodoBase?: string } = {}): Connector {
     standsInFor: "Model corpus; inspection and test results",
     licensePosition: "Per dataset; several are research or non-commercial only, so each is opt-in and needs --accept-license",
     liveTested: false,
+    optIn: true,
     async collect(ctx: CollectContext) {
       const onlyOpt = ctx.options.only;
       const only = typeof onlyOpt === "string" ? onlyOpt.split(",").map((s) => s.trim()).filter(Boolean) : [];

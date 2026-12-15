@@ -3,12 +3,14 @@
 // real service, not recorded from it.
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { mkdtemp, readdir, readFile, rm, writeFile, appendFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile, appendFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { main, parseArgs } from "../pipeline/collect/cli";
-import { denyReason, Fetcher, FetchError, type FetcherOptions } from "../pipeline/collect/fetcher";
+import { runDoctor } from "../pipeline/collect/doctor";
+import { DENIED_HOSTS, denyReason, Fetcher, FetchError, userAgentFromEnv, type FetcherOptions } from "../pipeline/collect/fetcher";
+import { inbox, parseSidecar } from "../pipeline/collect/sources/inbox";
 import { extractLinks, htmlTitle } from "../pipeline/collect/html";
 import { groupFor, isAllowed, parseRobots } from "../pipeline/collect/robots";
 import { loadSeeds, runConnector, summariseManifest } from "../pipeline/collect/runner";
@@ -547,6 +549,7 @@ describe("seed files", () => {
   it("exist for every connector with unverified, https, parseable entries", async () => {
     for (const c of connectors) {
       const seeds = await loadSeeds(c);
+      if (c.id === "inbox") continue; // no network, no seeds
       expect(seeds.length, c.id).toBeGreaterThan(0);
       for (const s of seeds) {
         expect(s.verified, `${c.id} ${s.url}`).toBe(false);
@@ -559,7 +562,7 @@ describe("seed files", () => {
   });
   it("marks only open-courseware as live-tested", () => {
     expect(connectors.filter((c) => c.liveTested).map((c) => c.id)).toEqual(["open-courseware"]);
-    expect(connectors.map((c) => c.id).sort()).toEqual(["datasets", "datasheets", "maker-guides", "nasa", "open-courseware", "open-hardware", "recalls", "stackexchange", "us-gov", "wikipedia"]);
+    expect(connectors.map((c) => c.id).sort()).toEqual(["datasets", "datasheets", "inbox", "maker-guides", "nasa", "open-courseware", "open-hardware", "recalls", "stackexchange", "us-gov", "wikipedia"]);
   });
 });
 
@@ -847,8 +850,431 @@ describe("every connector header states its test status", () => {
   it("says live-tested or not in the first lines", async () => {
     for (const c of connectors) {
       const src = await readFile(path.join(__dirname, "../pipeline/collect/sources", `${c.id}.ts`), "utf8");
-      const head = src.split("\n").slice(0, 8).join("\n");
+      const head = src.split("\n").slice(0, 10).join("\n");
       expect(head, c.id).toMatch(c.liveTested ? /LIVE-TESTED ONLY AGAINST/ : /NOT LIVE-TESTED/);
     }
+  });
+});
+
+// ---------- hardening: timeouts ----------
+
+describe("fetcher: header, idle and ceiling timeouts", () => {
+  it("times out when headers are slow", async () => {
+    route("/slow-headers", (_q, res) => {
+      setTimeout(() => {
+        res.writeHead(200);
+        res.end("late");
+      }, 300);
+    });
+    const { f } = makeFetcher({ timeoutMs: 80, maxRetries: 0 });
+    await expect(f.get(`${base}/slow-headers`)).rejects.toMatchObject({ code: "timeout" });
+  });
+  it("does not apply the header timeout to a slow but steady body", async () => {
+    route("/steady", (_q, res) => {
+      res.writeHead(200, { "content-type": "text/plain" });
+      let n = 0;
+      const t = setInterval(() => {
+        res.write("x".repeat(100));
+        if (++n === 8) {
+          clearInterval(t);
+          res.end();
+        }
+      }, 40);
+    });
+    const { f } = makeFetcher({ timeoutMs: 100, idleMs: 400, maxRetries: 0 });
+    const r = await f.get(`${base}/steady`);
+    expect(r.body.length).toBe(800);
+  });
+  it("fires the idle timeout when bytes stop arriving", async () => {
+    route("/stall", (_q, res) => {
+      res.writeHead(200);
+      res.write("start");
+    });
+    const { f } = makeFetcher({ timeoutMs: 1000, idleMs: 100, maxRetries: 0 });
+    await expect(f.get(`${base}/stall`)).rejects.toMatchObject({ code: "timeout" });
+  });
+  it("enforces an overall ceiling that scales with size", async () => {
+    route("/drip", (_q, res) => {
+      res.writeHead(200);
+      const t = setInterval(() => res.write("x"), 20);
+      res.on("close", () => clearInterval(t));
+    });
+    const { f } = makeFetcher({ idleMs: 1000, ceilingBaseMs: 150, minBytesPerSec: 1e9, maxRetries: 0 });
+    await expect(f.get(`${base}/drip`)).rejects.toThrow(/ceiling/);
+  });
+});
+
+// ---------- hardening: large bodies ----------
+
+describe("fetcher and runner: large bodies", () => {
+  const big = "0123456789".repeat(500); // 5000 bytes
+  it("streams past the memory limit into a temp file with the right hash", async () => {
+    route("/big", text(big, "application/pdf"));
+    const spool = path.join(root, "tmp");
+    const { f } = makeFetcher({ memLimitBytes: 1000 });
+    const r = await f.get(`${base}/big`, { spoolDir: spool });
+    expect(r.body.length).toBe(0);
+    expect(r.file).toMatchObject({ bytes: 5000, sha256: sha256Hex(big) });
+    expect(await readFile(r.file!.path, "utf8")).toBe(big);
+  });
+  it("keeps small bodies in memory", async () => {
+    route("/small", text("tiny"));
+    const { f } = makeFetcher({ memLimitBytes: 1000 });
+    const r = await f.get(`${base}/small`, { spoolDir: path.join(root, "tmp") });
+    expect(r.file).toBeUndefined();
+    expect(r.body.toString()).toBe("tiny");
+  });
+  it("runner moves a spooled body into the store and leaves no temp files", async () => {
+    route("/big", text(big, "application/pdf"));
+    const store = new Store(root);
+    const { f } = makeFetcher({ memLimitBytes: 1000 });
+    const seen: Array<Buffer | undefined> = [];
+    const conn: Connector = { ...pageConnector([]), collect: async (ctx) => void seen.push((await ctx.fetch(`${base}/big`, { license: "CC0-1.0" })).body) };
+    const s = await runConnector(conn, { fetcher: f, store, log: silent, seeds: [] });
+    expect(s.fetched).toBe(1);
+    const [e] = await store.readManifest();
+    expect(e).toMatchObject({ sha256: sha256Hex(big), bytes: 5000, path: `raw/walker/${sha256Hex(big)}.pdf` });
+    expect(await readFile(path.join(root, e.path), "utf8")).toBe(big);
+    expect(seen[0]).toBeUndefined(); // not held in memory
+    expect(await readdir(path.join(root, "tmp")).catch(() => [])).toEqual([]);
+  });
+  it("stops cleanly at the per-source cap and records why; --max-mb overrides the connector cap", async () => {
+    route("/big", text(big, "application/pdf"));
+    // chunked, so only the streaming check can catch it
+    route("/chunked", (_q, res) => {
+      res.writeHead(200, { "content-type": "application/pdf" });
+      res.write(big);
+      setTimeout(() => res.end(big), 10);
+    });
+    const capped: Connector = { ...pageConnector([`${base}/big`, `${base}/chunked`]), maxBytes: 2000 };
+    const store = new Store(root);
+    const s = await runConnector(capped, { fetcher: makeFetcher({ memLimitBytes: 500 }).f, store, log: silent, seeds: [] });
+    expect(s.failed).toBe(2);
+    const m = await store.readManifest();
+    expect(m.map((e) => (e.meta as { error: string }).error)).toEqual(["too-large", "too-large"]);
+    expect(m[1].meta).toMatchObject({ message: expect.stringContaining("passed the 2000 byte cap") });
+    expect(await readdir(path.join(root, "tmp")).catch(() => [])).toEqual([]);
+    const s2 = await runConnector(capped, { fetcher: makeFetcher().f, store: new Store(root), log: silent, seeds: [], options: { "max-mb": "1" } });
+    expect(s2.fetched).toBe(2);
+  });
+});
+
+// ---------- hardening: robots redirects ----------
+
+describe("fetcher: robots.txt redirects (RFC 9309)", () => {
+  const redirect = (to: string): Handler => (_q, res) => {
+    res.writeHead(301, { location: to });
+    res.end();
+  };
+  it("follows a robots redirect on the same host and applies it", async () => {
+    route("/robots.txt", redirect("/real-robots"));
+    route("/real-robots", text("User-agent: *\nDisallow: /nope"));
+    route("/nope", text("x"));
+    route("/yes", text("y"));
+    const { f } = makeFetcher();
+    await expect(f.get(`${base}/nope`)).rejects.toMatchObject({ code: "robots" });
+    expect((await f.get(`${base}/yes`)).status).toBe(200);
+  });
+  it("follows a robots redirect to another host and applies the policy to the original host", async () => {
+    const other = `http://localhost:${new URL(base).port}`;
+    route("/robots.txt", (req, res) => {
+      if (req.headers.host?.startsWith("localhost")) return text("User-agent: *\nDisallow: /nope")(req, res);
+      return redirect(`${other}/robots.txt`)(req, res);
+    });
+    route("/nope", text("x"));
+    const { f } = makeFetcher();
+    await expect(f.get(`${base}/nope`)).rejects.toMatchObject({ code: "robots" });
+  });
+  it("follows up to five hops; more counts as unavailable (no restrictions)", async () => {
+    for (let i = 0; i < 7; i++) route(`/r${i}`, redirect(`/r${i + 1}`));
+    route("/r7", text("User-agent: *\nDisallow: /"));
+    route("/robots.txt", redirect("/r0"));
+    route("/page", text("p"));
+    const { f } = makeFetcher();
+    expect((await f.get(`${base}/page`)).robots).toBe("unknown"); // 8 hops: gave up, treated as 4xx
+    hits.length = 0;
+    routes.set("/robots.txt", redirect("/r3")); // r3 -> r4 -> r5 -> r6 -> r7: 5 hops reaches the file
+    const g = makeFetcher().f;
+    await expect(g.get(`${base}/page`)).rejects.toMatchObject({ code: "robots" });
+  });
+  it("a robots redirect ending in a 5xx means do not fetch; ending in a 4xx means no restrictions", async () => {
+    route("/robots.txt", redirect("/bad"));
+    route("/bad", text("boom", "text/plain", 503));
+    route("/page", text("p"));
+    await expect(makeFetcher({ maxRetries: 0 }).f.get(`${base}/page`)).rejects.toMatchObject({ code: "robots" });
+    routes.set("/bad", text("gone", "text/plain", 410));
+    expect((await makeFetcher().f.get(`${base}/page`)).status).toBe(200);
+  });
+  it("does not follow a robots redirect into a denylisted host", async () => {
+    route("/robots.txt", redirect("https://www.mcmaster.com/robots.txt"));
+    route("/page", text("p"));
+    await expect(makeFetcher().f.get(`${base}/page`)).rejects.toMatchObject({ code: "robots" });
+  });
+});
+
+// ---------- hardening: contact string ----------
+
+describe("user agent and contact", () => {
+  it("is unchanged by default", () => {
+    expect(userAgentFromEnv({})).toBe("dezeigner-collector/0.1");
+    expect(userAgentFromEnv({ DEZEIGNER_CONTACT: "   " })).toBe("dezeigner-collector/0.1");
+    expect(new Fetcher({ env: {} }).userAgent).toBe("dezeigner-collector/0.1");
+  });
+  it("appends DEZEIGNER_CONTACT in parentheses, sanitised", async () => {
+    expect(userAgentFromEnv({ DEZEIGNER_CONTACT: "me@example.org" })).toBe("dezeigner-collector/0.1 (me@example.org)");
+    expect(userAgentFromEnv({ DEZEIGNER_CONTACT: "a)\r\nX-Evil: 1" })).not.toMatch(/[\r\n]/);
+    route("/p", text("ok"));
+    const { f } = makeFetcher({ userAgent: undefined, env: { DEZEIGNER_CONTACT: "me@example.org" } });
+    await f.get(`${base}/p`);
+    expect(hits.every((h) => h.headers["user-agent"] === "dezeigner-collector/0.1 (me@example.org)")).toBe(true);
+  });
+  it("is never logged or written to the manifest", async () => {
+    route("/p", text("ok"));
+    const { f } = makeFetcher({ env: { DEZEIGNER_CONTACT: "secret-contact@example.org" } });
+    const store = new Store(root);
+    const log = mkLog();
+    await runConnector(pageConnector([`${base}/p`]), { fetcher: f, store, log, seeds: [] });
+    expect(log.lines.join("\n")).not.toContain("secret-contact");
+    expect(await readFile(store.manifestPath, "utf8")).not.toContain("secret-contact");
+  });
+  it("the repository source does not read the contact from any file", async () => {
+    const src = await readFile(path.join(__dirname, "../pipeline/collect/fetcher.ts"), "utf8");
+    expect(src.match(/DEZEIGNER_CONTACT/g)!.length).toBeLessThanOrEqual(3);
+    expect(src).not.toMatch(/readFile[^\n]*CONTACT/);
+  });
+});
+
+// ---------- hardening: API rate-limit headers ----------
+
+describe("fetcher: rate-limit headers", () => {
+  it("pauses the host until the reset time once the remaining count hits zero", async () => {
+    const { f, clock } = makeFetcher();
+    const notices: string[] = [];
+    f.onNotice = (m) => notices.push(m);
+    route("/api/1", (_q, res) => {
+      res.writeHead(200, { "x-ratelimit-remaining": "0", "x-ratelimit-reset": String(Math.floor(clock.now() / 1000) + 30) });
+      res.end("one");
+    });
+    route("/api/2", text("two"));
+    await f.get(`${base}/api/1`);
+    const before = clock.now();
+    await f.get(`${base}/api/2`);
+    expect(clock.now() - before).toBeGreaterThanOrEqual(29_000);
+    expect(notices.join("\n")).toMatch(/rate limit on .*waiting \d+ s/);
+  });
+  it("waits for the stated time on a 403 with an exhausted quota, then succeeds", async () => {
+    const { f, clock } = makeFetcher();
+    let n = 0;
+    route("/api", (_q, res) => {
+      if (n++ === 0) {
+        res.writeHead(403, { "x-ratelimit-remaining": "0", "x-ratelimit-reset": String(Math.floor(clock.now() / 1000) + 20) });
+        return void res.end('{"message":"API rate limit exceeded"}');
+      }
+      res.writeHead(200);
+      res.end("ok");
+    });
+    const t0 = clock.now();
+    const r = await f.get(`${base}/api`);
+    expect(r.status).toBe(200);
+    expect(r.attempts).toBe(2);
+    expect(clock.now() - t0).toBeGreaterThanOrEqual(19_000);
+    expect(hits.filter((h) => h.path === "/api")).toHaveLength(2);
+  });
+  it("honours a 403 with Retry-After", async () => {
+    const { f, clock } = makeFetcher();
+    let n = 0;
+    route("/api", (_q, res) => {
+      res.writeHead(n++ ? 200 : 403, { "retry-after": "9" });
+      res.end("x");
+    });
+    expect((await f.get(`${base}/api`)).status).toBe(200);
+    expect(clock.slept).toContain(9000);
+  });
+  it("does not retry a plain 403 without rate-limit signals", async () => {
+    route("/api", text("forbidden", "text/plain", 403));
+    const r = await makeFetcher().f.get(`${base}/api`);
+    expect(r.status).toBe(403);
+    expect(r.attempts).toBe(1);
+  });
+  it("gives up and reports when the reset is beyond the cap, then refuses the host until then", async () => {
+    const { f, clock } = makeFetcher({ maxRateWaitMs: 60_000 });
+    const notices: string[] = [];
+    f.onNotice = (m) => notices.push(m);
+    route("/api", (_q, res) => {
+      res.writeHead(403, { "x-ratelimit-remaining": "0", "x-ratelimit-reset": String(Math.floor(clock.now() / 1000) + 3600) });
+      res.end("limited");
+    });
+    const r = await f.get(`${base}/api`);
+    expect(r.status).toBe(403);
+    expect(r.attempts).toBe(1);
+    expect(notices.join("\n")).toMatch(/over the cap/);
+    await expect(f.get(`${base}/api`)).rejects.toMatchObject({ code: "rate-limit" });
+  });
+});
+
+// ---------- hardening: wider denylist ----------
+
+describe("denylist: sources the plan does not collect", () => {
+  const urls = [
+    "https://www.mcmaster.com/x",
+    "https://www.traceparts.com/en",
+    "https://www.3dcontentcentral.com/x",
+    "https://us.misumi-ec.com/x",
+    "https://www.ifixit.com/Guide/1",
+    "https://codes.iccsafe.org/content/IBC2021",
+    "https://link.nfpa.org/free-access",
+    "https://www.astm.org/standards",
+    "https://ibr.ansi.org/Standards",
+    "https://webstore.ansi.org/x",
+    "https://www.shopulstandards.com/x",
+    "https://www.ashrae.org/x",
+    "https://www.iso.org/obp/ui",
+    "https://webstore.iec.ch/x",
+    "https://www.electropedia.org/x",
+    "https://ieeexplore.ieee.org/document/1",
+    "https://www.jedec.org/standards",
+    "https://www.aisc.org/x",
+    "https://asce7hazardtool.online/",
+    "https://assist.dla.mil/online/start/",
+    "https://quicksearch.dla.mil/qsDocDetails.aspx",
+    "https://patents.google.com/patent/US1",
+    "https://pe.usps.com/text/pub52/",
+    "https://business.cpsc.gov/",
+  ];
+  it("refuses every listed host and its subdomains before any request, robots.txt included", async () => {
+    let calls = 0;
+    const f = new Fetcher({ fetchImpl: (async () => void calls++) as unknown as typeof fetch, sleep: async () => {} });
+    for (const u of urls) {
+      const err = await f.get(u).catch((e) => e);
+      expect(err, u).toBeInstanceOf(FetchError);
+      expect(err.code, u).toBe("denylist");
+      expect(err.message).toMatch(/by hand/);
+      expect(err.message).toMatch(/inbox/);
+    }
+    expect(await f.checkRobots(urls[0]).catch((e) => e.code)).toBe("denylist");
+    expect(calls).toBe(0);
+    for (const h of DENIED_HOSTS) {
+      expect(denyReason(h), h).toBeTruthy();
+      expect(denyReason(`deep.sub.${h}`), h).toBeTruthy();
+      expect(denyReason(`not${h}`), h).toBeNull();
+    }
+  });
+  it("leaves other government and open hosts alone", () => {
+    for (const h of ["www.nist.gov", "www.faa.gov", "ocw.mit.edu", "ntrs.nasa.gov", "api.nhtsa.gov", "en.wikipedia.org", "google.com", "dla.mil"]) expect(denyReason(h), h).toBeNull();
+  });
+  it("refuses a redirect into a denied host without requesting it", async () => {
+    route("/go", (_q, res) => {
+      res.writeHead(302, { location: "https://patents.google.com/patent/US1" });
+      res.end();
+    });
+    const { f } = makeFetcher();
+    await expect(f.get(`${base}/go`)).rejects.toMatchObject({ code: "denylist" });
+  });
+  it("us-gov seeds no longer list the DLA hosts but keep the other government hosts", async () => {
+    const seeds = await loadSeeds(usGov);
+    expect(seeds.some((s) => /dla\.mil/.test(s.url))).toBe(false);
+    expect(seeds.map((s) => new URL(s.url).host)).toEqual(expect.arrayContaining(["www.faa.gov", "www.nist.gov", "www.standards.doe.gov"]));
+  });
+});
+
+// ---------- inbox connector ----------
+
+describe("inbox connector", () => {
+  const put = async (name: string, content: string) => {
+    const f = path.join(root, "inbox", name);
+    await mkdir(path.dirname(f), { recursive: true });
+    await writeFile(f, content);
+    return f;
+  };
+  it("makes no network requests and moves files into the store with the default license", async () => {
+    const f = await put("handbook.pdf", "%PDF synthetic");
+    const store = new Store(root);
+    const s = await runConnector(inbox, { fetcher: makeFetcher().f, store, log: silent, seeds: [] });
+    expect(s.fetched).toBe(1);
+    expect(hits).toHaveLength(0);
+    const [e] = await store.readManifest();
+    expect(e).toMatchObject({ source: "inbox", sha256: sha256Hex("%PDF synthetic"), license: "owner-supplied, private", contentType: "application/pdf", status: 200, title: "handbook.pdf" });
+    expect(e.path).toBe(`raw/inbox/${e.sha256}.pdf`);
+    expect(await readFile(path.join(root, e.path), "utf8")).toBe("%PDF synthetic");
+    await expect(readFile(f)).rejects.toThrow(); // moved, not copied
+  });
+  it("reads the licence from a sidecar, files models under models/, and is idempotent", async () => {
+    await put("part.step", "ISO-10303-21; synthetic");
+    await put("part.step.license.txt", "CC-BY-4.0\nfrom the maker's site\n");
+    await put("sub/notes.txt", "hello");
+    const store = new Store(root);
+    await runConnector(inbox, { fetcher: makeFetcher().f, store, log: silent, seeds: [] });
+    const m = await store.readManifest();
+    const step = m.find((e) => e.title === "part.step")!;
+    expect(step).toMatchObject({ license: "CC-BY-4.0", licenseNote: "from the maker's site", path: `models/${step.sha256}.step` });
+    expect(m.find((e) => e.title === "notes.txt")).toMatchObject({ license: "owner-supplied, private", url: "inbox:sub/notes.txt" });
+    expect(m.some((e) => e.title?.endsWith(".license.txt"))).toBe(false);
+    const again = await runConnector(inbox, { fetcher: makeFetcher().f, store: new Store(root), log: silent, seeds: [] });
+    expect(again.fetched).toBe(0);
+    expect(await new Store(root).readManifest()).toHaveLength(2);
+  });
+  it("dry run changes nothing; an empty or missing inbox is fine; --limit applies", async () => {
+    expect((await runConnector(inbox, { fetcher: makeFetcher().f, store: new Store(root), log: silent, seeds: [] })).fetched).toBe(0);
+    const f = await put("a.txt", "a");
+    await put("b.txt", "b");
+    await runConnector(inbox, { fetcher: makeFetcher().f, store: new Store(root), log: silent, seeds: [], dryRun: true });
+    await expect(readFile(f)).resolves.toBeTruthy();
+    expect(await new Store(root).readManifest()).toHaveLength(0);
+    const s = await runConnector(inbox, { fetcher: makeFetcher().f, store: new Store(root), log: silent, seeds: [], limit: 1 });
+    expect(s.fetched).toBe(1);
+  });
+  it("parses sidecars", () => {
+    expect(parseSidecar("\n  MIT  \nnote one\nnote two")).toEqual({ license: "MIT", note: "note one note two" });
+    expect(parseSidecar("  \n")).toEqual({ license: "owner-supplied, private", note: "" });
+  });
+});
+
+// ---------- all and doctor ----------
+
+describe("collect all", () => {
+  it("runs every enabled source, survives a failing one, and prints a summary table", async () => {
+    const bad: Connector = { id: "zz-bad", description: "", standsInFor: "", licensePosition: "", liveTested: false, collect: async () => { throw new Error("boom"); } };
+    connectors.unshift(bad);
+    try {
+      const log = mkLog();
+      const code = await main(["all", "--dry-run", "--data", root], log);
+      const out = log.lines.join("\n");
+      expect(code).toBe(1);
+      expect(out).toMatch(/zz-bad failed: boom/);
+      expect(out).toMatch(/zz-bad\s+-\s+-\s+-\s+-\s+-\s+error: boom/);
+      expect(out).toMatch(/recalls\s+0\s+0\s+4\s+0\s+0\s+ok/);
+      expect(out).toMatch(/datasets\s+.*skipped \(opt-in/);
+      expect(out).toMatch(/inbox\s+0\s+0\s+0/);
+      expect(hits).toHaveLength(0);
+    } finally {
+      connectors.shift();
+    }
+  });
+});
+
+describe("collect doctor", () => {
+  const offline = () => new Fetcher({ fetchImpl: (async (u: URL) => new Response(u.pathname === "/robots.txt" && u.host.startsWith("ocw") ? "User-agent: *\nDisallow: /courses/" : "", { status: u.host.startsWith("ocw") ? 200 : 404 })) as unknown as typeof fetch, sleep: async () => {} });
+  it("checks folder, space, proxy and every seed list without touching the network", async () => {
+    const checks = await runDoctor({ root: path.join(root, "not-yet"), env: { HTTPS_PROXY: "http://127.0.0.1:1", NODE_EXTRA_CA_CERTS: "/nonexistent/ca.crt" } });
+    const by = (n: string) => checks.find((c) => c.name === n)!;
+    expect(by("data folder").level).toBe("warn");
+    expect(by("free space").detail).toMatch(/GB free/);
+    expect(by("proxy").detail).toMatch(/NODE_USE_ENV_PROXY/);
+    expect(by("proxy CA").level).toBe("fail");
+    for (const c of connectors) expect(by(`seeds ${c.id}`).level, c.id).toBe("ok");
+    expect(checks.some((c) => c.name.startsWith("robots"))).toBe(false);
+  });
+  it("with --online asks only robots.txt of each source's first host", async () => {
+    const f = offline();
+    const checks = await runDoctor({ root, online: true, env: {}, fetcher: f });
+    const robots = checks.filter((c) => c.name.startsWith("robots"));
+    expect(robots.length).toBe(connectors.length - 1); // inbox has no host
+    expect(robots.find((c) => c.name === "robots open-courseware")!.level).toBe("warn"); // synthetic disallow
+    expect(robots.find((c) => c.name === "robots recalls")!.level).toBe("ok");
+  });
+  it("is reachable through main and returns 0 when nothing fails", async () => {
+    const log = mkLog();
+    expect(await main(["doctor", "--data", root], log, {})).toBe(0);
+    expect(log.lines.join("\n")).toMatch(/checks, 0 failed/);
   });
 });
