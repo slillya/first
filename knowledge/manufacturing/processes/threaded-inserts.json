@@ -1,0 +1,156 @@
+{
+  "id": "threaded-inserts",
+  "name": "Threaded inserts",
+  "family": "joining",
+  "kind": "joining",
+  "group": "mechanical fastening",
+  "description": "A metal insert provides a strong, reusable internal thread in a soft, thin or brittle base material. Types include helical wire coils, self-tapping and key-locking inserts, press-in or expansion inserts, and heat-staked, ultrasonic or moulded-in inserts for plastics.",
+  "materials": {
+    "classes": [
+      "aluminium",
+      "magnesium",
+      "zinc",
+      "cast-iron",
+      "thermoplastic",
+      "thermoset",
+      "fibre-composite",
+      "copper-alloy"
+    ],
+    "ids": [
+      "al-6061-t6",
+      "abs",
+      "pa12"
+    ],
+    "note": "Use inserts where a tapped thread in the base material would strip, galled or wear with repeated assembly: aluminium, magnesium, zinc die-cast, plastics, wood and composites."
+  },
+  "capability": {
+    "limits": {
+      "surroundingWall": {
+        "min": 1.5,
+        "typical": 2.0,
+        "max": 3.0,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Typical minimum boss wall around a plastic insert is about 1 to 1.5 times the insert outer diameter in practice; the figure is wall thickness in mm for small M3 to M6 inserts. Use the supplier's table for the specific insert."
+      },
+      "threadSize": {
+        "min": 2,
+        "typical": 5,
+        "max": 16,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Nominal thread diameter (M2 to M16) commonly stocked as inserts."
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 1000,
+      "max": 1000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "insert cost and installation tooling",
+      "drilling and tapping operations",
+      "install method (hand, automated, ultrasonic)",
+      "pull-out testing"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "insert.boss",
+      "statement": "Boss or wall around the insert needs wall at least about 1 to 1.5 times the insert outer diameter in plastics, and enough depth for the full insert length plus an extra thread's clearance at the bottom of the hole.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "insert.depth",
+      "statement": "Provide a full-depth drilled hole for the insert length; blind-bottoming a self-tapping insert damages the thread and deprives the bolt of engagement.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "insert.engagement",
+      "statement": "Size the engaged thread length (commonly 1 to 2 times the nominal diameter) by the load; the insert takes the load in shear on its outer face.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "insert.material",
+      "statement": "Match the insert metal to the screw and base material for corrosion; stainless inserts in aluminium and plain steel in plastics are common pairings.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "insert.edge",
+      "statement": "Keep the insert at least 1.5 times its outer diameter from edges, holes or other inserts to avoid splitting or pull-out.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "insert pull-out or spinning",
+      "cause": "hole undersize or oversize, low-strength boss",
+      "mitigation": "specify hole diameter and boss wall from the supplier table"
+    },
+    {
+      "name": "boss cracking or stress whitening",
+      "cause": "press-in insert in brittle plastic, boss too thin",
+      "mitigation": "heat-stake or mould in; add ribs and radius at the boss base"
+    },
+    {
+      "name": "thread damage on install",
+      "cause": "bottomed hole, wrong tool, cross-threaded",
+      "mitigation": "specify depth, tooling and torque"
+    },
+    {
+      "name": "galvanic or fretting corrosion",
+      "cause": "dissimilar metals in damp service",
+      "mitigation": "match materials or plate"
+    }
+  ],
+  "secondaryOperations": [],
+  "sources": [
+    {
+      "id": "asme-b18-29-1",
+      "title": "ASME B18.29.1 Helical Coil Screw Thread Inserts: free running and screw locking (inch series)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "machinerys-handbook",
+      "title": "Machinery's Handbook (screw thread inserts sections)",
+      "publisher": "Industrial Press",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "insert-supplier-guides",
+      "title": "Threaded insert supplier design guides (hole size, boss wall and pull-out data by type)",
+      "publisher": "Insert manufacturers",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    }
+  ],
+  "verified": false,
+  "confidence": "typical"
+}

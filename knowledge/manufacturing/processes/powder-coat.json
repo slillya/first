@@ -1,0 +1,150 @@
+{
+  "id": "powder-coat",
+  "name": "Powder coating",
+  "family": "finishing-coating",
+  "kind": "surface",
+  "group": "organic coating",
+  "description": "Dry thermoset or thermoplastic powder is electrostatically sprayed onto earthed parts and cured in an oven (typically 160 to 200 degC for 10 to 20 minutes) into a continuous, durable film.",
+  "materials": {
+    "classes": [
+      "aluminium",
+      "carbon-steel",
+      "alloy-steel",
+      "stainless",
+      "zinc"
+    ],
+    "ids": [
+      "al-6061-t6",
+      "steel-1018",
+      "ss-304"
+    ],
+    "note": "Part must tolerate the cure temperature; unsuitable for most plastics, wood or heat-sensitive assemblies unless low-bake powders are used."
+  },
+  "capability": {},
+  "coating": {
+    "dimensionalChange": "grows",
+    "thickness": {
+      "min": 50,
+      "typical": 80,
+      "max": 150,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "typical single-coat 60 to 100 um; thicker films give orange peel and chip more easily."
+    },
+    "outwardFraction": {
+      "min": 1,
+      "typical": 1,
+      "max": 1,
+      "unit": "fraction",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "builds entirely on the surface"
+    },
+    "uniformity": "Thicker on outside edges and corners, thinner in recesses and inside corners (Faraday cage effect prevents powder entering deep recesses).",
+    "masking": "Plug or tape holes and threads, and mask contact or earthing faces with high-temperature tape and silicone plugs; fits cannot tolerate the coat.",
+    "note": "Sharp edges pull the coat back and corrode first, so radius edges."
+  },
+  "economics": {
+    "toolingCost": "low",
+    "volume": {
+      "min": 1,
+      "typical": 1000,
+      "max": 1000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "part size and oven capacity",
+      "masking",
+      "colour changes",
+      "pre-treatment",
+      "number of coats"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "powder-coat.fit-growth",
+      "statement": "Growth is per surface: about 80 um outward at the typical 80 um coat (range 50 to 150 um). A shaft diameter therefore grows by about 160 um and a hole diameter shrinks by about 160 um (max coat: up to 300 um on diameter). Machine mating features pre-coat to allow for it, mask the fit, or dimension the drawing as 'after coating'.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "powder.edges",
+      "statement": "Radius edges to at least 0.5 mm; powder pulls back from sharp edges and leaves thin coverage that corrodes first.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "powder.recess",
+      "statement": "Avoid deep narrow channels and tight inside corners; electrostatic fields keep powder out (Faraday cage), leaving bare spots.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "powder.masking",
+      "statement": "Mask threads, bores and earth contacts (use plugs and tape), or machine them oversize; an 80 um coat adds about 160 um to a shaft diameter and removes about 160 um from a hole diameter.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "powder.cure",
+      "statement": "Check that welds, plastics, seals and adhesives survive the cure (about 160 to 200 degC); outgassing from porous castings causes pinholes.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "pinholes and outgassing",
+      "cause": "trapped gas from porous castings or welds",
+      "mitigation": "seal or pre-bake castings; use a degassing primer"
+    },
+    {
+      "name": "orange peel",
+      "cause": "coating too thick or wrong cure profile",
+      "mitigation": "control thickness; specify finish class"
+    },
+    {
+      "name": "bare spots in recesses",
+      "cause": "Faraday cage effect",
+      "mitigation": "open the geometry or specify manual touch-up"
+    },
+    {
+      "name": "poor adhesion",
+      "cause": "inadequate pre-treatment",
+      "mitigation": "specify pre-treatment (phosphate, chromate-free conversion, blast)"
+    }
+  ],
+  "secondaryOperations": [],
+  "sources": [
+    {
+      "id": "iso-2808",
+      "title": "ISO 2808 Paints and varnishes: determination of film thickness",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "pci-handbook",
+      "title": "Powder Coating: The Complete Finisher's Handbook",
+      "publisher": "Powder Coating Institute",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ],
+  "verified": false,
+  "confidence": "typical"
+}

@@ -1,0 +1,139 @@
+{
+  "id": "zinc-plating",
+  "name": "Electroplated zinc",
+  "family": "finishing-coating",
+  "kind": "surface",
+  "group": "plating",
+  "description": "Thin electrodeposited zinc coating on steel that gives sacrificial corrosion protection. Usually followed by a chromate or trivalent passivate, which gives clear, yellow, black or olive colour.",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "alloy-steel"
+    ],
+    "ids": [
+      "steel-1018"
+    ],
+    "note": "The usual choice for fasteners and small steel parts. Stainless steel is not plated; high-strength steel needs an embrittlement bake."
+  },
+  "capability": {},
+  "coating": {
+    "dimensionalChange": "grows",
+    "thickness": {
+      "min": 5,
+      "typical": 8,
+      "max": 25,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "the common thickness for fasteners and indoor parts is 5 to 12 um; heavier coats to 25 um for outdoor service."
+    },
+    "outwardFraction": {
+      "min": 1,
+      "typical": 1,
+      "max": 1,
+      "unit": "fraction",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "builds entirely on the original surface"
+    },
+    "uniformity": "Thickness varies: thicker on outside corners and edges, thinner in bores, recesses and threads; plan for 2 to 3 times variation between high and low current-density areas.",
+    "masking": "Mask or allow for threads and fitted bores; thread fits need plating allowance or over-tapped nuts.",
+    "note": "Specify the thickness at significant surfaces per the standard rather than a single number; hydrogen embrittlement relief bake for steels above about 1000 MPa."
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 5000,
+      "max": 10000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "batch size, barrel vs rack plating",
+      "coating thickness",
+      "passivation colour and type",
+      "embrittlement bake"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "zinc-plating.fit-growth",
+      "statement": "Growth is per surface: about 8 um outward at the typical 8 um coat (range 5 to 25 um). A shaft diameter therefore grows by about 16 um and a hole diameter shrinks by about 16 um (max coat: up to 50 um on diameter). Machine mating features pre-coat to allow for it, mask the fit, or dimension the drawing as 'after coating'.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "zinc.threads",
+      "statement": "Plating thickens thread crests and flanks: about 8 um per surface is typical, which closes up tight thread fits. Specify the thread tolerance as 'after plating', use an oversized nut tap or standard plated-fastener classes, and do not plate precision threads.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "zinc.recess",
+      "statement": "Avoid deep blind holes and tight internal recesses; current does not reach there and the coat is thin or absent.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "zinc.hydrogen",
+      "statement": "On steel above about 1000 MPa tensile (about 31 HRC), specify a hydrogen-embrittlement relief bake after plating, or use a mechanical-zinc process.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "zinc.temperature",
+      "statement": "Zinc plating is for mild service below about 120 degC and does not protect in acidic or strongly alkaline environments.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "hydrogen embrittlement",
+      "cause": "hydrogen picked up in pickling and plating in hardened steel",
+      "mitigation": "bake within hours of plating; mechanical plating for hardened parts"
+    },
+    {
+      "name": "white rust",
+      "cause": "wet storage before passivation or damaged passivate",
+      "mitigation": "specify passivation type and dry storage"
+    },
+    {
+      "name": "uneven thickness, burning at edges",
+      "cause": "high current density at corners",
+      "mitigation": "radius edges; specify minimum thickness at significant surfaces"
+    }
+  ],
+  "secondaryOperations": [],
+  "sources": [
+    {
+      "id": "astm-b633",
+      "title": "ASTM B633 Standard specification for electrodeposited coatings of zinc on iron and steel",
+      "publisher": "ASTM",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-2081",
+      "title": "ISO 2081 Metallic and other inorganic coatings: electroplated coatings of zinc with supplementary treatments on iron or steel",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    }
+  ],
+  "verified": false,
+  "confidence": "typical"
+}

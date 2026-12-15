@@ -1,0 +1,149 @@
+{
+  "id": "gtaw-welding",
+  "name": "Gas tungsten arc welding (GTAW, TIG)",
+  "family": "joining",
+  "kind": "joining",
+  "group": "fusion welding",
+  "description": "Non-consumable tungsten electrode arc under inert gas, with or without separately fed filler. Slow but precise and clean; the choice for thin sections, stainless, titanium, aluminium and critical root passes.",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "alloy-steel",
+      "stainless",
+      "aluminium",
+      "titanium",
+      "nickel-alloy",
+      "copper-alloy"
+    ],
+    "ids": [
+      "ss-304",
+      "al-6061-t6",
+      "ti-6al-4v",
+      "steel-1018"
+    ],
+    "note": "Titanium needs full inert shielding including a trailing shield and back purge until the metal cools below about 400 degC."
+  },
+  "capability": {
+    "size": {
+      "thickness": {
+        "min": 0.3,
+        "typical": 2,
+        "max": 10,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Practical for foil-thin to about 10 mm; thicker sections are possible but GMAW or other processes are far faster."
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "low",
+    "volume": {
+      "min": 1,
+      "typical": 50,
+      "max": 10000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "welder skill and low travel speed",
+      "back purge gas for stainless and titanium",
+      "joint cleaning and fit-up",
+      "filler wire",
+      "inspection (radiography on critical welds)"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "gtaw.fit-up",
+      "statement": "Specify tight, consistent fit-up and clean joint faces; GTAW is sensitive to gap variation and contamination, and autogenous (no filler) welds need near-zero gap.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "gtaw.purge",
+      "statement": "On stainless and titanium, give access for back purging (an enclosed root side or purge ports); an unpurged root oxidises ('sugaring') and loses corrosion resistance.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "gtaw.access",
+      "statement": "Allow about 10 to 15 mm of clear access for the torch and a view of the pool. Avoid deep narrow grooves that restrict the gas cup.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "gtaw.thin",
+      "statement": "Edge and flange joints work for sheet down to about 0.5 mm without filler; use them where the design permits.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "gtaw.tolerance",
+      "statement": "Autogenous welds shrink; leave machining stock where a weldment must hold flatness or bore position.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "tungsten inclusions",
+      "cause": "touching the electrode to the pool or filler",
+      "mitigation": "design for stable torch access; qualified welders"
+    },
+    {
+      "name": "oxidised or sugared root",
+      "cause": "insufficient back purge on stainless or titanium",
+      "mitigation": "provide purge access; passivate after welding"
+    },
+    {
+      "name": "porosity",
+      "cause": "contaminated filler or joint, shield gas draughts",
+      "mitigation": "clean joint faces, protect from draughts"
+    },
+    {
+      "name": "crater cracks and undercut",
+      "cause": "abrupt arc stop, too much current",
+      "mitigation": "use current slope-out; qualified procedure"
+    }
+  ],
+  "secondaryOperations": [
+    "passivation"
+  ],
+  "sources": [
+    {
+      "id": "aws-d17-1",
+      "title": "AWS D17.1 Specification for Fusion Welding for Aerospace Applications",
+      "publisher": "American Welding Society",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-15614-1",
+      "title": "ISO 15614-1 Specification and qualification of welding procedures for metallic materials: arc and gas welding of steels and nickel alloys",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "aws-welding-handbook",
+      "title": "AWS Welding Handbook",
+      "publisher": "American Welding Society",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ],
+  "verified": false,
+  "confidence": "typical"
+}

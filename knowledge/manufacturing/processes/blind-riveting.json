@@ -1,0 +1,166 @@
+{
+  "id": "blind-riveting",
+  "name": "Blind (pop) riveting",
+  "family": "joining",
+  "kind": "joining",
+  "group": "mechanical fastening",
+  "description": "A hollow rivet is inserted from one side and set by pulling a mandrel through it, expanding the body to clamp the sheets. Needs access to one side only and no heat, so it suits sheet, enclosures and mixed materials.",
+  "materials": {
+    "classes": [
+      "aluminium",
+      "carbon-steel",
+      "stainless",
+      "copper-alloy",
+      "thermoplastic",
+      "fibre-composite"
+    ],
+    "ids": [
+      "al-6061-t6",
+      "steel-1018",
+      "ss-304"
+    ],
+    "note": "Rivet body and sheet must be compatible to avoid galvanic corrosion: aluminium body in aluminium, steel or stainless rivets in steel."
+  },
+  "capability": {
+    "size": {
+      "thickness": {
+        "min": 0.5,
+        "typical": 3,
+        "max": 12,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Total grip (stack thickness) range across common rivet sizes; each rivet size has a specified grip range."
+      }
+    },
+    "limits": {
+      "rivetDiameter": {
+        "min": 2.4,
+        "typical": 4,
+        "max": 6.4,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Common blind rivet body diameters, about 3/32 inch to 1/4 inch."
+      },
+      "holeClearance": {
+        "min": 0.1,
+        "typical": 0.15,
+        "max": 0.2,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Drilled hole larger than the rivet body by about 0.1 to 0.2 mm; confirm with the rivet maker."
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 1000,
+      "max": 1000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "rivet cost and material",
+      "drilling and deburring",
+      "manual vs powered or automated setting",
+      "number of rivets"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "rivet.pitch",
+      "statement": "Space rivets at least 3 times the rivet diameter apart (typically 3 to 8 diameters, depending on load) and keep the edge distance at least 2 times the diameter.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "rivet.grip",
+      "statement": "Choose a rivet whose grip range covers the full stack thickness including finishes and gaps; a rivet that is too short fails to form the blind head and one that is too long does not clamp.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "rivet.hole",
+      "statement": "Specify the hole diameter, deburred, at about 0.1 to 0.2 mm over the rivet body; oversized holes reduce shear and tensile strength.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "rivet.galvanic",
+      "statement": "Match rivet and sheet material, or isolate them; stainless or steel rivets in aluminium sheet, and vice versa, risk galvanic corrosion in damp service.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "rivet.load",
+      "statement": "Rivets resist shear well and tension poorly; do not rely on them for pull-out or vibration-loosening loads and add washers or large-flange heads for thin or soft sheet.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "pull-through or loose rivet",
+      "cause": "grip too long or oversized hole, soft sheet",
+      "mitigation": "use large-flange rivets, washers; specify hole size"
+    },
+    {
+      "name": "mandrel not breaking or head not formed",
+      "cause": "rivet grip wrong for stack thickness",
+      "mitigation": "specify rivet by grip range with the stack including finishes"
+    },
+    {
+      "name": "sheet distortion or dimpling",
+      "cause": "clamp load on thin sheet",
+      "mitigation": "backing washers or larger-flange rivets"
+    },
+    {
+      "name": "galvanic corrosion",
+      "cause": "dissimilar rivet and sheet material in damp service",
+      "mitigation": "match materials or isolate"
+    }
+  ],
+  "secondaryOperations": [],
+  "sources": [
+    {
+      "id": "iso-14588",
+      "title": "ISO 14588 Blind rivets: terminology and definitions",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "machinerys-handbook",
+      "title": "Machinery's Handbook (fastening and riveting sections)",
+      "publisher": "Industrial Press",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "rivet-supplier-guides",
+      "title": "Blind rivet supplier selection guides (grip range and hole-size tables by rivet type)",
+      "publisher": "Rivet manufacturers",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    }
+  ],
+  "verified": false,
+  "confidence": "typical"
+}

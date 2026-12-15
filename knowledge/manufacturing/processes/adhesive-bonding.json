@@ -1,0 +1,170 @@
+{
+  "id": "adhesive-bonding",
+  "name": "Adhesive bonding",
+  "family": "joining",
+  "kind": "joining",
+  "group": "adhesive",
+  "description": "Structural or semi-structural joints made with epoxies, acrylics, polyurethanes or similar adhesives cured on prepared surfaces. Distributes load over an area, joins dissimilar materials and thin sheet without heat, and seals as it joins.",
+  "materials": {
+    "classes": [
+      "aluminium",
+      "carbon-steel",
+      "stainless",
+      "titanium",
+      "thermoplastic",
+      "thermoset",
+      "fibre-composite",
+      "copper-alloy",
+      "ceramic"
+    ],
+    "ids": [
+      "al-6061-t6",
+      "steel-1018",
+      "abs",
+      "pc"
+    ],
+    "note": "Low surface energy plastics (PE, PP, PTFE) need plasma, flame or primer treatment. Surface preparation matters more than adhesive choice."
+  },
+  "capability": {
+    "limits": {
+      "bondLineThickness": {
+        "min": 0.1,
+        "typical": 0.2,
+        "max": 0.5,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Structural epoxies and acrylics are strongest at roughly 0.1 to 0.3 mm; thicker bond lines are weaker and more compliant, thinner ones starve."
+      },
+      "lapLength": {
+        "min": 10,
+        "typical": 20,
+        "max": 40,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Typical single-lap length for sheet; sized so that the adhesive shear stress stays well under its allowable, not by default."
+      },
+      "serviceTemperature": {
+        "min": -40,
+        "typical": 80,
+        "max": 180,
+        "unit": "degC",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Wide spread by chemistry: general-purpose epoxy about 80, high-temperature epoxy to 150 to 180, acrylic and polyurethane often lower."
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "low",
+    "volume": {
+      "min": 1,
+      "typical": 1000,
+      "max": 1000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "surface preparation (abrade, degrease, anodise or prime)",
+      "cure time and temperature",
+      "fixturing during cure",
+      "adhesive cost and mixing",
+      "joint inspection (hard to non-destructively test)"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "adhesive.load-mode",
+      "statement": "Load the joint in shear or compression. Avoid peel and cleavage: stiffen the flange, add a mechanical stop or use a scarf or step lap to move load into shear.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "adhesive.area",
+      "statement": "Make the bond area large enough that adhesive shear stress stays well under the allowable (a common design stress is a small fraction of the lap-shear strength to cover ageing and temperature); extend the overlap rather than thicken the adhesive.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "adhesive.gap",
+      "statement": "Hold the bond line at about 0.1 to 0.3 mm with spacers, glass beads or a stop; gaps run out of control without them.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "adhesive.surface",
+      "statement": "Call out the surface preparation (degrease, abrade, plasma, anodise or primer) on the drawing and keep bonding within the open window after prep.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "adhesive.environment",
+      "statement": "Check service temperature, moisture and chemicals against the adhesive; heat, humidity and creep reduce strength over time. Include a design factor for long-life loads.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "adhesive failure at the interface",
+      "cause": "contaminated or poorly prepared surface",
+      "mitigation": "specify cleaning and surface prep; control time to bonding"
+    },
+    {
+      "name": "voids and starved joints",
+      "cause": "poor mixing, air entrapment, excessive clamping, gap too small",
+      "mitigation": "controlled dispensing, spacers or glass beads"
+    },
+    {
+      "name": "peel failure",
+      "cause": "load path puts the joint into peel or cleavage",
+      "mitigation": "redesign to shear; stiffen flanges"
+    },
+    {
+      "name": "cure shrinkage or exotherm distortion",
+      "cause": "large or thick bond lines, fast cures",
+      "mitigation": "thin bond lines, staged cure"
+    }
+  ],
+  "secondaryOperations": [],
+  "sources": [
+    {
+      "id": "astm-d1002",
+      "title": "ASTM D1002 Apparent shear strength of single-lap-joint adhesively bonded metal specimens",
+      "publisher": "ASTM",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-4587",
+      "title": "ISO 4587 Adhesives: determination of tensile lap-shear strength of rigid-to-rigid bonded assemblies",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asm-emh-3",
+      "title": "ASM Engineered Materials Handbook Volume 3: Adhesives and Sealants",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "Lap-shear values vary hugely by chemistry and preparation; none are given here as design allowables. Use supplier data for the adhesive and substrate, tested at service temperature.",
+  "verified": false,
+  "confidence": "typical"
+}

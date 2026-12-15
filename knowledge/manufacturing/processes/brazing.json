@@ -1,0 +1,156 @@
+{
+  "id": "brazing",
+  "name": "Brazing",
+  "family": "joining",
+  "kind": "joining",
+  "group": "brazing",
+  "description": "Parts are joined by a filler metal that melts above 450 degC but below the base metals' melting points and is drawn into a close-fitting joint by capillary action. Torch, furnace, induction or vacuum furnace variants; low distortion and well suited to dissimilar metals and many joints at once.",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "alloy-steel",
+      "stainless",
+      "copper-alloy",
+      "aluminium",
+      "nickel-alloy",
+      "tool-steel"
+    ],
+    "ids": [
+      "steel-1018",
+      "ss-304",
+      "brass-c360"
+    ],
+    "note": "Aluminium needs aluminium-silicon filler and flux or controlled-atmosphere or vacuum brazing and has a narrow melting window. Titanium is possible only in vacuum with special fillers."
+  },
+  "capability": {
+    "limits": {
+      "jointClearance": {
+        "min": 0.025,
+        "typical": 0.075,
+        "max": 0.125,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Diametral/gap clearance at brazing temperature for capillary filling; best strength is usually at the lower half (about 0.05 to 0.1 mm for silver fillers). Copper filler in furnace brazing of steel runs tighter, near zero to 0.05 mm, and wide-gap nickel fillers go larger, so check with the filler maker. Allow for differential expansion between dissimilar metals."
+      },
+      "lapLength": {
+        "min": 3,
+        "typical": 6,
+        "max": 15,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Lap length is typically sized at about 3 times the thinner member thickness for the joint to match its strength; shown as a general range."
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "low",
+    "volume": {
+      "min": 1,
+      "typical": 1000,
+      "max": 1000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "1-2 weeks",
+    "costDrivers": [
+      "joint cleaning and fluxing",
+      "filler form (preformed rings are cheaper at volume)",
+      "furnace cycle time",
+      "fixturing",
+      "silver or nickel filler cost"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "braze.clearance",
+      "statement": "Design the gap to the capillary range (about 0.025 to 0.125 mm at brazing temperature); too tight starves the joint of filler, too wide breaks capillary action and weakens it. Allow for thermal expansion differences between parts.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "braze.lap",
+      "statement": "Use lap, sleeve or socket joints with overlap of about 3 times the thinner member; do not rely on butt joints, which are weak and hard to fill.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "braze.filler-path",
+      "statement": "Give the filler a path: provide a pre-placed filler groove or ring and a vent so the joint can fill without trapped flux or gas, and design the joint so the filler flows towards heat.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "braze.cleanliness",
+      "statement": "Specify clean, oxide-free joint faces and a fluxing or atmosphere method; braze fillers do not wet oily or oxidised surfaces.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "braze.anneal",
+      "statement": "Brazing temperature (typically 600 to 1100 degC) anneals cold-worked or heat-treated base metals; do not braze after final hardening unless the loss of strength is acceptable.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "voids and unfilled joints",
+      "cause": "clearance out of range, trapped flux or gas, poor wetting",
+      "mitigation": "dimension the gap to the capillary range, provide vents"
+    },
+    {
+      "name": "flux inclusions",
+      "cause": "excess flux or no escape path",
+      "mitigation": "use controlled atmosphere or vacuum, or design flux escape"
+    },
+    {
+      "name": "base metal erosion or liquation",
+      "cause": "excess time at temperature with some filler and base combinations",
+      "mitigation": "specify filler compatible with base metal and fast heating"
+    },
+    {
+      "name": "loss of base metal strength",
+      "cause": "annealing at brazing temperature",
+      "mitigation": "braze before heat treatment or choose a lower-temperature filler"
+    }
+  ],
+  "secondaryOperations": [],
+  "sources": [
+    {
+      "id": "iso-17672",
+      "title": "ISO 17672 Brazing: filler metals",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "aws-brazing-handbook",
+      "title": "AWS Brazing Handbook",
+      "publisher": "American Welding Society",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "aws-c3-series",
+      "title": "AWS C3 series standards on brazing (e.g. furnace, torch and induction brazing practice)",
+      "publisher": "American Welding Society",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    }
+  ],
+  "verified": false,
+  "confidence": "typical"
+}

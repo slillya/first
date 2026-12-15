@@ -1,0 +1,125 @@
+{
+  "id": "bead-blasting",
+  "name": "Glass bead blasting",
+  "family": "finishing-coating",
+  "kind": "surface",
+  "group": "mechanical finish",
+  "description": "Glass or ceramic beads are blown at the surface to clean it and give a uniform satin or matte finish. It peens rather than cuts, so removal is minimal.",
+  "materials": {
+    "classes": [
+      "aluminium",
+      "stainless",
+      "carbon-steel",
+      "alloy-steel",
+      "titanium",
+      "copper-alloy",
+      "zinc",
+      "magnesium",
+      "thermoplastic"
+    ],
+    "ids": [
+      "al-6061-t6",
+      "ss-304",
+      "ti-6al-4v"
+    ],
+    "note": "Bead size and pressure set the roughness; fine beads give a satin finish, coarse beads a rougher one."
+  },
+  "capability": {},
+  "coating": {
+    "dimensionalChange": "negligible",
+    "uniformity": "Uniform on line-of-sight surfaces; shaded recesses and blind holes are not reached; masking is needed to protect fits and threads.",
+    "masking": "Mask threads, sealing faces and finished bores with rubber boots, tape or plugs; abrasive wears or peens them.",
+    "note": "Typical removal is a few micrometres or less, with some peening stress; thin parts may curl with one-sided blasting, so blast both sides or support."
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 500,
+      "max": 1000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "part size and handling",
+      "masking",
+      "blast cabinet or automation",
+      "bead media consumption"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "bead.thin",
+      "statement": "Thin or slender parts (under about 1 mm) can bow from one-sided peening; blast both sides or support the part.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "bead.mask",
+      "statement": "Mask threads, bores and sealing faces; blasting changes roughness there and embeds media.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "bead.line-of-sight",
+      "statement": "Design for line-of-sight access: blind holes and deep recesses do not blast evenly.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "bead.dimension",
+      "statement": "Dimensional change is typically a few micrometres at most, so no allowance is needed except on very tight fits.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "embedded media",
+      "cause": "too fine or contaminated beads, or high pressure",
+      "mitigation": "specify bead type and size; clean after blasting"
+    },
+    {
+      "name": "distortion of thin parts",
+      "cause": "peening stress",
+      "mitigation": "blast both sides, lower pressure"
+    },
+    {
+      "name": "uneven finish",
+      "cause": "operator or geometry",
+      "mitigation": "specify bead size, pressure and finish range"
+    }
+  ],
+  "secondaryOperations": [
+    "anodise-type-ii",
+    "powder-coat",
+    "liquid-paint"
+  ],
+  "sources": [
+    {
+      "id": "asme-b46-1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asm-hb-5",
+      "title": "ASM Handbook Vol. 5 Surface Engineering",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ],
+  "verified": false,
+  "confidence": "typical"
+}

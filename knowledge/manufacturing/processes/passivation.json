@@ -1,0 +1,111 @@
+{
+  "id": "passivation",
+  "name": "Passivation (stainless steel)",
+  "family": "finishing-coating",
+  "kind": "surface",
+  "group": "chemical treatment",
+  "description": "Citric or nitric acid treatment that removes free iron and surface contamination from stainless steel and lets the chromium-rich passive film reform, restoring corrosion resistance. No visible coating.",
+  "materials": {
+    "classes": [
+      "stainless"
+    ],
+    "ids": [
+      "ss-304"
+    ],
+    "note": "Applied after machining or welding; does not protect carbon steel and does nothing for already contaminated parts without cleaning."
+  },
+  "capability": {},
+  "coating": {
+    "dimensionalChange": "negligible",
+    "uniformity": "Uniform on cleaned exposed surfaces; there is no build-up and the surface finish is unchanged.",
+    "masking": "No masking normally needed; keep non-stainless parts out of the bath.",
+    "note": "Dimensional effect is far below any tolerance; surface finish is unchanged."
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 1000,
+      "max": 1000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "batch size",
+      "process type and bath control",
+      "racking",
+      "inspection"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "passivate.clean",
+      "statement": "Do not leave embedded iron, oil or scale: specify cleaning before passivation and keep carbon steel tooling away from stainless parts.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "passivate.crevices",
+      "statement": "Avoid crevices and trapped spaces that hold acid; rinse and drain must reach every surface.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "passivate.welds",
+      "statement": "Passivate after welding and after removing heat tint; welds oxidised during welding lose corrosion resistance until pickled or passivated.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "passivate.fits",
+      "statement": "No allowance needed for fits or threads; dimensions are unchanged.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "flash attack or etching",
+      "cause": "wrong acid, temperature or time (especially on free-machining or martensitic grades)",
+      "mitigation": "qualified process; specify grade-appropriate method"
+    },
+    {
+      "name": "trapped acid in crevices",
+      "cause": "poor rinse or design",
+      "mitigation": "open the design, drain holes"
+    },
+    {
+      "name": "rouging from iron contamination",
+      "cause": "contaminated surface not cleaned",
+      "mitigation": "clean and test (e.g. water immersion or copper sulphate)"
+    }
+  ],
+  "secondaryOperations": [],
+  "sources": [
+    {
+      "id": "astm-a967",
+      "title": "ASTM A967 Standard specification for chemical passivation treatments for stainless steel parts",
+      "publisher": "ASTM",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "ams-2700",
+      "title": "SAE AMS 2700 Passivation of corrosion resistant steels",
+      "publisher": "SAE",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    }
+  ],
+  "verified": false,
+  "confidence": "typical"
+}

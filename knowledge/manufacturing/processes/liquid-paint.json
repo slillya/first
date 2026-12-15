@@ -1,0 +1,153 @@
+{
+  "id": "liquid-paint",
+  "name": "Liquid paint (wet spray)",
+  "family": "finishing-coating",
+  "kind": "surface",
+  "group": "organic coating",
+  "description": "Solvent- or water-borne paint applied by spray, dip or brush in one or more coats and air-dried or baked. Wide colour and finish range, repairable, applied at low temperature.",
+  "materials": {
+    "classes": [
+      "aluminium",
+      "carbon-steel",
+      "alloy-steel",
+      "stainless",
+      "thermoplastic",
+      "thermoset",
+      "fibre-composite",
+      "zinc"
+    ],
+    "ids": [
+      "al-6061-t6",
+      "steel-1018",
+      "abs"
+    ],
+    "note": "Suitable for plastics and heat-sensitive assemblies that cannot take powder cure; adhesion depends heavily on pre-treatment and primer."
+  },
+  "capability": {},
+  "coating": {
+    "dimensionalChange": "grows",
+    "thickness": {
+      "min": 20,
+      "typical": 60,
+      "max": 300,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "a single decorative coat is about 20 to 50 um, a primer and topcoat system 60 to 120 um, and heavy anti-corrosion systems (ISO 12944) reach 200 to 300 um or more."
+    },
+    "outwardFraction": {
+      "min": 1,
+      "typical": 1,
+      "max": 1,
+      "unit": "fraction",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "builds entirely on the surface"
+    },
+    "uniformity": "Controlled by operator or robot; thicker on edges and runs, thinner on sharp edges; a spray system can reach deep recesses better than powder.",
+    "masking": "Mask threads, fits and electrical contacts with tape, plugs or lacquer; masking is manual and adds cost.",
+    "note": "Thickness is wet-film dependent; specify dry-film thickness (DFT) range and measuring method."
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 500,
+      "max": 1000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "part size and complexity",
+      "masking",
+      "number of coats and colours",
+      "pre-treatment and primer",
+      "cure method"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "liquid-paint.fit-growth",
+      "statement": "Growth is per surface: about 60 um outward at the typical 60 um coat (range 20 to 300 um). A shaft diameter therefore grows by about 120 um and a hole diameter shrinks by about 120 um (max coat: up to 600 um on diameter). Machine mating features pre-coat to allow for it, mask the fit, or dimension the drawing as 'after coating'.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "paint.edges",
+      "statement": "Radius edges to at least 1 mm and avoid sharp corners; paint pulls back from sharp edges and fails there first.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "paint.masking",
+      "statement": "Mask or machine to allow: a 60 um coat adds about 120 um to a shaft diameter and removes about 120 um from a hole diameter, and a multi-coat system can be several times that.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "paint.drain",
+      "statement": "Provide drain and vent holes on hollow sections and avoid pockets and horizontal ledges that trap fluid and runs.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "paint.thickness",
+      "statement": "Specify dry-film thickness (min and max) and the pre-treatment on the drawing; do not leave it to the shop.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "runs, sags and orange peel",
+      "cause": "too thick or wrong spray conditions",
+      "mitigation": "specify thickness range and finish class"
+    },
+    {
+      "name": "peeling or flaking",
+      "cause": "poor pre-treatment or incompatible primer",
+      "mitigation": "specify surface preparation and primer system"
+    },
+    {
+      "name": "holidays and thin edges",
+      "cause": "sharp edges and recesses",
+      "mitigation": "radius edges, use stripe coats"
+    },
+    {
+      "name": "solvent emission restrictions",
+      "cause": "VOC content",
+      "mitigation": "specify waterborne or compliant systems"
+    }
+  ],
+  "secondaryOperations": [],
+  "sources": [
+    {
+      "id": "iso-12944",
+      "title": "ISO 12944 Paints and varnishes: corrosion protection of steel structures by protective paint systems",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-2808",
+      "title": "ISO 2808 Paints and varnishes: determination of film thickness",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    }
+  ],
+  "verified": false,
+  "confidence": "typical"
+}

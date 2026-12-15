@@ -1,0 +1,151 @@
+{
+  "id": "hard-chrome",
+  "name": "Hard chrome plating (functional chromium)",
+  "family": "finishing-coating",
+  "kind": "surface",
+  "group": "plating",
+  "description": "Thick electrodeposited chromium used for wear, low friction and refurbishment of shafts, rams and tooling. Typical hardness is 800 to 1000 HV.",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "alloy-steel",
+      "stainless",
+      "tool-steel"
+    ],
+    "ids": [
+      "steel-1018",
+      "ss-304"
+    ],
+    "note": "Hexavalent chromium plating is restricted in many regions; check REACH and local regulation before specifying."
+  },
+  "capability": {},
+  "coating": {
+    "dimensionalChange": "grows",
+    "thickness": {
+      "min": 5,
+      "typical": 25,
+      "max": 250,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "wear coats are typically 20 to 50 um; refurbishment builds can reach 250 um and are usually ground back."
+    },
+    "outwardFraction": {
+      "min": 1,
+      "typical": 1,
+      "max": 1,
+      "unit": "fraction",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "builds outward from the original surface"
+    },
+    "uniformity": "Poor throwing power: thicker on edges and outside corners, thin in recesses; ground after plating for tight tolerance and finish.",
+    "masking": "Rack with robbers (conforming anodes) for complex shapes; mask non-plated surfaces with lacquer and tape.",
+    "note": "Edge build-up ('dog-boning') can be many times the nominal thickness, so shaft ends need chamfers and radii."
+  },
+  "economics": {
+    "toolingCost": "low",
+    "volume": {
+      "min": 1,
+      "typical": 100,
+      "max": 10000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "1-2 weeks",
+    "costDrivers": [
+      "plating thickness and time",
+      "fixtures and conforming anodes",
+      "grinding after plating",
+      "environmental compliance"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "hard-chrome.fit-growth",
+      "statement": "Growth is per surface: about 25 um outward at the typical 25 um coat (range 5 to 250 um). A shaft diameter therefore grows by about 50 um and a hole diameter shrinks by about 50 um (max coat: up to 500 um on diameter). Machine mating features pre-coat to allow for it, mask the fit, or dimension the drawing as 'after coating'.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "chrome.grind",
+      "statement": "Plate oversize and finish by grinding to the final diameter (typically 20 to 50 um of ground stock allowed); do not rely on as-plated dimension and finish for tight fits.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "chrome.edges",
+      "statement": "Chamfer or radius all edges and shaft ends (at least 0.5 mm): chrome deposits build up many times thicker on sharp edges and corners.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "chrome.hydrogen",
+      "statement": "On steel above about 1000 MPa tensile, specify a hydrogen-embrittlement bake after plating; also stress relief before plating for ground parts.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "chrome.internal",
+      "statement": "Avoid plating deep internal bores and blind holes; use fixtures and auxiliary anodes or select a different coating (electroless nickel) there.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "micro-cracking and flaking",
+      "cause": "brittle chromium on a thick coat, poor adhesion, hydrogen",
+      "mitigation": "qualified process; limit thickness; bake"
+    },
+    {
+      "name": "edge build-up (nodules)",
+      "cause": "high current density at corners",
+      "mitigation": "radius edges; allow grinding"
+    },
+    {
+      "name": "hydrogen embrittlement",
+      "cause": "hydrogen from the bath in high-strength steel",
+      "mitigation": "bake after plating"
+    },
+    {
+      "name": "dimensional non-conformance",
+      "cause": "build not allowed for",
+      "mitigation": "plate then grind to size; specify dimension after finishing"
+    }
+  ],
+  "secondaryOperations": [
+    "cylindrical-grinding",
+    "honing",
+    "lapping"
+  ],
+  "sources": [
+    {
+      "id": "ams-2460",
+      "title": "SAE AMS 2460 Plating, chromium",
+      "publisher": "SAE",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "astm-b650",
+      "title": "ASTM B650 Standard specification for electrodeposited engineering chromium coatings on ferrous substrates",
+      "publisher": "ASTM",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    }
+  ],
+  "verified": false,
+  "confidence": "typical"
+}

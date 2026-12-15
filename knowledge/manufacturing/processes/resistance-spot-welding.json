@@ -1,0 +1,155 @@
+{
+  "id": "resistance-spot-welding",
+  "name": "Resistance spot welding",
+  "family": "joining",
+  "kind": "joining",
+  "group": "resistance welding",
+  "description": "Overlapped sheets are clamped between copper electrodes and a high current melts a nugget at the faying interface. No filler, very fast, and the standard way to join steel sheet in automotive and appliance bodies.",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "alloy-steel",
+      "stainless",
+      "aluminium"
+    ],
+    "ids": [
+      "steel-1018",
+      "ss-304"
+    ],
+    "note": "Low-carbon steel is easy. Coated steels need more current and electrode dressing. Aluminium needs much higher current and special electrodes and is normally restricted to industrial equipment."
+  },
+  "capability": {
+    "size": {
+      "thickness": {
+        "min": 0.4,
+        "typical": 1.5,
+        "max": 3.2,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Thickness of each sheet. Total stack up to three sheets; thickness ratio between sheets ideally no more than 3:1."
+      }
+    },
+    "limits": {
+      "nuggetDiameter": {
+        "min": 3,
+        "typical": 5,
+        "max": 8,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "A common rule of thumb is nugget diameter about 5 times the square root of the thinner sheet thickness in mm."
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "low",
+    "volume": {
+      "min": 100,
+      "typical": 50000,
+      "max": 10000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "1-2 weeks",
+    "costDrivers": [
+      "electrode wear and dressing",
+      "weld gun access and fixture",
+      "number of welds per part",
+      "coated or high-strength steel (parameter development)",
+      "weld schedule validation (peel/chisel tests)"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "rsw.flange",
+      "statement": "Provide a flange wide enough for the electrode tip plus edge distance (roughly 12 to 16 mm for 1 to 2 mm sheet); welds too near an edge expel metal and are weak.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "rsw.pitch",
+      "statement": "Space spots no closer than about 10 times the sheet thickness (and not below 15 to 20 mm for thin sheet); closer welds shunt current through the previous spot.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "rsw.access",
+      "statement": "Both sides of the joint must be reachable by electrodes; allow clearance for the gun arms and avoid deep boxes unless a projection or one-sided process is used.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "rsw.thickness",
+      "statement": "Keep sheet thickness ratio within about 3:1 and stacks to three layers; otherwise the nugget forms off-centre or not at all.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "rsw.loading",
+      "statement": "Spot welds are strong in shear and weak in peel; arrange laps so the load is carried in shear and add stiffening or adhesive to resist peel.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "expulsion (splash)",
+      "cause": "too much current or too short a weld distance from the edge, poor fit-up",
+      "mitigation": "adequate flange and edge distance, tight fit-up"
+    },
+    {
+      "name": "stuck or cold weld",
+      "cause": "too little current or worn electrodes, sealer or oxide between sheets",
+      "mitigation": "specify weld schedule and electrode dressing; peel-test sampling"
+    },
+    {
+      "name": "surface indentation and discolouration",
+      "cause": "electrode force and heat",
+      "mitigation": "accept on hidden face or specify cosmetic side"
+    },
+    {
+      "name": "cracking in coated or high-strength steels",
+      "cause": "zinc liquid-metal embrittlement, hard HAZ",
+      "mitigation": "specify tested schedule for the coating and grade"
+    }
+  ],
+  "secondaryOperations": [],
+  "sources": [
+    {
+      "id": "aws-c1-1",
+      "title": "AWS C1.1 Recommended Practices for Resistance Welding",
+      "publisher": "American Welding Society",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-14373",
+      "title": "ISO 14373 Resistance welding: procedure for spot welding of uncoated and coated low carbon steels",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "aws-welding-handbook",
+      "title": "AWS Welding Handbook",
+      "publisher": "American Welding Society",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "Electrode force and current depend on grade and coating; the figures here are only the geometry limits that matter to a designer.",
+  "verified": false,
+  "confidence": "typical"
+}

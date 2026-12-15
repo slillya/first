@@ -1,0 +1,122 @@
+{
+  "id": "chem-film",
+  "name": "Chemical conversion coating on aluminium (chem film, Alodine)",
+  "family": "finishing-coating",
+  "kind": "surface",
+  "group": "conversion coating",
+  "description": "A thin chromate or trivalent-chromium conversion layer formed by immersion or spray, giving corrosion protection, paint adhesion and electrical conductivity with no measurable dimensional change.",
+  "materials": {
+    "classes": [
+      "aluminium"
+    ],
+    "ids": [
+      "al-6061-t6",
+      "al-7075-t6"
+    ],
+    "note": "Applied to most wrought and cast aluminium alloys. Hexavalent chromium (MIL-DTL-5541 Type I) is restricted in many markets; trivalent Type II is the usual replacement."
+  },
+  "capability": {},
+  "coating": {
+    "dimensionalChange": "negligible",
+    "thickness": {
+      "min": 0.25,
+      "typical": 0.5,
+      "max": 1,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "coating is a fraction of a micrometre to about 1 um, within normal machining tolerance"
+    },
+    "uniformity": "Uniform on exposed surfaces including bores and recesses; colour ranges from clear to gold depending on the process and alloy.",
+    "masking": "Mask contact points if conductivity is needed on others, or leave bare for electrical bonding; threads and fits normally do not need masking.",
+    "note": "Chem film is electrically conductive and is the usual choice where the aluminium must be bonded or grounded."
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 500,
+      "max": 1000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "batch size and racking",
+      "process type (hexavalent vs trivalent)",
+      "masking",
+      "inspection (salt spray, conductivity)"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "chemfilm.fits",
+      "statement": "Dimensions can be left unchanged: the coating is well under 1 um and does not alter fits or threads, so mask nothing for size reasons.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "chemfilm.conductive",
+      "statement": "Specify chem film where electrical bonding or grounding of aluminium is needed; anodising insulates, chem film does not.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "chemfilm.paint",
+      "statement": "Chem film is a good base for paint and powder coating on aluminium; apply paint soon after.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "chemfilm.wear",
+      "statement": "Chem film offers little wear resistance and rubs off; use anodising or plating for sliding surfaces.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "powdery or uneven coat",
+      "cause": "over-processing, contamination or alloy variation",
+      "mitigation": "process control; specify test method"
+    },
+    {
+      "name": "poor corrosion performance",
+      "cause": "thin or undercoated film, damage after coating",
+      "mitigation": "specify salt spray hours and handle with care"
+    },
+    {
+      "name": "colour variation",
+      "cause": "alloy, thickness, dwell time",
+      "mitigation": "accept range or specify colour limit"
+    }
+  ],
+  "secondaryOperations": [],
+  "sources": [
+    {
+      "id": "mil-dtl-5541",
+      "title": "MIL-DTL-5541 Chemical conversion coatings on aluminum and aluminum alloys",
+      "publisher": "US DoD",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "astm-b449",
+      "title": "ASTM B449 Standard specification for chromates on aluminum",
+      "publisher": "ASTM",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    }
+  ],
+  "verified": false,
+  "confidence": "typical"
+}

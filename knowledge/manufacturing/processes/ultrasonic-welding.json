@@ -1,0 +1,149 @@
+{
+  "id": "ultrasonic-welding",
+  "name": "Ultrasonic welding (plastics)",
+  "family": "joining",
+  "kind": "joining",
+  "group": "plastics welding",
+  "description": "High-frequency (commonly 20 or 35 kHz) vibration at a horn melts a moulded joint interface by friction in a second or less. Clean, fast, no consumables, and used for housings, medical and electronic parts. A related metal variant joins foils and wire to tabs, but this entry covers plastics.",
+  "materials": {
+    "classes": [
+      "thermoplastic"
+    ],
+    "ids": [
+      "abs",
+      "asa",
+      "pc",
+      "pc-abs"
+    ],
+    "note": "Amorphous resins (ABS, PS, PC, acrylic, ASA) weld easily. Semi-crystalline resins (PP, PE, PA, POM, PBT) are harder and need near-field horn contact and a sharper joint design."
+  },
+  "capability": {
+    "limits": {
+      "energyDirectorHeight": {
+        "min": 0.2,
+        "typical": 0.3,
+        "max": 0.5,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Typical triangular energy director on a 1.5 to 3 mm wall; depends on resin and part size, so confirm with the horn supplier."
+      },
+      "nearFieldDistance": {
+        "max": 6,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Near-field welding, joint within about 6 mm of the horn contact, is recommended for semi-crystalline resins; amorphous resins tolerate far-field joints."
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "medium",
+    "volume": {
+      "min": 500,
+      "typical": 50000,
+      "max": 10000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "2-6 weeks",
+    "costDrivers": [
+      "horn and fixture (tooling per part)",
+      "joint design in the moulded part",
+      "cycle time and amplitude control",
+      "resin and fillers (glass fibre wears horns)"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "usw.energy-director",
+      "statement": "Mould a triangular energy director into one mating face (roughly 0.2 to 0.5 mm high, about 0.5 to 1 mm base width for typical walls) rather than a flat-on-flat joint; it concentrates energy and gives a repeatable weld.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "usw.near-field",
+      "statement": "For semi-crystalline resins keep the weld joint within about 6 mm of the horn contact; amorphous resins can be welded farther away.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "usw.support",
+      "statement": "Support the part directly under the joint with a nest that matches the part shape; unsupported walls flex and absorb the vibration without welding.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "usw.alignment",
+      "statement": "Include a tongue-and-groove or step joint for alignment and flash trap; lateral locating features prevent shift and hide flash.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "usw.wall",
+      "statement": "Keep wall thickness uniform and 1.5 mm or more near the joint; very thin walls melt through and very thick ribs absorb too little energy.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "flash and particulates",
+      "cause": "excess melt escapes joint",
+      "mitigation": "flash trap in joint design; amplitude profiling"
+    },
+    {
+      "name": "marking or horn witness marks",
+      "cause": "horn contact area and pressure",
+      "mitigation": "specify cosmetic surface not under horn; softer horn contact"
+    },
+    {
+      "name": "weak or leaking weld",
+      "cause": "incorrect energy director, poor support, part misalignment",
+      "mitigation": "review joint design with horn supplier; process validation"
+    },
+    {
+      "name": "cracking near joint",
+      "cause": "high stress, notch effect of the director in brittle resins",
+      "mitigation": "radius at joint; lower amplitude or use a ductile grade"
+    }
+  ],
+  "secondaryOperations": [],
+  "sources": [
+    {
+      "id": "branson-joining",
+      "title": "Technical Information for Joining Plastics (ultrasonic welding design guide)",
+      "publisher": "Branson / Emerson",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "troughton-plastics-joining",
+      "title": "Handbook of Plastics Joining: A Practical Guide",
+      "publisher": "William Andrew / PDL",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "dvs-2216",
+      "title": "DVS guideline series on welding of thermoplastics (ultrasonic welding)",
+      "publisher": "DVS German Welding Society",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "Joint geometry figures vary by resin and horn supplier practice; treat them as starting points for a joint-design review, not a drawing callout.",
+  "verified": false,
+  "confidence": "typical"
+}

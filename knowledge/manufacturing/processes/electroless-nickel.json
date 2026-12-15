@@ -1,0 +1,152 @@
+{
+  "id": "electroless-nickel",
+  "name": "Electroless nickel plating (nickel-phosphorus)",
+  "family": "finishing-coating",
+  "kind": "surface",
+  "group": "plating",
+  "description": "Autocatalytic nickel-phosphorus deposit with no applied current, giving an unusually even coat on complex shapes, good corrosion resistance and, after heat treatment, hardness of about 900 to 1000 HV.",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "alloy-steel",
+      "stainless",
+      "aluminium",
+      "copper-alloy",
+      "tool-steel",
+      "titanium"
+    ],
+    "ids": [
+      "steel-1018",
+      "al-6061-t6",
+      "brass-c360"
+    ],
+    "note": "Aluminium needs a zincate pre-treatment; high-phosphorus deposits (10 to 13 percent) are non-magnetic and corrosion resistant."
+  },
+  "capability": {},
+  "coating": {
+    "dimensionalChange": "grows",
+    "thickness": {
+      "min": 5,
+      "typical": 25,
+      "max": 75,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "deposit thickness is set by time in the bath; 25 um is a typical engineering coat; 5 to 12 um for corrosion and wear on light duty."
+    },
+    "outwardFraction": {
+      "min": 1,
+      "typical": 1,
+      "max": 1,
+      "unit": "fraction",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "all of the deposit builds on the original surface, so the coating adds outward growth equal to its thickness"
+    },
+    "uniformity": "Very uniform, even in blind holes, bores and sharp internal corners; build-up on edges and outside corners is minimal, unlike electroplating.",
+    "masking": "Mask or plug threads and fitted features, or allow for growth; plating thickness is controlled by time so the fits can be dimensioned precisely.",
+    "note": "Hardness rises with a post-plate bake (typically 1 to 4 hours at about 260 to 400 degC) with a small shrinkage and adhesion benefit; hydrogen-embrittlement bakes are needed on high-strength steels."
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 200,
+      "max": 100000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "thickness and bath time",
+      "batch size and racking",
+      "masking",
+      "post-plate bake",
+      "bath chemistry (phosphorus content)"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "electroless-nickel.fit-growth",
+      "statement": "Growth is per surface: about 25 um outward at the typical 25 um coat (range 5 to 75 um). A shaft diameter therefore grows by about 50 um and a hole diameter shrinks by about 50 um (max coat: up to 150 um on diameter). Machine mating features pre-coat to allow for it, mask the fit, or dimension the drawing as 'after coating'.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "enickel.uniform",
+      "statement": "Prefer electroless nickel where a uniform coat is needed in bores, blind holes and recesses; electroplating cannot reach those.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "enickel.bake",
+      "statement": "For steels above about 1000 MPa tensile strength, specify a hydrogen-embrittlement relief bake after plating, and for hardness, a heat-treat bake.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "enickel.tolerance",
+      "statement": "The deposit is controllable to about 10 to 20 percent of its thickness, so tight fits can be plated to size; still allow for it in pre-plate machining.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "enickel.substrate",
+      "statement": "Remove surface defects, porosity and cast skin before plating; the deposit follows the surface and will not hide it.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "pitting or blistering",
+      "cause": "contamination or porosity in the substrate, poor pre-treatment",
+      "mitigation": "clean, sound surfaces; specify pre-treatment"
+    },
+    {
+      "name": "poor adhesion on aluminium",
+      "cause": "zincate pre-treatment failure",
+      "mitigation": "qualified process; adhesion test"
+    },
+    {
+      "name": "hydrogen embrittlement of high-strength steel",
+      "cause": "hydrogen absorbed during cleaning and plating",
+      "mitigation": "specify post-plate bake within hours"
+    },
+    {
+      "name": "dimensional non-conformance",
+      "cause": "growth not allowed for",
+      "mitigation": "specify dimensions after plating; machine undersize"
+    }
+  ],
+  "secondaryOperations": [],
+  "sources": [
+    {
+      "id": "ams-2404",
+      "title": "SAE AMS 2404 Plating, electroless nickel",
+      "publisher": "SAE",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "astm-b733",
+      "title": "ASTM B733 Standard specification for autocatalytic (electroless) nickel-phosphorus coatings on metal",
+      "publisher": "ASTM",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    }
+  ],
+  "verified": false,
+  "confidence": "typical"
+}

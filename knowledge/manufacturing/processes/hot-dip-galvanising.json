@@ -1,0 +1,153 @@
+{
+  "id": "hot-dip-galvanising",
+  "name": "Hot-dip galvanising",
+  "family": "finishing-coating",
+  "kind": "surface",
+  "group": "dipped coating",
+  "description": "Fabricated steel is cleaned, fluxed and dipped in molten zinc at about 450 degC, forming a metallurgically bonded zinc-iron alloy coating with a zinc outer layer. Heavy, durable corrosion protection for structural and outdoor steel.",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "alloy-steel"
+    ],
+    "ids": [
+      "steel-1018"
+    ],
+    "note": "Silicon and phosphorus in the steel change coat thickness and appearance; coat is thicker and grey on reactive steels."
+  },
+  "capability": {},
+  "coating": {
+    "dimensionalChange": "grows",
+    "thickness": {
+      "min": 45,
+      "typical": 85,
+      "max": 200,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "ISO 1461 minimum mean thickness rises with steel thickness, from about 45 um for thin (1.5 to 3 mm) steel to about 85 um for thick (over 6 mm) steel; reactive steels and long immersion give more. Typical about 85 um."
+    },
+    "outwardFraction": {
+      "min": 1,
+      "typical": 1,
+      "max": 1,
+      "unit": "fraction",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "modelled as all outward, which is a conservative simplification: the zinc-iron alloy layers actually consume some steel, so real outward growth is somewhat less than the coating thickness"
+    },
+    "uniformity": "Variable: uneven on complex shapes, with drips and runs at the bottom edges and run-off points; thickness depends on steel chemistry and thickness.",
+    "masking": "Thread areas are normally not masked; instead nuts are tapped oversize, or threads are cleaned and the bolts protected. Mask by grease or coating where zinc is not wanted.",
+    "note": "Parts must have venting and drain holes so zinc can enter and leave; closed hollow sections explode in the bath."
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 500,
+      "max": 100000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "part size (kettle limit) and weight",
+      "number of dips",
+      "venting and drain holes",
+      "steel reactivity",
+      "masking"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "hot-dip-galvanising.fit-growth",
+      "statement": "Growth is per surface: about 85 um outward at the typical 85 um coat (range 45 to 200 um). A shaft diameter therefore grows by about 170 um and a hole diameter shrinks by about 170 um (max coat: up to 400 um on diameter). Machine mating features pre-coat to allow for it, mask the fit, or dimension the drawing as 'after coating'.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "galv.vent",
+      "statement": "Provide vent and drain holes in every closed or hollow section (typical holes at least 10 to 12 mm, larger on big sections), at opposite ends or corners; trapped air or moisture can cause an explosion in the zinc bath.",
+      "severity": "error",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "galv.size",
+      "statement": "Check part size against the kettle length, width and depth, or design to be dipped in two halves; typical kettles are 6 to 12 m long.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "galv.distortion",
+      "statement": "Avoid thin plate and asymmetric welded assemblies; heat to 450 degC releases residual stress and can cause distortion, and thin parts under about 3 mm may warp.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "galv.threads",
+      "statement": "Zinc fills threads: tap nuts oversize (by about the coating allowance) rather than plating the nut, and do not galvanise fine-pitch or precision fits.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "galv.lap",
+      "statement": "Avoid tight overlaps and closed crevices between faying surfaces; pickling acid and moisture trapped there weep and stain; seal weld or leave a gap.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "distortion",
+      "cause": "thermal stress in the bath",
+      "mitigation": "symmetrical design, adequate section thickness"
+    },
+    {
+      "name": "bleed-out staining",
+      "cause": "acid or flux weeps from crevices and overlaps",
+      "mitigation": "seal weld or leave open"
+    },
+    {
+      "name": "dross or ash inclusions, runs and drips",
+      "cause": "process and part geometry",
+      "mitigation": "specify finish quality and allow rework"
+    },
+    {
+      "name": "coating too thick or flaking on reactive steel",
+      "cause": "high silicon or phosphorus in steel",
+      "mitigation": "specify steel chemistry or accept appearance"
+    }
+  ],
+  "secondaryOperations": [],
+  "sources": [
+    {
+      "id": "iso-1461",
+      "title": "ISO 1461 Hot dip galvanized coatings on fabricated iron and steel articles: specifications and test methods",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "astm-a123",
+      "title": "ASTM A123/A123M Standard specification for zinc (hot-dip galvanized) coatings on iron and steel products",
+      "publisher": "ASTM",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "Coating thickness depends heavily on steel thickness and chemistry; use the standard's table for the actual part.",
+  "verified": false,
+  "confidence": "typical"
+}

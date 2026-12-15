@@ -1,0 +1,152 @@
+{
+  "id": "annealing",
+  "name": "Annealing (full and process anneal)",
+  "family": "heat-treatment",
+  "kind": "heat-treatment",
+  "group": "softening",
+  "description": "Steel is heated, soaked and slowly cooled to soften it, refine grain, improve machinability and formability, and remove stresses. Full anneal produces coarse pearlite, process anneal recovers cold-worked low-carbon steel.",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "alloy-steel",
+      "tool-steel"
+    ],
+    "ids": [
+      "steel-1018"
+    ],
+    "note": "Temperatures are for steels; aluminium (O temper, about 345 degC), copper and stainless (solution anneal about 1050 degC) use different cycles."
+  },
+  "capability": {},
+  "heatTreatment": {
+    "temperature": {
+      "min": 650,
+      "typical": 820,
+      "max": 900,
+      "unit": "degC",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "650 to 700 degC subcritical process anneal; about 760 to 900 degC full anneal depending on carbon and alloy, slow furnace cool (about 20 degC/h or less) to well below the lower critical"
+    },
+    "hardness": {
+      "min": 110,
+      "typical": 170,
+      "max": 230,
+      "unit": "HV",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "annealed carbon and low-alloy steels, strongly dependent on carbon content and alloy"
+    },
+    "sizeChange": {
+      "min": -0.05,
+      "typical": 0,
+      "max": 0.05,
+      "unit": "%",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "small; full anneal of a hardened part shrinks slightly as martensite transforms to pearlite"
+    },
+    "distortion": "Low to moderate; slow cooling distorts little but residual stress relief can move parts. Scale and decarburisation at temperature need machining allowance."
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 500,
+      "max": 1000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "furnace batch and long cycle time",
+      "atmosphere control",
+      "size and fixturing",
+      "decarburisation allowance"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "anneal.allowance",
+      "statement": "Leave machining stock for scale and decarburisation (about 0.1 to 0.5 mm per surface in air atmosphere) unless a protective atmosphere or vacuum is used.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "anneal.state",
+      "statement": "Specify the target (full anneal, spheroidise, process anneal) and the maximum hardness; 'anneal' alone is ambiguous.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "anneal.sequence",
+      "statement": "Anneal before final machining and hardening; annealing a finished hardened part destroys its strength.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "anneal.support",
+      "statement": "Support parts evenly and avoid thin unsupported sections: at about 800 degC steel creeps under its own weight.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "scale and decarburisation",
+      "cause": "furnace atmosphere",
+      "mitigation": "protective atmosphere; machining allowance"
+    },
+    {
+      "name": "coarse grain",
+      "cause": "too high temperature or overlong soak",
+      "mitigation": "specify temperature and time"
+    },
+    {
+      "name": "distortion",
+      "cause": "residual stress release or poor support",
+      "mitigation": "rough machine, support in the furnace"
+    },
+    {
+      "name": "incomplete softening",
+      "cause": "cooling too fast or temperature wrong",
+      "mitigation": "specify cooling rate and hardness limit"
+    }
+  ],
+  "secondaryOperations": [],
+  "sources": [
+    {
+      "id": "asm-hb-4",
+      "title": "ASM Handbook Vol. 4 Heat Treating (4A Steel Heat Treating Fundamentals and Processes)",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "ams-2759",
+      "title": "SAE AMS 2759 Heat treatment of steel parts (general requirements and slash sheets)",
+      "publisher": "SAE",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "ams-2750",
+      "title": "SAE AMS 2750 Pyrometry",
+      "publisher": "SAE",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    }
+  ],
+  "verified": false,
+  "confidence": "typical"
+}

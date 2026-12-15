@@ -1,0 +1,138 @@
+{
+  "id": "vibratory-finishing",
+  "name": "Vibratory finishing (mass finishing)",
+  "family": "finishing-coating",
+  "kind": "surface",
+  "group": "mechanical finish",
+  "description": "Parts are vibrated with abrasive ceramic or plastic media in a tub, deburring and smoothing edges and surfaces in bulk. Also called tumbling or mass finishing.",
+  "materials": {
+    "classes": [
+      "aluminium",
+      "carbon-steel",
+      "alloy-steel",
+      "stainless",
+      "copper-alloy",
+      "zinc",
+      "titanium",
+      "thermoplastic"
+    ],
+    "ids": [
+      "al-6061-t6",
+      "steel-1018",
+      "brass-c360"
+    ],
+    "note": "Media and compound selection change the cut rate and finish; plastic parts use soft media or are finished without abrasive."
+  },
+  "capability": {},
+  "coating": {
+    "dimensionalChange": "removes",
+    "thickness": {
+      "min": 2,
+      "typical": 5,
+      "max": 25,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "material removed per surface, depending on media, compound and time; typical deburring and light smoothing is a few micrometres, aggressive cutting reaches tens of micrometres."
+    },
+    "uniformity": "Reasonably uniform; edges and corners are rounded preferentially, recesses and deep holes may not be reached by media.",
+    "masking": "Masking is impractical in bulk; protect critical edges or sealing faces by design, or finish before final machining.",
+    "note": "Edge radius from the process is typically 0.05 to 0.3 mm; parts can collide and mark, so delicate or heavy parts need separators."
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 10,
+      "typical": 5000,
+      "max": 1000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "batch size and bulk handling",
+      "media and compound",
+      "cycle time",
+      "part nesting risk"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "vibratory.edges",
+      "statement": "Expect edges to be rounded by the process (typically 0.05 to 0.3 mm); do not use it where sharp edges are required.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "vibratory.holes",
+      "statement": "Holes smaller than the media (and blind holes) trap or are not finished; choose media smaller than the smallest hole or accept it.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "vibratory.nesting",
+      "statement": "Avoid shapes that nest or lock together, and avoid fragile parts; contact can mark or damage them.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "vibratory.tolerance",
+      "statement": "Material removal is a few micrometres per surface so tolerances of 0.02 mm or looser are unaffected; apply finishing before final precision grinding or lapping when tighter.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "part-on-part marking (nicks)",
+      "cause": "parts collide in the bowl",
+      "mitigation": "separators, soft media, finer batches"
+    },
+    {
+      "name": "media lodging in holes",
+      "cause": "media size similar to hole size",
+      "mitigation": "choose media size larger than holes"
+    },
+    {
+      "name": "dimensional change on thin features",
+      "cause": "aggressive cut",
+      "mitigation": "limit time; use finer media"
+    },
+    {
+      "name": "surface contamination",
+      "cause": "media or compound residue",
+      "mitigation": "specify washing"
+    }
+  ],
+  "secondaryOperations": [
+    "anodise-type-ii",
+    "electroless-nickel"
+  ],
+  "sources": [
+    {
+      "id": "asm-hb-5",
+      "title": "ASM Handbook Vol. 5 Surface Engineering (mass finishing and deburring)",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asme-b46-1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    }
+  ],
+  "verified": false,
+  "confidence": "typical"
+}

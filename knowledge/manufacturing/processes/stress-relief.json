@@ -1,0 +1,152 @@
+{
+  "id": "stress-relief",
+  "name": "Stress relief",
+  "family": "heat-treatment",
+  "kind": "heat-treatment",
+  "group": "subcritical heat treatment",
+  "description": "Parts are heated below the transformation temperature, soaked and slowly cooled to reduce residual stress from machining, welding, forming or casting. Little change in hardness or microstructure.",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "alloy-steel",
+      "stainless",
+      "tool-steel",
+      "cast-iron"
+    ],
+    "ids": [
+      "steel-1018",
+      "ss-304"
+    ],
+    "note": "Temperature depends on material: carbon steels about 550 to 650 degC; aluminium much lower (about 200 to 350 degC depending on temper, with loss of temper); austenitic stainless may sensitise if held in the range 450 to 850 degC."
+  },
+  "capability": {},
+  "heatTreatment": {
+    "temperature": {
+      "min": 540,
+      "typical": 600,
+      "max": 650,
+      "unit": "degC",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "carbon and low-alloy steels; hold about one hour per 25 mm of section, slow furnace cool. Hardened and tempered parts must stay below their tempering temperature."
+    },
+    "sizeChange": {
+      "min": -0.02,
+      "typical": 0,
+      "max": 0.02,
+      "unit": "%",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "negligible growth or shrinkage; relief releases locked-in stress and the part may move by more than this as it relaxes"
+    },
+    "distortion": "Low if the part is supported and cooled slowly, but releasing residual stress lets it move; machine stress-sensitive parts rough, relieve, then finish machine."
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 200,
+      "max": 100000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "furnace batch and soak time",
+      "size and fixturing",
+      "slow cooling cycle",
+      "post-relief machining"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "sr.sequence",
+      "statement": "Rough machine, stress relieve, then finish machine; relieving after finishing can move the part out of tolerance.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "sr.support",
+      "statement": "Support slender, thin or heavy parts evenly; at temperature the steel is weak and sags or creeps under its own weight.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "sr.hardened",
+      "statement": "For hardened parts, stay below the tempering temperature or the part will soften; specify the maximum temperature.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "sr.stainless",
+      "statement": "Austenitic stainless can sensitise (chromium carbides) between about 450 and 850 degC; use a stabilised or low-carbon grade or a solution anneal instead.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "sr.coolrate",
+      "statement": "Cool slowly (furnace cool to below about 300 degC); fast cooling re-introduces stress.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "distortion on relief",
+      "cause": "residual stress released",
+      "mitigation": "rough machine first; fixture"
+    },
+    {
+      "name": "scaling and discolouration",
+      "cause": "atmosphere at temperature",
+      "mitigation": "protective atmosphere or allow for clean-up"
+    },
+    {
+      "name": "insufficient relief",
+      "cause": "temperature or soak too low or short",
+      "mitigation": "specify temperature and soak per section"
+    },
+    {
+      "name": "sensitisation of stainless",
+      "cause": "held in 450 to 850 degC range",
+      "mitigation": "low-carbon or stabilised grades, or solution anneal"
+    }
+  ],
+  "secondaryOperations": [],
+  "sources": [
+    {
+      "id": "asm-hb-4",
+      "title": "ASM Handbook Vol. 4 Heat Treating (4A Steel Heat Treating Fundamentals and Processes)",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "ams-2759",
+      "title": "SAE AMS 2759 Heat treatment of steel parts (general requirements and slash sheets)",
+      "publisher": "SAE",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "ams-2750",
+      "title": "SAE AMS 2750 Pyrometry",
+      "publisher": "SAE",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    }
+  ],
+  "verified": false,
+  "confidence": "typical"
+}

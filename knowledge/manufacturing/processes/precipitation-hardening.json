@@ -1,0 +1,163 @@
+{
+  "id": "precipitation-hardening",
+  "name": "Precipitation (age) hardening",
+  "family": "heat-treatment",
+  "kind": "heat-treatment",
+  "group": "ageing",
+  "description": "A solution-treated alloy is aged at moderate temperature so that fine precipitates strengthen it. It covers precipitation-hardening stainless (17-4PH, 15-5PH), maraging and nickel alloys (Inconel 718) and, at lower temperatures, heat-treatable aluminium (T6) tempers. Low distortion, so it is often the final step.",
+  "materials": {
+    "classes": [
+      "stainless",
+      "nickel-alloy"
+    ],
+    "note": "17-4PH is the main example here. Aluminium T6 and T651 (6061, 7075) are artificially aged at about 120 to 190 degC; they use the same principle at lower temperature and are not covered by the temperature range below."
+  },
+  "capability": {},
+  "heatTreatment": {
+    "temperature": {
+      "min": 480,
+      "typical": 480,
+      "max": 620,
+      "unit": "degC",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "17-4PH ageing: H900 is 480 degC (900 degF) for 1 hour, up to H1150 at about 620 degC; Inconel 718 ages at about 620 to 720 degC in a two-step cycle"
+    },
+    "hardness": {
+      "min": 28,
+      "typical": 44,
+      "max": 47,
+      "unit": "HRC",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "17-4PH: about 40 to 47 HRC (typical 44) in H900, falling to roughly 28 to 35 HRC in H1150; lower ageing temperature gives higher strength and lower toughness"
+    },
+    "sizeChange": {
+      "min": -0.06,
+      "typical": -0.05,
+      "max": -0.04,
+      "unit": "%",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "17-4PH shrinks about 0.04 to 0.06 percent on ageing to H900 (so a 100 mm dimension gets about 0.04 to 0.06 mm smaller); other conditions contract by different amounts, so check the condition"
+    },
+    "distortion": "Very low: the ageing temperature is far below the transformation range and no quench is used, so only uniform shrinkage and slight stress relief occur. Machine to final size allowing for the contraction."
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 500,
+      "max": 100000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "1-2 weeks",
+    "costDrivers": [
+      "furnace batch and soak",
+      "solution anneal before ageing",
+      "testing",
+      "material cost (PH stainless)"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "ph.shrink",
+      "statement": "For 17-4PH aged to H900, expect uniform shrinkage of about 0.04 to 0.06 percent; machine oversize by that fraction (about 0.05 mm on 100 mm), or finish machine or grind after ageing for tight tolerances.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "ph.condition",
+      "statement": "Specify the final condition (for example H900, H1025, H1150) and its mechanical properties; the condition sets the strength, toughness and shrinkage.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "ph.sequence",
+      "statement": "Machine in the solution-annealed (Condition A) state where cutting is easier, age after machining, then finish-grind only where necessary.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "ph.weld",
+      "statement": "Avoid welding after ageing; weld in the solution-annealed state and re-age, or the heat-affected zone over-ages.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "ph.corrosion",
+      "statement": "Lower-temperature ageing (H900) gives the highest strength but lower stress-corrosion and toughness margin in some environments; choose H1025 or H1150 for corrosive or toughness-critical service.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "brittleness and stress-corrosion cracking",
+      "cause": "H900 condition in corrosive or high-stress service",
+      "mitigation": "choose a higher ageing temperature such as H1025 or H1150"
+    },
+    {
+      "name": "size change",
+      "cause": "uniform contraction on ageing",
+      "mitigation": "machine allowing for 0.04 to 0.06 percent shrinkage or finish after ageing"
+    },
+    {
+      "name": "incorrect condition",
+      "cause": "wrong ageing temperature or time",
+      "mitigation": "specify condition and test hardness"
+    },
+    {
+      "name": "scale and discolouration",
+      "cause": "air atmosphere",
+      "mitigation": "specify atmosphere or clean-up allowance"
+    }
+  ],
+  "secondaryOperations": [],
+  "sources": [
+    {
+      "id": "asm-hb-4",
+      "title": "ASM Handbook Vol. 4 Heat Treating (4A Steel Heat Treating Fundamentals and Processes)",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "astm-a564",
+      "title": "ASTM A564 Standard specification for hot-rolled and cold-finished age-hardening stainless steel bars and shapes",
+      "publisher": "ASTM",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "ams-5643",
+      "title": "SAE AMS 5643 Stainless steel bars, 17Cr-4Ni (17-4PH) precipitation hardening",
+      "publisher": "SAE",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "ams-2750",
+      "title": "SAE AMS 2750 Pyrometry",
+      "publisher": "SAE",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "Shrinkage is quoted for 17-4PH to H900 as stated by the catalog owner; other PH grades, conditions and Inconel 718 contract by different amounts.",
+  "verified": false,
+  "confidence": "typical"
+}

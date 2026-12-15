@@ -1,0 +1,124 @@
+{
+  "id": "black-oxide",
+  "name": "Black oxide (hot blackening)",
+  "family": "finishing-coating",
+  "kind": "surface",
+  "group": "conversion coating",
+  "description": "Hot alkaline-oxidising bath converts the steel surface to magnetite (Fe3O4), giving a black, thin, porous film that is then oiled or waxed to resist corrosion. No measurable dimensional change.",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "alloy-steel",
+      "tool-steel",
+      "stainless"
+    ],
+    "ids": [
+      "steel-1018"
+    ],
+    "note": "Applied mostly to steel; the film is thin and gives only mild corrosion protection and relies on the oil or wax seal."
+  },
+  "capability": {},
+  "coating": {
+    "dimensionalChange": "negligible",
+    "thickness": {
+      "min": 0.5,
+      "typical": 1,
+      "max": 2.5,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "the film is typically 0.5 to 2.5 um thick; part of it replaces steel, so the net size change is well within normal fit tolerance"
+    },
+    "uniformity": "Uniform on cleaned surfaces including bores and threads; colour depends on alloy and finish.",
+    "masking": "No masking normally needed.",
+    "note": "Corrosion protection comes mainly from the oil or wax top coat; the oxide itself is thin and porous."
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 1000,
+      "max": 1000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "batch size",
+      "process type and bath control",
+      "racking",
+      "inspection"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "blackox.fits",
+      "statement": "No allowance needed for fits and threads; film growth is about 1 um and mostly consumes base metal.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "blackox.protection",
+      "statement": "Specify the sealer (oil, wax or lacquer); without it the coating gives little corrosion protection, and indoor dry service only.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "blackox.alloy",
+      "statement": "Free-machining or high-sulphur steels and cast iron may colour unevenly or grey; call out the alloy and finish.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "blackox.heat",
+      "statement": "Parts are processed in a hot bath at about 140 degC; keep out joined assemblies of dissimilar metals or trapped cavities that hold fluid.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "uneven or reddish colour",
+      "cause": "alloy variation, poor cleaning, bath conditions",
+      "mitigation": "specify alloy and process"
+    },
+    {
+      "name": "rusting in storage",
+      "cause": "insufficient oil or wax sealer",
+      "mitigation": "specify sealer type and handling"
+    },
+    {
+      "name": "rub-off",
+      "cause": "poor adhesion on dirty or scaled surface",
+      "mitigation": "clean surfaces before oxidising"
+    }
+  ],
+  "secondaryOperations": [],
+  "sources": [
+    {
+      "id": "mil-dtl-13924",
+      "title": "MIL-DTL-13924 Coating, oxide, black, for ferrous metals",
+      "publisher": "US DoD",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "ams-2485",
+      "title": "SAE AMS 2485 Coating, black oxide",
+      "publisher": "SAE",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    }
+  ],
+  "verified": false,
+  "confidence": "typical"
+}

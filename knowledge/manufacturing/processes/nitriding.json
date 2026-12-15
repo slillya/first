@@ -1,0 +1,191 @@
+{
+  "id": "nitriding",
+  "name": "Nitriding (gas, plasma and salt-bath)",
+  "family": "heat-treatment",
+  "kind": "heat-treatment",
+  "group": "case hardening",
+  "description": "Nitrogen diffuses into the steel surface at about 500 to 570 degC, below the transformation temperature, forming a hard nitride compound layer and diffusion zone. No quench, so distortion is very low and the part is usually finished before treatment.",
+  "materials": {
+    "classes": [
+      "alloy-steel",
+      "tool-steel",
+      "stainless",
+      "carbon-steel"
+    ],
+    "ids": [
+      "steel-1018"
+    ],
+    "note": "Nitriding steels that contain Cr, Al, Mo, V (for example 4140, 4340, H13, Nitralloy 135M) reach the highest hardness; plain carbon steels give a thin, softer case. Stainless needs the passive film removed (plasma or special activation)."
+  },
+  "capability": {},
+  "heatTreatment": {
+    "temperature": {
+      "min": 500,
+      "typical": 525,
+      "max": 570,
+      "unit": "degC",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "gas nitriding about 495 to 565 degC; plasma and salt bath similar, ferritic nitrocarburising about 570 degC"
+    },
+    "hardness": {
+      "min": 500,
+      "typical": 800,
+      "max": 1100,
+      "unit": "HV",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "surface hardness depends heavily on alloy: about 500 to 700 HV on 4140, about 900 to 1100 HV on Nitralloy; HV used because HRC does not cover this range"
+    },
+    "caseDepth": {
+      "min": 0.1,
+      "typical": 0.3,
+      "max": 0.6,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "effective case depth to a specified hardness; long cycles (tens of hours) are needed for the deeper cases"
+    },
+    "sizeChange": {
+      "min": 5,
+      "typical": 10,
+      "max": 25,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "growth per surface, mainly from the compound layer; depends on the case depth and alloy; confirm with the heat treater"
+    },
+    "distortion": "Low: no quench and the process runs below the transformation temperature, so size changes are small and predictable. Stress-relieve and rough-machine before nitriding so the part does not move afterwards.",
+    "grindAllowance": {
+      "min": 0.0,
+      "typical": 0.01,
+      "max": 0.03,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "per surface, if any; the compound layer is brittle and is often lapped or polished off, removing only a few micrometres"
+    }
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 500,
+      "max": 100000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "1-2 weeks",
+    "costDrivers": [
+      "very long furnace cycles (often 20 to 80 hours)",
+      "case depth",
+      "alloy",
+      "masking (tin or copper plating, paint)",
+      "white-layer removal"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "nitride.sequence",
+      "statement": "Heat treat the core first (quench and temper above the nitriding temperature), stress relieve, finish machine, then nitride; there is little or no grinding afterwards.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "nitride.edges",
+      "statement": "Radius sharp edges and corners; the case is brittle and the compound layer spalls at sharp edges and thin sections.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "nitride.thin",
+      "statement": "Thin sections under about 2 times the case depth can embrittle; keep case depth well below the section thickness.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "nitride.growth",
+      "statement": "Allow for small growth of about 5 to 25 um per surface, depending on the case; the part does not move much but fits can tighten by a few tens of micrometres in diameter.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "nitride.mask",
+      "statement": "Mask areas that must stay soft with tin or copper plating or specialised stop-off paint, and specify the case depth and surface hardness (not just 'nitrided').",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "brittle white layer",
+      "cause": "compound layer too thick or poorly controlled",
+      "mitigation": "control nitriding potential or lap off the layer"
+    },
+    {
+      "name": "spalling at edges and corners",
+      "cause": "brittle case at geometry changes",
+      "mitigation": "radius edges"
+    },
+    {
+      "name": "shallow case or low hardness",
+      "cause": "wrong alloy, contamination or surface passivation",
+      "mitigation": "specify nitriding steel; clean parts"
+    },
+    {
+      "name": "size growth and tolerance shift",
+      "cause": "compound layer growth",
+      "mitigation": "allow for 5 to 25 um per surface and specify after-treatment dimensions"
+    }
+  ],
+  "secondaryOperations": [
+    "lapping"
+  ],
+  "sources": [
+    {
+      "id": "asm-hb-4",
+      "title": "ASM Handbook Vol. 4 Heat Treating (4A Steel Heat Treating Fundamentals and Processes)",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "ams-2759",
+      "title": "SAE AMS 2759 Heat treatment of steel parts (general requirements and slash sheets)",
+      "publisher": "SAE",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "ams-2759-nitriding",
+      "title": "SAE AMS 2759 (slash sheet for gas nitriding of steel parts)",
+      "publisher": "SAE",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "ams-2750",
+      "title": "SAE AMS 2750 Pyrometry",
+      "publisher": "SAE",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    }
+  ],
+  "notes": "Hardness and case depth vary widely with steel and cycle; call out the steel and a required case depth, not only 'nitride'.",
+  "verified": false,
+  "confidence": "typical"
+}

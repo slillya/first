@@ -1,0 +1,181 @@
+{
+  "id": "quench-temper",
+  "name": "Quench and temper (through hardening)",
+  "family": "heat-treatment",
+  "kind": "heat-treatment",
+  "group": "through hardening",
+  "description": "Steel is austenitised, quenched in oil, polymer, water or gas to form martensite, then tempered to trade hardness for toughness. Gives a uniform strength level through the section, limited by hardenability.",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "alloy-steel",
+      "tool-steel"
+    ],
+    "ids": [
+      "steel-1018",
+      "8620"
+    ],
+    "note": "Needs enough carbon (roughly 0.3 percent or more) to harden; 1018 does not through-harden usefully. Section size sets the achievable core hardness, so choose the alloy for hardenability."
+  },
+  "capability": {},
+  "heatTreatment": {
+    "temperature": {
+      "min": 800,
+      "typical": 850,
+      "max": 900,
+      "unit": "degC",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "austenitising temperature before quench; then tempered at about 200 to 650 degC depending on target hardness"
+    },
+    "hardness": {
+      "min": 25,
+      "typical": 40,
+      "max": 60,
+      "unit": "HRC",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "set by tempering temperature and carbon: tempered at about 200 degC gives the high end, about 600 degC the low end; typical 40 for a tough engineering part"
+    },
+    "sizeChange": {
+      "min": -0.02,
+      "typical": 0.05,
+      "max": 0.15,
+      "unit": "%",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "overall growth from the martensite transformation is small, but distortion (bow, out-of-round) is usually larger than the size change; sign depends on alloy, quench and section"
+    },
+    "distortion": "Significant: quench from high temperature bends, twists and ovalises slender, thin or asymmetric parts. Leave stock and finish grind critical faces and bores.",
+    "grindAllowance": {
+      "min": 0.1,
+      "typical": 0.2,
+      "max": 0.5,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "per surface, depending on part size and shape; ground or hard-turned after hardening"
+    }
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 500,
+      "max": 1000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "1-2 weeks",
+    "costDrivers": [
+      "furnace batch",
+      "section size and quench medium",
+      "straightening",
+      "post-hardening grind",
+      "testing (hardness traverse)"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "qt.sections",
+      "statement": "Keep sections uniform and symmetric and avoid sharp internal corners; variations in section produce uneven quench, distortion and quench cracks.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "qt.holes",
+      "statement": "Avoid holes, keyways and sharp notches near edges or thin walls: they are quench-crack sites. Add radii (at least 1 mm) and keep features away from edges.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "qt.size",
+      "statement": "Account for section size: heavy sections do not harden through; specify hardness at a defined depth or location, and select the alloy for hardenability.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "qt.machine-order",
+      "statement": "Rough machine first, heat treat, then finish machine or grind critical features; leave stock to allow for distortion and decarburisation.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "qt.temper",
+      "statement": "Specify tempering temperature or hardness range, not just 'hardened'; as-quenched martensite is brittle and must be tempered promptly.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "distortion",
+      "cause": "uneven cooling and phase change stress",
+      "mitigation": "symmetric sections, quench with fixtures, leave grind stock"
+    },
+    {
+      "name": "quench cracking",
+      "cause": "sharp corners, section changes and holes at stress risers",
+      "mitigation": "radii, uniform sections, polymer or oil quench"
+    },
+    {
+      "name": "decarburisation and scale",
+      "cause": "furnace atmosphere",
+      "mitigation": "protective atmosphere or vacuum; allowance for removal"
+    },
+    {
+      "name": "soft core in heavy sections",
+      "cause": "insufficient hardenability",
+      "mitigation": "choose higher-hardenability steel"
+    }
+  ],
+  "secondaryOperations": [
+    "surface-grinding",
+    "cylindrical-grinding"
+  ],
+  "sources": [
+    {
+      "id": "asm-hb-4",
+      "title": "ASM Handbook Vol. 4 Heat Treating (4A Steel Heat Treating Fundamentals and Processes)",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "ams-2759",
+      "title": "SAE AMS 2759 Heat treatment of steel parts (general requirements and slash sheets)",
+      "publisher": "SAE",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "astm-a255",
+      "title": "ASTM A255 Standard test methods for determining hardenability of steel",
+      "publisher": "ASTM",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "ams-2750",
+      "title": "SAE AMS 2750 Pyrometry",
+      "publisher": "SAE",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    }
+  ],
+  "verified": false,
+  "confidence": "typical"
+}

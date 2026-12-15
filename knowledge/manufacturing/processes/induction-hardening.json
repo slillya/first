@@ -1,0 +1,190 @@
+{
+  "id": "induction-hardening",
+  "name": "Induction hardening",
+  "family": "heat-treatment",
+  "kind": "heat-treatment",
+  "group": "surface hardening",
+  "description": "A coil induces eddy currents that rapidly heat the surface of a medium-carbon steel part to austenitising temperature, then a spray or polymer quench forms a hard martensitic case on a tough core. Selective, fast and repeatable, and well suited to shafts, gears and bearing tracks.",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "alloy-steel",
+      "tool-steel"
+    ],
+    "ids": [
+      "steel-1018",
+      "8620"
+    ],
+    "note": "Needs roughly 0.35 to 0.55 percent carbon (for example 1045, 4140, 4340) to reach the target hardness; low-carbon steels do not harden usefully."
+  },
+  "capability": {},
+  "heatTreatment": {
+    "temperature": {
+      "min": 800,
+      "typical": 880,
+      "max": 1000,
+      "unit": "degC",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "surface austenitising temperature reached in seconds, higher than furnace values because of the short heating time; then quenched and normally tempered at low temperature"
+    },
+    "hardness": {
+      "min": 50,
+      "typical": 57,
+      "max": 60,
+      "unit": "HRC",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "surface hardness after quench and temper; depends on carbon and tempering; the unhardened core is untouched"
+    },
+    "caseDepth": {
+      "min": 0.5,
+      "typical": 1.5,
+      "max": 5,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "depth is set mainly by frequency (higher frequency gives a shallower case), power and heating time; shallow cases come from high-frequency, short cycles and deep cases from lower frequencies"
+    },
+    "sizeChange": {
+      "min": 0,
+      "typical": 0.05,
+      "max": 0.15,
+      "unit": "%",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "growth of the hardened region from the martensite transformation; typically a few tens of micrometres on a shaft diameter, but varies with geometry, so confirm by trial"
+    },
+    "distortion": "Moderate to low: only the surface is heated, so distortion is typically far less than furnace through-hardening, but a long thin shaft can still bow and out-of-round or taper is possible. Finish grind critical diameters.",
+    "grindAllowance": {
+      "min": 0.05,
+      "typical": 0.1,
+      "max": 0.25,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "per surface; specify the case depth after grinding"
+    }
+  },
+  "economics": {
+    "toolingCost": "medium",
+    "volume": {
+      "min": 10,
+      "typical": 5000,
+      "max": 1000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "1-2 weeks",
+    "costDrivers": [
+      "inductor coil design (tooling per part family)",
+      "scan speed and power",
+      "quench system",
+      "case depth",
+      "post-hardening grind and straightening"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "induct.after-grind",
+      "statement": "Specify the effective case depth and hardness on the finished surface after grinding; grinding removes part of the case.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "induct.stop",
+      "statement": "Keep the hardened zone away from sharp section changes, keyways, oil holes and thread run-outs; stress concentrates at the case termination, and holes in the zone crack. Add radii and finish with a gradual run-out.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "induct.geometry",
+      "statement": "Design shapes that an inductor can follow: uniform diameters, enough clearance for the coil (typically a few millimetres), and avoid thin sections that overheat.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "induct.steel",
+      "statement": "Choose steel with suitable carbon (about 0.35 to 0.55 percent) and a clean, uniform grade; the core is prior-quenched and tempered for strength.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "induct.tempering",
+      "statement": "Specify tempering after induction hardening; untempered martensite can crack in handling or grinding.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "quench cracking",
+      "cause": "holes, keyways or sharp section changes in the hardened zone",
+      "mitigation": "radii, move features away, polymer quench"
+    },
+    {
+      "name": "soft spots or uneven case",
+      "cause": "poor coil coupling, surface decarburisation",
+      "mitigation": "specify inductor design and surface condition"
+    },
+    {
+      "name": "distortion and taper",
+      "cause": "long slender parts, uneven heating",
+      "mitigation": "fixture, straighten, leave grind stock"
+    },
+    {
+      "name": "overheating or grain coarsening",
+      "cause": "power or time too high",
+      "mitigation": "controlled process windows, case inspection"
+    }
+  ],
+  "secondaryOperations": [
+    "cylindrical-grinding"
+  ],
+  "sources": [
+    {
+      "id": "asm-hb-4",
+      "title": "ASM Handbook Vol. 4 Heat Treating (4A Steel Heat Treating Fundamentals and Processes)",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "ams-2759",
+      "title": "SAE AMS 2759 Heat treatment of steel parts (general requirements and slash sheets)",
+      "publisher": "SAE",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asm-hb-4c",
+      "title": "ASM Handbook Vol. 4C Induction Heating and Heat Treatment",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "ams-2759-induction",
+      "title": "SAE AMS 2759 (slash sheet for induction hardening of steel parts)",
+      "publisher": "SAE",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    }
+  ],
+  "verified": false,
+  "confidence": "typical"
+}

@@ -1,0 +1,157 @@
+{
+  "id": "gmaw-welding",
+  "name": "Gas metal arc welding (GMAW, MIG/MAG)",
+  "family": "joining",
+  "kind": "joining",
+  "group": "fusion welding",
+  "description": "Continuously fed consumable wire electrode melts into the joint under a shielding gas. Fast, semi-automatic or robotic; the default for steel and aluminium fabrications from about 1 mm upwards.",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "alloy-steel",
+      "stainless",
+      "aluminium"
+    ],
+    "ids": [
+      "steel-1018",
+      "ss-304",
+      "al-6061-t6"
+    ],
+    "note": "Aluminium needs push technique, a spool gun or push-pull feeder and clean oxide-free joint faces; 7xxx and 2xxx aluminium alloys hot-crack and are normally not arc welded."
+  },
+  "capability": {
+    "size": {
+      "thickness": {
+        "min": 0.8,
+        "typical": 5,
+        "max": 50,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Sheet to plate; thick sections are multi-pass. Below about 1 mm, burn-through is a risk and GTAW or resistance welding is usually better."
+      }
+    },
+    "limits": {
+      "filletLegSize": {
+        "min": 3,
+        "typical": 5,
+        "max": 12,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "Single-pass fillet leg range for typical fabrication; size to the load and the thinner member, not by default."
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "low",
+    "volume": {
+      "min": 1,
+      "typical": 200,
+      "max": 100000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "joint length and number of passes",
+      "weld preparation (bevels, fit-up)",
+      "distortion control and straightening",
+      "inspection level (visual vs NDT)",
+      "fixturing for repeat work"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "gmaw.access",
+      "statement": "Leave room for the torch: roughly 15 to 20 mm of clear access around a weld toe and a torch angle within about 15 degrees of the joint bisector. Welds that cannot be reached cannot be made sound.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "gmaw.distortion",
+      "statement": "Welding shrinks the joint. Keep welds small and balanced about the neutral axis, avoid welds on one side only, and do not oversize fillets: weld volume and distortion rise roughly with the square of leg size.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "gmaw.thin",
+      "statement": "Below about 1 mm, short-circuit GMAW burns through easily; prefer GTAW, laser or spot welding, or use a joggled or flanged joint for thin sheet.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "gmaw.finish-machine",
+      "statement": "Weld before finish machining critical faces and allow stock; welds shrink and distort the part by tenths of a millimetre or more.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "gmaw.fatigue",
+      "statement": "Keep welds out of high-stress regions of fatigue-loaded parts and avoid abrupt weld toes; a weld toe is a stress raiser and is often the failure site.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "porosity",
+      "cause": "poor gas shield (draughts, low flow, blocked nozzle), oil, rust or moisture on the joint",
+      "mitigation": "shield outdoor or draughty work, specify cleaning of joint faces"
+    },
+    {
+      "name": "lack of fusion",
+      "cause": "cold lap from low heat input or wrong torch angle, especially on thick sections",
+      "mitigation": "design bevelled or gapped joints with root access"
+    },
+    {
+      "name": "distortion and residual stress",
+      "cause": "uneven heat input, large welds, restrained joint",
+      "mitigation": "small balanced welds, fixturing, stress relief if tolerances demand"
+    },
+    {
+      "name": "hot cracking",
+      "cause": "high restraint, high-sulphur or crack-sensitive alloys, wrong filler on aluminium",
+      "mitigation": "specify matched or crack-resistant filler and low-restraint joint design"
+    }
+  ],
+  "secondaryOperations": [
+    "stress-relief"
+  ],
+  "sources": [
+    {
+      "id": "aws-d1-1",
+      "title": "AWS D1.1 Structural Welding Code, Steel",
+      "publisher": "American Welding Society",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-4063",
+      "title": "ISO 4063 Welding and allied processes: nomenclature of processes and reference numbers (131 MIG, 135 MAG)",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "aws-welding-handbook",
+      "title": "AWS Welding Handbook",
+      "publisher": "American Welding Society",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ],
+  "verified": false,
+  "confidence": "typical"
+}

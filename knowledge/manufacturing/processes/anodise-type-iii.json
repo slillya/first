@@ -1,0 +1,144 @@
+{
+  "id": "anodise-type-iii",
+  "name": "Hard anodising (Type III)",
+  "family": "finishing-coating",
+  "kind": "surface",
+  "group": "conversion coating",
+  "description": "Electrolytic growth of a dense, hard aluminium oxide layer in a cold, strong sulphuric bath at high current density. Gives wear and corrosion resistance well beyond Type II, usually dark grey to black, and is much thicker.",
+  "materials": {
+    "classes": [
+      "aluminium"
+    ],
+    "ids": [
+      "al-6061-t6",
+      "al-7075-t6"
+    ],
+    "note": "High-silicon and high-copper alloys (A380, 2xxx, 7xxx) coat poorly and may burn or give thinner, softer layers. Hardness is typically about 400 to 600 HV."
+  },
+  "capability": {},
+  "coating": {
+    "dimensionalChange": "grows",
+    "thickness": {
+      "min": 13,
+      "typical": 50,
+      "max": 100,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "MIL-A-8625 Type III is commonly called out at 25 to 75 um; 13 um is a light hardcoat, 100 um is heavy. Typical 50 chosen for design; the typical is deliberately much thicker than Type II (10 um)."
+    },
+    "outwardFraction": {
+      "min": 0.33,
+      "typical": 0.5,
+      "max": 0.67,
+      "unit": "fraction",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "about half grows outward and half penetrates the aluminium; some shops quote one third. Confirm with the anodiser and specify final dimension after coating."
+    },
+    "uniformity": "Fairly uniform on exposed faces; thinner in deep bores and blind holes; sharp edges burn or crack, and the coat is brittle. Thick coatings reduce fatigue strength.",
+    "masking": "Mask threads, fitted bores, bearing seats and electrical contacts, or allow for growth; threads usually need a class tolerance change or masking.",
+    "note": "Sealing is optional for wear parts: unsealed Type III is harder and more wear-resistant but less corrosion-resistant."
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 100,
+      "max": 100000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "batch size and racking",
+      "masking and fixturing",
+      "coating thickness and bath time",
+      "alloy suitability"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "anodise-type-iii.fit-growth",
+      "statement": "Growth is per surface: about 25 um outward at the typical 50 um coat (range 6.5 to 50 um). A shaft diameter therefore grows by about 50 um and a hole diameter shrinks by about 50 um (max coat: up to 100 um on diameter). Machine mating features pre-coat to allow for it, mask the fit, or dimension the drawing as 'after coating'.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "anodise3.edges",
+      "statement": "Break sharp edges to a radius of at least 0.3 to 0.5 mm; thick hard coat cracks and burns at sharp corners.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "anodise3.threads",
+      "statement": "Allow for threaded features: a thick coat fills fine threads; mask them or use an oversize tap or coating allowance.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "anodise3.fatigue",
+      "statement": "Hard anodising reduces fatigue strength in cyclically loaded parts; keep it away from high-stress fillets or accept the knock-down.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "anodise3.alloy",
+      "statement": "Prefer 6061 or 5xxx for consistent hardcoat; 7075 works but is darker, and cast alloys give poor results.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "burning",
+      "cause": "high current density or poor electrical contact at sharp edges or thin sections",
+      "mitigation": "radius edges, thicker sections near contact points, specify rack marks"
+    },
+    {
+      "name": "soft or powdery coat",
+      "cause": "bath too warm or alloy unsuitable",
+      "mitigation": "specify alloy; control bath temperature"
+    },
+    {
+      "name": "dimensional non-conformance",
+      "cause": "growth not allowed for",
+      "mitigation": "specify dimensions after coating; mask fits"
+    },
+    {
+      "name": "rack marks",
+      "cause": "electrical contact points",
+      "mitigation": "show allowed contact area on the drawing"
+    }
+  ],
+  "secondaryOperations": [],
+  "sources": [
+    {
+      "id": "mil-prf-8625",
+      "title": "MIL-PRF-8625 Anodic coatings for aluminum and aluminum alloys (Type III hard coat)",
+      "publisher": "US DoD",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-10074",
+      "title": "ISO 10074 Anodizing of aluminium and its alloys: specification for hard anodic oxidation coatings",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    }
+  ],
+  "verified": false,
+  "confidence": "typical"
+}
