@@ -229,6 +229,48 @@ The engineering core is only trustworthy if it reproduces answers someone else p
 
 A mismatch between our answer and a key is triaged, never papered over: transcription error (fix the problem file), a wrong key (keep the problem, mark `keySuspect` with the reasoning, exclude from the pass rate), or our bug (fix the function). Never tune a function or a tolerance to make one problem pass. Unit systems: the exam uses both SI and US customary, so functions take SI and the bank converts at the edges with an explicit unit on every given.
 
+## Phase 2: expert knowledge, manufacturing catalog and PLM records
+
+### Where the knowledge lives
+
+Not in model weights. The language model is the reasoning engine and is replaceable. Shop knowledge is held as explicit records that can be read, cited, corrected and signed off:
+
+- **Rules:** general statements with conditions ("FDM arm loaded across layers: derate strain 50%"), each with a source or a named engineer and a trust status.
+- **Cases:** one expert judgement on one feature of one part revision, with the measured numbers and the reason. Retrieved by similarity and shown to the model as precedent. This is where tacit knowledge that nobody can state as a rule ends up.
+- **Calibration:** thresholds and process capability fitted to a specific shop from its own measurements.
+
+"Tuned to reach the same answer as the best engineers" is then a measured quantity: agreement with held-out expert judgements (did it raise the same findings, at the same severity, with the same fix). Rules, cases and prompt are changed until agreement rises. The same expert-labelled records are the training set if a fine-tuned local model is wanted later.
+
+### Ten sources of knowledge beyond practice exams
+
+| # | Source | What it teaches | Lands in |
+| --- | --- | --- | --- |
+| 1 | Expert review in the app: agree, disagree, change severity, add a missed finding, say why | The experts' actual judgement, case by case | Cases, candidate rules, agreement score |
+| 2 | Expert interviews driven by the system: it asks about the cases where it is least sure or where experts overrule a rule | Conditions and exceptions behind a judgement | Candidate rules awaiting sign-off |
+| 3 | Change history: ECOs, redlines, before and after revisions with the reason | Real mistakes and their fixes | PLM changes, cases |
+| 4 | Quality and field data: nonconformance reports, returns, failure analyses, FMEAs | What actually breaks, tied to a feature | PLM failures, rule severity |
+| 5 | Manufacturer feedback: vendor DFM comments, quotes, rejected features | Shop-floor limits and cost drivers | PLM manufacturing records, catalog rules |
+| 6 | Inspection and test results: CMM reports, coupon measurements, pull and cycle tests | True process capability and true strength for this shop | Calibration |
+| 7 | Standards and public handbooks: ISO and ASME standards the owner holds, NASA and MIL handbooks, NASA lessons learned | Authoritative limits and failure lessons | Rules with citations, reference prose |
+| 8 | Supplier catalogs and datasheets: materials, fasteners, bearings, seals, inserts | Real component dimensions and allowables; recognising standard parts | Typed data tables |
+| 9 | Simulation as a second opinion: FEA on recognised features, parametric sweeps | Where closed-form formulas stop being accurate; synthetic labelled data | Calculator corrections, recognizer test data |
+| 10 | Teardowns of proven products and licensed model datasets | Practice that is known to work, with known materials | Corpus observations with a higher trust level than scraped models |
+
+Forums and video transcripts are a possible eleventh source of tacit knowledge, but they are low trust and license-restricted, so they stay out until the rest works.
+
+### Packages
+
+| # | Package | Model | Depends on | Done when |
+| --- | --- | --- | --- | --- |
+| 15 | Manufacturing catalog, `knowledge/manufacturing/`: a zod schema and one JSON entry per process covering additive, machining, sheet and cutting, bulk forming, casting, polymer processing, composites, joining, finishing and coating, heat treatment (about 70 entries). Each entry: group, materials, capability (tolerance, IT grade range, surface roughness Ra range, minimum wall, feature and hole, aspect limits, size range), economics (tooling cost class, sensible volume range, lead time class), design rules, typical defects with the design mitigation, secondary operations, dimensional effect for coatings (thickness and how much grows outward), confidence, sources. A `selectProcesses({material, quantity, tolerance, size})` helper and tests | Sonnet per family, Opus reviews the numbers | none | Every entry validates. Every value drafted from general knowledge is marked `verified: false`; nothing is presented as checked unless it was checked against a fetched source |
+| 16 | PLM data model, `knowledge/plm.sql` and `src/plm/`: items (part, assembly, purchased), immutable revisions (document snapshot, geometry hash, recognised features, material, process, finish, mass), BOM lines and where-used, lifecycle states (draft, in review, released, obsolete), changes (ECO from revision to revision with reason category), reviews and per-finding dispositions, manufacturing records (vendor, process, quantity, cost, lead time, DFM feedback), inspections (nominal, tolerance, measured), tests, failures (mode, cause, corrective action), append-only audit log. Store built on the package 3 driver interface, with tests | Sonnet | 3 | A released revision cannot be modified; a change creates the next revision; where-used and full history queries work |
+| 17 | Expert capture, `src/expert/`: record dispositions and expert-added findings against a revision and feature with the measured values; case base with nearest-neighbour retrieval on normalised feature metrics; interview question generator (model call behind a stub-tested client); rule promotion requires a named sign-off; `npm run eval:experts` reports precision, recall and severity agreement against held-out expert judgements, per expert, and records disagreement between experts instead of averaging it away | Sonnet, Opus reviews the scoring | 3, 16 | Runs on synthetic judgements; a promoted rule carries who signed it and when |
+| 18 | App integration: part properties (number, material, process, finish), release a revision, history view, disposition controls on each finding, `/api/plm` and `/api/kb` endpoints that use a local SQLite file in development and a D1 binding in production | Sonnet | 6, 16, 17 | e2e: review a part, disagree with a finding, release, see it in history |
+| 19 | Importers for sources 3 to 6: CSV and JSON importers for change history, nonconformance and failure logs, inspection reports, test results, and pasted vendor DFM feedback turned into structured records; each import can propose cases and candidate rules | Sonnet | 16, 17 | Tested on fixture files; nothing imported becomes a trusted rule without sign-off |
+| 20 | Shop calibration: from inspection records compute bias, spread and Cp/Cpk per process, machine and feature type, and use them in place of catalog tolerances for that shop | Sonnet, Opus reviews the statistics | 16, 19 | Synthetic data with a known bias and sigma is recovered within sampling error |
+
+Packages 15, 16 and 17 touch only new files and can run alongside phase 1. Packages 18 to 20 wait for phase 1. FEA cross-checking (source 9) is deliberately not scheduled yet.
+
 ## Verification, kept cheap
 
 - Each package: `npm run typecheck` and `npm test` green before it is reported done. Package 6 also runs the e2e walkthrough.
