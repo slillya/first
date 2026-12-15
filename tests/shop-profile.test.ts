@@ -628,13 +628,12 @@ describe("plausibility limits (second review)", () => {
     ["N4 efficiency 1 with an input rating", (p) => (p.spindle.efficiency = 1), "warning", "$.spindle.efficiency"],
     ["N5 shaft rating with an efficiency", (p) => { p.spindle.ratingBasis = "shaft"; p.spindle.efficiency = 0.7; }, "warning", "$.spindle.efficiency"],
     ["N6 usable area beyond the travels by more than 10%", (p) => (p.table.usableAreaMm = { x: 1400, y: 700 }), "warning", "$.table.usableAreaMm.x"],
-    ["N7 vacuum zone larger than the usable area", (p) => (p.table.vacuumZones[0].areaMm2 = 1e12), "error", "$.table.vacuumZones[0].areaMm2"],
-    ["N7 vacuum zones together larger than the usable area", (p) => (p.table.vacuumZones[1].areaMm2 = 500000), "error", "$.table.vacuumZones"],
+    ["N7 vacuum zone larger than the usable area", (p) => (p.table.vacuumZones[0].areaMm2 = 1e12), "warning", "$.table.vacuumZones[0].areaMm2"],
+    ["N7 vacuum zones together larger than the usable area", (p) => (p.table.vacuumZones[1].areaMm2 = 500000), "warning", "$.table.vacuumZones"],
     ["N8 actual thickness far above nominal", (p) => (p.stock[0].actualThicknessMm = 180), "warning", "$.stock[0].actualThicknessMm"],
     ["N8 actual thickness far below nominal", (p) => (p.stock[0].actualThicknessMm = 8), "warning", "$.stock[0].actualThicknessMm"],
     ["N9 positioning accuracy above 10 mm", (p) => (p.machine.positioningAccuracyMm = 100), "error", "$.machine.positioningAccuracyMm"],
     ["N9 positioning accuracy above 1 mm", (p) => (p.machine.positioningAccuracyMm = 2), "warning", "$.machine.positioningAccuracyMm"],
-    ["N10 per-axis feed above the overall maximum", (p) => (p.machine.perAxis.x.maxFeedMmMin = 7000), "error", "$.machine.perAxis.x.maxFeedMmMin"],
     ["N11 plunge above the overall maximum feed", (p) => (p.limits.maxPlungeMmMin = 100000), "error", "$.limits.maxPlungeMmMin"],
     ["N12 acceleration above 50000", (p) => (p.limits.maxAccelMmS2 = 1e9), "warning", "$.limits.maxAccelMmS2"],
     ["N12 per-axis acceleration above 50000", (p) => (p.machine.perAxis.y.maxAccelMmS2 = 60000), "warning", "$.machine.perAxis.y.maxAccelMmS2"],
@@ -668,17 +667,87 @@ describe("plausibility limits (second review)", () => {
     const dir = (type: string, cutDirection: string, helixDeg?: number) => out((p) => { p.tools[0].type = type; p.tools[0].cutDirection = cutDirection; if (helixDeg === undefined) delete p.tools[0].helixDeg; else p.tools[0].helixDeg = helixDeg; }).errors.map((e) => e.path);
     for (const [t, d] of [["upcut", "down"], ["upcut", "compression"], ["downcut", "up"], ["compression", "up"], ["compression", "straight"]] as const) expect(dir(t, d, 30), `${t}/${d}`).toEqual(["$.tools[0].cutDirection"]);
     for (const [t, d] of [["upcut", "up"], ["downcut", "down"], ["compression", "compression"], ["flat", "straight"], ["flat", "up"], ["ball", "down"]] as const) expect(dir(t, d, d === "straight" ? 0 : 30), `${t}/${d}`).toEqual([]);
-    expect(dir("flat", "straight", 30)).toEqual(["$.tools[0].cutDirection"]);
+    expect(dir("flat", "straight", 30)).toEqual([]);
     expect(dir("flat", "up", 0)).toEqual(["$.tools[0].cutDirection"]);
     expect(dir("flat", "up")).toEqual([]);
   });
   it("the table counts its errors and warnings and every limit has a level", () => {
     const e = PROFILE_LIMITS.filter((l) => l.level === "error").length;
     const w = PROFILE_LIMITS.filter((l) => l.level === "warning").length;
-    expect(e).toBeGreaterThanOrEqual(27);
-    expect(w).toBeGreaterThanOrEqual(30);
+    expect(e).toBe(24);
+    expect(w).toBe(35);
   });
   it("the fixture stays free of warnings", () => expect(warningsOf(base())).toEqual([]));
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Round 5: an error is for a value that cannot be, or that contradicts another field beyond doubt; what a real shop could have is
+// at most a warning. Every profile is the fictitious fixture with invented, non-round values.
+describe("round 5: what a real shop can have is not refused", () => {
+  const run = (change: (p: any) => void) => {
+    const p = base();
+    change(p);
+    const r = validateShopProfile(p, { today: TODAY, requireFictitious: true });
+    return { ok: r.ok, errors: r.ok ? [] : r.errors, warnings: r.warnings };
+  };
+  it("B1: an axis maximum above the cutting limit loads without a message (80 m/min rapids, 30 m/min cutting)", () => {
+    const r = run((p) => {
+      p.limits = { maxFeedMmMin: 29861, maxPlungeMmMin: 4219 };
+      p.machine.perAxis.x.maxFeedMmMin = 81437;
+      p.machine.perAxis.y.maxFeedMmMin = 79823;
+      p.machine.perAxis.z.maxFeedMmMin = 24731;
+    });
+    expect(r.errors).toEqual([]);
+    expect(r.ok).toBe(true);
+    expect(r.warnings).toEqual([]);
+  });
+  it("B1: the cutting limit above the x or y axis maximum is a warning that names both fields; a plunge limit above the z axis maximum too", () => {
+    const x = run((p) => (p.machine.perAxis.x.maxFeedMmMin = 4873));
+    expect(x.ok).toBe(true);
+    expect(x.warnings).toEqual([{ path: "$.limits.maxFeedMmMin", rule: expect.stringMatching(/limits\.maxFeedMmMin.*machine\.perAxis\.x\.maxFeedMmMin/) }]);
+    const y = run((p) => (p.machine.perAxis.y.maxFeedMmMin = 5129));
+    expect(y.ok).toBe(true);
+    expect(y.warnings).toEqual([{ path: "$.limits.maxFeedMmMin", rule: expect.stringMatching(/machine\.perAxis\.y\.maxFeedMmMin/) }]);
+    const z = run((p) => (p.limits.maxPlungeMmMin = 2347));
+    expect(z.ok).toBe(true);
+    expect(z.warnings).toEqual([{ path: "$.limits.maxPlungeMmMin", rule: expect.stringMatching(/limits\.maxPlungeMmMin.*machine\.perAxis\.z\.maxFeedMmMin/) }]);
+    // the z axis maximum does not bound the cutting feed, and the x axis maximum does not bound the plunge
+    expect(run((p) => (p.machine.perAxis.z.maxFeedMmMin = 911)).warnings.map((w) => w.path)).toEqual(["$.limits.maxPlungeMmMin"]);
+  });
+  it("B2: a straight tool with a helix of up to 5 degrees loads without a message; above 5 it is a warning naming both fields", () => {
+    const straight = (h: number) => run((p) => { p.tools[0].type = "flat"; p.tools[0].cutDirection = "straight"; p.tools[0].helixDeg = h; });
+    for (const h of [3.7, 5]) {
+      const r = straight(h);
+      expect(r.ok, String(h)).toBe(true);
+      expect(r.warnings, String(h)).toEqual([]);
+    }
+    const w = straight(7.9);
+    expect(w.ok).toBe(true);
+    expect(w.warnings).toEqual([{ path: "$.tools[0].cutDirection", rule: expect.stringMatching(/helixDeg.*cutDirection|cutDirection.*helixDeg/) }]);
+  });
+  it("B2: up, down or compression with a helix of 0 stays an error", () => {
+    for (const [type, dir] of [["flat", "up"], ["flat", "down"], ["compression", "compression"]] as const) {
+      const r = run((p) => { p.tools[0].type = type; p.tools[0].cutDirection = dir; p.tools[0].helixDeg = 0; });
+      expect(r.errors.map((e) => e.path), `${type}/${dir}`).toEqual(["$.tools[0].cutDirection"]);
+    }
+  });
+  it("B3: a vacuum zone larger than the usable area, and zones that add up to more, load with a warning that says what the area is", () => {
+    const one = run((p) => (p.table.vacuumZones[0].areaMm2 = 1913417));
+    expect(one.errors).toEqual([]);
+    expect(one.ok).toBe(true);
+    expect(one.warnings).toEqual([{ path: "$.table.vacuumZones[0].areaMm2", rule: expect.stringMatching(/can reach.*check the units/) }]);
+    const sum = run((p) => { p.table.vacuumZones[0].areaMm2 = 412337; p.table.vacuumZones[1].areaMm2 = 398113; });
+    expect(sum.errors).toEqual([]);
+    expect(sum.ok).toBe(true);
+    expect(sum.warnings).toEqual([{ path: "$.table.vacuumZones", rule: expect.stringMatching(/can reach.*check the units/) }]);
+  });
+  it("B5: a plunge rate equal to the cutting feed is accepted, a value just above it is an error", () => {
+    const at = run((p) => { p.limits.maxFeedMmMin = 5437; p.limits.maxPlungeMmMin = 5437; });
+    expect(at.errors).toEqual([]);
+    expect(at.ok).toBe(true);
+    const above = run((p) => { p.limits.maxFeedMmMin = 5437; p.limits.maxPlungeMmMin = 5437.5; });
+    expect(above.errors.map((e) => e.path)).toEqual(["$.limits.maxPlungeMmMin"]);
+  });
 });
 
 // ---------------------------------------------------------------------------------------------------------------------

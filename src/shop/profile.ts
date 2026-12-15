@@ -4,8 +4,8 @@
 // this repository or any git working tree, also when the path reaches it through a link, an alias or a hard link).
 // Every number may be written as a bare number (read as basis "assumed") or as { value, basis, on? }; the validator
 // accepts both and returns the object form. Unknown fields are errors, so a typing mistake is not silently ignored.
-// Two levels: an error is what cannot be true or is certainly a slip of units; a warning is what is possible but
-// unlikely. The limits are all in PROFILE_LIMITS. No message repeats what the file says (a profile is private).
+// Two levels: an error is a value that cannot be, or that contradicts another field beyond doubt (or is certainly a slip of
+// units); anything a real shop could have is at most a warning. The limits are all in PROFILE_LIMITS. No message repeats what the file says (a profile is private).
 // This module only reads and validates; it holds no cutting data and makes no checks from geometry.
 import { readOwnerJson } from "../owner/guard";
 
@@ -63,17 +63,21 @@ export interface ShopProfile {
   };
   collet: { series: string; maxShankMm: Quantity; clampAllowanceMm?: Quantity };
   travelsMm: { x: Quantity; y: Quantity; z: Quantity };
+  /** What the owner allows in cutting: maxFeedMmMin is the highest cutting feed, maxPlungeMmMin the highest plunge rate. Not the
+   * speed the machine can move at: that is machine.perAxis.<axis>.maxFeedMmMin (rapids included), which may be higher. */
   limits: { maxFeedMmMin: Quantity; maxPlungeMmMin?: Quantity; maxAccelMmS2?: Quantity };
   tools: ShopTool[];
   holdDown: { method: HoldDownMethod; effectiveVacuumKpa?: Quantity; friction?: Quantity };
   controller: { dialect: Dialect };
   table?: {
+    /** The area the tool can reach. A vacuum table can be larger than this, so vacuum zones may add up to more. */
     usableAreaMm?: { x: Quantity; y: Quantity };
     spoilboard?: { material: string; thicknessMm: Quantity };
     vacuumZones?: { id: string; areaMm2: Quantity }[];
   };
   machine?: {
     positioningAccuracyMm?: Quantity;
+    /** maxFeedMmMin of an axis is the highest speed that axis can move at, rapids included; it may exceed limits.maxFeedMmMin. */
     perAxis?: { x: AxisLimits; y: AxisLimits; z: AxisLimits };
   };
   stock?: { id: string; material: string; nominalThicknessMm: Quantity; actualThicknessMm: Quantity }[];
@@ -121,7 +125,7 @@ export const PROFILE_LIMITS: readonly ProfileLimit[] = [
   { key: "minspeed.rel", field: "spindle.minSpeedRpm", bound: "not below ratedSpeedRpm", unit: "rev/min", level: "error", reason: "the minimum speed must be below the rated speed" },
   { key: "base.rel", field: "spindle.baseSpeedRpm", bound: "not below ratedSpeedRpm", unit: "rev/min", level: "error", reason: "the base speed must be below the rated speed" },
   { key: "efficiency.range", field: "spindle.efficiency", bound: "outside (0, 1]", unit: "", level: "error", reason: "an efficiency is a fraction (percent typed as a fraction?)" },
-  { key: "feed.max", field: "limits.maxFeedMmMin", bound: "above 200000", unit: "mm/min", level: "error", above: 200000, reason: "no router feeds this fast" },
+  { key: "feed.max", field: "limits.maxFeedMmMin, machine.perAxis.*.maxFeedMmMin", bound: "above 200000", unit: "mm/min", level: "error", above: 200000, reason: "no router feeds this fast (limits.maxFeedMmMin is the highest cutting feed the owner allows; an axis maximum is the highest speed that axis moves at, rapids included)" },
   { key: "flutes.max", field: "tools[].flutes", bound: "above 50", unit: "", level: "error", above: 50, reason: "no router tool has this many flutes" },
   { key: "angle.range", field: "tools[].angleDeg", bound: "outside (0, 180)", unit: "deg", level: "error", reason: "a V angle is between 0 and 180 degrees, both excluded" },
   { key: "date.future", field: "any quantity with basis measured", bound: "date after today", unit: "", level: "error", reason: "a measurement cannot be dated in the future" },
@@ -131,18 +135,20 @@ export const PROFILE_LIMITS: readonly ProfileLimit[] = [
   { key: "flute.stick", field: "tools[].fluteLengthMm", bound: "above stickOutMm", unit: "mm", level: "error", reason: "the flutes would be inside the collet" },
   { key: "corner.radius", field: "tools[].cornerRadiusMm", bound: "above half the diameter", unit: "", level: "error", reason: "a corner radius larger than the tool's radius cannot exist" },
   { key: "direction.type", field: "tools[].cutDirection", bound: "against the type: upcut needs up, downcut needs down, compression needs compression", unit: "", level: "error", reason: "the cut direction contradicts the tool type" },
-  { key: "direction.helix", field: "tools[].helixDeg", bound: "straight with a helix above 0, or up, down or compression with a helix of 0", unit: "deg", level: "error", reason: "a straight flute has no helix, and an up, down or compression flute has one" },
-  { key: "plunge.feed", field: "limits.maxPlungeMmMin", bound: "above limits.maxFeedMmMin", unit: "mm/min", level: "error", reason: "the plunge rate cannot exceed the overall maximum feed" },
-  { key: "axis.feed", field: "machine.perAxis.*.maxFeedMmMin", bound: "above limits.maxFeedMmMin", unit: "mm/min", level: "error", reason: "an axis cannot feed faster than the overall maximum feed" },
-  { key: "zone.area", field: "table.vacuumZones[].areaMm2", bound: "above the usable table area", unit: "mm2", level: "error", reason: "a vacuum zone cannot be larger than the usable table" },
-  { key: "zone.sum", field: "table.vacuumZones", bound: "total above the usable table area", unit: "mm2", level: "error", reason: "the vacuum zones together cannot be larger than the usable table" },
+  { key: "direction.helix", field: "tools[].cutDirection", bound: "up, down or compression with a helix of 0", unit: "deg", level: "error", reason: "an up, down or compression flute is a helix, so tools[].helixDeg cannot be 0" },
+  { key: "plunge.feed", field: "limits.maxPlungeMmMin", bound: "above limits.maxFeedMmMin", unit: "mm/min", level: "error", reason: "the plunge rate cannot exceed the overall maximum cutting feed" },
   { key: "date.past", field: "any quantity with basis measured", bound: "date before 1990-01-01", unit: "", level: "error", reason: "a measurement of this shop is not older than 1990 (year mistyped?)" },
   { key: "runout.max", field: "tools[].runoutMm", bound: "above 1", unit: "mm", level: "error", above: 1, reason: "a tool with this runout is not mounted (inches or microns typed as millimetres?)" },
   { key: "accuracy.max", field: "machine.positioningAccuracyMm", bound: "above 10", unit: "mm", level: "error", above: 10, reason: "a machine this inaccurate does not cut a part" },
   // warnings
   { key: "runout.warn", field: "tools[].runoutMm", bound: "above 0.1", unit: "mm", level: "warning", above: 0.1, reason: "a large runout for a router collet" },
   { key: "accuracy.warn", field: "machine.positioningAccuracyMm", bound: "above 1", unit: "mm", level: "warning", above: 1, reason: "a poor positioning accuracy" },
-  { key: "area.travel", field: "table.usableAreaMm", bound: "above the travel by more than 10% in an axis", unit: "", level: "warning", reason: "the usable table is larger than the machine can reach" },
+  { key: "feed.axis", field: "limits.maxFeedMmMin", bound: "above the maxFeedMmMin of the x or the y axis", unit: "mm/min", level: "warning", reason: "the cutting limit is more than that axis can move at (an axis maximum above the cutting limit is normal: rapids are faster than cutting)" },
+  { key: "plunge.axis", field: "limits.maxPlungeMmMin", bound: "above the maxFeedMmMin of the z axis", unit: "mm/min", level: "warning", reason: "the plunge limit is more than the z axis can move at" },
+  { key: "helix.straight", field: "tools[].helixDeg", bound: "above 5 with cutDirection straight", unit: "deg", level: "warning", above: 5, reason: "a straight flute has at most a few degrees of shear angle" },
+  { key: "zone.area", field: "table.vacuumZones[].areaMm2", bound: "above the usable table area", unit: "mm2", level: "warning", reason: "table.usableAreaMm is the area the tool can reach and a vacuum table can be larger, so a bigger zone is possible; otherwise check the units" },
+  { key: "zone.sum", field: "table.vacuumZones", bound: "total above the usable table area", unit: "mm2", level: "warning", reason: "table.usableAreaMm is the area the tool can reach and a vacuum table can be larger, so zones adding up to more are possible; otherwise check the units" },
+  { key: "area.travel", field: "table.usableAreaMm (the area the tool can reach)", bound: "above the travel by more than 10% in an axis", unit: "", level: "warning", reason: "the usable table is larger than the machine can reach" },
   { key: "stock.ratio", field: "stock[].actualThicknessMm", bound: "outside 0.5 to 1.5 times the nominal", unit: "", level: "warning", reason: "actual thickness far from the nominal (units mixed up?)" },
   { key: "clamp.shank", field: "collet.clampAllowanceMm", bound: "above 3 times collet.maxShankMm", unit: "", level: "warning", reason: "a bending length inside the collet longer than three shank diameters is unlikely" },
   { key: "spoil.z", field: "table.spoilboard.thicknessMm", bound: "above travelsMm.z", unit: "mm", level: "warning", reason: "a spoilboard thicker than the z travel leaves no room to cut" },
@@ -478,7 +484,8 @@ export function validateShopProfile(value: unknown, options: ValidateOptions = {
       if (maxSpeedRpm && spindle && maxSpeedRpm.value < spindle.minSpeedRpm.value) c.breach("tool.maxspeed", `${p}.maxSpeedRpm`);
       if (cutDirection && type && ((type === "upcut" && cutDirection !== "up") || (type === "downcut" && cutDirection !== "down") || (type === "compression" && cutDirection !== "compression")))
         c.breach("direction.type", `${p}.cutDirection`);
-      else if (cutDirection && helixDeg && ((cutDirection === "straight" && helixDeg.value > 0) || (cutDirection !== "straight" && helixDeg.value === 0))) c.breach("direction.helix", `${p}.cutDirection`);
+      else if (cutDirection && helixDeg && cutDirection !== "straight" && helixDeg.value === 0) c.breach("direction.helix", `${p}.cutDirection`);
+      if (cutDirection === "straight" && helixDeg && helixDeg.value > LIMIT.get("helix.straight")!.above!) c.breach("helix.straight", `${p}.cutDirection`, "tools[].helixDeg is above 5 degrees while cutDirection is straight: a straight flute has at most a few degrees of shear angle");
       if (c.errors.length === before && id && type && diameterMm && flutes && fluteLengthMm && stickOutMm && shankMm && material)
         tools.push({
           id, type, diameterMm, flutes, fluteLengthMm, stickOutMm, shankMm, material,
@@ -572,7 +579,8 @@ export function validateShopProfile(value: unknown, options: ValidateOptions = {
           const f = c.quantity(ax, "maxFeedMmMin", `$.machine.perAxis.${k}`, "positive", true);
           const a = c.quantity(ax, "maxAccelMmS2", `$.machine.perAxis.${k}`, "positive", true);
           if (f) c.range(["feed.max"], `$.machine.perAxis.${k}.maxFeedMmMin`, f.value);
-          if (f && limits && f.value > limits.maxFeedMmMin.value) c.breach("axis.feed", `$.machine.perAxis.${k}.maxFeedMmMin`);
+          if (f && limits && k !== "z" && limits.maxFeedMmMin.value > f.value) c.breach("feed.axis", "$.limits.maxFeedMmMin", `limits.maxFeedMmMin is above machine.perAxis.${k}.maxFeedMmMin: the cutting limit is more than the ${k} axis can move at`);
+          if (f && limits?.maxPlungeMmMin && k === "z" && limits.maxPlungeMmMin.value > f.value) c.breach("plunge.axis", "$.limits.maxPlungeMmMin", "limits.maxPlungeMmMin is above machine.perAxis.z.maxFeedMmMin: the plunge limit is more than the z axis can move at");
           if (a) c.range(["accel.warn"], `$.machine.perAxis.${k}.maxAccelMmS2`, a.value);
           if (f && a) axes[k] = { maxFeedMmMin: f, maxAccelMmS2: a };
         }

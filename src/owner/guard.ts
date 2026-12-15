@@ -9,8 +9,13 @@
 //   - the file has no second hard link (a second name could sit in a repository);
 //   - nothing changed between the check before the read and the check after it (same real path, same file).
 // A file marked fictitious is exempt: a fixture inside the repository is the whole point of the mark.
-// What the rule cannot see: bind mounts and other mounts of a directory inside a repository (the real path of a file there is the
-// mount's path, outside any ".git"), and a repository whose ".git" has been removed. A copy of the file made by hand is a copy.
+// What the rule cannot see (stated limits):
+//   - a working tree whose git directory is kept elsewhere (for instance a ".git" removed, or a worktree set up so that no ".git"
+//     entry exists in any ancestor directory) is not detected;
+//   - the folder of a bare repository is not a working tree (nothing there is committed from it) and is not refused;
+//   - bind mounts and other mounts of a directory inside a repository are not seen (the real path of a file there is the mount's
+//     path, outside any ".git").
+// A copy of the file made by hand is a copy.
 // Nothing here puts the file's content, key or path into a message: only numbers (line and column) and the error code.
 import { closeSync, existsSync, fstatSync, openSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
@@ -178,11 +183,15 @@ export function lineColumn(text: string, pos: number): { line: number; column: n
   return { line, column: pos - last };
 }
 
-/** Read and parse a JSON file that may hold real owner data. The path is examined before the file is opened and again after it
+/** `hooks.betweenChecks` is the tests' seam and nothing under src passes it: it is called once, after the file has been read and
+ * before the checks that follow the read, so that a test can change the world at exactly that moment (create a ".git" in an
+ * ancestor, replace the file) and see the second checks refuse.
+ *
+ * Read and parse a JSON file that may hold real owner data. The path is examined before the file is opened and again after it
  * was read, and the opened file must still be the file the path names. A leading byte-order mark is not content and is removed.
  * A syntax error is reported by line and column only. The result never carries the file's content except in `value`;
  * `verdict` says whether the file may hold real data (it is ok for a file marked "fictitious": true). */
-export function readOwnerJson(path: string): OwnerRead {
+export function readOwnerJson(path: string, hooks: { betweenChecks?: () => void } = {}): OwnerRead {
   const insideBefore = insideGitWorkingTree(path);
   const realBefore = realOf(path);
   let text: string;
@@ -201,6 +210,7 @@ export function readOwnerJson(path: string): OwnerRead {
   } finally {
     if (fd !== undefined) closeSync(fd);
   }
+  hooks.betweenChecks?.();
   const insideAfter = insideGitWorkingTree(path);
   let changed = realOf(path) !== realBefore;
   try {

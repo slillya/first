@@ -1,6 +1,6 @@
 // The owner guard (src/owner/guard.ts): where real owner data may live, and how it is read. Every file is created at run time
 // and removed in `finally`; "inside" files live in tests/.tmp-owner-* of this repository.
-import { closeSync, existsSync, linkSync, mkdirSync, mkdtempSync, openSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, linkSync, mkdirSync, mkdtempSync, openSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, sep } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -184,7 +184,53 @@ describe("readOwnerJson: reading", () => {
     }));
 });
 
+describe("readOwnerJson: the checks after the read (the betweenChecks seam)", () => {
+  const tmp = (body: (dir: string) => void): void => {
+    const dir = mkdtempSync(join(tmpdir(), "owner-bc-"));
+    try {
+      body(dir);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  it("a .git directory that appears in an ancestor after the read is refused as inside-git-working-tree", () =>
+    tmp((dir) => {
+      const checkout = join(dir, "later-clone");
+      mkdirSync(join(checkout, "data"), { recursive: true });
+      const f = join(checkout, "data", "real.json");
+      writeFileSync(f, REAL);
+      expect(readOwnerJson(f)).toMatchObject({ ok: true, verdict: { ok: true }, insideTree: false });
+      let calls = 0;
+      const r = readOwnerJson(f, { betweenChecks: () => { calls++; mkdirSync(join(checkout, ".git")); } });
+      expect(calls).toBe(1);
+      expect(r.ok && r.verdict).toMatchObject({ ok: false, reason: "inside-git-working-tree" });
+    }));
+  it("a file replaced by another with the same content after the read is refused as changed-while-reading", () =>
+    tmp((dir) => {
+      const f = join(dir, "owner.json");
+      writeFileSync(f, REAL);
+      expect(readOwnerJson(f)).toMatchObject({ ok: true, verdict: { ok: true } });
+      let calls = 0;
+      const r = readOwnerJson(f, {
+        betweenChecks: () => {
+          calls++;
+          const other = join(dir, "beside.json");
+          writeFileSync(other, REAL);
+          renameSync(other, f);
+        },
+      });
+      expect(calls).toBe(1);
+      expect(r.ok && r.verdict).toMatchObject({ ok: false, reason: "changed-while-reading" });
+    }));
+});
+
 describe("firstJsonErrorOffset", () => {
+  it("a vertical tab is not JSON whitespace: it is the first error where whitespace is allowed", () => {
+    for (const [t, at] of [["\u000b{}", 0], ["[\u000b1]", 1], ['{"a":1,\u000b"b":2}', 7], ['{"a"\u000b:1}', 4], ["[1,\u000b2]", 3], ["[1\u000b]", 2], ["{}\u000b", 2]] as const) {
+      expect(() => JSON.parse(t)).toThrow();
+      expect(firstJsonErrorOffset(t), JSON.stringify(t)).toBe(at);
+    }
+  });
   const good = ['{"a":[1,2.5e-3,-0,true,false,null,"x\\n\\u00e9"],"b":{}}', "[]", " 1 ", '"s"', "null", "[[],[{}]]"];
   const bad: [string, number][] = [
     ["", 0], ["{", 1], ["[1,]", 3], ['{"a":1,}', 7], ["[01]", 2], ["[1 2]", 3], ["tru", 0], ['"abc', 4], ['"a\\x"', 3], ['"\\u12G4"', 3],
