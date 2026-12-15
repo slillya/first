@@ -56,7 +56,9 @@ export function anthropicExamClient(o: AnthropicClientOptions): ExamClient {
           usage.output_tokens += res.usage.output_tokens ?? 0;
           usage.cache_read_input_tokens += res.usage.cache_read_input_tokens ?? 0;
           usage.cache_creation_input_tokens += res.usage.cache_creation_input_tokens ?? 0;
-          if (res.stop_reason === "refusal") throw new ClientError("client", "the model declined to answer (refusal)");
+          if (res.stop_reason === "refusal") return { reply: null, noAnswer: "refusal", turns, toolCalls: opts.tools ? calls : [], usage };
+          if (res.stop_reason === "max_tokens" || (res.stop_reason as string) === "model_context_window_exceeded")
+            return { reply: null, noAnswer: "cut off", turns, toolCalls: opts.tools ? calls : [], usage };
           messages.push({ role: "assistant", content: res.content });
           if (res.stop_reason === "tool_use") {
             const results: Anthropic.ToolResultBlockParam[] = [];

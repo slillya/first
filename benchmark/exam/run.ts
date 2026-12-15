@@ -1,5 +1,6 @@
 // Run the exam: one problem at a time through a client, grade, write a line, stop cleanly on a usage limit.
 import { existsSync } from "node:fs";
+import type { ExamSet } from "./exam";
 import type { ExamItem } from "./exam";
 import { gradeReply } from "./grade";
 import { parseReply, systemPrompt, userPrompt } from "./prompt";
@@ -12,6 +13,7 @@ export interface RunExamOptions {
   mode: Mode;
   out: string;
   resume: boolean;
+  set?: ExamSet;
   maxTurns: number;
   timeoutMs: number;
   say: (line: string) => void;
@@ -28,7 +30,7 @@ export interface RunExamOutcome {
 
 export async function runExam(o: RunExamOptions): Promise<RunExamOutcome> {
   const tools = o.mode === "tools";
-  const file = resultFile(o.out, o.client.name, o.client.model, o.mode);
+  const file = resultFile(o.out, o.client.name, o.client.model, o.mode, o.set ?? "frozen");
   const done = o.resume ? readResults(file) : new Map<string, ResultLine>();
   if (!o.resume && existsSync(file)) o.say(`note: ${file} already holds results; new lines are appended and the last line for a problem wins. Use --resume to skip finished problems.`);
   const now = o.now ?? Date.now;
@@ -36,7 +38,7 @@ export async function runExam(o: RunExamOptions): Promise<RunExamOutcome> {
   const system = systemPrompt(tools);
   for (const item of o.items) {
     const prior = done.get(item.id);
-    if (prior && isFinished(prior)) {
+    if (prior && isFinished(prior, item.sha256)) {
       skipped++;
       continue;
     }
@@ -44,11 +46,11 @@ export async function runExam(o: RunExamOptions): Promise<RunExamOutcome> {
     let line: ResultLine;
     try {
       const run = await o.client.run(system, userPrompt(item.shown), { tools, maxTurns: o.maxTurns, timeoutMs: o.timeoutMs });
-      const reply = parseReply(run.reply);
+      const reply = run.noAnswer ? null : parseReply(run.reply);
       const grades = gradeReply(item.problem, reply);
       line = {
-        id: item.id, section: item.section, mode: o.mode, client: o.client.name, model: o.client.model,
-        answers: reply ? reply.answers : null, ...(reply?.note ? { note: reply.note } : {}),
+        id: item.id, sha256: item.sha256, set: o.set ?? "frozen", section: item.section, mode: o.mode, client: o.client.name, model: o.client.model,
+        answers: reply ? reply.answers : null, ...(run.noAnswer ? { reason: run.noAnswer } : {}), ...(reply?.lenient.length ? { lenient: reply.lenient } : {}), ...(reply?.note ? { note: reply.note } : {}),
         grades, pass: grades.every((g) => g.label === "pass"), turns: run.turns, toolCalls: run.toolCalls, ms: now() - t0,
         ...(run.usage ? { usage: run.usage } : {}), ...(run.costUsd !== undefined ? { costUsd: run.costUsd } : {}), ...(run.meta ? { meta: run.meta } : {}), at: new Date().toISOString(),
       };
@@ -61,7 +63,7 @@ export async function runExam(o: RunExamOptions): Promise<RunExamOutcome> {
       }
       const grades = gradeReply(item.problem, null);
       line = {
-        id: item.id, section: item.section, mode: o.mode, client: o.client.name, model: o.client.model, answers: null,
+        id: item.id, sha256: item.sha256, set: o.set ?? "frozen", section: item.section, mode: o.mode, client: o.client.name, model: o.client.model, answers: null,
         grades, pass: false, turns: 0, toolCalls: null, ms: now() - t0, error: { kind: e.kind, message: e.message.slice(0, 300) }, at: new Date().toISOString(),
       };
     }

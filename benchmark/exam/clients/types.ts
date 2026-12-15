@@ -1,5 +1,7 @@
 export type ErrorKind = "usage-limit" | "timeout" | "client" | "tool";
 
+export type NoAnswerReason = "refusal" | "cut off" | "turn limit";
+
 export class ClientError extends Error {
   constructor(
     readonly kind: ErrorKind,
@@ -17,6 +19,8 @@ export interface RunOptions {
 }
 
 export interface ClientRun {
+  /** Why there is no reply to grade, when the model refused, was cut off or ran out of turns. Not an error. */
+  noAnswer?: NoAnswerReason;
   /** Final reply: text, or a decoded object from structured output. null when the model gave none. */
   reply: unknown;
   turns: number;

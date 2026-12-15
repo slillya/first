@@ -10,7 +10,7 @@ npm run bench:agent -- --client claude-code|anthropic|openai [--model m] [--no-t
 ```
 
 Run it once with tools and once with `--no-tools` into the same `--out` folder; the final table then shows
-both modes and how many problems each passed.
+both modes and how many problems each passed. `--set frozen|heldout` chooses the set (default frozen); the two sets are reported separately and never pooled.
 
 ## The set
 
@@ -57,9 +57,9 @@ configuration. A test inspects the command line and fails if that stops being tr
 
 ## Output
 
-One JSON line per problem in `<out>/<client>__<model>__<mode>.jsonl`: id, mode, client, model, answers, grade per
+One JSON line per problem in `<out>/<client>__<model>__<mode>__<set>.jsonl`: id, the sha256 of what the model was shown, mode, client, model, answers, grade per
 ask, turns, tool calls, time, usage or cost where the client reports it, error if any. `--resume` skips finished
-problems (a client error or time-out is tried again). A usage or rate limit stops the run cleanly (exit code 2) with a
+problems (a client error or time-out is tried again, and so is a line whose hash is not the current item's or that has none; the summary leaves such stale lines out and says how many). A usage or rate limit stops the run cleanly (exit code 2) with a
 line saying to rerun with `--resume`. Results are git-ignored.
 
 Grading uses the runner's `compare` after converting the model's unit to the asked unit. A unit of another dimension
@@ -67,11 +67,31 @@ is a miss labelled `unit`; a missing or non-numeric answer is `no answer`; the o
 `time-out`, `client error`. The model's own claim of being right counts for nothing. Replies are parsed strictly
 and size-capped, never evaluated, never put in a shell command.
 
+## Reading the reply
+
+The last candidate in the reply that has the answer shape counts (a fenced block or a bare object), so a corrected final answer beats a draft; a long
+reply is searched in its last 20,000 characters. A value given as a string is accepted only if the whole string is a decimal number; the result
+line then records `lenient: ["numeric-string"]` and the summary counts such problems. A temperature-difference ask (`delta_K`, `delta_degC`, `delta_degF`)
+accepts K, degC or degF as a difference on the same scale; the result line keeps the unit as given and as read. An answer exactly at the tolerance edge passes (relative slack 1e-9).
+A refusal, a reply cut off by an output limit, or Claude Code's `error_max_turns` is `no answer` with a `reason` (`refusal`, `cut off`, `turn limit`), is not graded, and is not retried by `--resume`.
+
+## Held-out set
+
+`--set heldout` reads problems from `benchmark/heldout/` (same problem schema, a published key required, no solver needed, so "the solver passes" is not a condition).
+It is frozen in `benchmark/exam/frozen-heldout.json` by `--freeze-exam --set heldout`. With an empty or missing folder the command says the set has no problems yet and exits 1.
+Entry rules, for the package that fills it:
+
+- problems with published keys, from sources not used to build the catalog;
+- entered by an agent that may not edit `src/eng`;
+- frozen before any function is written for them;
+- statements in our own words.
+
 ## What is not verified
 
 - The Claude Code flags are checked against its help text only; nothing has been run through a real login. The shape of its JSON result (`result`, `structured_output`, `num_turns`, `total_cost_usd`, `usage`, `is_error`)
   is likewise assumed; the stub in the tests follows that assumption. The JSON output does not list tool calls, so for `claude-code` the tool-call
   list is recorded as null and only the turn count is known.
 - None of the three clients has been run against a real service; all are tested against stubs.
-- The problems come from public course material that a model may have seen in training. Compare the two modes (tools and
-  no tools) on the same set: the difference is the meaningful figure, not the absolute score.
+- The problems come from public course material that a model may have seen in training, so the absolute score is not trustworthy.
+- The difference between tools and no tools is measured on problems the project's own solvers already pass, many with a function
+  written for that very problem. It is an upper bound on a favourable set, not an estimate for unseen problems. The printed summary says the same.

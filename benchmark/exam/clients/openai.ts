@@ -98,6 +98,10 @@ export function openaiExamClient(o: OpenAIClientOptions): ExamClient {
         if (!msg || typeof msg !== "object") throw new ClientError("client", "the response has no message");
         usage.prompt_tokens += Number(body.usage?.prompt_tokens) || 0;
         usage.completion_tokens += Number(body.usage?.completion_tokens) || 0;
+        const finish = choice?.finish_reason;
+        const done = (noAnswer?: "refusal" | "cut off"): ClientRun => ({ reply: null, noAnswer, turns, toolCalls: opts.tools ? calls : [], usage });
+        if (finish === "length") return done("cut off");
+        if (finish === "content_filter" || (typeof msg.refusal === "string" && msg.refusal)) return done("refusal");
         const tcs: NonNullable<ChatMessage["tool_calls"]> = Array.isArray(msg.tool_calls)
           ? msg.tool_calls.filter((t: any) => t && typeof t.id === "string" && typeof t.function?.name === "string").slice(0, 16)
           : [];

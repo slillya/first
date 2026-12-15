@@ -1,15 +1,16 @@
 // npm run bench:agent -- --client claude-code|anthropic|openai [--model m] [--no-tools] [--limit N] [--section II]
 //   [--problem id[,id]] [--max-turns N] [--out benchmark/results] [--resume] [--timeout seconds]
-//   [--claude-bin path] [--default-system-prompt] [--isolate-settings] [--base-url url] [--api-key-env NAME] [--freeze-exam]
+//   [--claude-bin path] [--default-system-prompt] [--isolate-settings] [--base-url url] [--api-key-env NAME] [--set frozen|heldout] [--freeze-exam]
 // Lets a model sit the project's exam, with or without the calculation tools, and scores it against the published keys.
 import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { anthropicExamClient } from "./exam/clients/anthropic";
 import { claudeCodeExamClient } from "./exam/clients/claude-code";
 import { openaiExamClient } from "./exam/clients/openai";
 import { ClientError, type ExamClient } from "./exam/clients/types";
-import { buildExam, drift, freeze, FROZEN_PATH, readFrozen } from "./exam/exam";
+import { buildExam, drift, freeze, frozenPath, readFrozen, REPO_ROOT, type ExamSet } from "./exam/exam";
 import { runExam, summary } from "./exam/run";
 import { ToolRunner } from "./exam/tools";
 
@@ -30,13 +31,14 @@ export interface Args {
   freezeExam: boolean;
   defaultSystemPrompt: boolean;
   isolateSettings: boolean;
+  set: ExamSet;
 }
 
-const VALUE_FLAGS = new Set(["--client", "--model", "--limit", "--section", "--problem", "--max-turns", "--out", "--timeout", "--claude-bin", "--base-url", "--api-key-env"]);
+const VALUE_FLAGS = new Set(["--client", "--model", "--limit", "--section", "--problem", "--max-turns", "--out", "--timeout", "--claude-bin", "--base-url", "--api-key-env", "--set"]);
 const BOOL_FLAGS = new Set(["--no-tools", "--resume", "--freeze-exam", "--default-system-prompt", "--isolate-settings"]);
 
 export function parseArgs(argv: string[]): Args {
-  const a: Args = { noTools: false, maxTurns: 12, out: "benchmark/results", resume: false, freezeExam: false, defaultSystemPrompt: false, isolateSettings: false };
+  const a: Args = { noTools: false, maxTurns: 12, out: "benchmark/results", resume: false, freezeExam: false, defaultSystemPrompt: false, isolateSettings: false, set: "frozen" };
   const posInt = (flag: string, v: string) => {
     const n = Number(v);
     if (!Number.isInteger(n) || n < 1) throw new Error(`${flag} needs a whole number of at least 1`);
@@ -54,6 +56,10 @@ export function parseArgs(argv: string[]): Args {
       const v = argv[++i];
       if (v === undefined || v.startsWith("--")) throw new Error(`${f} needs a value`);
       if (f === "--client") a.client = v;
+      else if (f === "--set") {
+        if (v !== "frozen" && v !== "heldout") throw new Error("--set must be frozen or heldout");
+        a.set = v;
+      }
       else if (f === "--model") a.model = v;
       else if (f === "--limit") a.limit = posInt(f, v);
       else if (f === "--section") a.section = v;
@@ -74,6 +80,8 @@ export interface MainIo {
   env: Record<string, string | undefined>;
   /** For tests: build a client instead of the real ones. */
   makeClient?: (a: Args) => ExamClient;
+  /** For tests: the repository root that holds benchmark/problems, benchmark/heldout and benchmark/exam. */
+  root?: string;
 }
 
 /** Returns the exit code: 0 done, 1 error or bad input, 2 stopped by a usage limit. */
@@ -85,21 +93,28 @@ export async function main(argv: string[], io: MainIo): Promise<number> {
     io.say((e as Error).message);
     return 1;
   }
-  const all = buildExam();
+  const root = io.root ?? REPO_ROOT;
+  const all = buildExam(root, a.set);
+  if (a.set === "heldout" && !all.length) {
+    io.say("The held-out set has no problems yet (benchmark/heldout/ is empty or missing). Nothing to freeze or run.");
+    return 1;
+  }
+  const path = frozenPath(a.set, root);
   if (a.freezeExam) {
-    writeFileSync(FROZEN_PATH, JSON.stringify(freeze(all), null, 2) + "\n");
-    io.say(`wrote ${FROZEN_PATH}: ${all.length} problems`);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, JSON.stringify(freeze(all), null, 2) + "\n");
+    io.say(`wrote ${path}: ${all.length} problems (${a.set} set)`);
     return 0;
   }
   if (!a.client || !["claude-code", "anthropic", "openai"].includes(a.client)) {
     io.say("--client claude-code|anthropic|openai is required");
     return 1;
   }
-  const changes = drift(all, readFrozen());
+  const changes = drift(all, readFrozen(path));
   if (changes.length) {
-    io.say("The exam set differs from benchmark/exam/frozen-exam.json:");
+    io.say(`The exam set differs from its frozen file (${path}):`);
     for (const c of changes.slice(0, 10)) io.say(`  ${c}`);
-    io.say("Run `npm run bench:agent -- --freeze-exam` to refresh it, then compare only runs made on the same set.");
+    io.say(`Run "npm run bench:agent -- --freeze-exam${a.set === "heldout" ? " --set heldout" : ""}" to refresh it, then compare only runs made on the same set.`);
     return 1;
   }
   let items = all;
@@ -126,11 +141,12 @@ export async function main(argv: string[], io: MainIo): Promise<number> {
     await client.preflight?.({ tools: !a.noTools });
     io.say(`${client.name} / ${client.model} / ${mode}: ${items.length} problems of ${all.length}`);
     const outcome = await runExam({
-      client, items, mode, out, resume: a.resume, maxTurns: a.maxTurns,
+      client, items, mode, out, set: a.set, resume: a.resume, maxTurns: a.maxTurns,
       timeoutMs: (a.timeoutSec ?? (a.client === "claude-code" ? 900 : 300)) * 1000, say: io.say,
     });
     io.say("");
-    io.say(summary(out, client.name, client.model, mode, new Set(all.map((i) => i.id))));
+    const cur = (set: ExamSet) => new Map(buildExam(root, set).map((i) => [i.id, i.sha256]));
+    io.say(summary(out, client.name, client.model, mode, { frozen: cur("frozen"), heldout: cur("heldout") }));
     io.say(`results: ${outcome.file}`);
     return outcome.stoppedBy ? 2 : 0;
   } catch (e) {

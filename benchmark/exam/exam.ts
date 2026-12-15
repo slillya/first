@@ -12,6 +12,9 @@ import { userPrompt } from "./prompt";
 const here = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = join(here, "..", "..");
 export const FROZEN_PATH = join(here, "frozen-exam.json");
+export type ExamSet = "frozen" | "heldout";
+export const SETS: ExamSet[] = ["frozen", "heldout"];
+export const frozenPath = (set: ExamSet = "frozen", root: string = REPO_ROOT) => join(root, "benchmark", "exam", set === "frozen" ? "frozen-exam.json" : "frozen-heldout.json");
 
 export interface Shown {
   statement: string;
@@ -47,14 +50,20 @@ export function shownOf(p: Problem): Shown {
   };
 }
 
-/** Build the exam from the public problem bank (benchmark/problems). Private problems are never included. */
-export function buildExam(root: string = REPO_ROOT): ExamItem[] {
-  const loaded = loadProblems([join(root, "benchmark", "problems")], root);
+/**
+ * Build an exam set.
+ * frozen: public problems under benchmark/problems with a published key that pass the deterministic benchmark and are not key-suspect.
+ * heldout: problems under benchmark/heldout with a published key; no solver is needed, so "the solver passes" is not a condition.
+ * benchmark/private is never used.
+ */
+export function buildExam(root: string = REPO_ROOT, set: ExamSet = "frozen"): ExamItem[] {
+  const dir = join(root, "benchmark", set === "frozen" ? "problems" : "heldout");
+  const loaded = loadProblems([dir], root);
   const items: ExamItem[] = [];
   for (const l of loaded) {
     const p = l.problem;
     if (!p || p.keyOrigin !== "published" || p.keySuspect) continue;
-    if (runProblem(p).status !== "pass") continue;
+    if (set === "frozen" && runProblem(p).status !== "pass") continue;
     const shown = shownOf(p);
     items.push({ id: p.id, section: p.topic.split(".")[0], topic: p.topic, shown, sha256: sha256(userPrompt(shown)), problem: p });
   }
@@ -80,7 +89,7 @@ export function readFrozen(path: string = FROZEN_PATH): Frozen | null {
 
 /** Human-readable differences between the bank and the frozen file; empty when they agree. */
 export function drift(items: ExamItem[], frozen: Frozen | null): string[] {
-  if (!frozen) return ["benchmark/exam/frozen-exam.json is missing or unreadable"];
+  if (!frozen) return ["the frozen file for this set is missing or unreadable"];
   const out: string[] = [];
   const now = new Map(items.map((i) => [i.id, i.sha256]));
   const then = new Map(frozen.items.map((i) => [i.id, i.sha256]));

@@ -2,7 +2,10 @@
 import { z } from "zod";
 import type { Shown } from "./exam";
 
+/** Only the last this-many characters of a reply are searched for the answer. */
 export const MAX_ANSWER_CHARS = 20_000;
+/** A value given as a string is accepted only if the whole string matches this. */
+export const STRICT_NUMBER = /^[+-]?\d+(\.\d+)?([eE][+-]?\d+)?$/;
 
 export const ANSWER_JSON_SCHEMA = {
   type: "object",
@@ -39,10 +42,14 @@ export interface ModelAnswer {
   /** null when the model gave no finite number. */
   value: number | null;
   unit: string;
+  /** Set when the value was a string that had to be read as a number. */
+  lenient?: "numeric-string";
 }
 export interface ParsedReply {
   answers: ModelAnswer[];
   note: string;
+  /** Kinds of leniency that were needed to read the answers. */
+  lenient: string[];
 }
 
 export function systemPrompt(tools: boolean): string {
@@ -65,14 +72,15 @@ export function userPrompt(s: Shown): string {
   return lines.join("\n");
 }
 
-function candidates(text: string): string[] {
+/** Every fenced block and every top-level {...} block, with where it ends, plus the whole text. */
+function candidates(text: string): { text: string; end: number }[] {
   const t = text.trim();
-  const out = [t];
+  const out: { text: string; end: number }[] = [{ text: t, end: t.length }];
   const fence = /```(?:json)?\s*([\s\S]*?)```/gi;
   let m: RegExpExecArray | null;
-  while ((m = fence.exec(t))) out.push(m[1].trim());
-  // last top-level {...} block, found by brace matching outside strings
-  let depth = 0, start = -1, inStr = false, esc = false, last: string | null = null;
+  while ((m = fence.exec(t))) out.push({ text: m[1].trim(), end: m.index + m[0].length });
+  // top-level {...} blocks, found by brace matching outside strings
+  let depth = 0, start = -1, inStr = false, esc = false;
   for (let i = 0; i < t.length; i++) {
     const c = t[i];
     if (inStr) {
@@ -84,37 +92,47 @@ function candidates(text: string): string[] {
     if (c === '"') inStr = true;
     else if (c === "{") {
       if (depth++ === 0) start = i;
-    } else if (c === "}" && depth > 0 && --depth === 0 && start >= 0) last = t.slice(start, i + 1);
+    } else if (c === "}" && depth > 0 && --depth === 0 && start >= 0) out.push({ text: t.slice(start, i + 1), end: i + 1 });
   }
-  if (last) out.push(last);
   return out;
 }
 
-/** Strict parse of the model's reply: text or an already-decoded object. Returns null when nothing usable is there. Never evaluates anything. */
-export function parseReply(raw: unknown): ParsedReply | null {
-  let objs: unknown[];
-  if (typeof raw === "string") {
-    if (raw.length > MAX_ANSWER_CHARS) return null;
-    objs = [];
-    for (const c of candidates(raw)) {
-      try {
-        objs.push(JSON.parse(c));
-      } catch {
-        /* try the next candidate */
-      }
+function toReply(o: unknown): ParsedReply | null {
+  const r = ReplySchema.safeParse(o);
+  if (!r.success) return null;
+  const lenient = new Set<string>();
+  const answers = r.data.answers.map((a): ModelAnswer => {
+    let value: number | null = null;
+    let len: ModelAnswer["lenient"];
+    if (typeof a.value === "number" && Number.isFinite(a.value)) value = a.value;
+    else if (typeof a.value === "string" && STRICT_NUMBER.test(a.value) && Number.isFinite(Number(a.value))) {
+      value = Number(a.value);
+      len = "numeric-string";
+      lenient.add("numeric-string");
     }
-  } else objs = [raw];
-  for (const o of objs) {
-    const r = ReplySchema.safeParse(o);
-    if (!r.success) continue;
-    return {
-      note: (r.data.note ?? "").slice(0, 2000),
-      answers: r.data.answers.map((a) => ({
-        quantity: a.quantity,
-        value: typeof a.value === "number" && Number.isFinite(a.value) ? a.value : null,
-        unit: (a.unit ?? "").trim(),
-      })),
-    };
+    return { quantity: a.quantity, value, unit: (a.unit ?? "").trim(), ...(len ? { lenient: len } : {}) };
+  });
+  return { note: (r.data.note ?? "").slice(0, 2000), answers, lenient: [...lenient] };
+}
+
+/**
+ * Strict parse of the model's reply: text or an already-decoded object. The LAST candidate in the text that has
+ * the reply shape counts (the final answer, not a draft); a long reply is searched in its last MAX_ANSWER_CHARS.
+ * Returns null when nothing usable is there. Never evaluates anything.
+ */
+export function parseReply(raw: unknown): ParsedReply | null {
+  if (typeof raw !== "string") return toReply(raw);
+  const tail = raw.length > MAX_ANSWER_CHARS ? raw.slice(-MAX_ANSWER_CHARS) : raw;
+  const cands = candidates(tail).sort((a, b) => b.end - a.end);
+  for (const c of cands) {
+    let o: unknown;
+    try {
+      o = JSON.parse(c.text);
+    } catch {
+      continue;
+    }
+    const r = toReply(o);
+    if (r) return r;
   }
   return null;
 }

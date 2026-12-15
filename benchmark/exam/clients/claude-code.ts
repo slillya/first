@@ -243,7 +243,14 @@ export function claudeCodeExamClient(o: ClaudeCodeOptions): ExamClient & { dispo
       }
       if (!doc || typeof doc !== "object" || Array.isArray(doc)) throw new ClientError("client", "the result is not a JSON object");
       const resultText = typeof doc.result === "string" ? doc.result : "";
-      if (doc.is_error === true || (typeof doc.subtype === "string" && doc.subtype.startsWith("error") && doc.subtype !== "error_max_turns")) {
+      const meta0 = { turnCap: set.has("--max-turns"), systemPrompt: (viaFlag ? "flag" : "stdin") as "flag" | "stdin" };
+      const usage0: Record<string, number> = {};
+      const nturns = typeof doc.num_turns === "number" ? doc.num_turns : 0;
+      // Out of turns is a miss, not an error, whether or not the result is flagged as an error.
+      if (doc.subtype === "error_max_turns") return { reply: null, noAnswer: "turn limit", turns: nturns, toolCalls: null, usage: usage0, meta: meta0 };
+      if (doc.stop_reason === "refusal") return { reply: null, noAnswer: "refusal", turns: nturns, toolCalls: null, usage: usage0, meta: meta0 };
+      if (doc.stop_reason === "max_tokens" || doc.stop_reason === "model_context_window_exceeded") return { reply: null, noAnswer: "cut off", turns: nturns, toolCalls: null, usage: usage0, meta: meta0 };
+      if (doc.is_error === true || (typeof doc.subtype === "string" && doc.subtype.startsWith("error"))) {
         if (LIMIT_RE.test(resultText + r.stderr)) throw new ClientError("usage-limit", resultText.slice(0, 200) || "usage limit reached");
         throw new ClientError("client", `Claude Code reported an error: ${(resultText || String(doc.subtype ?? "unknown")).slice(0, 200)}`);
       }

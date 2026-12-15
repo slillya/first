@@ -1,7 +1,9 @@
 // Result lines (one JSON object per problem), resume, and the per-section summary table.
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import type { ExamSet } from "./exam";
 import type { AskGrade } from "./grade";
+import type { NoAnswerReason } from "./clients/types";
 
 export type Mode = "tools" | "no-tools";
 export const MISS_LABELS = ["wrong value", "unit", "no answer", "tool error", "time-out", "client error"] as const;
@@ -9,6 +11,9 @@ export type MissLabel = (typeof MISS_LABELS)[number];
 
 export interface ResultLine {
   id: string;
+  /** Hash of what the model was shown, as the frozen exam records it. A line whose hash is not the current one is stale. */
+  sha256?: string;
+  set?: ExamSet;
   section: string;
   mode: Mode;
   client: string;
@@ -17,6 +22,10 @@ export interface ResultLine {
   note?: string;
   grades: AskGrade[];
   pass: boolean;
+  /** Why there was no answer to grade, when it was not a client error. */
+  reason?: NoAnswerReason;
+  /** Kinds of leniency that were needed to read the answers, for example "numeric-string". */
+  lenient?: string[];
   /** Set when the problem is a miss: why. */
   miss?: MissLabel;
   turns: number;
@@ -32,7 +41,7 @@ export interface ResultLine {
 }
 
 const slug = (s: string) => s.replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 80) || "default";
-export const resultFile = (dir: string, client: string, model: string, mode: Mode) => join(dir, `${slug(client)}__${slug(model)}__${mode}.jsonl`);
+export const resultFile = (dir: string, client: string, model: string, mode: Mode, set: ExamSet = "frozen") => join(dir, `${slug(client)}__${slug(model)}__${mode}__${set}.jsonl`);
 
 export function appendResult(file: string, line: ResultLine): void {
   mkdirSync(join(file, ".."), { recursive: true });
@@ -56,7 +65,7 @@ export function readResults(file: string): Map<string, ResultLine> {
 }
 
 /** A problem is finished unless it ended in a client error or time-out, which a resumed run tries again. */
-export const isFinished = (r: ResultLine) => !r.error || r.error.kind === "tool";
+export const isFinished = (r: ResultLine, sha256?: string) => (sha256 === undefined || r.sha256 === sha256) && (!r.error || r.error.kind === "tool");
 
 export function missOf(error: ResultLine["error"] | undefined, grades: AskGrade[]): MissLabel | undefined {
   if (error) return error.kind === "timeout" ? "time-out" : error.kind === "tool" ? "tool error" : "client error";
@@ -100,24 +109,47 @@ function table(title: string, rows: SectionCounts[]): string[] {
   return lines;
 }
 
-/** The table for this run's mode and, if its results are in the folder, the other mode too. */
-export function summary(dir: string, client: string, model: string, mode: Mode, ids: Set<string> | null): string {
+export const FAVOURABLE_NOTE =
+  "Measured on problems the project's own solvers already pass, many with a function written for that very problem: an upper bound on a favourable set, not an estimate for unseen problems.";
+
+/**
+ * The tables for each set that has results in the folder (never pooled), each with its other mode when present.
+ * `current` maps each set to the id -> hash of its present items; lines with another hash or none are left out and counted.
+ */
+export function summary(dir: string, client: string, model: string, mode: Mode, current: Partial<Record<ExamSet, Map<string, string>>>): string {
   const other: Mode = mode === "tools" ? "no-tools" : "tools";
-  const pick = (m: Mode) => [...readResults(resultFile(dir, client, model, m)).values()].filter((r) => !ids || ids.has(r.id));
-  const a = pick(mode);
-  const b = pick(other);
-  const lines = [...table(`${client} / ${model} / ${mode}`, tally(a))];
-  if (b.length) {
-    lines.push("", ...table(`${client} / ${model} / ${other}`, tally(b)));
-    const bothIds = new Set(b.map((r) => r.id));
-    const both = a.filter((r) => bothIds.has(r.id));
-    if (both.length) {
-      const p = (m: ResultLine[]) => m.filter((r) => r.pass).length;
+  const blocks: string[] = [];
+  for (const set of ["frozen", "heldout"] as ExamSet[]) {
+    const cur = current[set];
+    let stale = 0;
+    const pick = (m: Mode) => {
+      const all = [...readResults(resultFile(dir, client, model, m, set)).values()];
+      const keep = all.filter((r) => !cur || (cur.has(r.id) && r.sha256 === cur.get(r.id)));
+      stale += all.length - keep.length;
+      return keep;
+    };
+    const a = pick(mode);
+    const b = pick(other);
+    if (!a.length && !b.length && !stale) continue;
+    const lines = [`== ${set} set ==`, ...table(`${client} / ${model} / ${mode}`, tally(a))];
+    const reasons = new Map<string, number>();
+    for (const r of a) if (r.reason) reasons.set(r.reason, (reasons.get(r.reason) ?? 0) + 1);
+    if (reasons.size) lines.push(`No answer by reason: ${[...reasons].map(([k, n]) => `${k} ${n}`).join(", ")}.`);
+    const lenient = a.filter((r) => r.lenient?.length).length;
+    if (lenient) lines.push(`${lenient} problem(s) needed leniency in reading the answer (numeric-string).`);
+    if (b.length) {
+      lines.push("", ...table(`${client} / ${model} / ${other}`, tally(b)));
       const bm = new Map(b.map((r) => [r.id, r]));
-      const withTools = mode === "tools" ? p(both) : p(both.map((r) => bm.get(r.id)!));
-      const without = mode === "tools" ? p(both.map((r) => bm.get(r.id)!)) : p(both);
-      lines.push("", `On the ${both.length} problems run in both modes: ${withTools} passed with tools, ${without} without.`);
+      const both = a.filter((r) => bm.has(r.id));
+      if (both.length) {
+        const n = (xs: ResultLine[]) => xs.filter((r) => r.pass).length;
+        const bothB = both.map((r) => bm.get(r.id)!);
+        lines.push("", `On the ${both.length} problems run in both modes: ${n(mode === "tools" ? both : bothB)} passed with tools, ${n(mode === "tools" ? bothB : both)} without.`);
+        if (set === "frozen") lines.push(FAVOURABLE_NOTE);
+      }
     }
+    if (stale) lines.push(`${stale} result line(s) left out: they were run on a version of the problem that is no longer the current one, or carry no hash.`);
+    blocks.push(lines.join("\n"));
   }
-  return lines.join("\n");
+  return blocks.join("\n\n") || "no results in the folder yet";
 }

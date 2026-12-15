@@ -16,7 +16,7 @@ import { gradeReply } from "../benchmark/exam/grade";
 import { createHash } from "node:crypto";
 import { parseReply, systemPrompt, userPrompt } from "../benchmark/exam/prompt";
 import { runExam } from "../benchmark/exam/run";
-import { resultFile, readResults, summary, type ResultLine } from "../benchmark/exam/results";
+import { FAVOURABLE_NOTE, isFinished, resultFile, readResults, summary, type ResultLine } from "../benchmark/exam/results";
 import { EXAM_TOOLS, ToolRunner } from "../benchmark/exam/tools";
 
 const root = mkdtempSync(join(tmpdir(), "agent-exam-test-"));
@@ -56,6 +56,7 @@ const out = (o) => console.log(JSON.stringify({ type: "result", ...(process.env.
 if (mode === "hang") { setTimeout(() => {}, 20000); }
 else if (mode === "malformed") console.log("{not json");
 else if (mode === "limit") out({ is_error: true, subtype: "error_during_execution", result: "5-hour usage limit reached. Resets at 3pm." });
+else if (mode === "maxturns") out({ subtype: "error_max_turns", is_error: process.env.STUB_ISERR === "1", result: "" });
 else if (mode === "noanswer") out({ structured_output: { answers: [], note: "" }, result: "" });
 else if (mode === "wrongvalue") out({ structured_output: { answers: answers.map((x) => ({ ...x, value: x.value * 3 + 1 })), note: "" }, result: "" });
 else if (mode === "wrongunit") out({ structured_output: { answers: answers.map((x) => ({ ...x, unit: x.unit === "s" ? "kg" : "s" })), note: "" }, result: "" });
@@ -276,7 +277,7 @@ describe("parsing and grading", () => {
     expect(parseReply("no json at all")).toBeNull();
     expect(parseReply('{"answers":"x"}')).toBeNull();
     expect(parseReply("x".repeat(30_000))).toBeNull();
-    expect(parseReply({ answers: [{ quantity: "q", value: "12", unit: "mm" }] })!.answers[0].value).toBeNull();
+    expect(parseReply({ answers: [{ quantity: "q", value: "12 mm", unit: "mm" }] })!.answers[0].value).toBeNull();
     expect(parseReply({ answers: new Array(100).fill({ quantity: "q", value: 1, unit: "mm" }) })).toBeNull();
   });
   it("passes the key, converts the model's unit and labels the misses", () => {
@@ -549,7 +550,7 @@ describe("arguments and the summary table", () => {
     mkdirSync(dir, { recursive: true });
     writeFileSync(resultFile(dir, "c", "m", "tools"), [line("a", "I", "tools", true), line("b", "II", "tools", false, "unit"), line("c", "II", "tools", false, "time-out"), line("d", "II", "tools", true)].join("\n") + "\n");
     writeFileSync(resultFile(dir, "c", "m", "no-tools"), [line("a", "I", "no-tools", false, "wrong value"), line("b", "II", "no-tools", false, "no answer")].join("\n") + "\n");
-    const s = summary(dir, "c", "m", "tools", null);
+    const s = summary(dir, "c", "m", "tools", {});
     expect(s).toMatch(/c \/ m \/ tools/);
     expect(s).toMatch(/c \/ m \/ no-tools/);
     expect(s).toMatch(/II\s+3\s+1\s+0\s+1\s+0\s+0\s+1\s+0/);
@@ -560,5 +561,229 @@ describe("arguments and the summary table", () => {
     const f = join(root, "cut.jsonl");
     writeFileSync(f, JSON.stringify({ id: "a", grades: [] }) + '\n{"id":"b","gra');
     expect([...readResults(f).keys()]).toEqual(["a"]);
+  });
+});
+
+// ---- fix round: temperature differences, final-answer parsing, tolerance edge, stale lines, refusals, held-out ----
+
+const tempItem = exam.find((i) => i.id === "2002-hw2-thermal-gradient-cantilever");
+describe("temperature-difference asks", () => {
+  const p = { ...exam[0].problem, asks: [{ quantity: "dT", unit: "delta_K", answer: 92.6, tolerance: 0.02 }] } as any;
+  const g = (value: number, unit: string) => gradeReply(p, parseReply({ answers: [{ quantity: "dT", value, unit }] }))[0];
+  it("reads K, degC and degF as differences on the same scale", () => {
+    for (const [v, u] of [[92.6, "K"], [92.6, "degC"], [166.68, "degF"], [166.68, "delta_degF"], [92.6, "delta_degC"], [92.6, "C"], [166.68, "F"]] as [number, string][]) expect(g(v, u).label, `${v} ${u}`).toBe("pass");
+    expect(g(365.75, "K").label).toBe("wrong value");
+    expect(g(92.6, "degF").label).toBe("wrong value");
+  });
+  it("records the unit as given and as read, and never reads an absolute ask as a difference", () => {
+    expect(g(92.6, "degC")).toMatchObject({ unitGiven: "degC", unitRead: "delta_degC" });
+    const abs = { ...p, asks: [{ quantity: "T", unit: "degC", answer: 92.6, tolerance: 0.02 }] };
+    expect(gradeReply(abs, parseReply({ answers: [{ quantity: "T", value: 92.6, unit: "delta_degC" }] }))[0].label).toBe("unit");
+  });
+  it("is fixed for the real exam item", () => {
+    if (!tempItem) return;
+    const asks = tempItem.problem.asks;
+    const r = parseReply({ answers: asks.map((a) => ({ quantity: a.quantity, value: a.answer, unit: "K" })) });
+    expect(gradeReply(tempItem.problem, r).map((x) => x.label)).toEqual(asks.map(() => "pass"));
+  });
+});
+
+describe("the last answer counts, and numbers are read strictly", () => {
+  const p = { ...exam[0].problem, asks: [{ quantity: "q", unit: "mm", answer: 4, tolerance: 0.02 }] } as any;
+  const J = (value: unknown) => JSON.stringify({ answers: [{ quantity: "q", value, unit: "mm" }], note: "" });
+  const label = (text: string) => gradeReply(p, parseReply(text))[0].label;
+  it("takes the last valid candidate whatever its form", () => {
+    expect(label("Draft:\n```json\n" + J(1) + "\n```\nFinal:\n" + J(4))).toBe("pass");
+    expect(label("Draft: " + J(4) + "\nOn reflection:\n```json\n" + J(1) + "\n```")).toBe("wrong value");
+    expect(label(J(4) + "\n" + J(1))).toBe("wrong value");
+    expect(label(J(1) + "\n" + J(4))).toBe("pass");
+  });
+  it("searches the last 20000 characters of a long reply", () => {
+    expect(label("x".repeat(50_000) + J(4))).toBe("pass");
+    expect(parseReply("x".repeat(50_000))).toBeNull();
+  });
+  it("accepts a whole-string decimal with leniency recorded, and nothing else", () => {
+    const r = parseReply(J("4.0"))!;
+    expect(r.lenient).toEqual(["numeric-string"]);
+    expect(r.answers[0]).toMatchObject({ value: 4, lenient: "numeric-string" });
+    expect(label(J("1.3 mm"))).toBe("no answer");
+    for (const bad of ["", " 4", "4 ", "0x10", "1e", "Infinity", "NaN", "4,5", "1/2", "--4"]) expect(label(J(bad)), bad).toBe("no answer");
+    expect(parseReply(J("-1.5e3"))!.answers[0].value).toBe(-1500);
+    expect(parseReply(J(4))!.lenient).toEqual([]);
+  });
+});
+
+describe("tolerance edge", () => {
+  it("passes exactly at key x (1 +/- tolerance) and fails 1e-6 outside", () => {
+    for (const p of exam.slice(0, 20).map((i) => ({ ...i.problem, asks: [i.problem.asks[0]] }))) {
+      const a = p.asks[0];
+      const at = (v: number) => gradeReply(p as any, parseReply({ answers: [{ quantity: a.quantity, value: v, unit: a.unit }] }))[0].label;
+      expect(at(a.answer * (1 + a.tolerance))).toBe("pass");
+      expect(at(a.answer * (1 - a.tolerance))).toBe("pass");
+      if (a.answer !== 0) {
+        expect(at(a.answer * (1 + a.tolerance * (1 + 1e-6)))).toBe("wrong value");
+        expect(at(a.answer * (1 - a.tolerance * (1 + 1e-6)))).toBe("wrong value");
+      }
+    }
+    const p = { ...exam[0].problem, asks: [{ quantity: "q", unit: "mm", answer: 0.07, tolerance: 0.1 }] } as any;
+    for (const v of [0.07 * 1.1, 0.07 * 0.9]) expect(gradeReply(p, parseReply({ answers: [{ quantity: "q", value: v, unit: "mm" }] }))[0].label).toBe("pass");
+  });
+});
+
+describe("stale result lines", () => {
+  const item = exam[0];
+  const okClient = (name = "c"): any => ({
+    name: "anthropic", model: name,
+    async run() { return { reply: replyFor(item.id), turns: 1, toolCalls: [] }; },
+  });
+  it("--resume runs a line again when its hash differs or is missing, and the summary leaves such lines out", async () => {
+    const out = mkdtempSync(join(root, "stale-"));
+    const file = resultFile(out, "anthropic", "stale", "tools");
+    const base = { id: item.id, section: item.section, mode: "tools", client: "anthropic", model: "stale", answers: null, grades: [{ quantity: "q", label: "pass", actual: null, error: null }], pass: true, turns: 1, toolCalls: [], ms: 1, at: "t" };
+    expect(isFinished({ ...base, sha256: item.sha256 } as any, item.sha256)).toBe(true);
+    expect(isFinished({ ...base, sha256: "old" } as any, item.sha256)).toBe(false);
+    expect(isFinished(base as any, item.sha256)).toBe(false);
+    for (const sha of ["old", undefined]) {
+      rmSync(file, { force: true });
+      writeFileSync(file, JSON.stringify({ ...base, sha256: sha }) + "\n");
+      const s = summary(out, "anthropic", "stale", "tools", { frozen: new Map([[item.id, item.sha256]]) });
+      expect(s).toMatch(/1 result line\(s\) left out/);
+      const o = await runExam({ client: okClient("stale"), items: [item], mode: "tools", out, resume: true, maxTurns: 3, timeoutMs: 5000, say: () => undefined });
+      expect(o.skipped).toBe(0);
+      expect(o.completed).toBe(1);
+      expect(readResults(file).get(item.id)!.sha256).toBe(item.sha256);
+    }
+    const o2 = await runExam({ client: okClient("stale"), items: [item], mode: "tools", out, resume: true, maxTurns: 3, timeoutMs: 5000, say: () => undefined });
+    expect(o2.skipped).toBe(1);
+    expect(summary(out, "anthropic", "stale", "tools", { frozen: new Map([[item.id, item.sha256]]) })).not.toMatch(/left out/);
+  });
+});
+
+describe("refusals, cut-off replies and turn limits", () => {
+  const item = exam[0];
+  const mk = (noAnswer: "refusal" | "cut off" | "turn limit"): any => ({ name: "openai", model: "na-" + noAnswer, async run() { return { reply: replyFor(item.id), noAnswer, turns: 1, toolCalls: [] }; } });
+  it("is a graded miss labelled no answer with the reason, not retried by --resume", async () => {
+    for (const reason of ["refusal", "cut off", "turn limit"] as const) {
+      const out = mkdtempSync(join(root, "na-"));
+      const client = mk(reason);
+      const o = await runExam({ client, items: [item], mode: "tools", out, resume: false, maxTurns: 3, timeoutMs: 5000, say: () => undefined });
+      const r = readResults(o.file).get(item.id)!;
+      expect(r).toMatchObject({ pass: false, miss: "no answer", reason });
+      expect(r.error).toBeUndefined();
+      expect(r.answers).toBeNull();
+      const again = await runExam({ client, items: [item], mode: "tools", out, resume: true, maxTurns: 3, timeoutMs: 5000, say: () => undefined });
+      expect(again.skipped).toBe(1);
+      expect(summary(out, "openai", client.model, "tools", {})).toContain(`${reason} 1`);
+    }
+  });
+  it("anthropic: refusal, max_tokens and the context-window stop are no answer", async () => {
+    for (const [stop, reason] of [["refusal", "refusal"], ["max_tokens", "cut off"], ["model_context_window_exceeded", "cut off"]] as const) {
+      const srv = await serve((body) => ({ body: { id: "m", type: "message", role: "assistant", model: body.model, content: [{ type: "text", text: replyFor(item.id) }], stop_reason: stop, stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } } }));
+      try {
+        const client = anthropicExamClient({ baseUrl: srv.url, env: { ANTHROPIC_API_KEY: "k" }, runner: new ToolRunner(), maxRetries: 0 });
+        const r = await client.run("s", userPrompt(item.shown), { tools: false, maxTurns: 3, timeoutMs: 20_000 });
+        expect(r.noAnswer).toBe(reason);
+        expect(r.reply).toBeNull();
+      } finally {
+        srv.close();
+      }
+    }
+  });
+  it("openai: finish_reason length is cut off, content_filter or a refusal field is a refusal", async () => {
+    for (const [finish, extra, reason] of [["length", {}, "cut off"], ["content_filter", {}, "refusal"], ["stop", { refusal: "I can't" }, "refusal"]] as const) {
+      const srv = await serve(() => ({ body: { choices: [{ index: 0, message: { role: "assistant", content: replyFor(item.id), ...extra }, finish_reason: finish }] } }));
+      try {
+        const client = openaiExamClient({ baseUrl: srv.url, model: "m", runner: new ToolRunner(), env: {} });
+        expect((await client.run("s", "u", { tools: false, maxTurns: 3, timeoutMs: 5000 })).noAnswer).toBe(reason);
+      } finally {
+        srv.close();
+      }
+    }
+  });
+  it("claude-code: error_max_turns is a turn limit with or without is_error", async () => {
+    for (const isErr of ["0", "1"]) {
+      const client = claudeCodeExamClient({ bin: stubPath, env: stubEnv("maxturns", { STUB_ISERR: isErr }) });
+      try {
+        const r = await client.run("s", userPrompt(item.shown), { tools: true, maxTurns: 3, timeoutMs: 30_000 });
+        expect(r.noAnswer).toBe("turn limit");
+      } finally {
+        client.dispose();
+      }
+    }
+  });
+});
+
+describe("wording", () => {
+  it("says next to the figure that it is an upper bound on a favourable set", () => {
+    expect(FAVOURABLE_NOTE).toMatch(/upper bound on a favourable set, not an estimate for unseen problems/);
+    const readme = readFileSync(join(REPO_ROOT, "benchmark/exam/README.md"), "utf8");
+    expect(readme).toMatch(/upper bound on a favourable set/);
+    expect(readme).not.toMatch(/meaningful figure/);
+  });
+});
+
+describe("held-out set", () => {
+  const hroot = mkdtempSync(join(root, "ho-"));
+  const mkProblem = (id: string, statement: string, answer: number) => ({
+    id, topic: "II.G", statement,
+    source: { id: "src-" + id, title: "t", url: "https://example.org/x", license: "l", locator: "loc" },
+    givens: { L: { value: 100, unit: "mm" } },
+    asks: [{ quantity: "length", unit: "mm", answer, tolerance: 0.02 }],
+  });
+  const answersBy = new Map<string, number>([["Find twice the length alpha.", 200], ["Find three times the length beta.", 300]]);
+  const heldClient = (): any => ({
+    name: "anthropic", model: "held",
+    async run(_s: string, u: string) {
+      const [st, v] = [...answersBy].find(([k]) => u.includes(k))!;
+      void st;
+      return { reply: JSON.stringify({ answers: [{ quantity: "length", value: v, unit: "mm" }], note: "" }), turns: 1, toolCalls: [] };
+    },
+  });
+  it("with no benchmark/heldout the command says so and exits 1", async () => {
+    const lines: string[] = [];
+    expect(await main(["--set", "heldout", "--client", "anthropic"], { say: say(lines), env: {}, root: hroot })).toBe(1);
+    expect(lines.join("\n")).toMatch(/held-out set has no problems yet/);
+    expect(await main(["--set", "heldout", "--freeze-exam"], { say: () => undefined, env: {}, root: hroot })).toBe(1);
+  });
+  it("loads published keys without a solver, freezes, runs, names the files by set and reports the sets separately", async () => {
+    mkdirSync(join(hroot, "benchmark", "heldout"), { recursive: true });
+    writeFileSync(join(hroot, "benchmark", "heldout", "a.json"), JSON.stringify(mkProblem("h-alpha", "Find twice the length alpha.", 200)));
+    writeFileSync(join(hroot, "benchmark", "heldout", "b.json"), JSON.stringify(mkProblem("h-beta", "Find three times the length beta.", 300)));
+    writeFileSync(join(hroot, "benchmark", "heldout", "c.json"), JSON.stringify({ ...mkProblem("h-gamma", "Suspect.", 1), keySuspect: { reason: "x" } }));
+    writeFileSync(join(hroot, "benchmark", "heldout", "d.json"), JSON.stringify({ ...mkProblem("h-delta", "Plan.", 1), keyOrigin: "plan-reference" }));
+    const items = buildExam(hroot, "heldout");
+    expect(items.map((i) => i.id)).toEqual(["h-alpha", "h-beta"]);
+    const lines: string[] = [];
+    const run = (extra: string[]) => main(["--set", "heldout", "--client", "anthropic", "--out", join(hroot, "out"), ...extra], { say: say(lines), env: {}, root: hroot, makeClient: heldClient });
+    expect(await run([])).toBe(1); // not frozen yet
+    expect(await main(["--set", "heldout", "--freeze-exam"], { say: say(lines), env: {}, root: hroot })).toBe(0);
+    expect(existsSync(join(hroot, "benchmark", "exam", "frozen-heldout.json"))).toBe(true);
+    expect(readFrozen(join(hroot, "benchmark", "exam", "frozen-heldout.json"))!.count).toBe(2);
+    expect(drift(items, readFrozen(join(hroot, "benchmark", "exam", "frozen-heldout.json")))).toEqual([]);
+    lines.length = 0;
+    expect(await run(["--no-tools"])).toBe(0);
+    const files = readdirSync(join(hroot, "out"));
+    expect(files).toEqual(["anthropic__held__no-tools__heldout.jsonl"]);
+    const txt = lines.join("\n");
+    expect(txt).toContain("== heldout set ==");
+    expect(txt).not.toContain("== frozen set ==");
+    expect(txt).toMatch(/Total\s+2\s+2/);
+    const row = readResults(join(hroot, "out", files[0])).get("h-alpha")!;
+    expect(row).toMatchObject({ set: "heldout", pass: true, sha256: items[0].sha256 });
+  });
+  it("--set accepts only frozen or heldout", () => {
+    expect(parseArgs(["--set", "heldout"]).set).toBe("heldout");
+    expect(parseArgs([]).set).toBe("frozen");
+    expect(() => parseArgs(["--set", "all"])).toThrow(/frozen or heldout/);
+  });
+  it("summary never pools the two sets", () => {
+    const dir = mkdtempSync(join(root, "pool-"));
+    const line = (id: string, set: string, pass: boolean) => JSON.stringify({ id, set, section: "II", mode: "tools", client: "c", model: "m", answers: null, grades: [], pass, turns: 1, toolCalls: [], ms: 1, at: "t" });
+    writeFileSync(resultFile(dir, "c", "m", "tools", "frozen"), line("a", "frozen", true) + "\n");
+    writeFileSync(resultFile(dir, "c", "m", "tools", "heldout"), line("h", "heldout", false) + "\n");
+    const s = summary(dir, "c", "m", "tools", {});
+    expect(s.indexOf("== frozen set ==")).toBeLessThan(s.indexOf("== heldout set =="));
+    expect(s.match(/Total\s+1\s+1/)).toBeTruthy();
+    expect(s.match(/Total\s+1\s+0/)).toBeTruthy();
   });
 });
