@@ -2,8 +2,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ExamSet } from "./exam";
-import type { AskGrade } from "./grade";
-import type { NoAnswerReason } from "./clients/types";
+import type { AskGrade, MissReason } from "./grade";
 
 export type Mode = "tools" | "no-tools";
 export const MISS_LABELS = ["wrong value", "unit", "no answer", "tool error", "time-out", "client error"] as const;
@@ -23,7 +22,9 @@ export interface ResultLine {
   grades: AskGrade[];
   pass: boolean;
   /** Why there was no answer to grade, when it was not a client error. */
-  reason?: NoAnswerReason;
+  reason?: MissReason;
+  /** Text replies: whether the answer was taken from after the FINAL ANSWER marker. */
+  marker?: boolean;
   /** Kinds of leniency that were needed to read the answers, for example "numeric-string". */
   lenient?: string[];
   /** Set when the problem is a miss: why. */

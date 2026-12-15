@@ -50,7 +50,7 @@ export async function runExam(o: RunExamOptions): Promise<RunExamOutcome> {
       const grades = gradeReply(item.problem, reply);
       line = {
         id: item.id, sha256: item.sha256, set: o.set ?? "frozen", section: item.section, mode: o.mode, client: o.client.name, model: o.client.model,
-        answers: reply ? reply.answers : null, ...(run.noAnswer ? { reason: run.noAnswer } : {}), ...(reply?.lenient.length ? { lenient: reply.lenient } : {}), ...(reply?.note ? { note: reply.note } : {}),
+        answers: reply ? reply.answers : null, ...(run.noAnswer || grades.some((g) => g.reason) ? { reason: run.noAnswer ?? grades.find((g) => g.reason)!.reason } : {}), ...(reply ? { marker: reply.marker } : {}), ...(reply?.lenient.length ? { lenient: reply.lenient } : {}), ...(reply?.note ? { note: reply.note } : {}),
         grades, pass: grades.every((g) => g.label === "pass"), turns: run.turns, toolCalls: run.toolCalls, ms: now() - t0,
         ...(run.usage ? { usage: run.usage } : {}), ...(run.costUsd !== undefined ? { costUsd: run.costUsd } : {}), ...(run.meta ? { meta: run.meta } : {}), at: new Date().toISOString(),
       };

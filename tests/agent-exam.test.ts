@@ -592,11 +592,35 @@ describe("the last answer counts, and numbers are read strictly", () => {
   const p = { ...exam[0].problem, asks: [{ quantity: "q", unit: "mm", answer: 4, tolerance: 0.02 }] } as any;
   const J = (value: unknown) => JSON.stringify({ answers: [{ quantity: "q", value, unit: "mm" }], note: "" });
   const label = (text: string) => gradeReply(p, parseReply(text))[0].label;
-  it("takes the last valid candidate whatever its form", () => {
-    expect(label("Draft:\n```json\n" + J(1) + "\n```\nFinal:\n" + J(4))).toBe("pass");
-    expect(label("Draft: " + J(4) + "\nOn reflection:\n```json\n" + J(1) + "\n```")).toBe("wrong value");
-    expect(label(J(4) + "\n" + J(1))).toBe("wrong value");
-    expect(label(J(1) + "\n" + J(4))).toBe("pass");
+  const M = (o: string) => "FINAL ANSWER\n" + o;
+  it("takes the first object after the LAST marker and ignores what follows it", () => {
+    expect(label("Draft:\n```json\n" + J(1) + "\n```\n" + M(J(4)))).toBe("pass");
+    expect(label(M(J(1)) + "\nCorrected.\n" + M(J(4)))).toBe("pass");
+    expect(label(M(J(4)) + '\nFor example the format is ' + J(1))).toBe("pass");
+    expect(label(M("```json\n" + J(4) + "\n```"))).toBe("pass");
+    expect(parseReply(M(J(4)))!.marker).toBe(true);
+    expect(label("FINAL ANSWER\nnot json")).toBe("no answer");
+  });
+  it("without a marker, conflicting candidates are no answer with the reason, and agreeing or single ones are graded", () => {
+    const g = (t: string) => gradeReply(p, parseReply(t))[0];
+    expect(g("Draft:\n```json\n" + J(1) + "\n```\nFinal:\n" + J(4))).toMatchObject({ label: "no answer", reason: "more than one answer" });
+    expect(g(J(4) + "\n" + J(1))).toMatchObject({ label: "no answer", reason: "more than one answer" });
+    expect(g(J(4) + "\nagain " + J(4.01))).toMatchObject({ label: "pass" });
+    expect(g(J(4))).toMatchObject({ label: "pass" });
+    expect(parseReply(J(4))!.marker).toBe(false);
+    // only one candidate holds the asked quantity
+    const other = JSON.stringify({ answers: [{ quantity: "other", value: 9, unit: "mm" }], note: "" });
+    expect(g(J(4) + "\n" + other).label).toBe("pass");
+  });
+  it("is not confused by an inch mark or stray quotes in the prose before the answer", () => {
+    expect(label('The 2" shaft carries 5" of load. ' + J(4))).toBe("pass");
+    expect(label('A 2" shaft.\n' + M(J(4)))).toBe("pass");
+  });
+  it("a quantity given twice with different values is no answer for that quantity", () => {
+    const twice = (v1: number, v2: number) => JSON.stringify({ answers: [{ quantity: "q", value: v1, unit: "mm" }, { quantity: "q", value: v2, unit: "mm" }], note: "" });
+    expect(gradeReply(p, parseReply(twice(1, 4)))[0]).toMatchObject({ label: "no answer", reason: "conflicting values" });
+    expect(gradeReply(p, parseReply(twice(4, 1)))[0]).toMatchObject({ label: "no answer", reason: "conflicting values" });
+    expect(gradeReply(p, parseReply(twice(4, 4)))[0].label).toBe("pass");
   });
   it("searches the last 20000 characters of a long reply", () => {
     expect(label("x".repeat(50_000) + J(4))).toBe("pass");
@@ -607,7 +631,9 @@ describe("the last answer counts, and numbers are read strictly", () => {
     expect(r.lenient).toEqual(["numeric-string"]);
     expect(r.answers[0]).toMatchObject({ value: 4, lenient: "numeric-string" });
     expect(label(J("1.3 mm"))).toBe("no answer");
-    for (const bad of ["", " 4", "4 ", "0x10", "1e", "Infinity", "NaN", "4,5", "1/2", "--4"]) expect(label(J(bad)), bad).toBe("no answer");
+    expect(label(J(" 4 "))).toBe("pass");
+    expect(parseReply(J("1.3333 "))!.lenient).toEqual(["numeric-string"]);
+    for (const bad of ["", "0x10", "1e", "Infinity", "NaN", "4,5", "1/2", "--4"]) expect(label(J(bad)), bad).toBe("no answer");
     expect(parseReply(J("-1.5e3"))!.answers[0].value).toBe(-1500);
     expect(parseReply(J(4))!.lenient).toEqual([]);
   });
@@ -785,5 +811,39 @@ describe("held-out set", () => {
     expect(s.indexOf("== frozen set ==")).toBeLessThan(s.indexOf("== heldout set =="));
     expect(s.match(/Total\s+1\s+1/)).toBeTruthy();
     expect(s.match(/Total\s+1\s+0/)).toBeTruthy();
+  });
+});
+
+describe("unit spellings", () => {
+  const mk = (unit: string, answer: number) => ({ ...exam[0].problem, asks: [{ quantity: "q", unit, answer, tolerance: 0.02 }] }) as any;
+  const label = (askUnit: string, answer: number, value: number, unit: string) => gradeReply(mk(askUnit, answer), parseReply({ answers: [{ quantity: "q", value, unit }] }))[0].label;
+  it("reads each spelling as the unit it stands for", () => {
+    for (const u of ["N·m", "N⋅m", "N*m", "N×m", "Nm", "N m", "N.m"]) expect(label("N.m", 10, 10, u), u).toBe("pass");
+    expect(label("N.m", 10, 0.01, "kN.m")).toBe("pass");
+    expect(label("N.m", 10, 0.01, "kNm")).toBe("pass");
+    expect(label("N.mm", 10, 0.01, "Nm")).toBe("pass");
+    expect(label("degC", 20, 20, "°C")).toBe("pass");
+    expect(label("degF", 68, 68, "°F")).toBe("pass");
+    expect(label("degC", 20, 68, "°F")).toBe("pass");
+    expect(label("um", 5, 5, "µm")).toBe("pass");
+    expect(label("um", 5, 5, "μm")).toBe("pass");
+    expect(label("mm2", 100, 100, "mm²")).toBe("pass");
+    expect(label("mm2", 100, 100, "mm^2")).toBe("pass");
+    expect(label("m2", 1, 1, "m^2")).toBe("pass");
+    expect(label("m/s2", 9.81, 9.81, "m/s²")).toBe("pass");
+    expect(label("1", 0.13, 13, "%")).toBe("pass");
+    expect(label("1", 0.13, 13, "percent")).toBe("pass");
+    expect(label("MPa.sqrt(m)", 30, 30, "MPa·m^0.5")).toBe("pass");
+    expect(label("MPa.sqrt(m)", 30, 30, "MPa√m")).toBe("pass");
+    expect(label("MPa.sqrt(m)", 30, 30, "MPa*sqrt(m)")).toBe("pass");
+  });
+  it("still fails a unit of another dimension, and records both spellings", () => {
+    expect(label("N.m", 10, 10, "N/m")).toBe("unit");
+    expect(label("mm2", 100, 100, "mm")).toBe("unit");
+    expect(label("mm", 100, 100, "mm²")).toBe("unit");
+    expect(label("delta_K", 92.6, 92.6, "K")).toBe("pass");
+    expect(label("degC", 20, 20, "delta_degC")).toBe("unit");
+    expect(label("N.m", 10, 10, "furlong·m")).toBe("unit");
+    expect(gradeReply(mk("N.m", 10), parseReply({ answers: [{ quantity: "q", value: 10, unit: "N·m" }] }))[0]).toMatchObject({ unitGiven: "N·m", unitRead: "N.m" });
   });
 });
