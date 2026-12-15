@@ -105,8 +105,8 @@ describe("what the collector records", () => {
     dirs.push(dir);
     const store = new Store(dir);
     const tree = { tree: [{ path: "a.step", type: "blob", sha: "b1" }, { path: "docs", type: "tree", sha: "t" }] };
-    await store.save({ source: "open-hardware", url: "http://x.test/tree", body: Buffer.from(JSON.stringify(tree)), contentType: "application/json", license: "MIT", robots: "allowed", status: 200, kind: "tree", meta: { kind: "tree", owner: "Maker", repo: "Proj" } });
-    await store.save({ source: "open-hardware", url: "https://github.com/fork/proj.git", body: Buffer.from("x"), contentType: "application/x-git-repository", license: "MIT", robots: "allowed", status: 200, kind: "clone", meta: { kind: "clone", owner: "Fork", repo: "proj", fork: { parent: "Maker/Proj", source: "Maker/Proj", created: "2020-02-02T00:00:00Z", aheadBy: 2, changedPaths: ["x.step"] } } });
+    await store.save({ source: "open-hardware", url: "http://x.test/tree", body: Buffer.from(JSON.stringify(tree)), contentType: "application/json", license: "MIT", robots: "allowed", status: 200, kind: "raw", meta: { kind: "tree", owner: "Maker", repo: "Proj" } });
+    await store.save({ source: "open-hardware", url: "https://github.com/fork/proj.git", body: Buffer.from("x"), contentType: "application/x-git-repository", license: "MIT", robots: "allowed", status: 200, kind: "raw", meta: { kind: "clone", owner: "Fork", repo: "proj", fork: { parent: "Maker/Proj", source: "Maker/Proj", created: "2020-02-02T00:00:00Z", aheadBy: 2, changedPaths: ["x.step"] } } });
     const kb = await openMemoryDb();
     const manifest = await store.readManifest();
     expect(await syncForks(kb.db, dir, manifest)).toBe(1);
