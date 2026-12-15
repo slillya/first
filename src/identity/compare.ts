@@ -5,12 +5,17 @@
 // Why a fine tessellation and not exact kernel distance queries: the review
 // mesh's chord error (0.1% of the diagonal) is as large as the changes to be
 // found, so the confirmation surface of an exact solid is a separate, finer
-// tessellation (solid.ts, CONFIRM_CHORD), at most 0.02 mm from the true surface.
-// Every vertex of it lies on the exact surface, so a vertex-to-mesh distance is
-// within the other mesh's chord error of the true distance. An exact query
-// through the kernel (BRepExtrema) costs about a millisecond per point; the
-// measurement needs tens of thousands of points per comparison, so the mesh is
-// several hundred times faster for an error that is stated and small.
+// tessellation (solid.ts, confirmChord: 1e-4 of the diagonal, at most 0.02 mm
+// below 1 m), whose deviation from the true surface is measured, not assumed
+// (chord.ts). Every vertex lies on the exact surface, so a distance measured
+// between two such surfaces is within the sum of their deviations of the true
+// one; that sum is the tolerance. An exact point query through the kernel
+// (BRepExtrema_DistShapeShape) took 0.1 to 0.5 ms per point on the test parts,
+// the mesh query 2 to 9 microseconds; a comparison measures several thousand
+// points, so the mesh is 50 to 200 times faster for an error that is stated.
+// Cost of the fine surface on the test parts: key 25 to 50 ms (median), 400 ms
+// for a sphere; 400 to 4,000 triangles, 30,000 to 60,000 for a sphere, which
+// holds 1.8 MB of arrays, 7 MB with the search caches (distance grid, BVH).
 import type { FaceKind, Vec3 } from "../review/types";
 import { candidateRotations, fieldScore, pickDistinct, refineExact, refineOnField, type Frame, type PointSet, type Pose } from "./align";
 import { closestOf, gridOf, type Body } from "./body";
