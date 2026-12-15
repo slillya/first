@@ -1,6 +1,6 @@
 // Turns the bytes of a STEP or STL file into one solid for the `import` feature.
 // Shared by the worker and Node tests; the caller must have called setOC() first.
-import { cast, getOC, importSTEP, makeSolid, type Shape3D } from "replicad";
+import { cast, getOC, importSTEP, makeSolid, measureVolume, type Shape3D } from "replicad";
 
 export type AssetFormat = "step" | "stl";
 
@@ -83,11 +83,91 @@ export async function importAsset(format: AssetFormat, data: ArrayBuffer): Promi
   }
   const shape = await importSTEP(new Blob([data]));
   const solids = shape.solids;
+  checkStepSolids(solids);
+  if (solids.length === 1) return solids[0];
+  // Several solids (an assembly export) are fused into one body. To keep them apart use importStepSolids.
+  return solids.slice(1).reduce<Shape3D>((acc, s) => acc.fuse(s), solids[0]);
+}
+
+/** The limits and refusal sentences for the solids of a STEP file, shared by importAsset and importStepSolids. */
+function checkStepSolids(solids: Shape3D[]): void {
   if (!solids.length) throw new Error("the STEP file contains no solid (only surfaces or curves)");
   if (solids.length > MAX_STEP_SOLIDS) throw new Error(`the STEP file has ${solids.length} separate solids; the limit is ${MAX_STEP_SOLIDS}`);
   const faceCount = solids.reduce((n, s) => n + s.faces.length, 0);
   if (faceCount > MAX_STEP_FACES) throw new Error(`the STEP file has ${faceCount.toLocaleString("en")} faces; the limit is ${MAX_STEP_FACES.toLocaleString("en")}`);
-  if (solids.length === 1) return solids[0];
-  // Several solids (an assembly export) are fused into one body.
-  return solids.slice(1).reduce<Shape3D>((acc, s) => acc.fuse(s), solids[0]);
+}
+
+export interface ImportedSolid {
+  /** In the file's coordinates, not moved, not fused. */
+  shape: Shape3D;
+  /** Position in the file's order of solids. */
+  index: number;
+  /** Product or instance name; always null on this kernel build (see ImportedSolids.names). */
+  name: string | null;
+  /** mm3 */
+  volume: number;
+  bbox: { min: [number, number, number]; max: [number, number, number] };
+}
+export interface ImportedSolids {
+  solids: ImportedSolid[];
+  names: "read" | "not available";
+  /** Plain sentences: what was left out or could not be read. */
+  notes: string[];
+}
+
+/** Number of shapes of one kind that are not inside a shape of the avoided kind. */
+function countLoose(wrapped: unknown, find: string, avoid: string): number {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const oc: any = getOC();
+  const kinds = oc.TopAbs_ShapeEnum;
+  const ex = new oc.TopExp_Explorer(wrapped, kinds[find], kinds[avoid]);
+  let n = 0;
+  try {
+    for (; ex.More(); ex.Next()) n++;
+  } finally {
+    ex.delete();
+  }
+  return n;
+}
+
+function isValidShape(wrapped: unknown): boolean {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const oc: any = getOC();
+  const a = new oc.BRepCheck_Analyzer(wrapped, true, false, false);
+  try {
+    return a.IsValid(wrapped);
+  } finally {
+    a.delete();
+  }
+}
+
+/**
+ * Every solid of a STEP file on its own, in the file's order and coordinates: nothing is fused, merged, healed
+ * or moved (importAsset fuses them into one body). Shells, faces and curves that belong to no solid are left
+ * out and a note says how many. The kernel build has no STEPCAFControl_Reader (only the writer), so the product
+ * names of the file cannot be read: every name is null.
+ */
+export async function importStepSolids(data: ArrayBuffer): Promise<ImportedSolids> {
+  const shape = await importSTEP(new Blob([data]));
+  const solids = shape.solids;
+  checkStepSolids(solids);
+  const notes: string[] = [];
+  const wrapped = shape.wrapped;
+  const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  const looseShells = countLoose(wrapped, "TopAbs_SHELL", "TopAbs_SOLID");
+  const looseFaces = countLoose(wrapped, "TopAbs_FACE", "TopAbs_SOLID");
+  const looseEdges = countLoose(wrapped, "TopAbs_EDGE", "TopAbs_FACE");
+  const left = [
+    looseShells && `${plural(looseShells, "shell")}`,
+    looseFaces && `${plural(looseFaces, "face")}`,
+    looseEdges && plural(looseEdges, "curve"),
+  ].filter(Boolean);
+  if (left.length) notes.push(`Left out because they belong to no solid: ${left.join(", ")}.`);
+  const out = solids.map((s, index): ImportedSolid => {
+    const [min, max] = s.boundingBox.bounds;
+    if (!isValidShape(s.wrapped)) notes.push(`Solid ${index} is reported invalid by the kernel; it is returned as it is.`);
+    return { shape: s, index, name: null, volume: measureVolume(s), bbox: { min: [...min] as [number, number, number], max: [...max] as [number, number, number] } };
+  });
+  notes.push("The kernel build cannot read the product names of a STEP file, so no solid has a name.");
+  return { solids: out, names: "not available", notes };
 }
