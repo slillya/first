@@ -14,9 +14,15 @@ export interface MeshData {
   edgeGroups: { start: number; count: number; edgeId: number }[];
 }
 
+/** Bytes of an imported file; sent once per blob id, the worker keeps the solid. */
+export interface AssetData {
+  format: "step" | "stl";
+  data: ArrayBuffer;
+}
+
 export type KernelRequest =
   | { id: number; kind: "init" }
-  | { id: number; kind: "eval"; features: Feature[] }
+  | { id: number; kind: "eval"; features: Feature[]; assets?: Record<string, AssetData> }
   | { id: number; kind: "export"; format: "step" | "stl" };
 
 export type KernelResponse =

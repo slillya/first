@@ -87,4 +87,5 @@ export const FEATURE_ICON: Record<string, string> = {
   fillet: "fillet",
   chamfer: "chamfer",
   shell: "shell",
+  import: "download",
 };

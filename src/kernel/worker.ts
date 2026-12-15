@@ -5,6 +5,7 @@ import opencascade from "replicad-opencascadejs";
 import wasmUrl from "replicad-opencascadejs/wasm?url";
 import { setOC, type Shape3D } from "replicad";
 import { evaluate } from "./evaluate";
+import { importAsset } from "./importer";
 import { meshOf } from "./mesh";
 import type { KernelRequest, KernelResponse, MeshData } from "./protocol";
 
@@ -13,6 +14,9 @@ const ARTIFACT = import.meta.env.MODE === "artifact";
 
 let ready: Promise<void> | null = null;
 let current: Shape3D | null = null;
+// Imported solids by blob id, so a file is parsed once however often the part is rebuilt.
+const imported = new Map<string, Shape3D>();
+const importErrors = new Map<string, string>();
 
 type OcFactory = (options: object) => Promise<unknown>;
 
@@ -53,7 +57,19 @@ self.onmessage = async (ev: MessageEvent<KernelRequest>) => {
     if (req.kind === "init") {
       post({ id: req.id, kind: "init" });
     } else if (req.kind === "eval") {
-      const r = evaluate(req.features);
+      for (const [blob, a] of Object.entries(req.assets ?? {})) {
+        if (imported.has(blob)) continue;
+        try {
+          imported.set(blob, await importAsset(a.format, a.data));
+          importErrors.delete(blob);
+        } catch (e) {
+          importErrors.set(blob, e instanceof Error ? e.message : "the file could not be read");
+        }
+      }
+      const r = evaluate(req.features, imported);
+      for (const f of req.features)
+        if (f.type === "import" && !f.suppressed && importErrors.has(f.blob) && !imported.has(f.blob))
+          r.status[f.id] = { ok: false, error: `Could not import ${f.fileName}: ${importErrors.get(f.blob)}` };
       current = r.shape;
       let mesh: MeshData | null = null;
       if (r.shape) {

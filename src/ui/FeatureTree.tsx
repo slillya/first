@@ -93,20 +93,23 @@ function Row({ f }: { f: Feature }) {
           <span class="row-name">{f.name ?? f.id}</span>
         )}
         {editing && <span class="tag">editing</span>}
+        {f.type === "import" && <span class="tag">{f.format.toUpperCase()}</span>}
         {failed && <Icon name="warn" size={15} class="err" />}
       </button>
       {failed && <p class="row-error">{status.error}</p>}
       {selected && (
         <div class="row-actions">
-          <button
-            onClick={() => {
-              treeOpen.value = false;
-              if (f.type === "sketch") editSketch(f.id);
-              else openSheet(f.id, false);
-            }}
-          >
-            <Icon name="edit" size={16} /> Edit
-          </button>
+          {f.type !== "import" && (
+            <button
+              onClick={() => {
+                treeOpen.value = false;
+                if (f.type === "sketch") editSketch(f.id);
+                else openSheet(f.id, false);
+              }}
+            >
+              <Icon name="edit" size={16} /> Edit
+            </button>
+          )}
           {f.type === "plane" && (
             <button onClick={sketchOnSelectedPlane}>
               <Icon name="sketch" size={16} /> Sketch

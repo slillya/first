@@ -7,6 +7,7 @@ A part is an ordered feature list, evaluated top to bottom like a SolidWorks fea
 - extrude and revolve consume a sketch and add or cut material.
 - fillet and chamfer act on edges of the body as it exists at that point in the list.
 - shell hollows the body and removes the faces you name.
+- import is a solid the user brought in from a STEP or STL file. It cannot be edited parametrically and you cannot add one, but you can build on it with sketches, cuts, fillets and so on.
 A sketch on a face of the body uses the {origin, normal, xDir} plane form with the face's outward normal. With direction "auto", an add then grows away from the body and a cut goes into it.
 
 # Sketches

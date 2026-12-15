@@ -2,6 +2,7 @@
 // open it switches to drawing tools and its pill shows the active one; in an
 // assembly it offers parts and mates.
 import type { ComponentChildren } from "preact";
+import { useRef } from "preact/hooks";
 import type { MateType } from "../model/schema";
 import {
   addMate,
@@ -25,7 +26,7 @@ import {
   type SketchTool,
 } from "../model/store";
 import { viewport, type StandardView } from "../view/Viewport";
-import { exportPart, newEdgeFeature, newExtrude, newPlane, newRevolve, newShell } from "./actions";
+import { exportPart, importPart, newEdgeFeature, newExtrude, newPlane, newRevolve, newShell } from "./actions";
 import { Icon } from "./Icon";
 
 const SKETCH_TOOLS: { tool: SketchTool; icon: string; label: string }[] = [
@@ -96,9 +97,24 @@ export function Toolbox() {
   const current = sketching ? SKETCH_TOOLS.find((t) => t.tool === m.tool) : null;
   const faces = selection.value.faces;
   const planarFace = faces.length === 1 && faces[0].planar ? faces[0] : null;
+  const picker = useRef<HTMLInputElement>(null);
 
   return (
     <div class={`bubble tools ${open ? "open" : ""}`}>
+      {/* Outside the panel so closing it does not unmount the input before its change event. */}
+      <input
+        ref={picker}
+        type="file"
+        accept=".step,.stp,.stl"
+        hidden
+        data-testid="import-file"
+        onChange={(e) => {
+          const input = e.currentTarget;
+          const file = input.files?.[0];
+          input.value = "";
+          if (file) void importPart(file);
+        }}
+      />
       <button
         class="pill"
         aria-expanded={open}
@@ -178,6 +194,7 @@ export function Toolbox() {
               <Section title="Part">
                 <Tool icon="download" label="STEP" onClick={() => void exportPart("step")} />
                 <Tool icon="download" label="STL" onClick={() => void exportPart("stl")} />
+                <Tool icon="plus" label="Import STEP / STL" onClick={() => picker.current?.click()} />
                 <Tool icon="redo" label="Redo" disabled={!canRedo.value} keepOpen onClick={redo} />
                 <Tool icon="files" label="Files" onClick={() => (filesOpen.value = "browse")} />
               </Section>

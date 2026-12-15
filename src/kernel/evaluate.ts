@@ -249,7 +249,10 @@ function errText(e: unknown): string {
   return String(e);
 }
 
-export function evaluate(features: Feature[]): EvalResult {
+/** Imported solids by blob id, made by the caller because the import step is asynchronous. */
+export type ImportedShapes = Map<string, Shape3D>;
+
+export function evaluate(features: Feature[], assets: ImportedShapes = new Map()): EvalResult {
   let body: Shape3D | null = null;
   const sketches = new Map<string, SketchFeature>();
   const planes = new Map<string, Frame>();
@@ -290,6 +293,12 @@ export function evaluate(features: Feature[]): EvalResult {
           const size = f.type === "fillet" ? f.radius : f.distance;
           const pick = (e: Edge) => (edges.some((x) => x.isSame(e)) ? size : null);
           body = f.type === "fillet" ? b.fillet(pick) : b.chamfer(pick);
+          break;
+        }
+        case "import": {
+          const solid = assets.get(f.blob);
+          if (!solid) throw new Error("imported file is missing");
+          body = combine(body, solid, "add");
           break;
         }
         case "shell": {

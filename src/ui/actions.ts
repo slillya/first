@@ -1,9 +1,11 @@
 // What the toolbox and context chips do.
 import { kernel } from "../kernel/client";
+import { putBlob } from "../model/blobs";
 import { frameForFace, v3 } from "../model/geom2d";
 import type { Axis, EdgeSel, GeoRef, MateType } from "../model/schema";
 import {
   bodyInfo,
+  commit,
   createWithSheet,
   doc,
   feature,
@@ -12,6 +14,8 @@ import {
   showToast,
   sketchForNewFeature,
   startSketch,
+  treeSelected,
+  withFeature,
   type FacePick,
 } from "../model/store";
 
@@ -107,6 +111,31 @@ export async function exportPart(format: "step" | "stl") {
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
   } catch (e) {
     showToast(e instanceof Error ? e.message : "Export failed");
+  }
+}
+
+const MAX_IMPORT_BYTES = 50 * 1024 * 1024;
+
+/** Adds a STEP or STL file to the part as a solid; it fuses with the body if there is one. */
+export async function importPart(file: File) {
+  const ext = file.name.toLowerCase().match(/\.(step|stp|stl)$/)?.[1];
+  if (!ext) return showToast("Choose a .step, .stp or .stl file");
+  if (file.size > MAX_IMPORT_BYTES) return showToast("That file is over 50 MB, which is too large to import");
+  try {
+    const blob = `b${Date.now().toString(36)}${Math.floor(Math.random() * 1e8).toString(36)}`;
+    await putBlob(blob, new Uint8Array(await file.arrayBuffer()));
+    const fileName = file.name.slice(0, 200);
+    const { doc: next, id } = withFeature(doc.value, {
+      type: "import",
+      format: ext === "stl" ? "stl" : "step",
+      blob,
+      fileName,
+      name: fileName.replace(/\.[^.]+$/, "").slice(0, 60) || "Import",
+    });
+    treeSelected.value = id;
+    void commit(next);
+  } catch (e) {
+    showToast(e instanceof Error ? e.message : "Import failed");
   }
 }
 

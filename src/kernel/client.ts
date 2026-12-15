@@ -1,10 +1,13 @@
 import type { Feature } from "../model/schema";
-import type { EvalOutcome, KernelRequest, KernelResponse } from "./protocol";
+import { getBlob } from "../model/blobs";
+import type { AssetData, EvalOutcome, KernelRequest, KernelResponse } from "./protocol";
 
 type Pending = { resolve: (r: KernelResponse) => void; reject: (e: Error) => void };
 
 let worker: Worker | null = null;
 let seq = 0;
+// Blob ids whose bytes the worker already holds; never re-send megabytes on every edit.
+const sent = new Set<string>();
 const pending = new Map<number, Pending>();
 
 function get(): Worker {
@@ -38,7 +41,17 @@ function call<K extends KernelRequest["kind"]>(req: Body<K>): Promise<Extract<Ke
 export const kernel = {
   init: () => call<"init">({ kind: "init" }),
   async evaluate(features: Feature[]): Promise<EvalOutcome> {
-    const r = await call<"eval">({ kind: "eval", features });
+    const assets: Record<string, AssetData> = {};
+    const fresh: string[] = [];
+    for (const f of features) {
+      if (f.type !== "import" || f.suppressed || sent.has(f.blob) || assets[f.blob]) continue;
+      const bytes = await getBlob(f.blob);
+      if (!bytes) continue; // the worker reports "imported file is missing"
+      assets[f.blob] = { format: f.format, data: bytes.slice().buffer };
+      fresh.push(f.blob);
+    }
+    const r = await call<"eval">({ kind: "eval", features, assets: fresh.length ? assets : undefined });
+    for (const id of fresh) sent.add(id);
     return { status: r.status, body: r.body, mesh: r.mesh };
   },
   async export(format: "step" | "stl"): Promise<ArrayBuffer> {

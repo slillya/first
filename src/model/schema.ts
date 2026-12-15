@@ -219,6 +219,14 @@ export const ShellSchema = z.object({
   openFaces: FaceSelSchema.describe("Faces to remove, leaving the part open there"),
 });
 
+export const ImportSchema = z.object({
+  ...base,
+  type: z.literal("import"),
+  format: z.enum(["step", "stl"]),
+  blob: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/).describe("Id of the stored file bytes"),
+  fileName: z.string().max(200),
+});
+
 export const FeatureSchema = z.discriminatedUnion("type", [
   SketchSchema,
   PlaneFeatureSchema,
@@ -227,6 +235,7 @@ export const FeatureSchema = z.discriminatedUnion("type", [
   FilletSchema,
   ChamferSchema,
   ShellSchema,
+  ImportSchema,
 ]);
 
 export type Vec2 = [number, number];
@@ -250,6 +259,7 @@ export type RevolveFeature = z.infer<typeof RevolveSchema>;
 export type FilletFeature = z.infer<typeof FilletSchema>;
 export type ChamferFeature = z.infer<typeof ChamferSchema>;
 export type ShellFeature = z.infer<typeof ShellSchema>;
+export type ImportFeature = z.infer<typeof ImportSchema>;
 export type Feature = z.infer<typeof FeatureSchema>;
 export type FeatureType = Feature["type"];
 
@@ -277,7 +287,9 @@ export function defaultName(f: Feature, existing: Feature[]): string {
             ? "Fillet"
             : f.type === "chamfer"
               ? "Chamfer"
-              : "Shell";
+              : f.type === "import"
+                ? "Import"
+                : "Shell";
   let n = 1;
   const taken = new Set(existing.map((e) => e.name));
   while (taken.has(`${label}${n}`)) n++;
@@ -299,6 +311,7 @@ export const ID_PREFIX: Record<FeatureType, string> = {
   fillet: "fl",
   chamfer: "ch",
   shell: "sh",
+  import: "im",
 };
 
 /** Readable one-line summary of zod issues, for the UI and for Claude. */

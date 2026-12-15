@@ -232,6 +232,8 @@ export async function runTool(name: string, input: unknown): Promise<{ content: 
     case "add_features": {
       const { features, after } = parsed.data as { features: Feature[]; after?: string };
       const ids = new Set(d.features.map((f) => f.id));
+      if (features.some((f) => f.type === "import"))
+        return { content: "An import feature cannot be added by you: it needs a file the user picks in the app (Tools, Import STEP / STL). Build on the imported body with other features instead.", isError: true };
       for (const f of features) {
         if (ids.has(f.id)) return { content: `A feature with id "${f.id}" already exists. Pick a new id, or use update_feature to change it.`, isError: true };
         ids.add(f.id);
@@ -253,6 +255,8 @@ export async function runTool(name: string, input: unknown): Promise<{ content: 
       if (!current) return { content: `No feature with id "${id}". Existing ids: ${d.features.map((f) => f.id).join(", ") || "(none)"}`, isError: true };
       if ("id" in changes || ("type" in changes && changes.type !== current.type))
         return { content: "id and type cannot be changed; delete the feature and add a new one instead.", isError: true };
+      if (current.type === "import" && ("blob" in changes || "format" in changes || "fileName" in changes))
+        return { content: "An imported file cannot be swapped by editing the feature; only its name and suppressed flag can change. The user imports a different file in the app.", isError: true };
       const merged = FeatureSchema.safeParse({ ...current, ...changes });
       if (!merged.success) return { content: `The changed feature is invalid — ${issuesText(merged.error)}`, isError: true };
       const f = merged.data.type === "sketch" ? settle(merged.data) : merged.data;
