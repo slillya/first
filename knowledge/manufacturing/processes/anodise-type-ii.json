@@ -1,0 +1,119 @@
+{
+  "id": "anodise-type-ii",
+  "name": "Anodising, sulphuric acid (Type II)",
+  "family": "finishing-coating",
+  "kind": "surface",
+  "group": "conversion coating",
+  "description": "Electrolytic growth of a porous aluminium oxide layer, optionally dyed, then sealed.",
+  "materials": {
+    "classes": [
+      "aluminium"
+    ],
+    "ids": [
+      "al-6061-t6",
+      "al-7075-t6",
+      "al-5052-h32"
+    ],
+    "note": "High-silicon casting alloys (A380, A356) give grey, uneven coats."
+  },
+  "capability": {},
+  "coating": {
+    "dimensionalChange": "grows",
+    "thickness": {
+      "min": 2.5,
+      "typical": 10,
+      "max": 25,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "MIL-PRF-8625 Type II range; decorative 5 to 15 typical"
+    },
+    "outwardFraction": {
+      "min": 0.33,
+      "typical": 0.5,
+      "max": 0.67,
+      "unit": "fraction",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "commonly quoted as about half; some shops quote one third for Type II. Confirm with the anodiser."
+    },
+    "uniformity": "Uniform on exposed faces; thinner deep in bores and blind holes; thin and crack-prone on sharp edges.",
+    "masking": "Mask threads, fitted bores and electrical contact points, or allow for growth."
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 100,
+      "max": 100000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "batch size and racking",
+      "masking",
+      "colour matching"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "anodise.growth",
+      "statement": "Each surface grows by about half the coating thickness; a bore shrinks by about the full thickness on diameter. Machine fits to allow for it or mask.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "anodise.edges",
+      "statement": "Break sharp edges; the coat is thin and cracks on sharp corners.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "anodise.alloy",
+      "statement": "Keep mating parts in the same alloy and batch if colour must match.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "colour mismatch",
+      "cause": "different alloys, tempers or batches",
+      "mitigation": "same alloy and batch for visible mating parts"
+    },
+    {
+      "name": "rack marks",
+      "cause": "electrical contact points are left bare",
+      "mitigation": "show allowed contact areas on the drawing"
+    }
+  ],
+  "secondaryOperations": [],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "mil-prf-8625",
+      "title": "MIL-PRF-8625 Anodic coatings for aluminum and aluminum alloys",
+      "publisher": "US DoD",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-7599",
+      "title": "ISO 7599 Anodizing of aluminium and its alloys: general specifications",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    }
+  ]
+}

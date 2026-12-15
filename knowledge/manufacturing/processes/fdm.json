@@ -1,0 +1,261 @@
+{
+  "id": "fdm",
+  "name": "FDM / FFF 3D printing",
+  "family": "additive",
+  "kind": "shaping",
+  "group": "material extrusion",
+  "description": "Thermoplastic filament extruded through a heated nozzle, layer by layer.",
+  "legacyProcessId": "fdm",
+  "iso286Key": "fdm",
+  "materials": {
+    "classes": [
+      "thermoplastic"
+    ],
+    "ids": [
+      "pla",
+      "petg",
+      "abs",
+      "asa",
+      "pc",
+      "pa12",
+      "pa6",
+      "peek"
+    ],
+    "note": "PEEK and PC need high-temperature machines; PP and HDPE warp badly."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "typical": 0.2,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "pctOfSize": {
+        "typical": 0.5,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "note": "Well-tuned printer; untuned machines are nearer +/-0.5 mm."
+    },
+    "itGrade": {
+      "min": 13,
+      "max": 15,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/iso286.json",
+      "note": "best..routine"
+    },
+    "roughnessRa": {
+      "min": 6,
+      "typical": 12,
+      "max": 25,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "Side walls; set mainly by layer height (0.1 to 0.3 mm). Top surfaces smoother, supported faces rougher."
+    },
+    "minWall": {
+      "typical": 0.8,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json",
+      "note": "two 0.4 mm perimeters"
+    },
+    "recommendedWall": {
+      "typical": 1.2,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json"
+    },
+    "minFeature": {
+      "typical": 0.8,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json"
+    },
+    "minHole": {
+      "typical": 2,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json"
+    },
+    "clearance": {
+      "press": {
+        "typical": 0,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "snug": {
+        "typical": 0.2,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "free": {
+        "typical": 0.5,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      }
+    },
+    "limits": {
+      "maxOverhang": {
+        "typical": 45,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "maxBridge": {
+        "typical": 10,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "zStrengthFactor": {
+        "typical": 0.5,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json",
+        "note": "strength across layers relative to in-plane"
+      },
+      "layerHeight": {
+        "min": 0.05,
+        "typical": 0.2,
+        "max": 0.3,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 100,
+        "typical": 250,
+        "max": 1000,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "desktop 200 to 300 mm; large-format machines about 1 m"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 10,
+      "max": 200,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "print time (volume and height)",
+      "support material",
+      "machine hour rate"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "fdm.load-along-layers",
+      "statement": "Load beams and snap arms along the layers; across layers strength and strain to failure are roughly 40 to 70% of in-plane and failure is brittle.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "fdm.hole-undersize",
+      "statement": "Holes print 0.1 to 0.3 mm undersize; drill or ream holes that must fit.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "fdm.overhang",
+      "statement": "Overhangs beyond about 45 degrees from vertical and bridges longer than about 10 mm need support.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "fdm.first-layer",
+      "statement": "Chamfer or relieve edges on the build plate by a few tenths of a millimetre to absorb first-layer squish (elephant foot).",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "warping and corner lift",
+      "cause": "thermal shrinkage of large flat areas, worst in ABS, PA, PC",
+      "mitigation": "radius corners, avoid large flat thin plates, split large parts, choose a lower-shrink material"
+    },
+    {
+      "name": "layer delamination",
+      "cause": "poor interlayer bonding, loads across layers",
+      "mitigation": "orient so loads run along layers; thicker walls; higher print temperature"
+    },
+    {
+      "name": "elephant foot",
+      "cause": "first layer squashed wider than nominal",
+      "mitigation": "chamfer the bottom edge"
+    }
+  ],
+  "secondaryOperations": [
+    "cnc-milling"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "processes-json",
+      "title": "src/eng/data/processes.json (lead-checked process limits)",
+      "kind": "repo-data",
+      "role": "value-source"
+    },
+    {
+      "id": "iso286-json",
+      "title": "src/eng/data/iso286.json processGrades",
+      "kind": "repo-data",
+      "role": "value-source"
+    },
+    {
+      "id": "hubs-kb",
+      "title": "Hubs / Protolabs Network knowledge base, design guidelines",
+      "publisher": "Protolabs",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-astm-52910",
+      "title": "ISO/ASTM 52910 Additive manufacturing: design requirements, guidelines and recommendations",
+      "publisher": "ISO/ASTM",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    }
+  ]
+}

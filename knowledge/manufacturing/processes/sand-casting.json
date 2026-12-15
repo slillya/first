@@ -1,0 +1,248 @@
+{
+  "id": "sand-casting",
+  "name": "Sand casting",
+  "family": "casting",
+  "kind": "shaping",
+  "group": "expendable mould",
+  "description": "Metal poured into a bonded sand mould made from a pattern; cores form internal passages.",
+  "materials": {
+    "classes": [
+      "cast-iron",
+      "carbon-steel",
+      "alloy-steel",
+      "stainless",
+      "aluminium",
+      "copper-alloy",
+      "magnesium",
+      "nickel-alloy"
+    ],
+    "ids": [
+      "gray-iron",
+      "ductile-iron",
+      "a356",
+      "cf8m"
+    ]
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "min": 0.5,
+        "typical": 0.8,
+        "max": 1.5,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "pctOfSize": {
+        "min": 0.3,
+        "typical": 0.5,
+        "max": 1,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "note": "Roughly ISO 8062-3 DCTG 11 to 14 for green sand; tighter in chemically bonded sand."
+    },
+    "itGrade": {
+      "min": 14,
+      "max": 16,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "best..routine"
+    },
+    "roughnessRa": {
+      "min": 6.3,
+      "typical": 12.5,
+      "max": 25,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "minWall": {
+      "min": 2.5,
+      "typical": 4,
+      "max": 6,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "aluminium about 3 to 4, grey iron 3 to 5, steel 5 to 6"
+    },
+    "minHole": {
+      "min": 6,
+      "typical": 10,
+      "max": 20,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "cored hole; smaller holes are drilled"
+    },
+    "draft": {
+      "min": {
+        "min": 0.5,
+        "typical": 1,
+        "max": 2,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "recommended": {
+        "min": 1,
+        "typical": 2,
+        "max": 3,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    },
+    "limits": {
+      "machiningAllowancePerSurface": {
+        "min": 1.5,
+        "typical": 3,
+        "max": 6,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "grows with size; see ISO 8062-3 required machining allowance grades"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 50,
+        "typical": 500,
+        "max": 5000,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "mass": {
+        "min": 0.1,
+        "typical": 20,
+        "max": 10000,
+        "unit": "kg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "low",
+    "volume": {
+      "min": 1,
+      "typical": 100,
+      "max": 10000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "2-6 weeks",
+    "costDrivers": [
+      "pattern and core boxes",
+      "metal weight",
+      "cores",
+      "fettling and machining"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "sand.uniform-section",
+      "statement": "Keep sections uniform and transitions gradual; isolated heavy sections become hot spots that shrink.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "sand.fillets",
+      "statement": "Fillet all junctions; sharp inside corners cause hot tears and stress concentration.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "sand.machining-allowance",
+      "statement": "Add machining allowance on functional faces and machine datums first.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "sand.cores",
+      "statement": "Each internal passage needs a core and core prints; simplify internal shapes.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "shrinkage porosity",
+      "cause": "heavy sections freezing last without feed metal",
+      "mitigation": "uniform sections, feed paths toward risers, core out bosses"
+    },
+    {
+      "name": "gas porosity",
+      "cause": "moisture in sand, dissolved gas",
+      "mitigation": "foundry control; avoid thin sections far from gates"
+    },
+    {
+      "name": "misrun or cold shut",
+      "cause": "walls too thin for the flow length",
+      "mitigation": "thicker walls"
+    },
+    {
+      "name": "hot tear",
+      "cause": "restrained contraction at sharp corners",
+      "mitigation": "generous fillets, avoid restraint"
+    }
+  ],
+  "secondaryOperations": [
+    "cnc-milling"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "asm-hb-15",
+      "title": "ASM Handbook Vol. 15 Casting",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-8062-3",
+      "title": "ISO 8062-3 Dimensional and geometrical tolerances for moulded parts (castings)",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asme-b46.1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness, and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "appendix chart of roughness ranges by production process"
+    },
+    {
+      "id": "bralla-dfm",
+      "title": "Design for Manufacturability Handbook (J. G. Bralla, ed.)",
+      "publisher": "McGraw-Hill",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ]
+}

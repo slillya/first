@@ -1,0 +1,225 @@
+{
+  "id": "sla",
+  "name": "SLA / DLP resin printing",
+  "family": "additive",
+  "kind": "shaping",
+  "group": "vat photopolymerisation",
+  "description": "Liquid photopolymer cured layer by layer by a laser or projected light, then washed and UV post-cured.",
+  "legacyProcessId": "sla",
+  "iso286Key": "sla",
+  "materials": {
+    "classes": [
+      "photopolymer"
+    ],
+    "ids": [
+      "standard-resin",
+      "tough-resin",
+      "high-temp-resin",
+      "elastic-resin"
+    ],
+    "restrictToIds": false,
+    "note": "Standard resins are brittle and creep under sustained load."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "typical": 0.1,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "pctOfSize": {
+        "typical": 0.5,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      }
+    },
+    "itGrade": {
+      "min": 12,
+      "max": 13,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/iso286.json",
+      "note": "best..routine"
+    },
+    "roughnessRa": {
+      "min": 0.4,
+      "typical": 1.5,
+      "max": 3.2,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "upward and side faces; support-contact faces are rougher until sanded"
+    },
+    "minWall": {
+      "typical": 0.5,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json",
+      "note": "supported; 1.0 mm unsupported"
+    },
+    "recommendedWall": {
+      "typical": 1,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json"
+    },
+    "minFeature": {
+      "typical": 0.2,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json"
+    },
+    "minHole": {
+      "typical": 0.5,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json"
+    },
+    "clearance": {
+      "press": {
+        "typical": 0,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "snug": {
+        "typical": 0.2,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "free": {
+        "typical": 0.5,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      }
+    },
+    "limits": {
+      "escapeHole": {
+        "typical": 4,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json",
+        "note": "drain hole diameter for hollow parts"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 50,
+        "typical": 145,
+        "max": 750,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "desktop about 145 x 145 x 185 mm; large-format to about 750 mm"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 10,
+      "max": 500,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "build height",
+      "resin volume",
+      "support removal and post-cure"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "sla.drain",
+      "statement": "Hollow parts need at least two drain holes, one near the build plate and one far from it, so resin drains and suction does not tear layers.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "sla.flexing",
+      "statement": "Avoid flexing features and sustained loads in standard resins; use a tough or durable resin for snap fits.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "sla.support-face",
+      "statement": "Supports leave marks; keep cosmetic and mating faces away from the supported side.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "cupping or blowout",
+      "cause": "trapped resin in hollow sections",
+      "mitigation": "add drain and vent holes"
+    },
+    {
+      "name": "warp of thin flat areas",
+      "cause": "cure shrinkage and peel forces",
+      "mitigation": "add ribs, thicken, orient at an angle"
+    },
+    {
+      "name": "support scars",
+      "cause": "support contact points",
+      "mitigation": "orient so supports land on non-critical faces"
+    }
+  ],
+  "secondaryOperations": [],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "processes-json",
+      "title": "src/eng/data/processes.json (lead-checked process limits)",
+      "kind": "repo-data",
+      "role": "value-source"
+    },
+    {
+      "id": "iso286-json",
+      "title": "src/eng/data/iso286.json processGrades",
+      "kind": "repo-data",
+      "role": "value-source"
+    },
+    {
+      "id": "hubs-kb",
+      "title": "Hubs / Protolabs Network knowledge base, design guidelines",
+      "publisher": "Protolabs",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-astm-52910",
+      "title": "ISO/ASTM 52910 Additive manufacturing: design requirements, guidelines and recommendations",
+      "publisher": "ISO/ASTM",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    }
+  ]
+}

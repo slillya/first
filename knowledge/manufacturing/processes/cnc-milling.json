@@ -1,0 +1,295 @@
+{
+  "id": "cnc-milling",
+  "name": "CNC milling",
+  "family": "machining",
+  "kind": "shaping",
+  "group": "milling",
+  "description": "Rotating cutters remove material from a fixtured block on 3 to 5 axes.",
+  "legacyProcessId": "cnc",
+  "iso286Key": "milling",
+  "materials": {
+    "classes": [
+      "aluminium",
+      "carbon-steel",
+      "alloy-steel",
+      "stainless",
+      "tool-steel",
+      "titanium",
+      "copper-alloy",
+      "nickel-alloy",
+      "magnesium",
+      "thermoplastic"
+    ],
+    "ids": [
+      "al-6061-t6",
+      "al-7075-t6",
+      "steel-1018",
+      "ss-304",
+      "brass-c360",
+      "ti-6al-4v",
+      "pom",
+      "peek",
+      "pa6"
+    ]
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "typical": 0.125,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "pctOfSize": {
+        "typical": 0,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "fine": {
+        "typical": 0.025,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json",
+        "note": "at extra cost"
+      },
+      "note": "Default +/-0.125 mm or ISO 2768-m on drawings. The process itself holds IT8 to IT11; the default drawing tolerance is looser than capability."
+    },
+    "itGrade": {
+      "min": 8,
+      "max": 11,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/iso286.json",
+      "note": "best..routine"
+    },
+    "roughnessRa": {
+      "min": 0.8,
+      "typical": 3.2,
+      "max": 6.3,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "3.2 as machined; finishing passes reach 1.6 or 0.8"
+    },
+    "minWall": {
+      "typical": 0.8,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json",
+      "note": "metal; 1.5 mm in plastic"
+    },
+    "recommendedWall": {
+      "typical": 1.5,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json"
+    },
+    "minFeature": {
+      "typical": 0.5,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json"
+    },
+    "minHole": {
+      "typical": 1,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json"
+    },
+    "clearance": {
+      "press": {
+        "typical": -0.02,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "snug": {
+        "typical": 0.02,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "free": {
+        "typical": 0.1,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      }
+    },
+    "aspect": {
+      "pocketDepthToToolDiameter": {
+        "typical": 4,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json",
+        "note": "maximum; from processes.json notes"
+      },
+      "threadDepthToDiameter": {
+        "typical": 3,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json",
+        "note": "maximum useful; from processes.json notes"
+      },
+      "holeDepthToDiameter": {
+        "typical": 4,
+        "max": 10,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "4 with standard drills, about 10 with peck drilling; deeper needs gun drilling"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 10,
+        "typical": 500,
+        "max": 2000,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "typical vertical machining centre travel 500 to 1000 mm"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "low",
+    "volume": {
+      "min": 1,
+      "typical": 50,
+      "max": 10000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "1-2 weeks",
+    "costDrivers": [
+      "number of setups",
+      "material removal volume",
+      "tight tolerances and fine finishes",
+      "5-axis work"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "cnc.internal-corner",
+      "statement": "Inside vertical corners take the cutter radius; give them a radius, ideally at least about one third of the pocket depth.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "cnc.pocket-depth",
+      "statement": "Keep pocket depth under about 4x the cutter diameter.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "cnc.thin-wall",
+      "statement": "Walls under 0.8 mm (metal) or 1.5 mm (plastic) chatter and deflect.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "cnc.standard-holes",
+      "statement": "Use standard drill and tap sizes; thread depth beyond about 3x diameter adds little strength.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "cnc.setups",
+      "statement": "Put features on as few faces as possible; every extra setup costs time and adds datum error.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "chatter on thin walls",
+      "cause": "low stiffness of thin or tall features",
+      "mitigation": "thicken walls, reduce height, add ribs"
+    },
+    {
+      "name": "burrs",
+      "cause": "intersecting holes, exit edges",
+      "mitigation": "specify edge breaks; avoid intersecting drilled holes where possible"
+    },
+    {
+      "name": "distortion after machining",
+      "cause": "residual stress released from plate or bar",
+      "mitigation": "machine symmetrically, use stress-relieved stock"
+    }
+  ],
+  "secondaryOperations": [
+    "anodise-type-ii"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "processes-json",
+      "title": "src/eng/data/processes.json (lead-checked process limits)",
+      "kind": "repo-data",
+      "role": "value-source"
+    },
+    {
+      "id": "iso286-json",
+      "title": "src/eng/data/iso286.json processGrades",
+      "kind": "repo-data",
+      "role": "value-source"
+    },
+    {
+      "id": "hubs-kb",
+      "title": "Hubs / Protolabs Network knowledge base, design guidelines",
+      "publisher": "Protolabs",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-2768",
+      "title": "ISO 2768-1 General tolerances for linear and angular dimensions",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asme-b46.1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness, and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "appendix chart of roughness ranges by production process"
+    },
+    {
+      "id": "machinerys-handbook",
+      "title": "Machinery's Handbook",
+      "publisher": "Industrial Press",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ]
+}

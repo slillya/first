@@ -1,0 +1,280 @@
+{
+  "id": "press-brake-bending",
+  "name": "Sheet metal (laser or punch, then press brake)",
+  "family": "sheet-cutting",
+  "kind": "shaping",
+  "group": "bending",
+  "description": "Flat blanks cut from sheet and bent on a press brake with standard tooling.",
+  "legacyProcessId": "sheet",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "stainless",
+      "aluminium",
+      "copper-alloy"
+    ],
+    "ids": [
+      "steel-1018",
+      "ss-304",
+      "al-5052-h32",
+      "al-6061-t6"
+    ],
+    "note": "6061-T6 cracks on tight bends; prefer 5052-H32 or bend 6061 in a softer temper."
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "typical": 0.2,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "pctOfSize": {
+        "typical": 0,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "note": "Dimensions across bends are looser than flat cut features; bend angle about +/-1 degree."
+    },
+    "itGrade": {
+      "min": 12,
+      "max": 14,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "best..routine; no ISO 286 process grade in the repo data for sheet"
+    },
+    "minWall": {
+      "typical": 0.5,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json",
+      "note": "sheet thickness"
+    },
+    "recommendedWall": {
+      "typical": 1,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json"
+    },
+    "minFeature": {
+      "typical": 1,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json"
+    },
+    "minHole": {
+      "typical": 1,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json",
+      "note": "and at least one sheet thickness"
+    },
+    "clearance": {
+      "press": {
+        "typical": 0,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "snug": {
+        "typical": 0.1,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "free": {
+        "typical": 0.3,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      }
+    },
+    "limits": {
+      "bendRadiusToThickness": {
+        "typical": 1,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json",
+        "note": "minimum inside bend radius"
+      },
+      "holeDiameterToThickness": {
+        "typical": 1,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json",
+        "note": "minimum"
+      },
+      "holeEdgeDistanceToThickness": {
+        "typical": 2,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json",
+        "note": "minimum"
+      },
+      "flangeLengthToThickness": {
+        "typical": 4,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json",
+        "note": "minimum"
+      },
+      "holeToBendDistanceToThickness": {
+        "min": 2,
+        "typical": 2.5,
+        "max": 3,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "hole edge to bend, plus the inside bend radius"
+      },
+      "bendAngleTolerance": {
+        "min": 0.5,
+        "typical": 1,
+        "max": 2,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    },
+    "size": {
+      "thickness": {
+        "min": 0.5,
+        "typical": 1.5,
+        "max": 6,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "maxDimension": {
+        "min": 20,
+        "typical": 1000,
+        "max": 4000,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "press brake length"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "low",
+    "volume": {
+      "min": 1,
+      "typical": 100,
+      "max": 10000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "1-2 weeks",
+    "costDrivers": [
+      "number of bends",
+      "number of setups and tool changes",
+      "cutting time"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "sheet.bend-radius",
+      "statement": "Inside bend radius at least the sheet thickness; harder tempers need more.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "sheet.hole-edge",
+      "statement": "Holes at least one thickness in diameter and at least 2x thickness from an edge.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "sheet.flange",
+      "statement": "Flanges at least 4x thickness long so the die can grip them.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "sheet.relief",
+      "statement": "Add bend relief where a bend ends at an edge, about one thickness wide.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "sheet.grain",
+      "statement": "Bend across the rolling direction where possible; bends along it crack sooner.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "cracking on the outside of a bend",
+      "cause": "radius too tight for the temper, or bend along the grain",
+      "mitigation": "larger radius, softer temper, bend across the grain"
+    },
+    {
+      "name": "holes distorted near bends",
+      "cause": "hole too close to the bend line",
+      "mitigation": "move holes at least 2.5 t plus the bend radius away"
+    },
+    {
+      "name": "springback",
+      "cause": "elastic recovery",
+      "mitigation": "the shop compensates; do not specify tighter than about +/-1 degree without reason"
+    }
+  ],
+  "secondaryOperations": [
+    "anodise-type-ii"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "processes-json",
+      "title": "src/eng/data/processes.json (lead-checked process limits)",
+      "kind": "repo-data",
+      "role": "value-source"
+    },
+    {
+      "id": "asm-hb-14b",
+      "title": "ASM Handbook Vol. 14B Metalworking: Sheet Forming",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "bralla-dfm",
+      "title": "Design for Manufacturability Handbook (J. G. Bralla, ed.)",
+      "publisher": "McGraw-Hill",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    }
+  ]
+}

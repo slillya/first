@@ -1,0 +1,213 @@
+{
+  "id": "mjf",
+  "name": "Multi Jet Fusion (PA12)",
+  "family": "additive",
+  "kind": "shaping",
+  "group": "powder bed fusion (polymer)",
+  "description": "Fusing and detailing agents jetted onto polymer powder, fused by infrared lamps; no supports.",
+  "legacyProcessId": "mjf",
+  "iso286Key": "mjf",
+  "materials": {
+    "classes": [
+      "thermoplastic"
+    ],
+    "ids": [
+      "pa12",
+      "pa11",
+      "pp",
+      "tpu",
+      "pa12-gb"
+    ],
+    "restrictToIds": true
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "typical": 0.2,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "pctOfSize": {
+        "typical": 0.3,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      }
+    },
+    "itGrade": {
+      "min": 13,
+      "max": 14,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/iso286.json",
+      "note": "best..routine"
+    },
+    "roughnessRa": {
+      "min": 4,
+      "typical": 6,
+      "max": 10,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "as printed and bead blasted"
+    },
+    "minWall": {
+      "typical": 0.5,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json"
+    },
+    "recommendedWall": {
+      "typical": 1,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json"
+    },
+    "minFeature": {
+      "typical": 0.5,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json"
+    },
+    "minHole": {
+      "typical": 1,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json"
+    },
+    "clearance": {
+      "press": {
+        "typical": 0,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "snug": {
+        "typical": 0.2,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "free": {
+        "typical": 0.5,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      }
+    },
+    "limits": {
+      "escapeHole": {
+        "typical": 5,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json",
+        "note": "powder escape hole diameter"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 50,
+        "typical": 250,
+        "max": 380,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "build volume about 380 x 284 x 380 mm on common machines"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 200,
+      "max": 10000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "build volume packing",
+      "post-processing (blasting, dyeing)"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "mjf.escape",
+      "statement": "Hollow parts need powder escape holes.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "mjf.flat-warp",
+      "statement": "Large flat thin plates warp; add ribs or split.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "warp",
+      "cause": "uneven cooling of large flat sections",
+      "mitigation": "uniform walls, ribs"
+    },
+    {
+      "name": "colour variation",
+      "cause": "grey as-printed parts are usually dyed black; thin areas show through",
+      "mitigation": "specify dyeing; keep cosmetic walls above the minimum"
+    }
+  ],
+  "secondaryOperations": [
+    "cnc-milling"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "processes-json",
+      "title": "src/eng/data/processes.json (lead-checked process limits)",
+      "kind": "repo-data",
+      "role": "value-source"
+    },
+    {
+      "id": "iso286-json",
+      "title": "src/eng/data/iso286.json processGrades",
+      "kind": "repo-data",
+      "role": "value-source"
+    },
+    {
+      "id": "hubs-kb",
+      "title": "Hubs / Protolabs Network knowledge base, design guidelines",
+      "publisher": "Protolabs",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-astm-52910",
+      "title": "ISO/ASTM 52910 Additive manufacturing: design requirements, guidelines and recommendations",
+      "publisher": "ISO/ASTM",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "id": "carburising",
+  "name": "Case carburising and hardening",
+  "family": "heat-treatment",
+  "kind": "heat-treatment",
+  "group": "case hardening",
+  "description": "Carbon diffused into the surface of low-carbon steel at austenitising temperature, then quenched and tempered for a hard case on a tough core.",
+  "materials": {
+    "classes": [
+      "carbon-steel",
+      "alloy-steel"
+    ],
+    "ids": [
+      "steel-1018",
+      "8620",
+      "16mncr5"
+    ],
+    "note": "Low-carbon steels, roughly 0.1 to 0.25% C."
+  },
+  "capability": {},
+  "heatTreatment": {
+    "temperature": {
+      "min": 900,
+      "typical": 925,
+      "max": 950,
+      "unit": "degC",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "carburising; then quench and low-temperature temper"
+    },
+    "hardness": {
+      "min": 58,
+      "typical": 60,
+      "max": 64,
+      "unit": "HRC",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "surface"
+    },
+    "caseDepth": {
+      "min": 0.3,
+      "typical": 0.8,
+      "max": 2,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "effective case depth, conventionally to 50 HRC"
+    },
+    "distortion": "Significant: quench from high temperature; bores and thin sections move. Finish grind critical faces.",
+    "grindAllowance": {
+      "min": 0.1,
+      "typical": 0.15,
+      "max": 0.3,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "per surface; specify case depth after grinding"
+    }
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 500,
+      "max": 1000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "1-2 weeks",
+    "costDrivers": [
+      "furnace batch",
+      "case depth (time grows with depth squared)",
+      "masking",
+      "post-grind"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "carburise.case-after-grind",
+      "statement": "Specify effective case depth after grinding; grinding removes part of the case.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "carburise.stop-off",
+      "statement": "Mask areas that must stay soft (threads, areas to be machined later) with copper plating or stop-off paint.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "carburise.sections",
+      "statement": "Avoid abrupt section changes and sharp corners; they distort and crack on quench.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "distortion",
+      "cause": "quench from carburising temperature",
+      "mitigation": "symmetric sections, leave grinding stock, press quench for gears"
+    },
+    {
+      "name": "case too thin after grinding",
+      "cause": "grind stock not accounted for",
+      "mitigation": "specify case depth on the finished part"
+    },
+    {
+      "name": "quench cracking",
+      "cause": "sharp corners, holes near edges",
+      "mitigation": "radii, move holes away from edges"
+    }
+  ],
+  "secondaryOperations": [],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "asm-hb-4",
+      "title": "ASM Handbook Vol. 4 Heat Treating (4A Steel Heat Treating Fundamentals and Processes)",
+      "publisher": "ASM International",
+      "kind": "handbook",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "ams-2759",
+      "title": "SAE AMS 2759 Heat treatment of steel parts (general requirements and slash sheets, e.g. /7 carburizing)",
+      "publisher": "SAE",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    }
+  ]
+}

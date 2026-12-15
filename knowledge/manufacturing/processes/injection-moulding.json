@@ -1,0 +1,374 @@
+{
+  "id": "injection-moulding",
+  "name": "Injection moulding (thermoplastics)",
+  "family": "polymer",
+  "kind": "shaping",
+  "group": "moulding",
+  "description": "Molten thermoplastic injected into a steel or aluminium mould, cooled and ejected.",
+  "legacyProcessId": "im",
+  "iso286Key": "im",
+  "materials": {
+    "classes": [
+      "thermoplastic"
+    ],
+    "ids": [
+      "abs",
+      "pc",
+      "pc-abs",
+      "pa6",
+      "pa66-gf30",
+      "pbt-gf30",
+      "pom",
+      "pp",
+      "hdpe",
+      "petg"
+    ]
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "typical": 0.1,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "pctOfSize": {
+        "typical": 0.2,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "note": "Commercial tolerance; precision moulding about half. Depends strongly on material shrinkage (ISO 20457 tolerance groups)."
+    },
+    "itGrade": {
+      "min": 11,
+      "max": 13,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/iso286.json",
+      "note": "best..routine"
+    },
+    "roughnessRa": {
+      "min": 0.025,
+      "typical": 0.4,
+      "max": 6.3,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "replicates the mould finish: polished (SPI A) to textured; not a property of the process alone"
+    },
+    "minWall": {
+      "typical": 0.75,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json"
+    },
+    "recommendedWall": {
+      "typical": 2,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json"
+    },
+    "minFeature": {
+      "typical": 0.5,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json"
+    },
+    "minHole": {
+      "typical": 0.8,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json"
+    },
+    "clearance": {
+      "press": {
+        "typical": 0,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "snug": {
+        "typical": 0.1,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "free": {
+        "typical": 0.3,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      }
+    },
+    "draft": {
+      "min": {
+        "typical": 0.5,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "recommended": {
+        "typical": 1.5,
+        "unit": "deg",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json",
+        "note": "more for texture"
+      }
+    },
+    "wallRangeByMaterial": {
+      "abs": {
+        "min": 1.14,
+        "max": 3.56,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "pc": {
+        "min": 1.02,
+        "max": 3.81,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "pc-abs": {
+        "min": 1.2,
+        "max": 3.5,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "pa6": {
+        "min": 0.76,
+        "max": 2.92,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "pa66-gf30": {
+        "min": 0.76,
+        "max": 2.92,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "pom": {
+        "min": 0.76,
+        "max": 3.05,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "pp": {
+        "min": 0.64,
+        "max": 3.81,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "hdpe": {
+        "min": 0.76,
+        "max": 5.08,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "petg": {
+        "min": 0.64,
+        "max": 4,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      }
+    },
+    "aspect": {
+      "ribThicknessToWall": {
+        "min": 0.4,
+        "typical": 0.5,
+        "max": 0.6,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "ribHeightToWall": {
+        "max": 3,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      },
+      "insideRadiusToWall": {
+        "min": 0.5,
+        "unit": "ratio",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge",
+        "note": "minimum"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 5,
+        "typical": 150,
+        "max": 1000,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "high",
+    "volume": {
+      "min": 1000,
+      "typical": 50000,
+      "max": 10000000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "6+ weeks",
+    "costDrivers": [
+      "mould cost (cavities, side actions)",
+      "cycle time, which grows with the square of wall thickness",
+      "material"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "im.uniform-wall",
+      "statement": "Keep wall variation within about 25% and blend transitions; thick sections sink and warp.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "im.rib",
+      "statement": "Ribs 40 to 60% of the adjoining wall, height at most 3x wall, spacing at least 2x wall.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "im.draft",
+      "statement": "At least 0.5 degree draft on faces parallel to the pull, 1 to 2 degrees preferred, more for texture.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "im.corner",
+      "statement": "Inside corner radius at least 0.5x wall; sharp inside corners concentrate stress and hinder flow.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "im.undercut",
+      "statement": "Undercuts need side actions, lifters or pass-through cores; each adds tool cost.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "sink marks",
+      "cause": "thick sections and rib roots shrink after the skin freezes",
+      "mitigation": "core out thick sections; ribs at most 60% of wall"
+    },
+    {
+      "name": "warp",
+      "cause": "non-uniform wall, uneven cooling, fibre orientation in filled grades",
+      "mitigation": "uniform walls, symmetric ribbing, gate placement"
+    },
+    {
+      "name": "short shot",
+      "cause": "thin walls far from the gate, long flow length",
+      "mitigation": "thicker walls, more gates, shorter flow paths"
+    },
+    {
+      "name": "weld (knit) lines",
+      "cause": "flow fronts meeting around holes and cores",
+      "mitigation": "move gates so weld lines avoid loaded areas"
+    },
+    {
+      "name": "flash",
+      "cause": "worn tool or excessive pressure at parting line",
+      "mitigation": "simple parting lines; maintain the tool"
+    }
+  ],
+  "secondaryOperations": [],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "processes-json",
+      "title": "src/eng/data/processes.json (lead-checked process limits)",
+      "kind": "repo-data",
+      "role": "value-source"
+    },
+    {
+      "id": "iso286-json",
+      "title": "src/eng/data/iso286.json processGrades",
+      "kind": "repo-data",
+      "role": "value-source"
+    },
+    {
+      "id": "protolabs-im",
+      "title": "Protolabs injection moulding design guidelines",
+      "publisher": "Protolabs",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "bayer-partmold",
+      "title": "Part and Mold Design: A Design Guide",
+      "publisher": "Bayer MaterialScience",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-20457",
+      "title": "ISO 20457 Plastics moulded parts: tolerances and acceptance conditions",
+      "publisher": "ISO",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "asme-b46.1",
+      "title": "ASME B46.1 Surface Texture (Surface Roughness, Waviness, and Lay)",
+      "publisher": "ASME",
+      "kind": "standard",
+      "role": "reference-to-consult",
+      "locator": "appendix chart of roughness ranges by production process"
+    }
+  ]
+}

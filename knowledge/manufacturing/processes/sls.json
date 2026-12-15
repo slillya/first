@@ -1,0 +1,219 @@
+{
+  "id": "sls",
+  "name": "SLS (PA12)",
+  "family": "additive",
+  "kind": "shaping",
+  "group": "powder bed fusion (polymer)",
+  "description": "Laser sintering of polymer powder; the unsintered powder supports the part, so no support structures.",
+  "legacyProcessId": "sls",
+  "iso286Key": "sls",
+  "materials": {
+    "classes": [
+      "thermoplastic"
+    ],
+    "ids": [
+      "pa12",
+      "pa11",
+      "pa12-gf",
+      "tpu"
+    ],
+    "restrictToIds": true
+  },
+  "capability": {
+    "tolerance": {
+      "plusMinusMin": {
+        "typical": 0.3,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "pctOfSize": {
+        "typical": 0.3,
+        "unit": "%",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      }
+    },
+    "itGrade": {
+      "min": 13,
+      "max": 14,
+      "unit": "IT",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/iso286.json",
+      "note": "best..routine"
+    },
+    "roughnessRa": {
+      "min": 6,
+      "typical": 10,
+      "max": 15,
+      "unit": "um",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge",
+      "note": "as sintered; bead blasting or vibratory finishing improves it"
+    },
+    "minWall": {
+      "typical": 0.7,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json"
+    },
+    "recommendedWall": {
+      "typical": 1,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json"
+    },
+    "minFeature": {
+      "typical": 0.8,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json"
+    },
+    "minHole": {
+      "typical": 1.5,
+      "unit": "mm",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "src/eng/data/processes.json"
+    },
+    "clearance": {
+      "press": {
+        "typical": 0,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "snug": {
+        "typical": 0.1,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      },
+      "free": {
+        "typical": 0.3,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json"
+      }
+    },
+    "limits": {
+      "escapeHole": {
+        "typical": 5,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "src/eng/data/processes.json",
+        "note": "powder escape hole diameter"
+      }
+    },
+    "size": {
+      "maxDimension": {
+        "min": 50,
+        "typical": 300,
+        "max": 700,
+        "unit": "mm",
+        "verified": false,
+        "confidence": "typical",
+        "basis": "general engineering knowledge"
+      }
+    }
+  },
+  "economics": {
+    "toolingCost": "none",
+    "volume": {
+      "min": 1,
+      "typical": 50,
+      "max": 5000,
+      "unit": "parts",
+      "verified": false,
+      "confidence": "typical",
+      "basis": "general engineering knowledge"
+    },
+    "leadTime": "days",
+    "costDrivers": [
+      "build volume (bounding box packing)",
+      "powder refresh rate",
+      "post-processing"
+    ],
+    "verified": false,
+    "confidence": "typical"
+  },
+  "designRules": [
+    {
+      "id": "sls.escape",
+      "statement": "Hollow parts need powder escape holes; enclosed volumes stay full of powder.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "sls.flat-warp",
+      "statement": "Large flat walls warp; add ribs or curvature, or split the part.",
+      "severity": "warn",
+      "verified": false,
+      "confidence": "typical"
+    },
+    {
+      "id": "sls.thick",
+      "statement": "Very thick solid sections add cost and can distort; core them out where strength allows.",
+      "severity": "info",
+      "verified": false,
+      "confidence": "typical"
+    }
+  ],
+  "defects": [
+    {
+      "name": "warp",
+      "cause": "uneven cooling of large flat sections",
+      "mitigation": "ribs, uniform walls, avoid large flat plates"
+    },
+    {
+      "name": "grainy surface",
+      "cause": "partially sintered powder on the surface",
+      "mitigation": "bead blast; do not rely on as-built surfaces for sealing"
+    }
+  ],
+  "secondaryOperations": [
+    "cnc-milling"
+  ],
+  "verified": false,
+  "confidence": "typical",
+  "sources": [
+    {
+      "id": "processes-json",
+      "title": "src/eng/data/processes.json (lead-checked process limits)",
+      "kind": "repo-data",
+      "role": "value-source"
+    },
+    {
+      "id": "iso286-json",
+      "title": "src/eng/data/iso286.json processGrades",
+      "kind": "repo-data",
+      "role": "value-source"
+    },
+    {
+      "id": "hubs-kb",
+      "title": "Hubs / Protolabs Network knowledge base, design guidelines",
+      "publisher": "Protolabs",
+      "kind": "design-guide",
+      "role": "reference-to-consult"
+    },
+    {
+      "id": "iso-astm-52910",
+      "title": "ISO/ASTM 52910 Additive manufacturing: design requirements, guidelines and recommendations",
+      "publisher": "ISO/ASTM",
+      "kind": "standard",
+      "role": "reference-to-consult"
+    }
+  ]
+}
