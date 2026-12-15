@@ -81,6 +81,7 @@ add(["N.m/rad"], "torsionalStiffness", 1e3);
 add(["lbf.in/rad"], "torsionalStiffness", LBF * IN);
 
 add(["J"], "energy", 1e3);
+add(["MPa.mm3"], "energy", 1); // pressure times volume, equals N.mm of energy
 add(["ft.lbf"], "energy", LBF * FT);
 
 add(["W"], "power", 1);
