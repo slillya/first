@@ -1,0 +1,322 @@
+// Property checks that need no answer key (master plan section 12.1, board 11). Each is a function over the catalog
+// (src/eng/catalog), so the test file and the scoreboard call the same code.
+//
+//   P1 unit invariance      the example run with plain numbers and with numeric arguments given in another unit of the same
+//                           dimension through {value, unit} at the tool boundary (calc_run) agree to 1e-9 relative.
+//   P2 dimensional scaling  multiply every argument by the factor its dimension implies for random base scale factors (benchmark/
+//                           dimensions.ts); every result must be the original times the factor of its own declared dimension.
+//                           A wrong unit label fails this. Entries declare an exemption (empirical formula, table, built-in
+//                           constant) or an adjustment (standard gravity: time scale = sqrt of the length scale) in the catalog.
+//   P3 declared properties  monotonic, proportional and symmetric statements declared on catalog entries, tested over a range.
+//   P4 tool boundary        runCalc never returns NaN or Infinity as a number; each numeric argument set in turn to 0, a negative
+//                           value and 1e30 gives a clear error (CalcError) or finite results.
+import { CALCS, CalcError, runCalc, type CalcDef, type CalcProperty } from "../src/eng/catalog";
+import { callTool, createTools, defaultEnv } from "../server/mcp/tools";
+import { BASES, scaleFactor, type ScaleFactors } from "./dimensions";
+import { convert, knownUnits, toCanonical, fromCanonical, unitDimension } from "./units";
+
+export const REL_TOL = 1e-9;
+
+export interface Failure {
+  id: string;
+  message: string;
+}
+export interface CheckResult {
+  tested: number;
+  /** Entries not run, by reason. */
+  exempt: Record<string, string[]>;
+  failures: Failure[];
+}
+
+const near = (a: number, b: number, tol = REL_TOL): boolean => a === b || Math.abs(a - b) <= tol * Math.max(Math.abs(a), Math.abs(b));
+
+/** Compare two result values: numbers to a relative tolerance (also inside lists and objects), everything else exactly. */
+export function sameValue(a: unknown, b: unknown, tol = REL_TOL): boolean {
+  if (typeof a === "number" && typeof b === "number") return near(a, b, tol);
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((x, i) => sameValue(x, b[i], tol));
+  if (a && b && typeof a === "object" && typeof b === "object") {
+    const ka = Object.keys(a);
+    return ka.length === Object.keys(b).length && ka.every((k) => k in b && sameValue((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k], tol));
+  }
+  return a === b;
+}
+
+const resultsOf = (id: string, args: Record<string, unknown>): Record<string, unknown> =>
+  Object.fromEntries(Object.entries(runCalc(id, args).results).map(([k, v]) => [k, v.value]));
+
+// ---------------------------------------------------------------------------------------------------------------------
+// P1
+
+const isDelta = (u: string) => u.startsWith("delta_");
+/** Other units of the same dimension an argument can be given in (a temperature difference only in another difference unit). */
+function alternatives(unit: string): string[] {
+  if (unit === "-") return [];
+  const dim = unitDimension(unit);
+  return knownUnits().filter((u) => u !== unit && unitDimension(u) === dim && isDelta(u) === isDelta(unit) && u !== "-");
+}
+
+export async function checkUnitInvariance(calcs: CalcDef[] = CALCS, passes = 2): Promise<CheckResult & { noConvertibleArgument: string[] }> {
+  const tools = createTools(defaultEnv());
+  const failures: Failure[] = [];
+  const noConvertibleArgument: string[] = [];
+  let tested = 0;
+  for (const c of calcs) {
+    const numeric = Object.entries(c.example.args).filter(([k, v]) => typeof v === "number" && (c.args[k].kind ?? "number") === "number" && alternatives(c.args[k].unit).length > 0);
+    if (numeric.length === 0) {
+      noConvertibleArgument.push(c.id);
+      continue;
+    }
+    tested++;
+    const plain = resultsOf(c.id, c.example.args);
+    for (let pass = 0; pass < passes; pass++) {
+      const args: Record<string, unknown> = { ...c.example.args };
+      const given: string[] = [];
+      for (const [k, v] of numeric) {
+        const alts = alternatives(c.args[k].unit);
+        const unit = alts[(pass * 7 + k.length) % alts.length];
+        args[k] = { value: convert(v as number, c.args[k].unit, unit), unit };
+        given.push(`${k} in ${unit}`);
+      }
+      const r = await callTool(tools, "calc_run", { id: c.id, args });
+      const body = JSON.parse(r.text) as { error?: string; results?: Record<string, { value: unknown }> };
+      if (r.isError || !body.results) {
+        failures.push({ id: c.id, message: `P1: the tool refused the call with ${given.join(", ")}: ${body.error ?? r.text}`.slice(0, 400) });
+        continue;
+      }
+      for (const [name, want] of Object.entries(plain)) {
+        const got = body.results[name]?.value;
+        if (!sameValue(want, got)) failures.push({ id: c.id, message: `P1: result ${name} is ${JSON.stringify(want)} with plain numbers and ${JSON.stringify(got)} with ${given.join(", ")}` });
+      }
+    }
+  }
+  return { tested, exempt: {}, failures, noConvertibleArgument };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// P2
+
+/** Small seeded generator: the check is deterministic. */
+function rng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const hash = (s: string): number => [...s].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0, 7);
+
+/** Random base scale factors, log-uniform between 0.6 and 3; with gravity the time scale is the square root of the length scale. */
+export function randomScales(seed: number, gravity: boolean): ScaleFactors {
+  const r = rng(seed);
+  const s = {} as ScaleFactors;
+  for (const b of BASES) s[b] = Math.exp(Math.log(0.6) + r() * (Math.log(3) - Math.log(0.6)));
+  if (gravity) s.T = Math.sqrt(s.L);
+  return s;
+}
+
+const ABSOLUTE_TEMPERATURE = new Set(["degC", "C", "K", "degF", "F"]);
+
+/** An absolute temperature scales as the thermodynamic temperature (kelvin) and is returned on its own scale; differences scale directly. */
+function scaleNumber(x: number, unit: string, s: ScaleFactors): number {
+  if (unit === "-") return x;
+  const dim = unitDimension(unit);
+  if (dim === "temperature" && ABSOLUTE_TEMPERATURE.has(unit)) {
+    const kelvin = toCanonical(x, unit) + 273.15;
+    return fromCanonical(kelvin * s.Th - 273.15, unit);
+  }
+  return x * scaleFactor(dim, s);
+}
+
+function scaleDeep(v: unknown, unit: string, fields: Record<string, string> | undefined, s: ScaleFactors): unknown {
+  if (typeof v === "number") return scaleNumber(v, unit, s);
+  if (Array.isArray(v)) return v.map((x) => scaleDeep(x, unit, fields, s));
+  if (v && typeof v === "object")
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fields ? (k in fields ? scaleDeep(x, fields[k], undefined, s) : x) : scaleDeep(x, unit, undefined, s)]));
+  return v;
+}
+
+export function checkDimensionalScaling(calcs: CalcDef[] = CALCS, trials = 3): CheckResult & { adjusted: Record<string, string[]> } {
+  const failures: Failure[] = [];
+  const adjusted: Record<string, string[]> = {};
+  const exempt: Record<string, string[]> = {};
+  let tested = 0;
+  for (const c of calcs) {
+    if (c.scaling?.kind === "exempt") {
+      (exempt[c.scaling.why] ??= []).push(c.id);
+      continue;
+    }
+    tested++;
+    if (c.scaling) (adjusted[c.scaling.kind] ??= []).push(c.id);
+    let plain: Record<string, unknown>;
+    try {
+      plain = resultsOf(c.id, c.example.args);
+    } catch (e) {
+      failures.push({ id: c.id, message: `P2: the example does not run: ${(e as Error).message.split("\n")[0]}` });
+      continue;
+    }
+    for (let t = 0; t < trials; t++) {
+      const s = randomScales(hash(c.id) + t * 101, c.scaling?.kind === "gravity");
+      if (c.scaling?.kind === "fixed-base") s[c.scaling.base] = 1;
+      const extra = c.scaling?.kind === "variable-dimension" ? c.scaling : undefined;
+      const factorOf = (name: string) => (extra && extra.quantities.includes(name) ? extra.factor(s, { ...c.example.args, ...plain }) : 1);
+      const label = BASES.map((b) => `${b}=${s[b].toPrecision(4)}`).join(" ");
+      const args: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(c.example.args)) {
+        const scaled = scaleDeep(v, c.args[k].unit, c.args[k].fields, s);
+        args[k] = typeof scaled === "number" ? scaled * factorOf(k) : scaled;
+      }
+      let got: Record<string, unknown>;
+      try {
+        got = resultsOf(c.id, args);
+      } catch (e) {
+        failures.push({ id: c.id, message: `P2: with scales ${label} the call fails: ${(e as Error).message.split("\n")[0]}` });
+        continue;
+      }
+      for (const [name, spec] of Object.entries(c.results)) {
+        const want = spec.unit === "-" ? (typeof plain[name] === "number" ? (plain[name] as number) * factorOf(name) : plain[name]) : scaleDeep(plain[name], spec.unit, undefined, s);
+        if (!sameValue(want, got[name]))
+          failures.push({ id: c.id, message: `P2: result ${name} [${spec.unit}] is ${JSON.stringify(got[name])}, expected ${JSON.stringify(want)} (original ${JSON.stringify(plain[name])}) with scales ${label}` });
+      }
+    }
+  }
+  return { tested, exempt, failures, adjusted };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// P3
+
+const geometric = (lo: number, hi: number, n: number): number[] => Array.from({ length: n }, (_, i) => lo * (hi / lo) ** (i / (n - 1)));
+
+function resultNumber(r: Record<string, unknown>, name: string): number {
+  const v = r[name];
+  if (typeof v !== "number") throw new Error(`result ${name} is not a number (${JSON.stringify(v)})`);
+  return v;
+}
+
+export function checkProperty(c: CalcDef, p: CalcProperty): string | null {
+  try {
+    const base = c.example.args;
+    const resultName = (p as { result?: string }).result ?? Object.keys(c.results)[0];
+    if (p.kind === "symmetric") {
+      const [a, b] = p.args;
+      let va = base[a] as number;
+      let vb = base[b] as number;
+      if (typeof va !== "number" || typeof vb !== "number") return `arguments ${a} and ${b} must be numbers in the example`;
+      // a swap of two equal values proves nothing: take two different nonzero values
+      if (va === vb) [va, vb] = [va || 1, (vb || 1) * 1.3];
+      const r1 = resultsOf(c.id, { ...base, [a]: va, [b]: vb });
+      const r2 = resultsOf(c.id, { ...base, [a]: vb, [b]: va });
+      const names = (p as { result?: string }).result ? [resultName] : Object.keys(c.results);
+      for (const n of names) if (!sameValue(r1[n], r2[n])) return `${n}: ${JSON.stringify(r1[n])} with (${a}=${va}, ${b}=${vb}) but ${JSON.stringify(r2[n])} swapped`;
+      return null;
+    }
+    const x0 = base[p.arg];
+    if (typeof x0 !== "number" || x0 === 0) return `argument ${p.arg} must be a nonzero number in the example`;
+    const [lo, hi] = p.over ?? [0.5, 2];
+    const ms = geometric(lo, hi, 9);
+    const rs = ms.map((m) => resultNumber(resultsOf(c.id, { ...base, [p.arg]: x0 * m }), resultName));
+    if (p.kind === "power") {
+      const r0 = resultNumber(resultsOf(c.id, base), resultName);
+      for (let i = 0; i < ms.length; i++) if (!near(rs[i], r0 * ms[i] ** p.exponent)) return `${resultName} at ${p.arg} x ${ms[i].toPrecision(4)} is ${rs[i]}, expected ${r0 * ms[i] ** p.exponent} for exponent ${p.exponent}`;
+      return null;
+    }
+    for (let i = 1; i < rs.length; i++) {
+      const up = p.kind === "increasing";
+      if (up ? !(rs[i] > rs[i - 1]) : !(rs[i] < rs[i - 1])) return `${resultName} is ${rs[i - 1]} at ${p.arg} x ${ms[i - 1].toPrecision(4)} and ${rs[i]} at x ${ms[i].toPrecision(4)}: not ${p.kind}`;
+    }
+    return null;
+  } catch (e) {
+    return `the check could not run: ${(e as Error).message.split("\n")[0]}`;
+  }
+}
+
+export interface PropertyCheck extends CheckResult {
+  entries: number;
+  statements: number;
+  byKind: Record<string, number>;
+}
+
+export function checkDeclaredProperties(calcs: CalcDef[] = CALCS): PropertyCheck {
+  const failures: Failure[] = [];
+  let statements = 0;
+  let entries = 0;
+  const byKind: Record<string, number> = {};
+  for (const c of calcs) {
+    if (!c.properties?.length) continue;
+    entries++;
+    for (const p of c.properties) {
+      statements++;
+      byKind[p.kind] = (byKind[p.kind] ?? 0) + 1;
+      const bad = checkProperty(c, p);
+      if (bad) failures.push({ id: c.id, message: `P3: "${p.statement}": ${bad}` });
+    }
+  }
+  return { tested: entries, entries, statements, byKind, exempt: {}, failures };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// P4
+
+const isFiniteDeep = (v: unknown): boolean =>
+  typeof v === "number" ? Number.isFinite(v) : Array.isArray(v) ? v.every(isFiniteDeep) : v && typeof v === "object" ? Object.values(v).every(isFiniteDeep) : true;
+
+/** Dimensions of a quantity that cannot be zero or negative in a physical situation. */
+const POSITIVE_ONLY = new Set(["length", "area", "volume", "inertia4", "mass", "density", "time", "massInertia", "bendingRigidity", "stiffness", "torsionalStiffness"]);
+
+export interface Probe {
+  id: string;
+  arg: string;
+  probe: "zero" | "negative" | "huge";
+  value: number;
+  outcome: "error" | "finite";
+}
+export interface BoundaryCheck extends CheckResult {
+  probes: number;
+  errors: number;
+  finite: number;
+  /** A length, area, mass or similar given as 0 or a negative number that the function accepted and answered with finite numbers. */
+  acceptedNonPositive: Probe[];
+  /** A negative number in a result whose own dimension cannot be negative (a length, area, mass, time, ...), from the example or any probe. */
+  negativeResults: { id: string; call: string; result: string; value: number }[];
+}
+
+const NEGATIVE_RESULT_DIMENSIONS = new Set(["length", "area", "volume", "inertia4", "mass", "time", "density", "frequency"]);
+
+export function checkToolBoundary(calcs: CalcDef[] = CALCS): BoundaryCheck {
+  const failures: Failure[] = [];
+  const acceptedNonPositive: Probe[] = [];
+  const negativeResults: BoundaryCheck["negativeResults"] = [];
+  let probes = 0;
+  let errors = 0;
+  let finite = 0;
+  for (const c of calcs) {
+    for (const [k, spec] of Object.entries(c.args)) {
+      const v = c.example.args[k];
+      const isList = Array.isArray(v) && v.every((x) => typeof x === "number");
+      if (!(typeof v === "number" || isList) || (spec.kind ?? "number") === "object") continue;
+      const base = typeof v === "number" ? v : (v as number[])[0];
+      const cases: [Probe["probe"], number][] = [["zero", 0], ["negative", base === 0 ? -1 : -Math.abs(base)], ["huge", 1e30]];
+      for (const [probe, value] of cases) {
+        probes++;
+        const args = { ...c.example.args, [k]: isList ? (v as number[]).map(() => value) : value };
+        const call = `${probe} ${k}=${value}`;
+        try {
+          const run = runCalc(c.id, args);
+          for (const [rn, r] of Object.entries(run.results)) {
+            if (!isFiniteDeep(r.value)) failures.push({ id: c.id, message: `P4: ${call} returned a non-finite number in result ${rn}` });
+            const dim = c.results[rn].unit === "-" ? undefined : unitDimension(c.results[rn].unit);
+            if (dim && NEGATIVE_RESULT_DIMENSIONS.has(dim) && typeof r.value === "number" && r.value < 0) negativeResults.push({ id: c.id, call, result: rn, value: r.value });
+          }
+          finite++;
+          if (probe !== "huge" && spec.unit !== "-" && POSITIVE_ONLY.has(unitDimension(spec.unit))) acceptedNonPositive.push({ id: c.id, arg: k, probe, value, outcome: "finite" });
+        } catch (e) {
+          if (e instanceof CalcError) errors++;
+          else failures.push({ id: c.id, message: `P4: ${call} threw something other than a CalcError: ${(e as Error).message.split("\n")[0]}` });
+        }
+      }
+    }
+  }
+  return { tested: calcs.length, exempt: {}, failures, probes, errors, finite, acceptedNonPositive, negativeResults };
+}

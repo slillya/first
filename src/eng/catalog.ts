@@ -9,7 +9,7 @@ import { MACHINES_CALCS } from "./catalog/machines";
 import { MECHANICS_CALCS } from "./catalog/mechanics";
 import type { CalcArg, CalcDef } from "./catalog/types";
 
-export type { CalcArg, CalcDef, CalcExample, CalcResult } from "./catalog/types";
+export type { CalcArg, CalcDef, CalcExample, CalcProperty, CalcResult, CalcScaling } from "./catalog/types";
 
 export const CALCS: CalcDef[] = [...DESIGN_CALCS, ...MECHANICS_CALCS, ...MACHINES_CALCS];
 
@@ -152,6 +152,14 @@ function checkArg(def: CalcDef, name: string, spec: CalcArg, v: unknown): void {
   }
 }
 
+/** Every number inside a result, however deeply nested in lists and objects. */
+function numbersIn(v: unknown): number[] {
+  if (typeof v === "number") return [v];
+  if (Array.isArray(v)) return v.flatMap(numbersIn);
+  if (v !== null && typeof v === "object") return Object.values(v).flatMap(numbersIn);
+  return [];
+}
+
 export interface CalcRun {
   results: Record<string, { value: unknown; unit: string }>;
   warnings: string[];
@@ -200,8 +208,7 @@ export function runCalc(id: string, args: Record<string, unknown>): CalcRun {
       warnings.push(`result "${name}" is null: not defined for these inputs (an omitted optional input, or an unbounded value such as a self-locking force)`);
       continue;
     }
-    const numbers = typeof v === "number" ? [v] : Array.isArray(v) && v.every((x) => typeof x === "number") ? (v as number[]) : [];
-    if (numbers.some((x) => !Number.isFinite(x)))
+    if (numbersIn(v).some((x) => !Number.isFinite(x)))
       throw new CalcError(`${def.id}: result "${name}" is not finite (${String(v)}) for these inputs: ${JSON.stringify(given)}. Check that the inputs are in the stated units and inside the range of the formula (see the summary: ${def.summary})`, "not-finite");
     results[name] = { value: v, unit: spec.unit };
   }

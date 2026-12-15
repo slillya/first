@@ -33,6 +33,9 @@ export const MACHINES_CALCS: CalcDef[] = [
     results: { value: res("mm", "Centre distance") },
     run: scalar(spurGearCentreDistance, ["pitchDiameter1", "pitchDiameter2"]),
     example: { args: { pitchDiameter1: 30, pitchDiameter2: 90 }, expect: { value: 60 }, tolerance: 1e-9, origin: t("(30 + 90)/2 = 60", "centre distance and ratio") },
+    properties: [
+      { kind: "symmetric", args: ["pitchDiameter1", "pitchDiameter2"], statement: "swapping the two pitch diameters gives the same centre distance" },
+    ],
     keyed: "published",
   },
   {
@@ -70,6 +73,9 @@ export const MACHINES_CALCS: CalcDef[] = [
     run: scalar(spurGearMatingPitchDiameter, ["pitchDiameter1", "teeth1", "teeth2"]),
     // by hand: 30 mm x 40 / 20 = 60 mm
     example: { args: { pitchDiameter1: 30, teeth1: 20, teeth2: 40 }, expect: { value: 60 }, tolerance: 1e-9, origin: "derived by hand: 30 x 40 / 20 = 60 mm" },
+    properties: [
+      { kind: "power", arg: "teeth2", exponent: 1, statement: "the mating pitch diameter is proportional to its tooth count" },
+    ],
     keyed: "published",
   },
   {
@@ -92,6 +98,10 @@ export const MACHINES_CALCS: CalcDef[] = [
     results: { value: res("N", "Tangential force") },
     run: scalar(spurGearTangentialForce, ["torque", "pitchDiameter"]),
     example: { args: { torque: 10000, pitchDiameter: 50 }, expect: { value: 400 }, tolerance: 1e-9, origin: t("d 50 mm, T 10 N.m = 10000 N.mm: Wt = 400 N", "tooth forces") },
+    properties: [
+      { kind: "power", arg: "torque", exponent: 1, statement: "tangential force is proportional to the torque" },
+      { kind: "power", arg: "pitchDiameter", exponent: -1, statement: "tangential force is inversely proportional to the pitch diameter" },
+    ],
     keyed: "published",
   },
   {
@@ -160,6 +170,10 @@ export const MACHINES_CALCS: CalcDef[] = [
     results: { value: res("1", "Tension ratio") },
     run: scalar(capstanTensionRatio, ["mu", "wrapAngleRad"]),
     example: { args: { mu: 0.3, wrapAngleRad: Math.PI }, expect: { value: 2.566332395 }, tolerance: 1e-9, origin: t("mu 0.3, half turn: exp(0.3 pi) = 2.566332", "capstan ratio") },
+    properties: [
+      { kind: "increasing", arg: "mu", statement: "the tension ratio increases with friction" },
+      { kind: "increasing", arg: "wrapAngleRad", statement: "the tension ratio increases with the wrap angle" },
+    ],
     keyed: "none",
   },
   {
@@ -185,6 +199,10 @@ export const MACHINES_CALCS: CalcDef[] = [
     run: scalar(dcMotorStallTorque, ["voltage", "resistance", "torqueConstant"]),
     // by hand: 0.05 x 12 / 2 = 0.3 N.m (the dcMotorMaximumPower example uses the same motor)
     example: { args: { voltage: 12, resistance: 2, torqueConstant: 0.05 }, expect: { value: 0.3 }, tolerance: 1e-9, origin: "derived by hand: 0.05 x 12 / 2 = 0.3 N.m" },
+    properties: [
+      { kind: "power", arg: "voltage", exponent: 1, statement: "stall torque is proportional to the supply voltage" },
+      { kind: "power", arg: "resistance", exponent: -1, statement: "stall torque is inversely proportional to the winding resistance" },
+    ],
     keyed: "none",
   },
   {
@@ -267,7 +285,7 @@ export const MACHINES_CALCS: CalcDef[] = [
     results: { value: res("rad/s", "Shaft speed") },
     run: scalar(linearServoSpeedAtTorque, ["noLoadSpeed", "stallTorque", "loadTorque"]),
     example: { args: { noLoadSpeed: 100, stallTorque: 2, loadTorque: 0.5 }, expect: { value: 75 }, tolerance: 1e-9, origin: t("w0 100, stall 2, load 0.5: 75", "servo line") },
-    keyed: "none",
+    keyed: "published",
   },
 
   // ---- mechanisms.ts
@@ -344,6 +362,10 @@ export const MACHINES_CALCS: CalcDef[] = [
     run: scalar(bearingL10Life, ["dynamicRating", "equivalentLoad", "kind"]),
     // by hand: (20000 / 10000)^3 = 8 million revolutions
     example: { args: { dynamicRating: 20000, equivalentLoad: 10000 }, expect: { value: 8 }, tolerance: 1e-9, origin: "derived by hand: 2^3 = 8" },
+    properties: [
+      { kind: "decreasing", arg: "equivalentLoad", statement: "life falls as the load grows" },
+      { kind: "increasing", arg: "dynamicRating", statement: "life grows with the dynamic rating" },
+    ],
     keyed: "none",
   },
   {
@@ -414,6 +436,7 @@ export const MACHINES_CALCS: CalcDef[] = [
     results: { value: res("rad/s", "First critical speed") },
     run: scalar(shaftCriticalSpeedRayleigh as (...a: never[]) => number, ["masses", "deflections", "gravity"]),
     example: { args: { masses: [5], deflections: [1] }, expect: { value: 99.0285312 }, tolerance: 1e-7, origin: t("one mass deflecting 1 mm: sqrt(9806.65) = 99.0285 rad/s", "critical speed") },
+    scaling: { kind: "gravity", reason: "the default gravity 9806.65 mm/s2 is built in; the check keeps g fixed (time scale = square root of the length scale)" },
     keyed: "none",
   },
   {
@@ -458,6 +481,9 @@ export const MACHINES_CALCS: CalcDef[] = [
     results: { value: res("1", "Wahl factor") },
     run: scalar(wahlFactor, ["springIndex"]),
     example: { args: { springIndex: 8 }, expect: { value: 1.1840179 }, tolerance: 1e-7, origin: t("C = 8: Kw = 31/28 + 0.615/8 = 1.184018", "helical spring") },
+    properties: [
+      { kind: "decreasing", arg: "springIndex", statement: "the Wahl factor decreases as the spring index grows" },
+    ],
     keyed: "none",
   },
   {
@@ -469,6 +495,11 @@ export const MACHINES_CALCS: CalcDef[] = [
     results: { value: res("N/mm", "Spring rate") },
     run: scalar(helicalSpringRate, ["shearModulus", "wireDiameter", "meanCoilDiameter", "activeCoils"]),
     example: { args: { shearModulus: 79000, wireDiameter: 2, meanCoilDiameter: 16, activeCoils: 10 }, expect: { value: 3.857421875 }, tolerance: 1e-9, origin: t("G 79000, d 2, D 16, Na 10: 3.857422 N/mm", "helical spring") },
+    properties: [
+      { kind: "power", arg: "wireDiameter", exponent: 4, statement: "spring rate grows with the fourth power of the wire diameter" },
+      { kind: "power", arg: "meanCoilDiameter", exponent: -3, statement: "spring rate falls with the cube of the coil diameter" },
+      { kind: "power", arg: "activeCoils", exponent: -1, statement: "spring rate is inversely proportional to the number of active coils" },
+    ],
     keyed: "none",
   },
   {
@@ -526,6 +557,9 @@ export const MACHINES_CALCS: CalcDef[] = [
     results: { value: res("MPa", "Final absolute pressure") },
     run: scalar(isothermalPressureAfterVolumeChange, ["p1Absolute", "v1", "v2"]),
     example: { args: { p1Absolute: 0.5, v1: 1, v2: 2 }, expect: { value: 0.25 }, tolerance: 1e-9, origin: t("0.5 MPa abs, volume doubles: 0.25", "expansion") },
+    properties: [
+      { kind: "power", arg: "v2", exponent: -1, statement: "the final pressure is inversely proportional to the final volume (Boyle)" },
+    ],
     keyed: "published",
   },
   {
@@ -623,6 +657,7 @@ export const MACHINES_CALCS: CalcDef[] = [
     results: { value: res("m/s2", "Acceleration") },
     run: scalar(vib.accelerationFromGMultiple, ["multiple"]),
     example: { args: { multiple: 2 }, expect: { value: 19.6133 }, tolerance: 1e-9, origin: t("2 g = 19.6133 m/s2", "Hz and rad/s convert both ways") },
+    scaling: { kind: "gravity", reason: "a = n g with standard gravity built in; the check keeps g fixed (time scale = square root of the length scale)" },
     keyed: "published",
   },
   {
@@ -645,6 +680,10 @@ export const MACHINES_CALCS: CalcDef[] = [
     results: { value: res("rad/s", "Undamped natural frequency") },
     run: scalar(vib.sdofNaturalFrequency, ["stiffness", "mass"]),
     example: { args: { stiffness: 400, mass: 4 }, expect: { value: 10 }, tolerance: 1e-9, origin: t("k 400, m 4: wn = 10", "frequency and damping") },
+    properties: [
+      { kind: "power", arg: "stiffness", exponent: 0.5, statement: "natural frequency grows with the square root of the stiffness" },
+      { kind: "power", arg: "mass", exponent: -0.5, statement: "natural frequency falls with the square root of the mass" },
+    ],
     keyed: "published",
   },
   {
@@ -689,6 +728,10 @@ export const MACHINES_CALCS: CalcDef[] = [
     results: { value: res("m", "Static deflection") },
     run: scalar(vib.staticDeflection, ["load", "stiffness"]),
     example: { args: { load: 10, stiffness: 1000 }, expect: { value: 0.01 }, tolerance: 1e-9, origin: "derived by hand beside the entry: 10 N / 1000 N/m = 0.01 m" },
+    properties: [
+      { kind: "power", arg: "load", exponent: 1, statement: "deflection is proportional to the load" },
+      { kind: "power", arg: "stiffness", exponent: -1, statement: "deflection is inversely proportional to the stiffness" },
+    ],
     keyed: "published",
   },
   {
@@ -700,6 +743,10 @@ export const MACHINES_CALCS: CalcDef[] = [
     results: { value: res("N/m", "Stiffness") },
     run: scalar(vib.stiffnessForNaturalFrequency, ["mass", "naturalFrequency"]),
     example: { args: { mass: 4, naturalFrequency: 10 }, expect: { value: 400 }, tolerance: 1e-9, origin: "derived by hand beside the entry: 4 kg x (10 rad/s)^2 = 400 N/m, the inverse of the k 400, m 4 case in tests/eng-machines.test.ts" },
+    properties: [
+      { kind: "power", arg: "naturalFrequency", exponent: 2, statement: "the stiffness for a frequency grows with the square of the frequency" },
+      { kind: "power", arg: "mass", exponent: 1, statement: "the stiffness for a frequency is proportional to the mass" },
+    ],
     keyed: "published",
   },
   {
@@ -835,7 +882,7 @@ export const MACHINES_CALCS: CalcDef[] = [
     results: { value: res("1", "Logarithmic decrement") },
     run: scalar(vib.logarithmicDecrementFromDampingRatio, ["dampingRatio"]),
     example: { args: { dampingRatio: 0.05 }, expect: { value: 0.3145527 }, tolerance: 1e-6, origin: t("zeta 0.05: 2 pi 0.05 / sqrt(0.9975) = 0.314553", "log decrement and damping ratio convert both ways") },
-    keyed: "none",
+    keyed: "published",
   },
   {
     id: "vibration.dampingRatioFromLogarithmicDecrement",

@@ -61,7 +61,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     args: {
       load: num("N", "Point load"),
       loadPos: num("mm", "Load position from the pin"),
-      springs: obj("-", "List of springs [{pos: mm from the pin, k: N/mm}, ...]"),
+      springs: obj("-", "List of springs [{pos: mm from the pin, k: N/mm}, ...]", { fields: { pos: "mm", k: "N/mm" } }),
     },
     results: {
       rotation: res("rad", "Rotation about the pin, small angle"),
@@ -82,7 +82,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
       load: num("N", "Point load"),
       L: num("mm", "Span"),
       loadFraction: num("1", "Load position as a fraction of L"),
-      springs: obj("-", "List of springs [{fraction: position as a fraction of L, k: N/mm}, ...]"),
+      springs: obj("-", "List of springs [{fraction: position as a fraction of L, k: N/mm}, ...]", { fields: { fraction: "1", k: "N/mm" } }),
     },
     results: {
       rotation: res("rad", "Rotation about the pin, small angle"),
@@ -106,6 +106,10 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { area: res("mm2", "Area"), I: res("mm4", "Second moment of area about the centroidal axis"), c: res("mm", "Distance to the extreme fibre"), S: res("mm3", "Elastic section modulus"), Z: res("mm3", "Plastic section modulus") },
     run: (a: Args) => ({ ...rectangleSection(a.b as number, a.h as number) }),
     example: { args: { b: 20, h: 30 }, expect: { area: 600, I: 45000, c: 15, S: 3000, Z: 4500 }, tolerance: 1e-9, origin: T("rectangle 20 x 30: I 45000, S 3000, Z 4500", MECH, "rectangle 20 x 30") },
+    properties: [
+      { kind: "power", arg: "h", exponent: 3, result: "I", statement: "second moment of area grows with the cube of the depth" },
+      { kind: "power", arg: "b", exponent: 1, result: "I", statement: "second moment of area is proportional to the width" },
+    ],
     keyed: "published",
   },
   {
@@ -139,6 +143,11 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("N/mm", "Weight per unit length") },
     run: scalar(weightPerLength, ["area", "densityKgPerM3"]),
     example: { args: { area: 1000, densityKgPerM3: 7850 }, expect: { value: 0.0769822 }, tolerance: 1e-6, origin: T("1000 mm2 of 7850 kg/m3 is 0.07698 N/mm", MECH, "weight per length") },
+    scaling: { kind: "gravity", reason: "w = A rho g holds standard gravity 9.80665 m/s2; the check keeps g fixed (time scale = square root of the length scale)" },
+    properties: [
+      { kind: "power", arg: "area", exponent: 1, statement: "weight per length is proportional to the area" },
+      { kind: "power", arg: "densityKgPerM3", exponent: 1, statement: "weight per length is proportional to the density" },
+    ],
     keyed: "published",
   },
   {
@@ -201,6 +210,9 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("MPa", "Von Mises equivalent stress") },
     run: scalar(vonMisesStressPlane, ["sx", "sy", "txy"]),
     example: { args: { sx: 0, sy: 0, txy: 40 }, expect: { value: 40 * Math.sqrt(3) }, tolerance: 1e-9, origin: T("pure shear t gives sqrt(3) t", MECH, "von Mises and Tresca for uniaxial tension and pure shear") },
+    properties: [
+      { kind: "symmetric", args: ["sx", "sy"], statement: "swapping the two normal stresses gives the same von Mises stress" },
+    ],
     keyed: "published",
   },
   {
@@ -213,6 +225,10 @@ export const MECHANICS_CALCS: CalcDef[] = [
     run: scalar(vonMisesStressPrincipal, ["s1", "s2", "s3"]),
     // Uniaxial 100: sqrt(0.5 (100^2 + 0 + 100^2)) = 100, worked by hand (equals the uniaxial case in the test).
     example: { args: { s1: 100, s2: 0, s3: 0 }, expect: { value: 100 }, tolerance: 1e-9, origin: "derived by hand beside the entry; uniaxial von Mises equals the stress (tests/eng-mechanics.test.ts 'von Mises and Tresca for uniaxial tension')" },
+    properties: [
+      { kind: "symmetric", args: ["s1", "s2"], statement: "swapping two principal stresses gives the same von Mises stress" },
+      { kind: "symmetric", args: ["s2", "s3"], statement: "swapping two principal stresses gives the same von Mises stress" },
+    ],
     keyed: "none",
   },
   {
@@ -224,6 +240,9 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("MPa", "Tresca equivalent stress") },
     run: scalar(trescaStressPrincipal, ["s1", "s2", "s3"]),
     example: { args: { s1: 100, s2: 50, s3: 0 }, expect: { value: 100 }, tolerance: 1e-9, origin: T("Tresca of (100, 50, 0) is 100", MECH, "von Mises and Tresca for uniaxial tension and pure shear") },
+    properties: [
+      { kind: "symmetric", args: ["s1", "s3"], statement: "swapping two principal stresses gives the same Tresca stress" },
+    ],
     keyed: "none",
   },
   {
@@ -332,7 +351,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     run: scalar(noncircularTorsionalStiffness, ["G", "k1", "side"]),
     // by hand: G 1000 MPa x k1 0.141 x (10 mm)^4 = 1000 x 0.141 x 10000 = 1.41e6 N.mm2
     example: { args: { G: 1000, k1: 0.141, side: 10 }, expect: { value: 1.41e6 }, tolerance: 1e-9, origin: "derived by hand: 1000 x 0.141 x 10^4 = 1.41e6" },
-    keyed: "none",
+    keyed: "published",
   },
   {
     id: "torsion.shearModulusFromYoungs",
@@ -343,6 +362,10 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("MPa", "Shear modulus") },
     run: scalar(shearModulusFromYoungs, ["E", "nu"]),
     example: { args: { E: 200, nu: 0.25 }, expect: { value: 80 }, tolerance: 1e-9, origin: T("E = 200, nu = 0.25 gives 80", MECH, "shear modulus") },
+    properties: [
+      { kind: "increasing", arg: "E", statement: "shear modulus increases with Young's modulus" },
+      { kind: "decreasing", arg: "nu", statement: "shear modulus decreases as Poisson's ratio grows" },
+    ],
     keyed: "published",
   },
   {
@@ -354,6 +377,9 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("mm4", "Polar second moment of area") },
     run: scalar(solidShaftPolarMoment, ["d"]),
     example: { args: { d: 10 }, expect: { value: 981.7477 }, tolerance: 1e-6, origin: T("solid polar moment, d = 10: 981.7477", MECH, "solid and hollow polar moments") },
+    properties: [
+      { kind: "power", arg: "d", exponent: 4, statement: "polar moment grows with the fourth power of the diameter" },
+    ],
     keyed: "published",
   },
   {
@@ -365,6 +391,10 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("mm4", "Polar second moment of area") },
     run: scalar(hollowShaftPolarMoment, ["dOuter", "dInner"]),
     example: { args: { dOuter: 20, dInner: 10 }, expect: { value: 14726.215 }, tolerance: 1e-6, origin: T("hollow 20/10: 14726.2", MECH, "solid and hollow polar moments") },
+    properties: [
+      { kind: "increasing", arg: "dOuter", over: [0.5, 1.5], statement: "polar moment increases with the outer diameter" },
+      { kind: "decreasing", arg: "dInner", over: [0.5, 1.5], statement: "polar moment decreases as the bore grows" },
+    ],
     keyed: "none",
   },
   {
@@ -388,6 +418,11 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("rad", "Angle of twist") },
     run: scalar(shaftTwistAngle, ["T", "L", "G", "J"]),
     example: { args: { T: 1e4, L: 500, G: 80000, J: 15707.963268 }, expect: { value: 3.97887e-3 }, tolerance: 1e-5, origin: T("20 mm steel shaft, phi = 3.9789e-3 rad", MECH, "twist and surface stress of a 20 mm steel shaft") },
+    properties: [
+      { kind: "power", arg: "L", exponent: 1, statement: "twist is proportional to the length" },
+      { kind: "power", arg: "G", exponent: -1, statement: "twist is inversely proportional to the shear modulus" },
+      { kind: "power", arg: "T", exponent: 1, statement: "twist is proportional to the torque" },
+    ],
     keyed: "published",
   },
   {
@@ -460,6 +495,10 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("MPa", "Maximum shear stress") },
     run: scalar(solidShaftMaxShearStress, ["T", "d"]),
     example: { args: { T: 1e4, d: 20 }, expect: { value: 6.3662 }, tolerance: 1e-5, origin: T("20 mm steel shaft, tau = 6.36620 MPa", MECH, "twist and surface stress of a 20 mm steel shaft") },
+    properties: [
+      { kind: "power", arg: "d", exponent: -3, statement: "shear stress falls with the cube of the diameter" },
+      { kind: "power", arg: "T", exponent: 1, statement: "shear stress is proportional to the torque" },
+    ],
     keyed: "published",
   },
   {
@@ -495,6 +534,11 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("MPa", "Peak flexural stress") },
     run: scalar(bendingStressSymmetric, ["M", "I", "depth"]),
     example: { args: { M: 1e6, I: 45000, depth: 30 }, expect: { value: 333.3333 }, tolerance: 1e-6, origin: T("20 x 30 rectangle under 1e6 N.mm: 333.33 MPa", MECH, "bending stress of the 20 x 30 rectangle") },
+    properties: [
+      { kind: "power", arg: "M", exponent: 1, statement: "stress is proportional to the moment" },
+      { kind: "power", arg: "I", exponent: -1, statement: "stress is inversely proportional to the second moment of area" },
+      { kind: "power", arg: "depth", exponent: 1, statement: "stress grows in proportion to the depth at the same I" },
+    ],
     keyed: "published",
   },
   {
@@ -517,7 +561,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("MPa", "Flexural stress") },
     run: scalar(bendingStressFromCurvature, ["E", "c", "radiusOfCurvature"]),
     example: { args: { E: 200000, c: 1, radiusOfCurvature: 500 }, expect: { value: 400 }, tolerance: 1e-9, origin: T("E = 200000, c = 1, R = 500 gives 400 MPa", MECH, "stress from wrapping on a radius") },
-    keyed: "none",
+    keyed: "published",
   },
   {
     id: "beams.wireOnDrumStress",
@@ -551,6 +595,10 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("N.mm", "Maximum bending moment") },
     run: scalar(simplySupportedUniformMaxMoment, ["w", "L"]),
     example: { args: { w: 10, L: 1000 }, expect: { value: 1.25e6 }, tolerance: 1e-9, origin: T("w = 10, L = 1000: M = 1.25e6", MECH, "uniform load on simple supports") },
+    properties: [
+      { kind: "power", arg: "L", exponent: 2, statement: "maximum moment grows with the square of the span" },
+      { kind: "power", arg: "w", exponent: 1, statement: "maximum moment is proportional to the load per length" },
+    ],
     keyed: "published",
   },
   {
@@ -573,6 +621,12 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("mm", "Tip deflection") },
     run: scalar(cantileverTipDeflection, ["P", "L", "E", "I"]),
     example: { args: { P: 100, L: 500, E: 200000, I: 45000 }, expect: { value: 0.462963 }, tolerance: 1e-6, origin: T("P 100, L 500, E 200000, I 45000: 0.462963 mm", MECH, "standard deflections") },
+    properties: [
+      { kind: "power", arg: "P", exponent: 1, statement: "deflection is proportional to the load" },
+      { kind: "power", arg: "L", exponent: 3, statement: "deflection grows with the cube of the length" },
+      { kind: "power", arg: "E", exponent: -1, statement: "deflection is inversely proportional to the modulus" },
+      { kind: "power", arg: "I", exponent: -1, statement: "deflection is inversely proportional to the second moment of area" },
+    ],
     keyed: "none",
   },
   {
@@ -584,6 +638,10 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("mm", "Tip deflection") },
     run: scalar(cantileverUniformTipDeflection, ["w", "L", "E", "I"]),
     example: { args: { w: 1, L: 500, E: 200000, I: 45000 }, expect: { value: 0.868056 }, tolerance: 1e-6, origin: T("w 1, L 500, E 200000, I 45000: 0.868056 mm", MECH, "standard deflections") },
+    properties: [
+      { kind: "power", arg: "L", exponent: 4, statement: "deflection grows with the fourth power of the length" },
+      { kind: "power", arg: "w", exponent: 1, statement: "deflection is proportional to the load per length" },
+    ],
     keyed: "none",
   },
   {
@@ -595,6 +653,10 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("mm", "Midspan deflection") },
     run: scalar(simplySupportedCentreLoadDeflection, ["P", "L", "E", "I"]),
     example: { args: { P: 100, L: 500, E: 200000, I: 45000 }, expect: { value: 0.0289352 }, tolerance: 1e-6, origin: T("P 100, L 500, E 200000, I 45000: 0.0289352 mm", MECH, "standard deflections") },
+    properties: [
+      { kind: "power", arg: "L", exponent: 3, statement: "deflection grows with the cube of the span" },
+      { kind: "power", arg: "P", exponent: 1, statement: "deflection is proportional to the load" },
+    ],
     keyed: "none",
   },
   {
@@ -606,6 +668,10 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("mm", "Midspan deflection") },
     run: scalar(simplySupportedUniformDeflection, ["w", "L", "E", "I"]),
     example: { args: { w: 1, L: 500, E: 200000, I: 45000 }, expect: { value: 0.0904225 }, tolerance: 1e-6, origin: T("w 1, L 500, E 200000, I 45000: 0.0904225 mm", MECH, "standard deflections") },
+    properties: [
+      { kind: "power", arg: "L", exponent: 4, statement: "deflection grows with the fourth power of the span" },
+      { kind: "power", arg: "E", exponent: -1, statement: "deflection is inversely proportional to the modulus" },
+    ],
     keyed: "none",
   },
   {
@@ -617,6 +683,10 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("mm", "Midspan deflection") },
     run: scalar(fixedFixedCentreLoadDeflection, ["P", "L", "E", "I"]),
     example: { args: { P: 100, L: 500, E: 200000, I: 45000 }, expect: { value: 0.0072338 }, tolerance: 1e-6, origin: T("P 100, L 500, E 200000, I 45000: 0.0072338 mm", MECH, "standard deflections") },
+    properties: [
+      { kind: "power", arg: "L", exponent: 3, statement: "deflection grows with the cube of the span" },
+      { kind: "power", arg: "I", exponent: -1, statement: "deflection is inversely proportional to the second moment of area" },
+    ],
     keyed: "none",
   },
   {
@@ -629,6 +699,10 @@ export const MECHANICS_CALCS: CalcDef[] = [
     run: scalar(cantileverTipStiffness, ["E", "I", "L"]),
     // 3 x 200000 x 45000 / 500^3 = 2.7e10 / 1.25e8 = 216 N/mm (equals 100 N / 0.462963 mm of the deflection test).
     example: { args: { E: 200000, I: 45000, L: 500 }, expect: { value: 216 }, tolerance: 1e-6, origin: T("stiffness = P / tip deflection = 100/0.462963 = 216 N/mm", MECH, "deflection relations") },
+    properties: [
+      { kind: "power", arg: "L", exponent: -3, statement: "stiffness falls with the cube of the length" },
+      { kind: "power", arg: "E", exponent: 1, statement: "stiffness is proportional to the modulus" },
+    ],
     keyed: "published",
   },
   {
@@ -640,6 +714,11 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("N/mm", "Tip stiffness") },
     run: scalar(rectangularCantileverTipStiffness, ["E", "w", "t", "L"]),
     example: { args: { E: 1e5, w: 10, t: 1, L: 100 }, expect: { value: 0.25 }, tolerance: 1e-9, origin: T("E = 1e5, w = 10, t = 1, L = 100: 0.25 N/mm", MECH, "rectangular cantilever stiffness") },
+    properties: [
+      { kind: "power", arg: "t", exponent: 3, statement: "stiffness grows with the cube of the thickness" },
+      { kind: "power", arg: "L", exponent: -3, statement: "stiffness falls with the cube of the length" },
+      { kind: "increasing", arg: "w", statement: "stiffness increases with the width" },
+    ],
     keyed: "published",
   },
   {
@@ -714,6 +793,11 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("N", "Critical load") },
     run: scalar(eulerCriticalLoad, ["E", "I", "L", "K"]),
     example: { args: { E: 200000, I: 1e4, L: 1000 }, expect: { value: 19739.2088 }, tolerance: 1e-6, origin: T("pi^2 x 200000 x 1e4 / 1000^2 = 19739.2 N", MECH, "Euler load") },
+    properties: [
+      { kind: "power", arg: "L", exponent: -2, statement: "critical load falls with the square of the length" },
+      { kind: "power", arg: "E", exponent: 1, statement: "critical load is proportional to the modulus" },
+      { kind: "power", arg: "I", exponent: 1, statement: "critical load is proportional to the second moment of area" },
+    ],
     keyed: "none",
   },
   {
@@ -725,6 +809,9 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("MPa", "Critical stress") },
     run: scalar(eulerCriticalStress, ["E", "slenderness"]),
     example: { args: { E: 200000, slenderness: 100 }, expect: { value: 197.392088 }, tolerance: 1e-6, origin: T("lambda 100: 197.39 MPa", MECH, "slenderness and Euler stress are consistent") },
+    properties: [
+      { kind: "power", arg: "slenderness", exponent: -2, statement: "critical stress falls with the square of the slenderness ratio" },
+    ],
     keyed: "none",
   },
   {
@@ -772,6 +859,10 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("MPa", "Stress, tension positive") },
     run: scalar(constrainedBarThermalStress, ["E", "alpha", "dT"]),
     example: { args: { E: 200000, alpha: 12e-6, dT: 50 }, expect: { value: -120 }, tolerance: 1e-9, origin: T("E 200 GPa, alpha 12e-6, dT 50: -120 MPa", MECH, "constrained bar") },
+    properties: [
+      { kind: "power", arg: "E", exponent: 1, statement: "stress is proportional to the modulus" },
+      { kind: "power", arg: "dT", exponent: 1, statement: "stress is proportional to the temperature change" },
+    ],
     keyed: "none",
   },
   {
@@ -820,7 +911,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     summary: "Free thermal expansion of a symmetric bonded laminate (large plate, no bending), no external load; each layer in equibiaxial plane stress with the same in-plane strain: sigma_i = E_i/(1-nu_i) (eps - alpha_i dT), sum t_i sigma_i = 0.",
     domain: "thermal-stress",
     args: {
-      layers: obj("-", "Layers in order [{t: mm, E: MPa, nu: 1, alpha: 1/K}, ...]"),
+      layers: obj("-", "Layers in order [{t: mm, E: MPa, nu: 1, alpha: 1/K}, ...]", { fields: { t: "mm", E: "MPa", nu: "1", alpha: "1/K" } }),
       dT: num("delta_K", "Uniform temperature change"),
     },
     results: { strain: res("1", "Common in-plane strain"), stresses: res("MPa", "Equibiaxial in-plane stress of each layer, input order (list)"), thicknessChange: res("mm", "Change of total thickness") },
@@ -934,6 +1025,10 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res(K, "Stress intensity factor") },
     run: scalar(stressIntensityFactor, ["sigma", "a", "Q"]),
     example: { args: { sigma: 100, a: 10, Q: 1 }, expect: { value: 17.724539 }, tolerance: 1e-6, origin: T("100 sqrt(pi x 0.01) = 17.7245 MPa sqrt(m)", MECH, "stress intensity") },
+    properties: [
+      { kind: "power", arg: "sigma", exponent: 1, statement: "stress intensity is proportional to the stress" },
+      { kind: "power", arg: "a", exponent: 0.5, statement: "stress intensity grows with the square root of the crack length" },
+    ],
     keyed: "published",
   },
   {
@@ -945,6 +1040,9 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("MPa", "Fracture stress") },
     run: scalar(fractureStress, ["Kc", "a", "Q"]),
     example: { args: { Kc: 17.724539, a: 10, Q: 1 }, expect: { value: 100 }, tolerance: 1e-6, origin: T("inverse of the 100 MPa, 10 mm case", MECH, "stress intensity") },
+    properties: [
+      { kind: "power", arg: "a", exponent: -0.5, statement: "fracture stress falls with the square root of the crack length" },
+    ],
     keyed: "published",
   },
   {
@@ -956,6 +1054,10 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("mm", "Critical crack length") },
     run: scalar(criticalCrackLength, ["Kc", "sigma", "Q"]),
     example: { args: { Kc: 50, sigma: 100, Q: 1 }, expect: { value: 79.5775 }, tolerance: 1e-6, origin: T("Kc 50, sigma 100, Q 1: 0.25/pi m = 79.577 mm", MECH, "critical crack length") },
+    properties: [
+      { kind: "power", arg: "sigma", exponent: -2, statement: "critical crack length falls with the square of the stress" },
+      { kind: "power", arg: "Kc", exponent: 2, statement: "critical crack length grows with the square of the toughness" },
+    ],
     keyed: "published",
   },
   {
@@ -967,6 +1069,10 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("mm", "Plastic zone size") },
     run: scalar(plasticZoneSize, ["K", "sigmaY"]),
     example: { args: { K: 50, sigmaY: 500 }, expect: { value: 1.591549 }, tolerance: 1e-6, origin: T("K 50, yield 500: 1.5915 mm", MECH, "plastic zone") },
+    properties: [
+      { kind: "power", arg: "K", exponent: 2, statement: "plastic zone grows with the square of the stress intensity" },
+      { kind: "power", arg: "sigmaY", exponent: -2, statement: "plastic zone falls with the square of the yield strength" },
+    ],
     keyed: "published",
   },
   {
@@ -1003,6 +1109,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     run: scalar(parisCoefficientFromReference, ["da0", "dK0", "m"]),
     // by hand: da0 1e-4 mm/cycle at dK0 10 with m 2: C = 1e-4 / 10^2 = 1e-6
     example: { args: { da0: 1e-4, dK0: 10, m: 2 }, expect: { value: 1e-6 }, tolerance: 1e-9, origin: "derived by hand: 1e-4 / 100 = 1e-6" },
+    scaling: { kind: "variable-dimension", quantities: ["value"], factor: (s, v) => s.L ** (1 + 1.5 * (v.m as number)) * s.F ** -(v.m as number), reason: "the Paris coefficient C (da/dN = C dK^m, a in mm per cycle, dK in MPa.sqrt(m)) has the dimension L^(1 + 1.5 m) F^(-m), which depends on the exponent m, so it has no fixed unit label (\"-\"); it scales by that factor" },
     keyed: "published",
   },
   {
@@ -1015,6 +1122,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     run: record(parisConstantsFromTwoPoints, ["dK1", "rate1", "dK2", "rate2"]),
     // by hand: dK 10 -> 20 and rate 1e-4 -> 8e-4: m = ln 8 / ln 2 = 3; C = 1e-4 / 10^3 = 1e-7
     example: { args: { dK1: 10, rate1: 1e-4, dK2: 20, rate2: 8e-4 }, expect: { m: 3, C: 1e-7 }, tolerance: 1e-9, origin: "derived by hand: m = ln8/ln2 = 3, C = 1e-4/1000" },
+    scaling: { kind: "variable-dimension", quantities: ["C"], factor: (s, v) => s.L ** (1 + 1.5 * (v.m as number)) * s.F ** -(v.m as number), reason: "the Paris coefficient C (da/dN = C dK^m, a in mm per cycle, dK in MPa.sqrt(m)) has the dimension L^(1 + 1.5 m) F^(-m), which depends on the exponent m, so it has no fixed unit label (\"-\"); it scales by that factor" },
     keyed: "none",
   },
   {
@@ -1027,6 +1135,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     run: record(fitParisLaw, ["dK", "rate"]),
     // by hand: two points on the line rate = 1e-7 dK^3 fit exactly: (10, 1e-4) and (20, 8e-4) give m 3, C 1e-7
     example: { args: { dK: [10, 20], rate: [1e-4, 8e-4] }, expect: { m: 3, C: 1e-7 }, tolerance: 1e-9, origin: "derived by hand: two points fit exactly, m = 3, C = 1e-7" },
+    scaling: { kind: "variable-dimension", quantities: ["C"], factor: (s, v) => s.L ** (1 + 1.5 * (v.m as number)) * s.F ** -(v.m as number), reason: "the Paris coefficient C (da/dN = C dK^m, a in mm per cycle, dK in MPa.sqrt(m)) has the dimension L^(1 + 1.5 m) F^(-m), which depends on the exponent m, so it has no fixed unit label (\"-\"); it scales by that factor" },
     keyed: "published",
   },
   {
@@ -1039,6 +1148,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     run: (a: Args) => ({ value: cyclesToGrowCrack(a.a0 as number, a.af as number, { deltaSigma: a.deltaSigma as number, Q: a.Q as number, C: a.C as number, m: a.m as number }) }),
     // by hand: m = 2, Q 1, dSigma 100, C 1e-9: k = C (Q dSigma)^2 pi / 1000 = 1e-9 x 1e4 x pi / 1000 = pi e-8 per cycle; a0 1, af e: N = ln(e) / k = 1e8 / pi = 3.183099e7
     example: { args: { a0: 1, af: Math.E, deltaSigma: 100, Q: 1, C: 1e-9, m: 2 }, expect: { value: 1e8 / Math.PI }, tolerance: 1e-9, origin: "derived by hand: ln(e) / (pi e-8) = 1e8 / pi" },
+    scaling: { kind: "variable-dimension", quantities: ["C"], factor: (s, v) => s.L ** (1 + 1.5 * (v.m as number)) * s.F ** -(v.m as number), reason: "the Paris coefficient C (da/dN = C dK^m, a in mm per cycle, dK in MPa.sqrt(m)) has the dimension L^(1 + 1.5 m) F^(-m), which depends on the exponent m, so it has no fixed unit label (\"-\"); it scales by that factor" },
     keyed: "published",
   },
   {
@@ -1051,6 +1161,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     run: (a: Args) => ({ value: finiteOrNull(crackLengthAfterCycles(a.a0 as number, a.N as number, { deltaSigma: a.deltaSigma as number, Q: a.Q as number, C: a.C as number, m: a.m as number })) }),
     // by hand: same data as cyclesToGrowCrack, m = 2: k = pi e-8; N = 1e8 / pi gives k N = 1, so a = a0 e = 2.718282
     example: { args: { a0: 1, N: 1e8 / Math.PI, deltaSigma: 100, Q: 1, C: 1e-9, m: 2 }, expect: { value: Math.E }, tolerance: 1e-9, origin: "derived by hand: a0 exp(1) = e" },
+    scaling: { kind: "variable-dimension", quantities: ["C"], factor: (s, v) => s.L ** (1 + 1.5 * (v.m as number)) * s.F ** -(v.m as number), reason: "the Paris coefficient C (da/dN = C dK^m, a in mm per cycle, dK in MPa.sqrt(m)) has the dimension L^(1 + 1.5 m) F^(-m), which depends on the exponent m, so it has no fixed unit label (\"-\"); it scales by that factor" },
     keyed: "published",
   },
   {
@@ -1063,6 +1174,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     run: optionsValue(fatigueLifeToFracture),
     // by hand: Kc 10, Q 1, sigmaMax 100: a_c = 1000 x (10/100)^2 / pi = 10/pi = 3.18310 mm; m 2, C 1e-9, a0 1: k = pi e-8; N = ln(10/pi) / k = 1.157855 x 1e8 / pi = 3.68557e7
     example: { args: { a0: 1, sigmaMax: 100, Q: 1, C: 1e-9, m: 2, Kc: 10 }, expect: { value: (Math.log(10 / Math.PI) * 1e8) / Math.PI }, tolerance: 1e-9, origin: "derived by hand: ln(10/pi) x 1e8 / pi = 3.68557e7" },
+    scaling: { kind: "variable-dimension", quantities: ["C"], factor: (s, v) => s.L ** (1 + 1.5 * (v.m as number)) * s.F ** -(v.m as number), reason: "the Paris coefficient C (da/dN = C dK^m, a in mm per cycle, dK in MPa.sqrt(m)) has the dimension L^(1 + 1.5 m) F^(-m), which depends on the exponent m, so it has no fixed unit label (\"-\"); it scales by that factor" },
     keyed: "published",
   },
   {
@@ -1075,6 +1187,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     run: (a: Args) => ({ value: finiteOrNull(maxStressForLife(compact(a) as never)) }),
     // by hand: the inverse of fatigueLifeToFracture's example: life 3.68557e7 cycles at a0 1, Q 1, C 1e-9, m 2, Kc 10 is reached at 100 MPa
     example: { args: { a0: 1, Q: 1, C: 1e-9, m: 2, Kc: 10, life: (Math.log(10 / Math.PI) * 1e8) / Math.PI }, expect: { value: 100 }, tolerance: 1e-6, origin: "derived by hand: inverse of the fatigueLifeToFracture example (100 MPa)" },
+    scaling: { kind: "variable-dimension", quantities: ["C"], factor: (s, v) => s.L ** (1 + 1.5 * (v.m as number)) * s.F ** -(v.m as number), reason: "the Paris coefficient C (da/dN = C dK^m, a in mm per cycle, dK in MPa.sqrt(m)) has the dimension L^(1 + 1.5 m) F^(-m), which depends on the exponent m, so it has no fixed unit label (\"-\"); it scales by that factor" },
     keyed: "published",
   },
   {
@@ -1099,6 +1212,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("MPa", "Endurance limit") },
     run: scalar(unmodifiedEnduranceLimit, ["Sut"]),
     example: { args: { Sut: 600 }, expect: { value: 300 }, tolerance: 1e-9, origin: T("Sut 600: Se' 300", MECH, "Marin factors") },
+    scaling: { kind: "exempt", why: "empirical", reason: "Se' = 0.5 Sut, capped at 700 MPa (Shigley): the cap is a fixed stress, so the result does not scale with the stress" },
     keyed: "none",
   },
   {
@@ -1110,6 +1224,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("1", "Surface factor ka") },
     run: scalar(surfaceFactor as (...a: never[]) => number, ["Sut", "finish"]),
     example: { args: { Sut: 600, finish: "machined" }, expect: { value: 0.82788 }, tolerance: 1e-4, origin: T("Sut 600 machined: ka = 4.51 x 600^-0.265 = 0.8279", MECH, "Marin factors") },
+    scaling: { kind: "exempt", why: "empirical", reason: "Marin surface factor ka = a Sut^b with a in MPa and b fitted per finish: fitted in MPa, not dimensionally consistent" },
     keyed: "none",
   },
   {
@@ -1121,6 +1236,7 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("1", "Size factor kb") },
     run: scalar(sizeFactor, ["d"]),
     example: { args: { d: 20 }, expect: { value: 0.89994 }, tolerance: 1e-4, origin: T("d = 20: kb = 1.24 x 20^-0.107 = 0.8999", MECH, "Marin factors") },
+    scaling: { kind: "exempt", why: "empirical", reason: "Marin size factor kb = 1.24 d^-0.107 (and variants), fitted with d in mm" },
     keyed: "none",
   },
   {
@@ -1172,6 +1288,11 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("1", "Safety factor") },
     run: scalar(goodmanSafetyFactor, ["sa", "sm", "Se", "Sut"]),
     example: { args: { sa: 100, sm: 100, Se: 200, Sut: 600 }, expect: { value: 1.5 }, tolerance: 1e-9, origin: T("1/n = 0.5 + 0.16667: n = 1.5", MECH, "Goodman, Soderberg and Gerber") },
+    properties: [
+      { kind: "decreasing", arg: "sa", statement: "the safety factor decreases as the alternating stress grows" },
+      { kind: "decreasing", arg: "sm", statement: "the safety factor decreases as the mean stress grows" },
+      { kind: "increasing", arg: "Se", statement: "the safety factor increases with the endurance limit" },
+    ],
     keyed: "none",
   },
   {

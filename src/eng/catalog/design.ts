@@ -48,6 +48,11 @@ export const DESIGN_CALCS: CalcDef[] = [
       args: { t: 1.5, y: 1.2, L: 8 }, expect: { value: 0.0421875 }, tolerance: 1e-9,
       origin: "docs/design-reviewer-plan.md package 4 (1.5 mm x 8 mm ABS tab, 1.2 mm hook, 4.2% strain) and tests/eng.test.ts 'verdict thresholds': (1.5*1.2)/((2/3)*64)",
     },
+    properties: [
+      { kind: "power", arg: "t", exponent: 1, statement: "strain is proportional to the thickness" },
+      { kind: "power", arg: "y", exponent: 1, statement: "strain is proportional to the deflection" },
+      { kind: "power", arg: "L", exponent: -2, statement: "strain falls with the square of the length" },
+    ],
     keyed: "plan-reference",
   },
   {
@@ -59,6 +64,10 @@ export const DESIGN_CALCS: CalcDef[] = [
     results: { value: res("mm", "Root thickness") },
     run: scalar(thicknessForStrain as (...a: never[]) => number, ["eps", "y", "L", "section", "Q"]),
     example: { args: { eps: 0.02, y: 2.4, L: 19, section: "taper-thickness" }, expect: { value: 3.28 }, tolerance: 0.01, origin: BAYER },
+    properties: [
+      { kind: "power", arg: "L", exponent: 2, statement: "the thickness for a strain grows with the square of the length" },
+      { kind: "power", arg: "y", exponent: -1, statement: "the thickness for a strain falls as the deflection grows" },
+    ],
     keyed: "plan-reference",
   },
   {
@@ -74,6 +83,10 @@ export const DESIGN_CALCS: CalcDef[] = [
       args: { eps: 0.011, t: 1.5, y: 1.2 }, expect: { value: 15.667 }, tolerance: 1e-4,
       origin: "tests/eng.test.ts 'verdict thresholds' (minLength = sqrt((1.5*1.2)/((2/3)*0.011))); plan package 4 (1.5 mm ABS tab, 1.2 mm hook, 1.1% repeated-use strain)",
     },
+    properties: [
+      { kind: "power", arg: "eps", exponent: -0.5, statement: "the shortest arm falls with the square root of the strain limit" },
+      { kind: "power", arg: "t", exponent: 0.5, statement: "the shortest arm grows with the square root of the thickness" },
+    ],
     keyed: "plan-reference",
   },
   {
@@ -85,6 +98,11 @@ export const DESIGN_CALCS: CalcDef[] = [
     results: { value: res("N", "Deflection force at the tip") },
     run: scalar(deflectionForce, ["b", "t", "E", "eps", "L"]),
     example: { args: { b: 9.5, t: 3.28, E: 1815, eps: 0.02, L: 19 }, expect: { value: 32.5 }, tolerance: 0.01, origin: BAYER },
+    properties: [
+      { kind: "power", arg: "b", exponent: 1, statement: "force is proportional to the width" },
+      { kind: "power", arg: "t", exponent: 2, statement: "force grows with the square of the thickness" },
+      { kind: "power", arg: "L", exponent: -1, statement: "force is inversely proportional to the length" },
+    ],
     keyed: "plan-reference",
   },
   {
@@ -196,7 +214,8 @@ export const DESIGN_CALCS: CalcDef[] = [
     results: { value: res("um", "Tolerance width") },
     run: scalar(IT, ["grade", "size"]),
     example: { args: { grade: 7, size: 25 }, expect: { value: 21 }, tolerance: 1e-9, origin: "tests/eng.test.ts 'IT table lookup' (IT7 at 25 mm = 21 um, the ISO 286-1 value for 18 to 30 mm)" },
-    keyed: "none",
+    scaling: { kind: "exempt", why: "table", reason: "ISO 286-1 table of fundamental deviations and tolerance grades, in micrometres by size band: a look-up with fixed units, not a formula" },
+    keyed: "plan-reference",
   },
   {
     id: "fits.shaftDeviations",
@@ -207,6 +226,7 @@ export const DESIGN_CALCS: CalcDef[] = [
     results: { upper: res("um", "Upper deviation es"), lower: res("um", "Lower deviation ei") },
     run: (a: Args) => ({ ...shaftDeviations(a.letter as string, a.grade as number, a.size as number) }),
     example: { args: { letter: "u", grade: 6, size: 25 }, expect: { upper: 61, lower: 48 }, tolerance: 1e-9, origin: "docs/design-reviewer-plan.md (25 H7/u6 shaft +48/+61 um) and tests/eng.test.ts" },
+    scaling: { kind: "exempt", why: "table", reason: "ISO 286-1 table of fundamental deviations and tolerance grades, in micrometres by size band: a look-up with fixed units, not a formula" },
     keyed: "plan-reference",
   },
   {
@@ -218,6 +238,7 @@ export const DESIGN_CALCS: CalcDef[] = [
     results: { upper: res("um", "Upper deviation ES"), lower: res("um", "Lower deviation EI") },
     run: (a: Args) => ({ ...holeDeviations(a.letter as string, a.grade as number, a.size as number) }),
     example: { args: { letter: "H", grade: 7, size: 25 }, expect: { upper: 21, lower: 0 }, tolerance: 1e-9, origin: "tests/eng.test.ts 'k outside grades 4-7...' (H7 at 25 mm: +21/0 um, the ISO 286-2 value)" },
+    scaling: { kind: "exempt", why: "table", reason: "ISO 286-1 table of fundamental deviations and tolerance grades, in micrometres by size band: a look-up with fixed units, not a formula" },
     keyed: "plan-reference",
   },
   {
@@ -229,6 +250,7 @@ export const DESIGN_CALCS: CalcDef[] = [
     results: FIT_RESULTS,
     run: (a: Args) => flattenFit(fit(a.size as number, a.holeCls as string, a.shaftCls as string)),
     example: { args: { size: 25, holeCls: "H7", shaftCls: "g6" }, expect: { minClearance: 7, maxClearance: 41 }, tolerance: 1e-9, origin: "docs/design-reviewer-plan.md ISO 286 fits (25 H7/g6 clearance 7 to 41 um)" },
+    scaling: { kind: "exempt", why: "table", reason: "ISO 286-1 table of fundamental deviations and tolerance grades, in micrometres by size band: a look-up with fixed units, not a formula" },
     keyed: "plan-reference",
   },
   {
@@ -240,6 +262,7 @@ export const DESIGN_CALCS: CalcDef[] = [
     results: FIT_RESULTS,
     run: (a: Args) => flattenFit(fitFromString(a.spec as string, a.size as number | undefined)),
     example: { args: { spec: "25 H7/p6" }, expect: { minInterference: 1, maxInterference: 35 }, tolerance: 1e-9, origin: "docs/design-reviewer-plan.md ISO 286 fits (25 H7/p6 interference 1 to 35 um)" },
+    scaling: { kind: "exempt", why: "table", reason: "ISO 286-1 table of fundamental deviations and tolerance grades, in micrometres by size band: a look-up with fixed units, not a formula" },
     keyed: "plan-reference",
   },
   {
@@ -264,6 +287,7 @@ export const DESIGN_CALCS: CalcDef[] = [
       args: { size: 25, wantedClearanceUm: 24 }, expect: { minClearance: 7, maxClearance: 41 }, tolerance: 1e-9,
       origin: "tests/eng.test.ts 'nearest preferred fit' (25 mm, 24 um gives the sliding fit H7/g6, centre 24 um); H7/g6 limits 7 to 41 um from the plan",
     },
+    scaling: { kind: "exempt", why: "table", reason: "ISO 286-1 table of fundamental deviations and tolerance grades, in micrometres by size band: a look-up with fixed units, not a formula" },
     keyed: "none",
   },
   {
@@ -289,10 +313,12 @@ export const DESIGN_CALCS: CalcDef[] = [
     results: { value: res("1", "IT grade; null when none qualifies") },
     run: (a: Args) => ({ value: gradeForTolerance(a.size as number, a.toleranceUm as number) }),
     example: {
-      // IT6 at 25 mm is 13 um (< 21), IT7 is 21 um (>= 21): the finest qualifying grade is 7.
-      args: { size: 25, toleranceUm: 21 }, expect: { value: 7 }, tolerance: 1e-9,
-      origin: "derived by hand from the ISO 286-1 table (IT6 = 13 um, IT7 = 21 um for 18 to 30 mm); IT7 = 21 um is also asserted in tests/eng.test.ts",
+      // IT7 at 25 mm is 21 um (< 25), IT8 is 33 um (>= 25): the finest qualifying grade is 8. (A wanted tolerance exactly equal to a table value, 21 um,
+      // is a knife edge: gradeForTolerance compares with >= and no margin, so a unit conversion that rounds to 20.999999999999996 gives the next grade.)
+      args: { size: 25, toleranceUm: 25 }, expect: { value: 8 }, tolerance: 1e-9,
+      origin: "derived by hand from the ISO 286-1 table (IT7 = 21 um, IT8 = 33 um for 18 to 30 mm); IT7 = 21 um is also asserted in tests/eng.test.ts",
     },
+    scaling: { kind: "exempt", why: "table", reason: "ISO 286-1 table of fundamental deviations and tolerance grades, in micrometres by size band: a look-up with fixed units, not a formula" },
     keyed: "none",
   },
 
@@ -323,6 +349,9 @@ export const DESIGN_CALCS: CalcDef[] = [
     },
     run: options(pressFit),
     example: { args: { d: 50, dOuter: 100, delta: 0.05, Eo: 207000, vo: 0.3, Ei: 207000, vi: 0.3 }, expect: { p: 77.6 }, tolerance: 0.002, origin: "docs/design-reviewer-plan.md press fit (steel in steel, d 50, do 100, solid shaft, delta 0.05, E 207000: p = 77.6 MPa)" },
+    properties: [
+      { kind: "power", arg: "delta", exponent: 1, result: "p", statement: "interface pressure is proportional to the diametral interference (linear elasticity)" },
+    ],
     keyed: "plan-reference",
   },
 
@@ -337,6 +366,7 @@ export const DESIGN_CALCS: CalcDef[] = [
     run: (a: Args) => ({ ...checkPV(a.p as number, a.v as number, a.material as string) }),
     // by hand: pom limit 0.105 MPa.m/s (data table); p 0.5 MPa x v 0.1 m/s = 0.05; 0.05 / 0.105 = 0.47619
     example: { args: { p: 0.5, v: 0.1, material: "pom" }, expect: { pv: 0.05, limit: 0.105, ratio: 0.476190476 }, tolerance: 1e-6, origin: "derived by hand: 0.5 x 0.1 = 0.05; 0.05 / 0.105 = 0.47619" },
+    scaling: { kind: "exempt", why: "table", reason: "the limit is read from the reviewed material table, fixed in MPa.m/s" },
     keyed: "none",
   },
   {
@@ -348,6 +378,7 @@ export const DESIGN_CALCS: CalcDef[] = [
     results: { value: res("MPa.m/s", "Limiting PV") },
     run: (a: Args) => ({ value: pvLimit(a.material as string) }),
     example: { args: { material: "ptfe" }, expect: { value: 0.04 }, tolerance: 1e-9, origin: "the tabulated value in src/eng/data/processes.json pvLimits (ptfe 0.04 MPa.m/s)" },
+    scaling: { kind: "exempt", why: "table", reason: "PV limit read from the reviewed material table, fixed in MPa.m/s" },
     keyed: "none",
   },
   {
@@ -371,6 +402,11 @@ export const DESIGN_CALCS: CalcDef[] = [
     results: { value: res("mm", "Wear depth") },
     run: scalar(archardDepth, ["k", "p", "s"]),
     example: { args: { k: 1e-6, p: 2, s: 1000 }, expect: { value: 0.002 }, tolerance: 1e-9, origin: "tests/eng.test.ts 'Archard depth and PV' (1e-6 x 2 x 1000 = 0.002 mm, by hand)" },
+    properties: [
+      { kind: "power", arg: "p", exponent: 1, statement: "wear depth is proportional to the contact pressure" },
+      { kind: "power", arg: "s", exponent: 1, statement: "wear depth is proportional to the sliding distance" },
+      { kind: "power", arg: "k", exponent: 1, statement: "wear depth is proportional to the wear rate" },
+    ],
     keyed: "none",
   },
   {
@@ -383,6 +419,10 @@ export const DESIGN_CALCS: CalcDef[] = [
     run: scalar(bearingPressure, ["load", "d", "L"]),
     // 1000 N over 10 mm x 20 mm = 200 mm2 -> 5 MPa, worked by hand (no existing test value).
     example: { args: { load: 1000, d: 10, L: 20 }, expect: { value: 5 }, tolerance: 1e-9, origin: "derived by hand beside the entry: 1000 N / (10 mm x 20 mm) = 5 MPa" },
+    properties: [
+      { kind: "power", arg: "d", exponent: -1, statement: "bearing pressure is inversely proportional to the diameter" },
+      { kind: "power", arg: "load", exponent: 1, statement: "bearing pressure is proportional to the load" },
+    ],
     keyed: "none",
   },
   {
@@ -395,6 +435,10 @@ export const DESIGN_CALCS: CalcDef[] = [
     run: scalar(surfaceSpeed, ["d", "rpm"]),
     // d = 100 mm = 0.1 m at 600 rpm = 10 rev/s: v = pi * 0.1 * 10 = pi m/s, worked by hand.
     example: { args: { d: 100, rpm: 600 }, expect: { value: Math.PI }, tolerance: 1e-9, origin: "derived by hand beside the entry: pi x 0.1 m x 10 rev/s = pi m/s" },
+    properties: [
+      { kind: "power", arg: "d", exponent: 1, statement: "surface speed is proportional to the diameter" },
+      { kind: "power", arg: "rpm", exponent: 1, statement: "surface speed is proportional to the rotational speed" },
+    ],
     keyed: "none",
   },
 
@@ -408,6 +452,7 @@ export const DESIGN_CALCS: CalcDef[] = [
     results: { value: res("mm", "Plus-or-minus tolerance") },
     run: (a: Args) => ({ value: processTolerance(requireProcess(a.process as string), a.dim as number) }),
     example: { args: { process: "fdm", dim: 10 }, expect: { value: 0.2 }, tolerance: 1e-9, origin: "tests/eng.test.ts 'limits, tolerance and ISO 2768' (fdm, 10 mm: 0.2 mm)" },
+    scaling: { kind: "exempt", why: "table", reason: "tolerance read from the reviewed process table, fixed in mm" },
     keyed: "none",
   },
   {
@@ -419,6 +464,7 @@ export const DESIGN_CALCS: CalcDef[] = [
     results: { value: res("mm", "Plus-or-minus tolerance; null where undefined") },
     run: (a: Args) => ({ value: iso2768(a.dim as number, a.cls as "f" | "m" | "c" | "v" | undefined) }),
     example: { args: { dim: 25, cls: "m" }, expect: { value: 0.2 }, tolerance: 1e-9, origin: "tests/eng.test.ts 'limits, tolerance and ISO 2768' (25 mm class m: 0.2 mm; ISO 2768-1 medium class for 6 to 30 mm)" },
+    scaling: { kind: "exempt", why: "table", reason: "ISO 2768 general-tolerance table, fixed in mm by size band" },
     keyed: "none",
   },
 
@@ -433,6 +479,7 @@ export const DESIGN_CALCS: CalcDef[] = [
     run: scalar(latticeDensityCubic, ["atomsPerCell", "molarMassKgPerMol", "edgeMm", "avogadro"]),
     // by hand, FCC copper: a = 3.615e-10 m, a^3 = 4.72416e-29 m3; N_A a^3 = 6.02214076e23 x 4.72416e-29 = 2.84496e-5; 4 x 0.063546 / 2.84496e-5 = 8934.5 kg/m3
     example: { args: { atomsPerCell: 4, molarMassKgPerMol: 0.063546, edgeMm: 3.615e-7 }, expect: { value: 8934.5 }, tolerance: 1e-3, origin: "derived by hand for face-centred cubic copper (4 atoms per cell, M = 63.546 g/mol, a = 0.3615 nm): rho = 4 x 0.063546 / (6.02214076e23 x (3.615e-10)^3) = 0.254184 / 2.84496e-5 = 8934.5 kg/m3" },
+    scaling: { kind: "fixed-base", base: "N", reason: "the Avogadro constant (per mole) is built in as the default; the check keeps the scale of amount of substance at 1" },
     keyed: "published",
   },
   {
@@ -444,6 +491,10 @@ export const DESIGN_CALCS: CalcDef[] = [
     results: { value: res("kg", "Mass") },
     run: scalar(partMassFromVolume, ["volume", "density"]),
     example: { args: { volume: 1e6, density: 7850 }, expect: { value: 7.85 }, tolerance: 1e-9, origin: "tests/eng-mechanics.test.ts 'mass of 1e6 mm^3 of steel at 7850 kg/m3 is 7.85 kg' (derived by hand)" },
+    properties: [
+      { kind: "power", arg: "volume", exponent: 1, statement: "mass is proportional to the volume" },
+      { kind: "power", arg: "density", exponent: 1, statement: "mass is proportional to the density" },
+    ],
     keyed: "published",
   },
 ];

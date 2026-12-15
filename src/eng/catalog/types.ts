@@ -8,6 +8,12 @@ export interface CalcArg {
   optional?: boolean;
   /** Allowed values for a string argument. */
   values?: string[];
+  /**
+   * For an object or list-of-objects argument whose own unit is "-": the unit of each numeric field, by field name
+   * (for example { pos: "mm", k: "N/mm" }). Used by the dimensional scaling check. When the argument has a unit, every
+   * number inside it is in that unit.
+   */
+  fields?: Record<string, string>;
 }
 
 export interface CalcResult {
@@ -26,6 +32,34 @@ export interface CalcExample {
   origin: string;
 }
 
+/**
+ * A statement about an entry that holds without any answer key, checked over a range by benchmark/properties.ts (P3).
+ * Every other argument stays at its value in the worked example; the argument named is multiplied by factors from
+ * `over` (default 0.5 to 2). Only statements that follow from the formula beyond doubt are declared.
+ */
+export type CalcProperty =
+  | { kind: "increasing" | "decreasing"; arg: string; result?: string; statement: string; over?: [number, number] }
+  | { kind: "power"; arg: string; result?: string; exponent: number; statement: string; over?: [number, number] }
+  | { kind: "symmetric"; args: [string, string]; result?: string; statement: string };
+
+/**
+ * How the dimensional scaling check (P2, benchmark/properties.ts) treats an entry. Absent: every argument is scaled by the
+ * factor its dimension implies and every result must scale by the factor of its own declared dimension.
+ *  - "gravity": the function holds standard gravity inside; the check keeps g unchanged (time scale = square root of the length scale).
+ *  - "fixed-base": the function holds a constant whose dimension involves one base quantity (for example the Avogadro constant, per mole);
+ *    the check keeps that base's scale at 1.
+ *  - "variable-dimension": a quantity labelled "-" has a dimension that depends on another value (the Paris coefficient C depends on the
+ *    exponent m); `factor` gives the factor it scales by, from the base scale factors and the plain arguments and results.
+ *  - "exempt": the function is not scale-covariant for the stated reason: an empirical formula with fixed units, a table look-up or a
+ *    constant not covered above. Never used to hide a failure.
+ */
+export type BaseScale = "L" | "F" | "T" | "Th" | "I" | "N";
+export type CalcScaling =
+  | { kind: "gravity"; reason: string }
+  | { kind: "fixed-base"; base: BaseScale; reason: string }
+  | { kind: "variable-dimension"; quantities: string[]; factor: (s: Record<BaseScale, number>, values: Record<string, unknown>) => number; reason: string }
+  | { kind: "exempt"; why: "empirical" | "table" | "constant"; reason: string };
+
 export interface CalcDef {
   /** "<module>.<function>", for example "snapfit.strainAtRoot". */
   id: string;
@@ -43,6 +77,10 @@ export interface CalcDef {
   keyed: "published" | "plan-reference" | "none";
   /** For a function a published key checks only in part (benchmark PARTLY_VERIFIED): what is and is not keyed. Such a function is "none" as a whole. */
   keyedNote?: string;
+  /** Statements that need no answer key (monotonic, proportional, symmetric), checked by benchmark/properties.ts. */
+  properties?: CalcProperty[];
+  /** Declared exception to, or adjustment of, the dimensional scaling check; see CalcScaling. */
+  scaling?: CalcScaling;
 }
 
 export type Args = Record<string, unknown>;
