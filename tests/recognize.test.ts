@@ -172,7 +172,9 @@ describe("recognizer on kernel-built fixtures (B-rep mesh and STL)", () => {
     expect(l.ms).toBeLessThan(20_000);
     expect(d.undercuts!.faces).toHaveLength(0);
     expect(d.overhangs!.faces).toHaveLength(0);
-  });
+    // Most of the test's time is the kernel meshing the plates (30 s and more on a loaded machine), not the
+    // recognizer, whose own time is held above.
+  }, 300_000);
 });
 
 describe("second-tier features (B-rep mesh and STL)", () => {
