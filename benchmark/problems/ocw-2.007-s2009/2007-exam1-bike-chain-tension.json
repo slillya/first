@@ -1,0 +1,34 @@
+{
+  "id": "2007-exam1-bike-chain-tension",
+  "topic": "IV.C",
+  "source": {
+    "id": "ocw-2.007-s2009",
+    "title": "MIT OpenCourseWare 2.007 Design and Manufacturing I, Spring 2009, homework and exams with solutions",
+    "url": "https://ocw.mit.edu/courses/2-007-design-and-manufacturing-i-spring-2009/resources/mit2_007s09_sol_exam01/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Exam 1, problem 7 (solution mit2_007s09_sol_exam01)"
+  },
+  "statement": "A bicycle and rider weighing 200 N move at constant speed up a 30 degree slope. Only the rear wheel drives; ignore rolling resistance. The rear wheel is 7 times the diameter of the rear sprocket. Find the tension in the driving side of the chain.",
+  "givens": {
+    "weight": {
+      "value": 200,
+      "unit": "N"
+    },
+    "slope": {
+      "value": 30,
+      "unit": "deg"
+    },
+    "wheel_to_sprocket_diameter_ratio": {
+      "value": 7,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "chain tension",
+      "unit": "N",
+      "answer": 700,
+      "tolerance": 0.02
+    }
+  ]
+}

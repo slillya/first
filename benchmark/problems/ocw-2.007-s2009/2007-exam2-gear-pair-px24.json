@@ -1,0 +1,50 @@
+{
+  "id": "2007-exam2-gear-pair-px24",
+  "topic": "IV.A",
+  "source": {
+    "id": "ocw-2.007-s2009",
+    "title": "MIT OpenCourseWare 2.007 Design and Manufacturing I, Spring 2009, homework and exams with solutions",
+    "url": "https://ocw.mit.edu/courses/2-007-design-and-manufacturing-i-spring-2009/resources/mit2_007s09_sol_exam02/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Exam 2, problem 6 parts A and B (solution mit2_007s09_sol_exam02)"
+  },
+  "statement": "Two 24-pitch spur gears with pitch diameters of 0.333 in and 0.916 in mesh at a 20 degree pressure angle. Find the centre distance. A torque of 2 ft.lbf is applied to the smaller gear: find the tangential tooth force and the separating force.",
+  "givens": {
+    "d_small": {
+      "value": 0.333,
+      "unit": "in"
+    },
+    "d_large": {
+      "value": 0.916,
+      "unit": "in"
+    },
+    "torque": {
+      "value": 2,
+      "unit": "lbf.ft"
+    },
+    "pressure_angle": {
+      "value": 20,
+      "unit": "deg"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "centre distance",
+      "unit": "in",
+      "answer": 0.625,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "tangential force",
+      "unit": "lbf",
+      "answer": 144,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "separation force",
+      "unit": "lbf",
+      "answer": 52.5,
+      "tolerance": 0.02
+    }
+  ]
+}

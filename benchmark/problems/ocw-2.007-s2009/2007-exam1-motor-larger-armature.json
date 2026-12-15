@@ -1,0 +1,33 @@
+{
+  "id": "2007-exam1-motor-larger-armature",
+  "topic": "IV.E",
+  "source": {
+    "id": "ocw-2.007-s2009",
+    "title": "MIT OpenCourseWare 2.007 Design and Manufacturing I, Spring 2009, homework and exams with solutions",
+    "url": "https://ocw.mit.edu/courses/2-007-design-and-manufacturing-i-spring-2009/resources/mit2_007s09_sol_exam01/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Exam 1, problem 8 (solution mit2_007s09_sol_exam01)"
+  },
+  "statement": "A permanent-magnet DC motor follows Vin = R*i + Kt*w, T = Kt*i with Kt = 2*n*L*r*B. Its armature radius is increased by 50 percent, with everything else (windings, field, resistance, supply voltage) unchanged. Give the new stall torque and new no-load speed as multiples of the old.",
+  "givens": {
+    "radius_ratio": {
+      "value": 1.5,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "stall torque ratio",
+      "unit": "1",
+      "answer": 1.5,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "no-load speed ratio",
+      "unit": "1",
+      "answer": 0.667,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Published as a 50 percent increase and a decrease proportional to 1/1.5 (33 percent)."
+}

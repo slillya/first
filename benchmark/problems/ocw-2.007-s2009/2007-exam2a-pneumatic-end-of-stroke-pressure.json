@@ -1,0 +1,49 @@
+{
+  "id": "2007-exam2a-pneumatic-end-of-stroke-pressure",
+  "topic": "V.B",
+  "source": {
+    "id": "ocw-2.007-s2009",
+    "title": "MIT OpenCourseWare 2.007 Design and Manufacturing I, Spring 2009, homework and exams with solutions",
+    "url": "https://ocw.mit.edu/courses/2-007-design-and-manufacturing-i-spring-2009/resources/mit2_007s09_sol_exam02a/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Exam 2A, problem 2 (solution mit2_007s09_sol_exam02a)"
+  },
+  "statement": "A one litre reservoir holds air at 60 psi gauge (atmosphere 14.7 psi). It discharges into a cylinder so the total gas volume becomes 1.46 litres. Find the gauge pressure afterwards if the expansion is isothermal, and if it is adiabatic with PV^1.4 constant.",
+  "givens": {
+    "initial_gauge_pressure": {
+      "value": 60,
+      "unit": "psi"
+    },
+    "atmospheric_pressure": {
+      "value": 14.7,
+      "unit": "psi"
+    },
+    "initial_volume": {
+      "value": 1.0,
+      "unit": "1"
+    },
+    "final_volume": {
+      "value": 1.46,
+      "unit": "1"
+    },
+    "gamma": {
+      "value": 1.4,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "isothermal gauge pressure",
+      "unit": "psi",
+      "answer": 36.464,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "adiabatic gauge pressure",
+      "unit": "psi",
+      "answer": 29.277,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Volumes are in litres; only their ratio matters."
+}

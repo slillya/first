@@ -1,0 +1,42 @@
+{
+  "id": "2007-hw3-gear-separation-force",
+  "topic": "IV.A",
+  "source": {
+    "id": "ocw-2.007-s2009",
+    "title": "MIT OpenCourseWare 2.007 Design and Manufacturing I, Spring 2009, homework and exams with solutions",
+    "url": "https://ocw.mit.edu/courses/2-007-design-and-manufacturing-i-spring-2009/resources/mit2_007s09_sol_hw03/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Homework 3, problem 4 part B (solution mit2_007s09_sol_hw03)"
+  },
+  "statement": "A 12-tooth, 24 diametral pitch spur gear with 20 degree pressure angle (pitch diameter 0.5 in) transmits 1 N.m to a 48-tooth gear that is held fixed. Find the force pushing the gears apart (the radial component of the tooth force).",
+  "givens": {
+    "teeth": {
+      "value": 12,
+      "unit": "1"
+    },
+    "diametral_pitch": {
+      "value": 24,
+      "unit": "1"
+    },
+    "pitch_diameter": {
+      "value": 0.5,
+      "unit": "in"
+    },
+    "torque": {
+      "value": 1,
+      "unit": "N.m"
+    },
+    "pressure_angle": {
+      "value": 20,
+      "unit": "deg"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "separation force",
+      "unit": "N",
+      "answer": 57,
+      "tolerance": 0.02
+    }
+  ]
+}

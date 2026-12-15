@@ -1,0 +1,54 @@
+{
+  "id": "2007-hw2-servo-vehicle-ramp",
+  "topic": "IV.E",
+  "source": {
+    "id": "ocw-2.007-s2009",
+    "title": "MIT OpenCourseWare 2.007 Design and Manufacturing I, Spring 2009, homework and exams with solutions",
+    "url": "https://ocw.mit.edu/courses/2-007-design-and-manufacturing-i-spring-2009/resources/mit2_007s09_sol_hw02/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Homework 2, problem 1 parts B and E (solution mit2_007s09_sol_hw02)"
+  },
+  "statement": "A small vehicle weighing 12 N is driven by two servomotors, each directly turning a wheel of 6 cm radius. Each servo has a linear torque-speed line with 50 rpm no-load speed and 0.3 N.m stall torque. The vehicle climbs a 20 degree ramp at steady speed, the load shared equally by the two servos. Find the shaft speed and vehicle speed, and the steepest ramp angle at which it could still creep up without stalling.",
+  "givens": {
+    "servo_no_load_speed": {
+      "value": 50,
+      "unit": "rpm"
+    },
+    "servo_stall_torque": {
+      "value": 0.3,
+      "unit": "N.m"
+    },
+    "weight": {
+      "value": 12,
+      "unit": "N"
+    },
+    "wheel_radius": {
+      "value": 6,
+      "unit": "cm"
+    },
+    "ramp_angle": {
+      "value": 20,
+      "unit": "deg"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "shaft speed",
+      "unit": "rpm",
+      "answer": 29.479,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "vehicle speed",
+      "unit": "m/s",
+      "answer": 0.185,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "max ramp angle",
+      "unit": "deg",
+      "answer": 56.443,
+      "tolerance": 0.02
+    }
+  ]
+}

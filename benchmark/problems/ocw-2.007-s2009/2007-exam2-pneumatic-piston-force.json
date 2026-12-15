@@ -1,0 +1,34 @@
+{
+  "id": "2007-exam2-pneumatic-piston-force",
+  "topic": "V.B",
+  "source": {
+    "id": "ocw-2.007-s2009",
+    "title": "MIT OpenCourseWare 2.007 Design and Manufacturing I, Spring 2009, homework and exams with solutions",
+    "url": "https://ocw.mit.edu/courses/2-007-design-and-manufacturing-i-spring-2009/resources/mit2_007s09_sol_exam02/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Exam 2, problem 2 (solution mit2_007s09_sol_exam02)"
+  },
+  "statement": "A one litre air reservoir at 60 psi gauge is connected to a piston of 1 inch internal diameter and 2 inch stroke. Estimate the force on the piston (the piston swept volume is only about 2 percent of the reservoir).",
+  "givens": {
+    "gauge_pressure": {
+      "value": 60,
+      "unit": "psi"
+    },
+    "bore": {
+      "value": 1,
+      "unit": "in"
+    },
+    "stroke": {
+      "value": 2,
+      "unit": "in"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "piston force",
+      "unit": "lbf",
+      "answer": 47.124,
+      "tolerance": 0.02
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "id": "2007-hw3-pneumatic-tank",
+  "topic": "V.B",
+  "source": {
+    "id": "ocw-2.007-s2009",
+    "title": "MIT OpenCourseWare 2.007 Design and Manufacturing I, Spring 2009, homework and exams with solutions",
+    "url": "https://ocw.mit.edu/courses/2-007-design-and-manufacturing-i-spring-2009/resources/mit2_007s09_sol_hw03/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Homework 3, problem 3 (solution mit2_007s09_sol_hw03)"
+  },
+  "statement": "A 2 litre tank is filled with air to 60 psi gauge from ambient air at 1.01e5 Pa and 20 C. (a) Find the energy needed to fill it slowly (isothermal, PV constant), net of the work done by the atmosphere. (b) Find the air temperature if it is filled so fast that no heat escapes (PV^1.4 constant). (c) Find the force if 60 psi is applied to a piston of 1 inch bore. (d) Find the net useful energy released if the full tank expands quickly to ambient pressure (PV^1.4 constant).",
+  "givens": {
+    "tank_volume": {
+      "value": 0.002,
+      "unit": "m3"
+    },
+    "gauge_pressure": {
+      "value": 60,
+      "unit": "psi"
+    },
+    "ambient_pressure": {
+      "value": 101000.0,
+      "unit": "Pa"
+    },
+    "ambient_temperature": {
+      "value": 20,
+      "unit": "degC"
+    },
+    "piston_bore": {
+      "value": 1,
+      "unit": "in"
+    },
+    "gamma": {
+      "value": 1.4,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "isothermal fill energy",
+      "unit": "J",
+      "answer": 850,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "adiabatic fill temperature",
+      "unit": "K",
+      "answer": 467,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "piston force",
+      "unit": "lbf",
+      "answer": 47,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "adiabatic release energy",
+      "unit": "J",
+      "answer": 513,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Published values rounded: 850 J, 467 K (194 C), 47 lbf (209 N), 513 J."
+}

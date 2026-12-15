@@ -1,0 +1,38 @@
+{
+  "id": "2007-exam1a-motor-double-windings",
+  "topic": "IV.E",
+  "source": {
+    "id": "ocw-2.007-s2009",
+    "title": "MIT OpenCourseWare 2.007 Design and Manufacturing I, Spring 2009, homework and exams with solutions",
+    "url": "https://ocw.mit.edu/courses/2-007-design-and-manufacturing-i-spring-2009/resources/mit2_007s09_sol_exam01a/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Practice exam 1A, problem 1 (solution mit2_007s09_sol_exam01a)"
+  },
+  "statement": "A permanent-magnet DC motor follows Vin = R*i + Kt*w, T = Kt*i with Kt proportional to the number of windings. The windings are doubled, with the wire cross-section also doubled so the winding resistance stays the same. Give the new stall torque, no-load speed and maximum power as multiples of the old.",
+  "givens": {
+    "winding_ratio": {
+      "value": 2,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "stall torque ratio",
+      "unit": "1",
+      "answer": 2,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "no-load speed ratio",
+      "unit": "1",
+      "answer": 0.5,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "max power ratio",
+      "unit": "1",
+      "answer": 1,
+      "tolerance": 0.02
+    }
+  ]
+}

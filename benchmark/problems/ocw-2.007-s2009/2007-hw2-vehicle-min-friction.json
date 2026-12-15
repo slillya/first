@@ -1,0 +1,60 @@
+{
+  "id": "2007-hw2-vehicle-min-friction",
+  "topic": "V.F",
+  "source": {
+    "id": "ocw-2.007-s2009",
+    "title": "MIT OpenCourseWare 2.007 Design and Manufacturing I, Spring 2009, homework and exams with solutions",
+    "url": "https://ocw.mit.edu/courses/2-007-design-and-manufacturing-i-spring-2009/resources/mit2_007s09_sol_hw02/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Homework 2, problem 1 part C (solution mit2_007s09_sol_hw02)"
+  },
+  "statement": "A vehicle with front and rear axles 20 cm apart has its centre of gravity midway between them and 3 cm above the surface. It climbs a 20 degree ramp at steady speed, driven through the rear wheels only (front wheels free). Treat one side of the vehicle, carrying half the 12 N weight (6 N). Find the normal force at each wheel, and the smallest friction coefficient that stops the driven wheel slipping, for rear-wheel drive and for front-wheel drive.",
+  "givens": {
+    "weight_per_side": {
+      "value": 6,
+      "unit": "N"
+    },
+    "wheelbase": {
+      "value": 20,
+      "unit": "cm"
+    },
+    "cg_height": {
+      "value": 3,
+      "unit": "cm"
+    },
+    "ramp_angle": {
+      "value": 20,
+      "unit": "deg"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "front normal force",
+      "unit": "N",
+      "answer": 2.692,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "rear normal force",
+      "unit": "N",
+      "answer": 2.946,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "min friction coefficient, rear drive",
+      "unit": "1",
+      "answer": 0.697,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "min friction coefficient, front drive",
+      "unit": "1",
+      "answer": 0.762,
+      "tolerance": 0.02
+    }
+  ],
+  "keySuspect": {
+    "reason": "Published front normal force 2.692 N omits the cos(20 deg) on the centre-of-gravity lever arm along the ramp; correct per-side value is 2.511 N, giving friction coefficients 0.656 (rear drive) and 0.817 (front drive) against the published 0.697 and 0.762."
+  },
+  "notes": "Hand calculation: moment about the rear contact point gives Nf = W(10cos20 - 3sin20)/20 = 2.511 N per 6 N; Nr = 3.127 N; mu_rear = 0.656; mu_front = 0.817. The published Nf = 2.692 N follows from (10 - 3 sin20) with the cos20 on the 10 cm lever arm omitted. Tangential force 2.052 N agrees."
+}
