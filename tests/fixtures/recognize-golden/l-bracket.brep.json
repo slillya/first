@@ -1,0 +1,165 @@
+{
+ "name": "l-bracket.brep",
+ "triangles": 20,
+ "input": "f913c712537d7d79",
+ "segmentation": null,
+ "part": {
+  "bbox": {
+   "max": [
+    30,
+    0,
+    25
+   ],
+   "min": [
+    0,
+    -20,
+    0
+   ]
+  },
+  "draft": {
+   "faces": [
+    {
+     "area": 460,
+     "center": [
+      2,
+      -10,
+      13.5
+     ],
+     "draftDeg": 0,
+     "faceId": 1021014028
+    },
+    {
+     "area": 40,
+     "center": [
+      30,
+      -10,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 1626449288
+    },
+    {
+     "area": 106,
+     "center": [
+      8.9245,
+      0,
+      6.4245
+     ],
+     "draftDeg": 0,
+     "faceId": 1732831837
+    },
+    {
+     "area": 106,
+     "center": [
+      8.9245,
+      -20,
+      6.4245
+     ],
+     "draftDeg": 0,
+     "faceId": 1820661830
+    },
+    {
+     "area": 500,
+     "center": [
+      0,
+      -10,
+      12.5
+     ],
+     "draftDeg": 0,
+     "faceId": 2080884648
+    }
+   ],
+   "listBelowDeg": 5,
+   "pull": [
+    0,
+    0,
+    1
+   ]
+  },
+  "features": [
+   {
+    "center": [
+     2,
+     -10,
+     2
+    ],
+    "faceIds": [
+     906045200,
+     1021014028
+    ],
+    "id": "corner-1",
+    "length": 20,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 2
+   },
+   {
+    "area": 457.5,
+    "center": [
+     1,
+     -10.2912,
+     12.9961
+    ],
+    "faceIds": [
+     1021014028,
+     2080884648
+    ],
+    "id": "wall-2",
+    "normal": [
+     -1,
+     0,
+     0
+    ],
+    "thickness": 2,
+    "type": "thin-wall"
+   },
+   {
+    "area": 560,
+    "center": [
+     15.3206,
+     -9.9653,
+     1
+    ],
+    "faceIds": [
+     797947237,
+     906045200
+    ],
+    "id": "wall-1",
+    "normal": [
+     0,
+     0,
+     -1
+    ],
+    "thickness": 2,
+    "type": "thin-wall"
+   }
+  ],
+  "overhangs": {
+   "build": [
+    0,
+    0,
+    1
+   ],
+   "faces": [],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 2,
+   "min": 2,
+   "minAt": [
+    29.2386,
+    -6.7146,
+    1
+   ]
+  },
+  "undercuts": {
+   "faces": [],
+   "pull": [
+    0,
+    0,
+    1
+   ],
+   "totalArea": 0
+  }
+ }
+}

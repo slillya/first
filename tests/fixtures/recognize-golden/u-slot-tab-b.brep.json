@@ -1,0 +1,363 @@
+{
+ "name": "u-slot-tab-b.brep",
+ "triangles": 56,
+ "input": "24404a2a977a7bd3",
+ "segmentation": null,
+ "part": {
+  "bbox": {
+   "max": [
+    20,
+    15,
+    2.5
+   ],
+   "min": [
+    -20,
+    -15,
+    0
+   ]
+  },
+  "draft": {
+   "faces": [
+    {
+     "area": 17.8562,
+     "center": [
+      -3,
+      -4.0955,
+      0.7933
+     ],
+     "draftDeg": 0,
+     "faceId": 109919114
+    },
+    {
+     "area": 1.5,
+     "center": [
+      3.5,
+      -10,
+      0.75
+     ],
+     "draftDeg": 0,
+     "faceId": 113340726
+    },
+    {
+     "area": 17.8562,
+     "center": [
+      3,
+      -4.0955,
+      0.7933
+     ],
+     "draftDeg": 0,
+     "faceId": 171519923
+    },
+    {
+     "area": 12,
+     "center": [
+      0,
+      2.4281,
+      0.75
+     ],
+     "draftDeg": 0,
+     "faceId": 202849885
+    },
+    {
+     "area": 18.6422,
+     "center": [
+      -4,
+      -3.7859,
+      0.75
+     ],
+     "draftDeg": 0,
+     "faceId": 360351188
+    },
+    {
+     "area": 45,
+     "center": [
+      20,
+      0,
+      0.75
+     ],
+     "draftDeg": 0,
+     "faceId": 521764114
+    },
+    {
+     "area": 60,
+     "center": [
+      0,
+      15,
+      0.75
+     ],
+     "draftDeg": 0,
+     "faceId": 651372646
+    },
+    {
+     "area": 9,
+     "center": [
+      0,
+      1.4281,
+      0.75
+     ],
+     "draftDeg": 0,
+     "faceId": 909360850
+    },
+    {
+     "area": 18.6422,
+     "center": [
+      4,
+      -3.7859,
+      0.75
+     ],
+     "draftDeg": 0,
+     "faceId": 1577844300
+    },
+    {
+     "area": 60,
+     "center": [
+      0,
+      -15,
+      0.75
+     ],
+     "draftDeg": 0,
+     "faceId": 1753762795
+    },
+    {
+     "area": 1.5,
+     "center": [
+      -3.5,
+      -10,
+      0.75
+     ],
+     "draftDeg": 0,
+     "faceId": 1789172703
+    },
+    {
+     "area": 6,
+     "center": [
+      0,
+      0,
+      2
+     ],
+     "draftDeg": 0,
+     "faceId": 1836497601
+    },
+    {
+     "area": 45,
+     "center": [
+      -20,
+      0,
+      0.75
+     ],
+     "draftDeg": 0,
+     "faceId": 1896689750
+    }
+   ],
+   "listBelowDeg": 5,
+   "pull": [
+    0,
+    0,
+    1
+   ]
+  },
+  "features": [
+   {
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "bendNormal": [
+     0,
+     0,
+     1
+    ],
+    "faceIds": [
+     109919114,
+     171519923,
+     909360850,
+     1310386708,
+     1836497601
+    ],
+    "hook": {
+     "height": 1,
+     "leadAngleDeg": 35,
+     "returnAngleDeg": 90
+    },
+    "id": "cantilever-1",
+    "inWall": true,
+    "length": 10,
+    "rootCenter": [
+     0,
+     -10,
+     0.75
+    ],
+    "rootRadius": null,
+    "thicknessRoot": 1.5,
+    "thicknessTip": 1.5,
+    "tipCenter": [
+     0,
+     0,
+     0.75
+    ],
+    "type": "cantilever",
+    "width": 6
+   },
+   {
+    "center": [
+     -3,
+     -10,
+     0.75
+    ],
+    "faceIds": [
+     109919114,
+     1789172703
+    ],
+    "id": "corner-3",
+    "length": 1.5,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 5
+   },
+   {
+    "center": [
+     -4,
+     -10,
+     0.75
+    ],
+    "faceIds": [
+     360351188,
+     1789172703
+    ],
+    "id": "corner-2",
+    "length": 1.5,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 5
+   },
+   {
+    "center": [
+     -4,
+     2.4281,
+     0.75
+    ],
+    "faceIds": [
+     202849885,
+     360351188
+    ],
+    "id": "corner-4",
+    "length": 1.5,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 12.5719
+   },
+   {
+    "center": [
+     0,
+     0,
+     1.5
+    ],
+    "faceIds": [
+     357314513,
+     1836497601
+    ],
+    "id": "corner-7",
+    "length": 6,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 1.5
+   },
+   {
+    "center": [
+     3,
+     -10,
+     0.75
+    ],
+    "faceIds": [
+     113340726,
+     171519923
+    ],
+    "id": "corner-1",
+    "length": 1.5,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 5
+   },
+   {
+    "center": [
+     4,
+     -10,
+     0.75
+    ],
+    "faceIds": [
+     113340726,
+     1577844300
+    ],
+    "id": "corner-6",
+    "length": 1.5,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 5
+   },
+   {
+    "center": [
+     4,
+     2.4281,
+     0.75
+    ],
+    "faceIds": [
+     202849885,
+     1577844300
+    ],
+    "id": "corner-5",
+    "length": 1.5,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 12.5719
+   },
+   {
+    "area": 1160.5752,
+    "center": [
+     -0.1143,
+     0.5479,
+     0.75
+    ],
+    "faceIds": [
+     222833987,
+     357314513
+    ],
+    "id": "wall-1",
+    "normal": [
+     0,
+     0,
+     -1
+    ],
+    "thickness": 1.5,
+    "type": "thin-wall"
+   }
+  ],
+  "overhangs": {
+   "build": [
+    0,
+    0,
+    1
+   ],
+   "faces": [],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 1.5,
+   "min": 1.5,
+   "minAt": [
+    1.3068,
+    -5.4104,
+    0.75
+   ]
+  },
+  "undercuts": {
+   "faces": [],
+   "pull": [
+    0,
+    0,
+    1
+   ],
+   "totalArea": 0
+  }
+ }
+}

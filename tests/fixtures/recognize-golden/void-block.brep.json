@@ -1,0 +1,333 @@
+{
+ "name": "void-block.brep",
+ "triangles": 24,
+ "input": "4fab0eef6516ebb3",
+ "segmentation": null,
+ "part": {
+  "bbox": {
+   "max": [
+    15,
+    15,
+    20
+   ],
+   "min": [
+    -15,
+    -15,
+    0
+   ]
+  },
+  "draft": {
+   "faces": [
+    {
+     "area": 600,
+     "center": [
+      0,
+      15,
+      10
+     ],
+     "draftDeg": 0,
+     "faceId": 48072561
+    },
+    {
+     "area": 600,
+     "center": [
+      -15,
+      0,
+      10
+     ],
+     "draftDeg": 0,
+     "faceId": 196447454
+    },
+    {
+     "area": 600,
+     "center": [
+      15,
+      0,
+      10
+     ],
+     "draftDeg": 0,
+     "faceId": 970940397
+    },
+    {
+     "area": 600,
+     "center": [
+      0,
+      -15,
+      10
+     ],
+     "draftDeg": 0,
+     "faceId": 1420953722
+    }
+   ],
+   "listBelowDeg": 5,
+   "pull": [
+    0,
+    0,
+    1
+   ]
+  },
+  "features": [
+   {
+    "center": [
+     -5,
+     -5,
+     10
+    ],
+    "faceIds": [
+     1165283218,
+     1923263225
+    ],
+    "id": "corner-1",
+    "length": 8,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 10
+   },
+   {
+    "center": [
+     -5,
+     0,
+     14
+    ],
+    "faceIds": [
+     1563514576,
+     1923263225
+    ],
+    "id": "corner-2",
+    "length": 10,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 6
+   },
+   {
+    "center": [
+     -5,
+     0,
+     6
+    ],
+    "faceIds": [
+     1923263225,
+     2073377444
+    ],
+    "id": "corner-4",
+    "length": 10,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 6
+   },
+   {
+    "center": [
+     -5,
+     5,
+     10
+    ],
+    "faceIds": [
+     925878531,
+     1923263225
+    ],
+    "id": "corner-3",
+    "length": 8,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 10
+   },
+   {
+    "center": [
+     0,
+     -5,
+     14
+    ],
+    "faceIds": [
+     1165283218,
+     1563514576
+    ],
+    "id": "corner-5",
+    "length": 10,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 6
+   },
+   {
+    "center": [
+     0,
+     -5,
+     6
+    ],
+    "faceIds": [
+     1165283218,
+     2073377444
+    ],
+    "id": "corner-6",
+    "length": 10,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 6
+   },
+   {
+    "center": [
+     0,
+     5,
+     14
+    ],
+    "faceIds": [
+     925878531,
+     1563514576
+    ],
+    "id": "corner-8",
+    "length": 10,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 6
+   },
+   {
+    "center": [
+     0,
+     5,
+     6
+    ],
+    "faceIds": [
+     925878531,
+     2073377444
+    ],
+    "id": "corner-10",
+    "length": 10,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 6
+   },
+   {
+    "center": [
+     5,
+     -5,
+     10
+    ],
+    "faceIds": [
+     1019411455,
+     1165283218
+    ],
+    "id": "corner-7",
+    "length": 8,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 10
+   },
+   {
+    "center": [
+     5,
+     0,
+     14
+    ],
+    "faceIds": [
+     1019411455,
+     1563514576
+    ],
+    "id": "corner-9",
+    "length": 10,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 6
+   },
+   {
+    "center": [
+     5,
+     0,
+     6
+    ],
+    "faceIds": [
+     1019411455,
+     2073377444
+    ],
+    "id": "corner-12",
+    "length": 10,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 6
+   },
+   {
+    "center": [
+     5,
+     5,
+     10
+    ],
+    "faceIds": [
+     925878531,
+     1019411455
+    ],
+    "id": "corner-11",
+    "length": 8,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 10
+   },
+   {
+    "bbox": {
+     "max": [
+      5,
+      5,
+      14
+     ],
+     "min": [
+      -5,
+      -5,
+      6
+     ]
+    },
+    "center": [
+     0,
+     0,
+     10
+    ],
+    "faceIds": [
+     925878531,
+     1019411455,
+     1165283218,
+     1563514576,
+     1923263225,
+     2073377444
+    ],
+    "id": "void-1",
+    "type": "void",
+    "volume": 800
+   }
+  ],
+  "overhangs": {
+   "build": [
+    0,
+    0,
+    1
+   ],
+   "faces": [
+    {
+     "angleDeg": 90,
+     "area": 100,
+     "center": [
+      0,
+      0,
+      14
+     ],
+     "faceId": 1563514576,
+     "span": 10
+    }
+   ],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 30,
+   "min": 6,
+   "minAt": [
+    1.377,
+    -0.8179,
+    17
+   ]
+  },
+  "undercuts": {
+   "faces": [],
+   "pull": [
+    0,
+    0,
+    1
+   ],
+   "totalArea": 0
+  }
+ }
+}

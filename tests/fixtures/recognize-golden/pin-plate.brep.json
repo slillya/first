@@ -1,0 +1,164 @@
+{
+ "name": "pin-plate.brep",
+ "triangles": 264,
+ "input": "c2652cfe8f493b4d",
+ "segmentation": null,
+ "part": {
+  "bbox": {
+   "max": [
+    15,
+    15,
+    16
+   ],
+   "min": [
+    -15,
+    -15,
+    0
+   ]
+  },
+  "draft": {
+   "faces": [
+    {
+     "area": 120,
+     "center": [
+      0,
+      15,
+      2
+     ],
+     "draftDeg": 0,
+     "faceId": 6196145
+    },
+    {
+     "area": 120,
+     "center": [
+      0,
+      -15,
+      2
+     ],
+     "draftDeg": 0,
+     "faceId": 148393124
+    },
+    {
+     "area": 120,
+     "center": [
+      -15,
+      0,
+      2
+     ],
+     "draftDeg": 0,
+     "faceId": 342069796
+    },
+    {
+     "area": 301.4679,
+     "center": [
+      0,
+      0,
+      10
+     ],
+     "draftDeg": 0,
+     "faceId": 1209238023
+    },
+    {
+     "area": 120,
+     "center": [
+      15,
+      0,
+      2
+     ],
+     "draftDeg": 0,
+     "faceId": 1927552565
+    }
+   ],
+   "listBelowDeg": 5,
+   "pull": [
+    0,
+    0,
+    1
+   ]
+  },
+  "features": [
+   {
+    "center": [
+     0,
+     0,
+     4
+    ],
+    "faceIds": [
+     276058199,
+     1209238023
+    ],
+    "id": "corner-1",
+    "length": 25.1223,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 4
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     0,
+     0,
+     10
+    ],
+    "diameter": 8,
+    "faceIds": [
+     1209238023
+    ],
+    "id": "shaft-1",
+    "length": 12,
+    "type": "shaft"
+   },
+   {
+    "area": 834.75,
+    "center": [
+     -0.2544,
+     -0.0127,
+     2
+    ],
+    "faceIds": [
+     276058199,
+     1553697233
+    ],
+    "id": "wall-1",
+    "normal": [
+     0,
+     0,
+     -1
+    ],
+    "thickness": 4,
+    "type": "thin-wall"
+   }
+  ],
+  "overhangs": {
+   "build": [
+    0,
+    0,
+    1
+   ],
+   "faces": [],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 7.991,
+   "min": 4,
+   "minAt": [
+    -5.189,
+    -4.7368,
+    2
+   ]
+  },
+  "undercuts": {
+   "faces": [],
+   "pull": [
+    0,
+    0,
+    1
+   ],
+   "totalArea": 0
+  }
+ }
+}

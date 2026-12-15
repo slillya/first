@@ -1,0 +1,163 @@
+{
+ "name": "bridge.brep",
+ "triangles": 28,
+ "input": "d94e7cc28d1e3d9b",
+ "segmentation": null,
+ "part": {
+  "bbox": {
+   "max": [
+    8,
+    4,
+    13
+   ],
+   "min": [
+    -8,
+    -4,
+    0
+   ]
+  },
+  "draft": {
+   "faces": [
+    {
+     "area": 80,
+     "center": [
+      4,
+      0,
+      5
+     ],
+     "draftDeg": 0,
+     "faceId": 220839377
+    },
+    {
+     "area": 128,
+     "center": [
+      0,
+      -4,
+      7.4375
+     ],
+     "draftDeg": 0,
+     "faceId": 254840837
+    },
+    {
+     "area": 80,
+     "center": [
+      -4,
+      0,
+      5
+     ],
+     "draftDeg": 0,
+     "faceId": 597221468
+    },
+    {
+     "area": 104,
+     "center": [
+      8,
+      0,
+      6.5
+     ],
+     "draftDeg": 0,
+     "faceId": 1037185607
+    },
+    {
+     "area": 128,
+     "center": [
+      0,
+      4,
+      7.4375
+     ],
+     "draftDeg": 0,
+     "faceId": 1171627472
+    },
+    {
+     "area": 104,
+     "center": [
+      -8,
+      0,
+      6.5
+     ],
+     "draftDeg": 0,
+     "faceId": 1393334715
+    }
+   ],
+   "listBelowDeg": 5,
+   "pull": [
+    0,
+    0,
+    1
+   ]
+  },
+  "features": [
+   {
+    "center": [
+     -4,
+     0,
+     10
+    ],
+    "faceIds": [
+     476680980,
+     597221468
+    ],
+    "id": "corner-2",
+    "length": 8,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 3
+   },
+   {
+    "center": [
+     4,
+     0,
+     10
+    ],
+    "faceIds": [
+     220839377,
+     476680980
+    ],
+    "id": "corner-1",
+    "length": 8,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 3
+   }
+  ],
+  "overhangs": {
+   "build": [
+    0,
+    0,
+    1
+   ],
+   "faces": [
+    {
+     "angleDeg": 90,
+     "area": 64,
+     "center": [
+      0,
+      0,
+      10
+     ],
+     "faceId": 476680980,
+     "span": 8
+    }
+   ],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 4,
+   "min": 3,
+   "minAt": [
+    -3.3943,
+    3.7401,
+    11.5
+   ]
+  },
+  "undercuts": {
+   "faces": [],
+   "pull": [
+    0,
+    0,
+    1
+   ],
+   "totalArea": 0
+  }
+ }
+}

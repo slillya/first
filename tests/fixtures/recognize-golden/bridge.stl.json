@@ -1,0 +1,166 @@
+{
+ "name": "bridge.stl",
+ "triangles": 28,
+ "input": "e05b1bb6e2f4306d",
+ "segmentation": {
+  "faces": 10,
+  "hash": "5070c5c49f5ea65c"
+ },
+ "part": {
+  "bbox": {
+   "max": [
+    8,
+    4,
+    13
+   ],
+   "min": [
+    -8,
+    -4,
+    0
+   ]
+  },
+  "draft": {
+   "faces": [
+    {
+     "area": 104,
+     "center": [
+      -8,
+      0,
+      6.5
+     ],
+     "draftDeg": 0,
+     "faceId": 0
+    },
+    {
+     "area": 104,
+     "center": [
+      8,
+      0,
+      6.5
+     ],
+     "draftDeg": 0,
+     "faceId": 2
+    },
+    {
+     "area": 80,
+     "center": [
+      4,
+      0,
+      5
+     ],
+     "draftDeg": 0,
+     "faceId": 4
+    },
+    {
+     "area": 80,
+     "center": [
+      -4,
+      0,
+      5
+     ],
+     "draftDeg": 0,
+     "faceId": 6
+    },
+    {
+     "area": 128,
+     "center": [
+      0,
+      4,
+      7.4375
+     ],
+     "draftDeg": 0,
+     "faceId": 7
+    },
+    {
+     "area": 128,
+     "center": [
+      0,
+      -4,
+      7.4375
+     ],
+     "draftDeg": 0,
+     "faceId": 9
+    }
+   ],
+   "listBelowDeg": 5,
+   "pull": [
+    0,
+    0,
+    1
+   ]
+  },
+  "features": [
+   {
+    "center": [
+     -4,
+     0,
+     10
+    ],
+    "faceIds": [
+     5,
+     6
+    ],
+    "id": "corner-2",
+    "length": 8,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 3
+   },
+   {
+    "center": [
+     4,
+     0,
+     10
+    ],
+    "faceIds": [
+     4,
+     5
+    ],
+    "id": "corner-1",
+    "length": 8,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 3
+   }
+  ],
+  "overhangs": {
+   "build": [
+    0,
+    0,
+    1
+   ],
+   "faces": [
+    {
+     "angleDeg": 90,
+     "area": 64,
+     "center": [
+      0,
+      0,
+      10
+     ],
+     "faceId": 5,
+     "span": 8
+    }
+   ],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 4,
+   "min": 3,
+   "minAt": [
+    -3.3943,
+    3.7401,
+    11.5
+   ]
+  },
+  "undercuts": {
+   "faces": [],
+   "pull": [
+    0,
+    0,
+    1
+   ],
+   "totalArea": 0
+  }
+ }
+}

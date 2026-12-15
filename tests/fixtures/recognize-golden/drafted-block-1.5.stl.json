@@ -1,0 +1,101 @@
+{
+ "name": "drafted-block-1.5.stl",
+ "triangles": 68,
+ "input": "fb7a7d10a47974b8",
+ "segmentation": {
+  "faces": 6,
+  "hash": "ca896dc59db2ce71"
+ },
+ "part": {
+  "bbox": {
+   "max": [
+    20,
+    15,
+    20
+   ],
+   "min": [
+    -20,
+    -15,
+    0
+   ]
+  },
+  "draft": {
+   "faces": [
+    {
+     "area": 789.7963,
+     "center": [
+      0,
+      -14.7393,
+      9.9558
+     ],
+     "draftDeg": 1.5,
+     "faceId": 0
+    },
+    {
+     "area": 589.7277,
+     "center": [
+      19.7397,
+      0,
+      9.9408
+     ],
+     "draftDeg": 1.5,
+     "faceId": 1
+    },
+    {
+     "area": 789.7963,
+     "center": [
+      0,
+      14.7393,
+      9.9558
+     ],
+     "draftDeg": 1.5,
+     "faceId": 2
+    },
+    {
+     "area": 589.7277,
+     "center": [
+      -19.7397,
+      0,
+      9.9408
+     ],
+     "draftDeg": 1.5,
+     "faceId": 3
+    }
+   ],
+   "listBelowDeg": 5,
+   "pull": [
+    0,
+    0,
+    1
+   ]
+  },
+  "features": [],
+  "overhangs": {
+   "build": [
+    0,
+    0,
+    1
+   ],
+   "faces": [],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 29.4809,
+   "min": 20,
+   "minAt": [
+    -16.1821,
+    -13.0177,
+    10
+   ]
+  },
+  "undercuts": {
+   "faces": [],
+   "pull": [
+    0,
+    0,
+    1
+   ],
+   "totalArea": 0
+  }
+ }
+}

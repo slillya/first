@@ -1,0 +1,193 @@
+{
+ "name": "plate-with-holes.brep.pull-x",
+ "triangles": 520,
+ "input": "4cf57113df927673",
+ "segmentation": null,
+ "part": {
+  "bbox": {
+   "max": [
+    20,
+    15,
+    6
+   ],
+   "min": [
+    -20,
+    -15,
+    0
+   ]
+  },
+  "draft": {
+   "faces": [
+    {
+     "area": 1152.1701,
+     "center": [
+      0.0749,
+      0,
+      6
+     ],
+     "draftDeg": 0,
+     "faceId": 146200411
+    },
+    {
+     "area": 240,
+     "center": [
+      0,
+      15,
+      3
+     ],
+     "draftDeg": 0,
+     "faceId": 164559333
+    },
+    {
+     "area": 1171.7725,
+     "center": [
+      0.2409,
+      0,
+      0
+     ],
+     "draftDeg": 0,
+     "faceId": 869788228
+    },
+    {
+     "area": 19.6024,
+     "center": [
+      10,
+      0,
+      3
+     ],
+     "draftDeg": 0,
+     "faceId": 910883451
+    },
+    {
+     "area": 240,
+     "center": [
+      0,
+      -15,
+      3
+     ],
+     "draftDeg": 0,
+     "faceId": 1964446577
+    }
+   ],
+   "listBelowDeg": 5,
+   "pull": [
+    1,
+    0,
+    0
+   ]
+  },
+  "features": [
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -10,
+     0,
+     3
+    ],
+    "depth": 6,
+    "diameter": 6,
+    "faceIds": [
+     1485062054
+    ],
+    "id": "hole-2",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     10,
+     0,
+     4.5
+    ],
+    "depth": 3,
+    "diameter": 5,
+    "faceIds": [
+     818742790
+    ],
+    "id": "hole-1",
+    "through": false,
+    "type": "hole"
+   },
+   {
+    "center": [
+     10,
+     0,
+     3
+    ],
+    "faceIds": [
+     818742790,
+     910883451
+    ],
+    "id": "corner-1",
+    "length": 15.7015,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 3
+   }
+  ],
+  "overhangs": {
+   "build": [
+    0,
+    0,
+    1
+   ],
+   "faces": [],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 12.2185,
+   "min": 3,
+   "minAt": [
+    8.2555,
+    1.2032,
+    1.5
+   ]
+  },
+  "undercuts": {
+   "faces": [
+    {
+     "area": 47.1044,
+     "center": [
+      10.1291,
+      0.4839,
+      4.4643
+     ],
+     "faceId": 818742790
+    },
+    {
+     "area": 19.6024,
+     "center": [
+      9.7581,
+      -0.4012,
+      3
+     ],
+     "faceId": 910883451
+    },
+    {
+     "area": 113.0505,
+     "center": [
+      -10.1652,
+      0.3763,
+      3.0313
+     ],
+     "faceId": 1485062054
+    }
+   ],
+   "pull": [
+    1,
+    0,
+    0
+   ],
+   "totalArea": 179.7572
+  }
+ }
+}

@@ -1,0 +1,160 @@
+{
+ "name": "ledge.stl",
+ "triangles": 20,
+ "input": "4921b1be5e8153cd",
+ "segmentation": {
+  "faces": 8,
+  "hash": "5599f01c10139041"
+ },
+ "part": {
+  "bbox": {
+   "max": [
+    40,
+    8,
+    23
+   ],
+   "min": [
+    0,
+    -8,
+    0
+   ]
+  },
+  "draft": {
+   "faces": [
+    {
+     "area": 368,
+     "center": [
+      0,
+      0,
+      11.5
+     ],
+     "draftDeg": 0,
+     "faceId": 0
+    },
+    {
+     "area": 48,
+     "center": [
+      40,
+      0,
+      21.5
+     ],
+     "draftDeg": 0,
+     "faceId": 2
+    },
+    {
+     "area": 320,
+     "center": [
+      10,
+      0,
+      10
+     ],
+     "draftDeg": 0,
+     "faceId": 4
+    },
+    {
+     "area": 320,
+     "center": [
+      10.625,
+      8,
+      14.3125
+     ],
+     "draftDeg": 0,
+     "faceId": 5
+    },
+    {
+     "area": 320,
+     "center": [
+      10.625,
+      -8,
+      14.3125
+     ],
+     "draftDeg": 0,
+     "faceId": 7
+    }
+   ],
+   "listBelowDeg": 5,
+   "pull": [
+    0,
+    0,
+    1
+   ]
+  },
+  "features": [
+   {
+    "center": [
+     10,
+     0,
+     20
+    ],
+    "faceIds": [
+     3,
+     4
+    ],
+    "id": "corner-1",
+    "length": 16,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 3
+   },
+   {
+    "area": 468.8,
+    "center": [
+     25.673,
+     -0.599,
+     21.5
+    ],
+    "faceIds": [
+     1,
+     3
+    ],
+    "id": "wall-1",
+    "normal": [
+     0,
+     0,
+     1
+    ],
+    "thickness": 3,
+    "type": "thin-wall"
+   }
+  ],
+  "overhangs": {
+   "build": [
+    0,
+    0,
+    1
+   ],
+   "faces": [
+    {
+     "angleDeg": 90,
+     "area": 480,
+     "center": [
+      25,
+      0,
+      20
+     ],
+     "faceId": 3,
+     "span": 16
+    }
+   ],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 10,
+   "min": 3,
+   "minAt": [
+    11.5142,
+    7.4801,
+    21.5
+   ]
+  },
+  "undercuts": {
+   "faces": [],
+   "pull": [
+    0,
+    0,
+    1
+   ],
+   "totalArea": 0
+  }
+ }
+}

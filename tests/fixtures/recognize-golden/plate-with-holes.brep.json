@@ -1,0 +1,175 @@
+{
+ "name": "plate-with-holes.brep",
+ "triangles": 520,
+ "input": "7022617209cd8b0f",
+ "segmentation": null,
+ "part": {
+  "bbox": {
+   "max": [
+    20,
+    15,
+    6
+   ],
+   "min": [
+    -20,
+    -15,
+    0
+   ]
+  },
+  "draft": {
+   "faces": [
+    {
+     "area": 113.0505,
+     "center": [
+      -10,
+      0,
+      3
+     ],
+     "draftDeg": 0,
+     "faceId": 26397542
+    },
+    {
+     "area": 47.1044,
+     "center": [
+      10,
+      0,
+      4.5
+     ],
+     "draftDeg": 0,
+     "faceId": 98295817
+    },
+    {
+     "area": 240,
+     "center": [
+      0,
+      -15,
+      3
+     ],
+     "draftDeg": 0,
+     "faceId": 255300716
+    },
+    {
+     "area": 180,
+     "center": [
+      -20,
+      0,
+      3
+     ],
+     "draftDeg": 0,
+     "faceId": 930399554
+    },
+    {
+     "area": 240,
+     "center": [
+      0,
+      15,
+      3
+     ],
+     "draftDeg": 0,
+     "faceId": 1380458786
+    },
+    {
+     "area": 180,
+     "center": [
+      20,
+      0,
+      3
+     ],
+     "draftDeg": 0,
+     "faceId": 1764572471
+    }
+   ],
+   "listBelowDeg": 5,
+   "pull": [
+    0,
+    0,
+    1
+   ]
+  },
+  "features": [
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -10,
+     0,
+     3
+    ],
+    "depth": 6,
+    "diameter": 6,
+    "faceIds": [
+     26397542
+    ],
+    "id": "hole-2",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     10,
+     0,
+     4.5
+    ],
+    "depth": 3,
+    "diameter": 5,
+    "faceIds": [
+     98295817
+    ],
+    "id": "hole-1",
+    "through": false,
+    "type": "hole"
+   },
+   {
+    "center": [
+     10,
+     0,
+     3
+    ],
+    "faceIds": [
+     98295817,
+     490064645
+    ],
+    "id": "corner-1",
+    "length": 15.7015,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 3
+   }
+  ],
+  "overhangs": {
+   "build": [
+    0,
+    0,
+    1
+   ],
+   "faces": [],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 12.2185,
+   "min": 3,
+   "minAt": [
+    8.2555,
+    1.2032,
+    1.5
+   ]
+  },
+  "undercuts": {
+   "faces": [],
+   "pull": [
+    0,
+    0,
+    1
+   ],
+   "totalArea": 0
+  }
+ }
+}

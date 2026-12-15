@@ -1,0 +1,98 @@
+{
+ "name": "plain-plate.brep",
+ "triangles": 12,
+ "input": "162799078424cc2f",
+ "segmentation": null,
+ "part": {
+  "bbox": {
+   "max": [
+    20,
+    10,
+    5
+   ],
+   "min": [
+    -20,
+    -10,
+    0
+   ]
+  },
+  "draft": {
+   "faces": [
+    {
+     "area": 200,
+     "center": [
+      0,
+      -10,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 774200925
+    },
+    {
+     "area": 200,
+     "center": [
+      0,
+      10,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 941080984
+    },
+    {
+     "area": 100,
+     "center": [
+      20,
+      0,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 1339989934
+    },
+    {
+     "area": 100,
+     "center": [
+      -20,
+      0,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 1538626861
+    }
+   ],
+   "listBelowDeg": 5,
+   "pull": [
+    0,
+    0,
+    1
+   ]
+  },
+  "features": [],
+  "overhangs": {
+   "build": [
+    0,
+    0,
+    1
+   ],
+   "faces": [],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 20,
+   "min": 5,
+   "minAt": [
+    8.3134,
+    -9.3957,
+    2.5
+   ]
+  },
+  "undercuts": {
+   "faces": [],
+   "pull": [
+    0,
+    0,
+    1
+   ],
+   "totalArea": 0
+  }
+ }
+}

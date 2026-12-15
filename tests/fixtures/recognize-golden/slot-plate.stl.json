@@ -1,0 +1,226 @@
+{
+ "name": "slot-plate.stl",
+ "triangles": 32,
+ "input": "94450dc4772f2568",
+ "segmentation": {
+  "faces": 10,
+  "hash": "dcd77275a5d7362a"
+ },
+ "part": {
+  "bbox": {
+   "max": [
+    20,
+    15,
+    2
+   ],
+   "min": [
+    -20,
+    -15,
+    0
+   ]
+  },
+  "draft": {
+   "faces": [
+    {
+     "area": 60,
+     "center": [
+      20,
+      0,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 0
+    },
+    {
+     "area": 80,
+     "center": [
+      0,
+      15,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 1
+    },
+    {
+     "area": 60,
+     "center": [
+      -20,
+      0,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 2
+    },
+    {
+     "area": 80,
+     "center": [
+      0,
+      -15,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 3
+    },
+    {
+     "area": 40,
+     "center": [
+      0,
+      -1.5,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 4
+    },
+    {
+     "area": 6,
+     "center": [
+      -10,
+      0,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 5
+    },
+    {
+     "area": 40,
+     "center": [
+      0,
+      1.5,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 6
+    },
+    {
+     "area": 6,
+     "center": [
+      10,
+      0,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 7
+    }
+   ],
+   "listBelowDeg": 5,
+   "pull": [
+    0,
+    0,
+    1
+   ]
+  },
+  "features": [
+   {
+    "center": [
+     -10,
+     -1.5,
+     1
+    ],
+    "faceIds": [
+     4,
+     5
+    ],
+    "id": "corner-1",
+    "length": 2,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 10
+   },
+   {
+    "center": [
+     -10,
+     1.5,
+     1
+    ],
+    "faceIds": [
+     5,
+     6
+    ],
+    "id": "corner-3",
+    "length": 2,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 10
+   },
+   {
+    "center": [
+     10,
+     -1.5,
+     1
+    ],
+    "faceIds": [
+     4,
+     7
+    ],
+    "id": "corner-2",
+    "length": 2,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 10
+   },
+   {
+    "center": [
+     10,
+     1.5,
+     1
+    ],
+    "faceIds": [
+     6,
+     7
+    ],
+    "id": "corner-4",
+    "length": 2,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 10
+   },
+   {
+    "area": 1140,
+    "center": [
+     -0.5314,
+     0.4533,
+     1
+    ],
+    "faceIds": [
+     8,
+     9
+    ],
+    "id": "wall-1",
+    "normal": [
+     0,
+     0,
+     -1
+    ],
+    "thickness": 2,
+    "type": "thin-wall"
+   }
+  ],
+  "overhangs": {
+   "build": [
+    0,
+    0,
+    1
+   ],
+   "faces": [],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 2,
+   "min": 2,
+   "minAt": [
+    -17.27,
+    4.4253,
+    1
+   ]
+  },
+  "undercuts": {
+   "faces": [],
+   "pull": [
+    0,
+    0,
+    1
+   ],
+   "totalArea": 0
+  }
+ }
+}

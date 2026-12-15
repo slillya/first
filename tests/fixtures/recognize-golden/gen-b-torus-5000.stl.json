@@ -1,0 +1,33 @@
+{
+ "name": "gen-b-torus-5000.stl",
+ "triangles": 4988,
+ "input": "d62cd91404277feb",
+ "segmentation": {
+  "faces": 1,
+  "hash": "9721fa4e37b22066"
+ },
+ "part": {
+  "bbox": {
+   "max": [
+    40,
+    39.9733,
+    9.9853
+   ],
+   "min": [
+    -40,
+    -39.9733,
+    -9.9853
+   ]
+  },
+  "features": [],
+  "thickness": {
+   "median": 19.8782,
+   "min": 19.813,
+   "minAt": [
+    -22.9579,
+    19.8602,
+    -1.0099
+   ]
+  }
+ }
+}

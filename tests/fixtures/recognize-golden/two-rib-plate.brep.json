@@ -1,0 +1,419 @@
+{
+ "name": "two-rib-plate.brep",
+ "triangles": 44,
+ "input": "cfa4ceff6ca2e5ff",
+ "segmentation": null,
+ "part": {
+  "bbox": {
+   "max": [
+    30,
+    20,
+    13
+   ],
+   "min": [
+    -30,
+    -20,
+    0
+   ]
+  },
+  "draft": {
+   "faces": [
+    {
+     "area": 300,
+     "center": [
+      0,
+      -4.75,
+      8
+     ],
+     "draftDeg": 0,
+     "faceId": 389278248
+    },
+    {
+     "area": 300,
+     "center": [
+      0,
+      3.25,
+      8
+     ],
+     "draftDeg": 0,
+     "faceId": 522189655
+    },
+    {
+     "area": 15,
+     "center": [
+      -15,
+      -4,
+      8
+     ],
+     "draftDeg": 0,
+     "faceId": 838888355
+    },
+    {
+     "area": 300,
+     "center": [
+      0,
+      -3.25,
+      8
+     ],
+     "draftDeg": 0,
+     "faceId": 843297094
+    },
+    {
+     "area": 300,
+     "center": [
+      0,
+      4.75,
+      8
+     ],
+     "draftDeg": 0,
+     "faceId": 910818332
+    },
+    {
+     "area": 120,
+     "center": [
+      -30,
+      0,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 1081386218
+    },
+    {
+     "area": 120,
+     "center": [
+      30,
+      0,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 1372159927
+    },
+    {
+     "area": 15,
+     "center": [
+      15,
+      -4,
+      8
+     ],
+     "draftDeg": 0,
+     "faceId": 1379075523
+    },
+    {
+     "area": 15,
+     "center": [
+      -15,
+      4,
+      8
+     ],
+     "draftDeg": 0,
+     "faceId": 1425228962
+    },
+    {
+     "area": 15,
+     "center": [
+      15,
+      4,
+      8
+     ],
+     "draftDeg": 0,
+     "faceId": 1668492250
+    },
+    {
+     "area": 180,
+     "center": [
+      0,
+      -20,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 1694335086
+    },
+    {
+     "area": 180,
+     "center": [
+      0,
+      20,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 1988282054
+    }
+   ],
+   "listBelowDeg": 5,
+   "pull": [
+    0,
+    0,
+    1
+   ]
+  },
+  "features": [
+   {
+    "center": [
+     -15,
+     -4,
+     3
+    ],
+    "faceIds": [
+     838888355,
+     864273474
+    ],
+    "id": "corner-3",
+    "length": 1.5,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 3
+   },
+   {
+    "center": [
+     -15,
+     4,
+     3
+    ],
+    "faceIds": [
+     864273474,
+     1425228962
+    ],
+    "id": "corner-7",
+    "length": 1.5,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 3
+   },
+   {
+    "center": [
+     0,
+     -3.25,
+     3
+    ],
+    "faceIds": [
+     843297094,
+     864273474
+    ],
+    "id": "corner-2",
+    "length": 30,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 1.5
+   },
+   {
+    "center": [
+     0,
+     -4.75,
+     3
+    ],
+    "faceIds": [
+     389278248,
+     864273474
+    ],
+    "id": "corner-4",
+    "length": 30,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 1.5
+   },
+   {
+    "center": [
+     0,
+     3.25,
+     3
+    ],
+    "faceIds": [
+     522189655,
+     864273474
+    ],
+    "id": "corner-8",
+    "length": 30,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 1.5
+   },
+   {
+    "center": [
+     0,
+     4.75,
+     3
+    ],
+    "faceIds": [
+     864273474,
+     910818332
+    ],
+    "id": "corner-6",
+    "length": 30,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 1.5
+   },
+   {
+    "center": [
+     15,
+     -4,
+     3
+    ],
+    "faceIds": [
+     864273474,
+     1379075523
+    ],
+    "id": "corner-1",
+    "length": 1.5,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 3
+   },
+   {
+    "center": [
+     15,
+     4,
+     3
+    ],
+    "faceIds": [
+     864273474,
+     1668492250
+    ],
+    "id": "corner-5",
+    "length": 1.5,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 3
+   },
+   {
+    "center": [
+     0,
+     -4,
+     8
+    ],
+    "faceIds": [
+     66322900,
+     389278248,
+     838888355,
+     843297094,
+     1379075523
+    ],
+    "height": 10,
+    "id": "rib-1",
+    "length": 30,
+    "normal": [
+     0,
+     1,
+     0
+    ],
+    "spacing": 8,
+    "thickness": 1.5,
+    "type": "rib",
+    "wallThickness": 3
+   },
+   {
+    "center": [
+     0,
+     4,
+     8
+    ],
+    "faceIds": [
+     248221551,
+     522189655,
+     910818332,
+     1425228962,
+     1668492250
+    ],
+    "height": 10,
+    "id": "rib-2",
+    "length": 30,
+    "normal": [
+     0,
+     1,
+     0
+    ],
+    "spacing": 8,
+    "thickness": 1.5,
+    "type": "rib",
+    "wallThickness": 3
+   },
+   {
+    "area": 2310,
+    "center": [
+     -1.3116,
+     -0.2511,
+     1.5
+    ],
+    "faceIds": [
+     864273474,
+     1861667513
+    ],
+    "id": "wall-1",
+    "normal": [
+     0,
+     0,
+     -1
+    ],
+    "thickness": 3,
+    "type": "thin-wall"
+   },
+   {
+    "area": 300,
+    "center": [
+     -0.1326,
+     -4,
+     8.2563
+    ],
+    "faceIds": [
+     389278248,
+     843297094
+    ],
+    "id": "wall-2",
+    "normal": [
+     0,
+     1,
+     0
+    ],
+    "thickness": 1.5,
+    "type": "thin-wall"
+   },
+   {
+    "area": 300,
+    "center": [
+     0.9892,
+     4,
+     7.9012
+    ],
+    "faceIds": [
+     522189655,
+     910818332
+    ],
+    "id": "wall-3",
+    "normal": [
+     0,
+     1,
+     0
+    ],
+    "thickness": 1.5,
+    "type": "thin-wall"
+   }
+  ],
+  "overhangs": {
+   "build": [
+    0,
+    0,
+    1
+   ],
+   "faces": [],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 3,
+   "min": 1.5,
+   "minAt": [
+    3.388,
+    -4,
+    6.7791
+   ]
+  },
+  "undercuts": {
+   "faces": [],
+   "pull": [
+    0,
+    0,
+    1
+   ],
+   "totalArea": 0
+  }
+ }
+}

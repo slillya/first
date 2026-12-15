@@ -1,0 +1,33 @@
+{
+ "name": "gen-b-torus-2000.stl",
+ "triangles": 2016,
+ "input": "bae2159d7a5217c4",
+ "segmentation": {
+  "faces": 8,
+  "hash": "6091f45276443386"
+ },
+ "part": {
+  "bbox": {
+   "max": [
+    40,
+    40,
+    9.8481
+   ],
+   "min": [
+    -40,
+    -40,
+    -9.8481
+   ]
+  },
+  "features": [],
+  "thickness": {
+   "median": 19.6925,
+   "min": 19.6646,
+   "minAt": [
+    7.6194,
+    28.0726,
+    -1.5141
+   ]
+  }
+ }
+}

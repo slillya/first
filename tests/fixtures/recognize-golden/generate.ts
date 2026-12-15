@@ -1,0 +1,23 @@
+// Writes the golden dump: npx tsx tests/fixtures/recognize-golden/generate.ts [name-filter]
+// The files in this folder were written by the recognizer before the package-101 speed work, and the golden
+// test holds the present code to them. Rerun only on purpose, and say why in the commit.
+import { writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { initKernel } from "../parts";
+import { runCase } from "./canonical";
+import { goldenCases } from "./models";
+
+const dir = dirname(fileURLToPath(import.meta.url));
+const filter = process.argv[2];
+
+await initKernel();
+for (const c of goldenCases()) {
+  if (filter && !c.name.includes(filter)) continue;
+  const t0 = performance.now();
+  const rec = await runCase(c);
+  const ms = performance.now() - t0;
+  writeFileSync(join(dir, `${c.name}.json`), JSON.stringify(rec, null, 1) + "\n");
+  const n = (rec.part as { features: unknown[] }).features.length;
+  console.log(`${c.name.padEnd(44)} ${String(rec.triangles).padStart(7)} tris ${String(n).padStart(4)} features ${ms.toFixed(0).padStart(7)} ms`);
+}

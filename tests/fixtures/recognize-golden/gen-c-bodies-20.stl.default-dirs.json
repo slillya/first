@@ -1,0 +1,752 @@
+{
+ "name": "gen-c-bodies-20.stl.default-dirs",
+ "triangles": 1400,
+ "input": "70d1e8c4283e503b",
+ "segmentation": {
+  "faces": 90,
+  "hash": "adc961f0698182ea"
+ },
+ "part": {
+  "bbox": {
+   "max": [
+    36,
+    27,
+    5
+   ],
+   "min": [
+    0,
+    0,
+    0
+   ]
+  },
+  "draft": {
+   "faces": [
+    {
+     "area": 8,
+     "center": [
+      2,
+      0,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 2
+    },
+    {
+     "area": 8,
+     "center": [
+      2,
+      3,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 3
+    },
+    {
+     "area": 6,
+     "center": [
+      0,
+      1.5,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 4
+    },
+    {
+     "area": 6,
+     "center": [
+      4,
+      1.5,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 5
+    },
+    {
+     "area": 47.0482,
+     "center": [
+      10,
+      1.5,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 6
+    },
+    {
+     "area": 8,
+     "center": [
+      18,
+      0,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 11
+    },
+    {
+     "area": 8,
+     "center": [
+      18,
+      3,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 12
+    },
+    {
+     "area": 6,
+     "center": [
+      16,
+      1.5,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 13
+    },
+    {
+     "area": 6,
+     "center": [
+      20,
+      1.5,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 14
+    },
+    {
+     "area": 47.0482,
+     "center": [
+      26,
+      1.5,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 15
+    },
+    {
+     "area": 8,
+     "center": [
+      34,
+      0,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 20
+    },
+    {
+     "area": 8,
+     "center": [
+      34,
+      3,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 21
+    },
+    {
+     "area": 6,
+     "center": [
+      32,
+      1.5,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 22
+    },
+    {
+     "area": 6,
+     "center": [
+      36,
+      1.5,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 23
+    },
+    {
+     "area": 47.0482,
+     "center": [
+      2,
+      9.5,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 24
+    },
+    {
+     "area": 8,
+     "center": [
+      10,
+      8,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 29
+    },
+    {
+     "area": 8,
+     "center": [
+      10,
+      11,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 30
+    },
+    {
+     "area": 6,
+     "center": [
+      8,
+      9.5,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 31
+    },
+    {
+     "area": 6,
+     "center": [
+      12,
+      9.5,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 32
+    },
+    {
+     "area": 47.0482,
+     "center": [
+      18,
+      9.5,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 33
+    },
+    {
+     "area": 8,
+     "center": [
+      26,
+      8,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 38
+    },
+    {
+     "area": 8,
+     "center": [
+      26,
+      11,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 39
+    },
+    {
+     "area": 6,
+     "center": [
+      24,
+      9.5,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 40
+    },
+    {
+     "area": 6,
+     "center": [
+      28,
+      9.5,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 41
+    },
+    {
+     "area": 47.0482,
+     "center": [
+      34,
+      9.5,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 42
+    },
+    {
+     "area": 8,
+     "center": [
+      2,
+      16,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 47
+    },
+    {
+     "area": 8,
+     "center": [
+      2,
+      19,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 48
+    },
+    {
+     "area": 6,
+     "center": [
+      0,
+      17.5,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 49
+    },
+    {
+     "area": 6,
+     "center": [
+      4,
+      17.5,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 50
+    },
+    {
+     "area": 47.0482,
+     "center": [
+      10,
+      17.5,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 51
+    },
+    {
+     "area": 8,
+     "center": [
+      18,
+      16,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 56
+    },
+    {
+     "area": 8,
+     "center": [
+      18,
+      19,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 57
+    },
+    {
+     "area": 6,
+     "center": [
+      16,
+      17.5,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 58
+    },
+    {
+     "area": 6,
+     "center": [
+      20,
+      17.5,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 59
+    },
+    {
+     "area": 47.0482,
+     "center": [
+      26,
+      17.5,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 60
+    },
+    {
+     "area": 8,
+     "center": [
+      34,
+      16,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 65
+    },
+    {
+     "area": 8,
+     "center": [
+      34,
+      19,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 66
+    },
+    {
+     "area": 6,
+     "center": [
+      32,
+      17.5,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 67
+    },
+    {
+     "area": 6,
+     "center": [
+      36,
+      17.5,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 68
+    },
+    {
+     "area": 47.0482,
+     "center": [
+      2,
+      25.5,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 69
+    },
+    {
+     "area": 8,
+     "center": [
+      10,
+      24,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 74
+    },
+    {
+     "area": 8,
+     "center": [
+      10,
+      27,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 75
+    },
+    {
+     "area": 6,
+     "center": [
+      8,
+      25.5,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 76
+    },
+    {
+     "area": 6,
+     "center": [
+      12,
+      25.5,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 77
+    },
+    {
+     "area": 47.0482,
+     "center": [
+      18,
+      25.5,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 78
+    },
+    {
+     "area": 8,
+     "center": [
+      26,
+      24,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 83
+    },
+    {
+     "area": 8,
+     "center": [
+      26,
+      27,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 84
+    },
+    {
+     "area": 6,
+     "center": [
+      24,
+      25.5,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 85
+    },
+    {
+     "area": 6,
+     "center": [
+      28,
+      25.5,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 86
+    },
+    {
+     "area": 47.0482,
+     "center": [
+      34,
+      25.5,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 87
+    }
+   ],
+   "listBelowDeg": 5,
+   "pull": [
+    0,
+    0,
+    1
+   ]
+  },
+  "features": [
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     10,
+     1.5,
+     2.5
+    ],
+    "diameter": 3,
+    "faceIds": [
+     6
+    ],
+    "id": "shaft-1",
+    "length": 5,
+    "type": "shaft"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     10,
+     17.5,
+     2.5
+    ],
+    "diameter": 3,
+    "faceIds": [
+     51
+    ],
+    "id": "shaft-6",
+    "length": 5,
+    "type": "shaft"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     18,
+     25.5,
+     2.5
+    ],
+    "diameter": 3,
+    "faceIds": [
+     78
+    ],
+    "id": "shaft-9",
+    "length": 5,
+    "type": "shaft"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     18,
+     9.5,
+     2.5
+    ],
+    "diameter": 3,
+    "faceIds": [
+     33
+    ],
+    "id": "shaft-4",
+    "length": 5,
+    "type": "shaft"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     2,
+     25.5,
+     2.5
+    ],
+    "diameter": 3,
+    "faceIds": [
+     69
+    ],
+    "id": "shaft-8",
+    "length": 5,
+    "type": "shaft"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     2,
+     9.5,
+     2.5
+    ],
+    "diameter": 3,
+    "faceIds": [
+     24
+    ],
+    "id": "shaft-3",
+    "length": 5,
+    "type": "shaft"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     26,
+     1.5,
+     2.5
+    ],
+    "diameter": 3,
+    "faceIds": [
+     15
+    ],
+    "id": "shaft-2",
+    "length": 5,
+    "type": "shaft"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     26,
+     17.5,
+     2.5
+    ],
+    "diameter": 3,
+    "faceIds": [
+     60
+    ],
+    "id": "shaft-7",
+    "length": 5,
+    "type": "shaft"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     34,
+     25.5,
+     2.5
+    ],
+    "diameter": 3,
+    "faceIds": [
+     87
+    ],
+    "id": "shaft-10",
+    "length": 5,
+    "type": "shaft"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     34,
+     9.5,
+     2.5
+    ],
+    "diameter": 3,
+    "faceIds": [
+     42
+    ],
+    "id": "shaft-5",
+    "length": 5,
+    "type": "shaft"
+   }
+  ],
+  "overhangs": {
+   "build": [
+    0,
+    0,
+    1
+   ],
+   "faces": [],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 2.9856,
+   "min": 2,
+   "minAt": [
+    3.1638,
+    0.9203,
+    1
+   ]
+  },
+  "undercuts": {
+   "faces": [],
+   "pull": [
+    0,
+    0,
+    1
+   ],
+   "totalArea": 0
+  }
+ }
+}

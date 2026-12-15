@@ -1,0 +1,105 @@
+{
+ "name": "gen-b-torus-coarse.stl.default-dirs",
+ "triangles": 576,
+ "input": "dedd003ac73f248b",
+ "segmentation": {
+  "faces": 12,
+  "hash": "fa06f6380d90c2cf"
+ },
+ "part": {
+  "bbox": {
+   "max": [
+    40,
+    40,
+    10
+   ],
+   "min": [
+    -40,
+    -40,
+    -10
+   ]
+  },
+  "draft": {
+   "faces": [],
+   "listBelowDeg": 5,
+   "pull": [
+    0,
+    0,
+    1
+   ]
+  },
+  "features": [],
+  "overhangs": {
+   "build": [
+    0,
+    0,
+    1
+   ],
+   "faces": [
+    {
+     "angleDeg": 44.75,
+     "area": 748.2231,
+     "center": [
+      0,
+      0,
+      -6.8783
+     ],
+     "faceId": 7,
+     "span": null
+    },
+    {
+     "angleDeg": 74.88,
+     "area": 884.7456,
+     "center": [
+      0,
+      0,
+      -9.3504
+     ],
+     "faceId": 8,
+     "span": null
+    },
+    {
+     "angleDeg": 74.88,
+     "area": 1045.6082,
+     "center": [
+      0,
+      0,
+      -9.313
+     ],
+     "faceId": 9,
+     "span": null
+    },
+    {
+     "angleDeg": 44.75,
+     "area": 1189.3528,
+     "center": [
+      0,
+      0,
+      -6.7998
+     ],
+     "faceId": 10,
+     "span": null
+    }
+   ],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 19.2617,
+   "min": 19.1177,
+   "minAt": [
+    -18.882,
+    -22.1802,
+    -2.5448
+   ]
+  },
+  "undercuts": {
+   "faces": [],
+   "pull": [
+    0,
+    0,
+    1
+   ],
+   "totalArea": 0
+  }
+ }
+}

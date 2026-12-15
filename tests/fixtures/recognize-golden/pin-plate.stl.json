@@ -1,0 +1,167 @@
+{
+ "name": "pin-plate.stl",
+ "triangles": 348,
+ "input": "8d86ff727a6aa29b",
+ "segmentation": {
+  "faces": 8,
+  "hash": "4790abdf09944b5e"
+ },
+ "part": {
+  "bbox": {
+   "max": [
+    15,
+    15,
+    16
+   ],
+   "min": [
+    -15,
+    -15,
+    0
+   ]
+  },
+  "draft": {
+   "faces": [
+    {
+     "area": 120,
+     "center": [
+      15,
+      0,
+      2
+     ],
+     "draftDeg": 0,
+     "faceId": 0
+    },
+    {
+     "area": 301.5226,
+     "center": [
+      0,
+      0,
+      10
+     ],
+     "draftDeg": 0,
+     "faceId": 2
+    },
+    {
+     "area": 120,
+     "center": [
+      -15,
+      0,
+      2
+     ],
+     "draftDeg": 0,
+     "faceId": 4
+    },
+    {
+     "area": 120,
+     "center": [
+      0,
+      15,
+      2
+     ],
+     "draftDeg": 0,
+     "faceId": 6
+    },
+    {
+     "area": 120,
+     "center": [
+      0,
+      -15,
+      2
+     ],
+     "draftDeg": 0,
+     "faceId": 7
+    }
+   ],
+   "listBelowDeg": 5,
+   "pull": [
+    0,
+    0,
+    1
+   ]
+  },
+  "features": [
+   {
+    "center": [
+     0,
+     0,
+     4
+    ],
+    "faceIds": [
+     1,
+     2
+    ],
+    "id": "corner-1",
+    "length": 25.1269,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 4
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     0,
+     0,
+     10
+    ],
+    "diameter": 8,
+    "faceIds": [
+     2
+    ],
+    "id": "shaft-1",
+    "length": 12,
+    "type": "shaft"
+   },
+   {
+    "area": 834.75,
+    "center": [
+     0.3553,
+     -0.7325,
+     2
+    ],
+    "faceIds": [
+     1,
+     5
+    ],
+    "id": "wall-1",
+    "normal": [
+     0,
+     0,
+     -1
+    ],
+    "thickness": 4,
+    "type": "thin-wall"
+   }
+  ],
+  "overhangs": {
+   "build": [
+    0,
+    0,
+    1
+   ],
+   "faces": [],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 7.9944,
+   "min": 4,
+   "minAt": [
+    -3.2624,
+    3.2635,
+    2
+   ]
+  },
+  "undercuts": {
+   "faces": [],
+   "pull": [
+    0,
+    0,
+    1
+   ],
+   "totalArea": 0
+  }
+ }
+}

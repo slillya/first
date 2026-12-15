@@ -1,0 +1,392 @@
+{
+ "name": "perforated-plate-3.stl",
+ "triangles": 3072,
+ "input": "bdd9ff88b34e4009",
+ "segmentation": {
+  "faces": 15,
+  "hash": "814c34ae4ac10556"
+ },
+ "part": {
+  "bbox": {
+   "max": [
+    60,
+    60,
+    3
+   ],
+   "min": [
+    -60,
+    -60,
+    0
+   ]
+  },
+  "draft": {
+   "faces": [
+    {
+     "area": 360,
+     "center": [
+      60,
+      0,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 0
+    },
+    {
+     "area": 360,
+     "center": [
+      0,
+      60,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 1
+    },
+    {
+     "area": 360,
+     "center": [
+      -60,
+      0,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 2
+    },
+    {
+     "area": 360,
+     "center": [
+      0,
+      -60,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 3
+    },
+    {
+     "area": 37.6903,
+     "center": [
+      55,
+      55,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 4
+    },
+    {
+     "area": 37.6903,
+     "center": [
+      55,
+      0,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 5
+    },
+    {
+     "area": 37.6903,
+     "center": [
+      55,
+      -55,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 6
+    },
+    {
+     "area": 37.6903,
+     "center": [
+      0,
+      55,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 7
+    },
+    {
+     "area": 37.6903,
+     "center": [
+      0,
+      0,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 8
+    },
+    {
+     "area": 37.6903,
+     "center": [
+      0,
+      -55,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 9
+    },
+    {
+     "area": 37.6903,
+     "center": [
+      -55,
+      55,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 10
+    },
+    {
+     "area": 37.6903,
+     "center": [
+      -55,
+      0,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 11
+    },
+    {
+     "area": 37.6903,
+     "center": [
+      -55,
+      -55,
+      1.5
+     ],
+     "draftDeg": 0,
+     "faceId": 12
+    }
+   ],
+   "listBelowDeg": 5,
+   "pull": [
+    0,
+    0,
+    1
+   ]
+  },
+  "features": [
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -55,
+     -55,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     12
+    ],
+    "id": "hole-9",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -55,
+     0,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     11
+    ],
+    "id": "hole-8",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -55,
+     55,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     10
+    ],
+    "id": "hole-7",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     0,
+     -55,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     9
+    ],
+    "id": "hole-6",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     0,
+     0,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     8
+    ],
+    "id": "hole-5",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     0,
+     55,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     7
+    ],
+    "id": "hole-4",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     55,
+     -55,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     6
+    ],
+    "id": "hole-3",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     55,
+     0,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     5
+    ],
+    "id": "hole-2",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     55,
+     55,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     4
+    ],
+    "id": "hole-1",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "area": 14287.0081,
+    "center": [
+     -0.2984,
+     -0.6432,
+     1.5
+    ],
+    "faceIds": [
+     13,
+     14
+    ],
+    "id": "wall-1",
+    "normal": [
+     0,
+     0,
+     -1
+    ],
+    "thickness": 3,
+    "type": "thin-wall"
+   }
+  ],
+  "overhangs": {
+   "build": [
+    0,
+    0,
+    1
+   ],
+   "faces": [],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 3,
+   "min": 3,
+   "minAt": [
+    -0.1297,
+    10.4306,
+    1.5
+   ]
+  },
+  "undercuts": {
+   "faces": [],
+   "pull": [
+    0,
+    0,
+    1
+   ],
+   "totalArea": 0
+  }
+ }
+}

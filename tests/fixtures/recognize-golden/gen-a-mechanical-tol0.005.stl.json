@@ -1,0 +1,1871 @@
+{
+ "name": "gen-a-mechanical-tol0.005.stl",
+ "triangles": 17612,
+ "input": "041ca0d47db24836",
+ "segmentation": {
+  "faces": 100,
+  "hash": "02ae490ecb0a07dd"
+ },
+ "part": {
+  "bbox": {
+   "max": [
+    65,
+    80,
+    17.0785
+   ],
+   "min": [
+    -65,
+    -70,
+    0
+   ]
+  },
+  "features": [
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -50,
+     70,
+     8
+    ],
+    "faceIds": [
+     67,
+     96
+    ],
+    "height": 10,
+    "holeDepth": 8,
+    "holeDiameter": 3,
+    "holeId": "hole-65",
+    "id": "boss-1",
+    "outerDiameter": 8,
+    "shaftId": "shaft-1",
+    "type": "boss",
+    "wall": 2.5
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     50,
+     70,
+     8
+    ],
+    "faceIds": [
+     90,
+     97
+    ],
+    "height": 10,
+    "holeDepth": 8,
+    "holeDiameter": 3,
+    "holeId": "hole-66",
+    "id": "boss-2",
+    "outerDiameter": 8,
+    "shaftId": "shaft-2",
+    "type": "boss",
+    "wall": 2.5
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -23.5714,
+     -17.1429,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     33
+    ],
+    "id": "hole-17",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -23.5714,
+     -2.8571,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     35
+    ],
+    "id": "hole-19",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -23.5714,
+     -31.4286,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     27
+    ],
+    "id": "hole-11",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -23.5714,
+     -45.7143,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     24
+    ],
+    "id": "hole-8",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -23.5714,
+     -60,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     23
+    ],
+    "id": "hole-7",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -23.5714,
+     11.4286,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     61
+    ],
+    "id": "hole-45",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -23.5714,
+     25.7143,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     63
+    ],
+    "id": "hole-47",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -23.5714,
+     40,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     68
+    ],
+    "id": "hole-51",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -39.2857,
+     -17.1429,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     30
+    ],
+    "id": "hole-14",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -39.2857,
+     -2.8571,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     32
+    ],
+    "id": "hole-16",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -39.2857,
+     -31.4286,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     22
+    ],
+    "id": "hole-6",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -39.2857,
+     -45.7143,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     20
+    ],
+    "id": "hole-4",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -39.2857,
+     -60,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     19
+    ],
+    "id": "hole-3",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -39.2857,
+     11.4286,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     58
+    ],
+    "id": "hole-42",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -39.2857,
+     25.7143,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     60
+    ],
+    "id": "hole-44",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -39.2857,
+     40,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     66
+    ],
+    "id": "hole-50",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -50,
+     70,
+     9
+    ],
+    "depth": 8,
+    "diameter": 3,
+    "faceIds": [
+     96
+    ],
+    "id": "hole-65",
+    "through": false,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -55,
+     -17.1429,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     29
+    ],
+    "id": "hole-13",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -55,
+     -2.8571,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     31
+    ],
+    "id": "hole-15",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -55,
+     -31.4286,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     21
+    ],
+    "id": "hole-5",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -55,
+     -45.7143,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     18
+    ],
+    "id": "hole-2",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -55,
+     -60,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     17
+    ],
+    "id": "hole-1",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -55,
+     11.4286,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     57
+    ],
+    "id": "hole-41",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -55,
+     25.7143,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     59
+    ],
+    "id": "hole-43",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -55,
+     40,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     65
+    ],
+    "id": "hole-49",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -7.8571,
+     -17.1429,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     34
+    ],
+    "id": "hole-18",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -7.8571,
+     -2.8571,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     36
+    ],
+    "id": "hole-20",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -7.8571,
+     -31.4286,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     28
+    ],
+    "id": "hole-12",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -7.8571,
+     -45.7143,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     26
+    ],
+    "id": "hole-10",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -7.8571,
+     -60,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     25
+    ],
+    "id": "hole-9",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -7.8571,
+     11.4286,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     62
+    ],
+    "id": "hole-46",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -7.8571,
+     25.7143,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     64
+    ],
+    "id": "hole-48",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -7.8571,
+     40,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     69
+    ],
+    "id": "hole-52",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     23.5714,
+     -17.1429,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     50
+    ],
+    "id": "hole-34",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     23.5714,
+     -2.8571,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     52
+    ],
+    "id": "hole-36",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     23.5714,
+     -31.4286,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     42
+    ],
+    "id": "hole-26",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     23.5714,
+     -45.7143,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     40
+    ],
+    "id": "hole-24",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     23.5714,
+     -60,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     39
+    ],
+    "id": "hole-23",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     23.5714,
+     11.4286,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     75
+    ],
+    "id": "hole-54",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     23.5714,
+     25.7143,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     77
+    ],
+    "id": "hole-56",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     23.5714,
+     40,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     83
+    ],
+    "id": "hole-62",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     39.2857,
+     -17.1429,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     53
+    ],
+    "id": "hole-37",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     39.2857,
+     -2.8571,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     55
+    ],
+    "id": "hole-39",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     39.2857,
+     -31.4286,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     47
+    ],
+    "id": "hole-31",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     39.2857,
+     -45.7143,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     44
+    ],
+    "id": "hole-28",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     39.2857,
+     -60,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     43
+    ],
+    "id": "hole-27",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     39.2857,
+     11.4286,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     78
+    ],
+    "id": "hole-57",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     39.2857,
+     25.7143,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     80
+    ],
+    "id": "hole-59",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     39.2857,
+     40,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     88
+    ],
+    "id": "hole-63",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     50,
+     70,
+     9
+    ],
+    "depth": 8,
+    "diameter": 3,
+    "faceIds": [
+     97
+    ],
+    "id": "hole-66",
+    "through": false,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     55,
+     -17.1429,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     54
+    ],
+    "id": "hole-38",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     55,
+     -2.8571,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     56
+    ],
+    "id": "hole-40",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     55,
+     -31.4286,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     48
+    ],
+    "id": "hole-32",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     55,
+     -45.7143,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     46
+    ],
+    "id": "hole-30",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     55,
+     -60,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     45
+    ],
+    "id": "hole-29",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     55,
+     11.4286,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     79
+    ],
+    "id": "hole-58",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     55,
+     25.7143,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     81
+    ],
+    "id": "hole-60",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     55,
+     40,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     89
+    ],
+    "id": "hole-64",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     7.8571,
+     -17.1429,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     49
+    ],
+    "id": "hole-33",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     7.8571,
+     -2.8571,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     51
+    ],
+    "id": "hole-35",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     7.8571,
+     -31.4286,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     41
+    ],
+    "id": "hole-25",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     7.8571,
+     -45.7143,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     38
+    ],
+    "id": "hole-22",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     7.8571,
+     -60,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     37
+    ],
+    "id": "hole-21",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     7.8571,
+     11.4286,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     74
+    ],
+    "id": "hole-53",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     7.8571,
+     25.7143,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     76
+    ],
+    "id": "hole-55",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     7.8571,
+     40,
+     1.5
+    ],
+    "depth": 3,
+    "diameter": 4,
+    "faceIds": [
+     82
+    ],
+    "id": "hole-61",
+    "through": true,
+    "type": "hole"
+   },
+   {
+    "center": [
+     -10,
+     70,
+     3
+    ],
+    "faceIds": [
+     11,
+     70
+    ],
+    "id": "corner-7",
+    "length": 1.5,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 3
+   },
+   {
+    "center": [
+     -25,
+     69.25,
+     3
+    ],
+    "faceIds": [
+     11,
+     71
+    ],
+    "id": "corner-8",
+    "length": 30,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 1.5
+   },
+   {
+    "center": [
+     -25,
+     70.75,
+     3
+    ],
+    "faceIds": [
+     11,
+     72
+    ],
+    "id": "corner-9",
+    "length": 30,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 1.5
+   },
+   {
+    "center": [
+     -4,
+     62.75,
+     3
+    ],
+    "faceIds": [
+     4,
+     11
+    ],
+    "id": "corner-2",
+    "length": 1.5,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 3
+   },
+   {
+    "center": [
+     -40,
+     70,
+     3
+    ],
+    "faceIds": [
+     11,
+     73
+    ],
+    "id": "corner-10",
+    "length": 1.5,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 3
+   },
+   {
+    "center": [
+     -50,
+     70,
+     3
+    ],
+    "faceIds": [
+     11,
+     67
+    ],
+    "id": "corner-6",
+    "length": 25.1275,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 2.5016
+   },
+   {
+    "center": [
+     -50,
+     70,
+     5
+    ],
+    "faceIds": [
+     96,
+     98
+    ],
+    "id": "corner-16",
+    "length": 9.4197,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 2.5006
+   },
+   {
+    "center": [
+     0,
+     62,
+     3
+    ],
+    "faceIds": [
+     11,
+     12
+    ],
+    "id": "corner-5",
+    "length": 8,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 1.5
+   },
+   {
+    "center": [
+     0,
+     63.5,
+     15
+    ],
+    "faceIds": [
+     2,
+     9
+    ],
+    "id": "corner-1",
+    "length": 8,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 1.5
+   },
+   {
+    "center": [
+     0,
+     63.5,
+     3
+    ],
+    "faceIds": [
+     9,
+     11
+    ],
+    "id": "corner-4",
+    "length": 8,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 1.5
+   },
+   {
+    "center": [
+     10,
+     70,
+     3
+    ],
+    "faceIds": [
+     11,
+     87
+    ],
+    "id": "corner-14",
+    "length": 1.5,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 3
+   },
+   {
+    "center": [
+     25,
+     69.25,
+     3
+    ],
+    "faceIds": [
+     11,
+     85
+    ],
+    "id": "corner-12",
+    "length": 30,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 1.5
+   },
+   {
+    "center": [
+     25,
+     70.75,
+     3
+    ],
+    "faceIds": [
+     11,
+     86
+    ],
+    "id": "corner-13",
+    "length": 30,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 1.5
+   },
+   {
+    "center": [
+     4,
+     62.75,
+     3
+    ],
+    "faceIds": [
+     6,
+     11
+    ],
+    "id": "corner-3",
+    "length": 1.5,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 3
+   },
+   {
+    "center": [
+     40,
+     70,
+     3
+    ],
+    "faceIds": [
+     11,
+     84
+    ],
+    "id": "corner-11",
+    "length": 1.5,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 3
+   },
+   {
+    "center": [
+     50,
+     70,
+     3
+    ],
+    "faceIds": [
+     11,
+     90
+    ],
+    "id": "corner-15",
+    "length": 25.1275,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 2.5031
+   },
+   {
+    "center": [
+     50,
+     70,
+     5
+    ],
+    "faceIds": [
+     97,
+     99
+    ],
+    "id": "corner-17",
+    "length": 9.4197,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 2.5003
+   },
+   {
+    "center": [
+     -25,
+     70,
+     7
+    ],
+    "faceIds": [
+     70,
+     71,
+     72,
+     73,
+     93
+    ],
+    "height": 8,
+    "id": "rib-2",
+    "length": 30,
+    "normal": [
+     0,
+     1,
+     0
+    ],
+    "spacing": null,
+    "thickness": 1.5,
+    "type": "rib",
+    "wallThickness": 3
+   },
+   {
+    "center": [
+     0,
+     62.75,
+     10.0392
+    ],
+    "faceIds": [
+     4,
+     6,
+     9,
+     12
+    ],
+    "height": 14.0785,
+    "id": "rib-1",
+    "length": 8,
+    "normal": [
+     0,
+     1,
+     0
+    ],
+    "spacing": null,
+    "thickness": 1.5,
+    "type": "rib",
+    "wallThickness": 3
+   },
+   {
+    "center": [
+     25,
+     70,
+     7
+    ],
+    "faceIds": [
+     84,
+     85,
+     86,
+     87,
+     94
+    ],
+    "height": 8,
+    "id": "rib-3",
+    "length": 30,
+    "normal": [
+     0,
+     1,
+     0
+    ],
+    "spacing": null,
+    "thickness": 1.5,
+    "type": "rib",
+    "wallThickness": 3
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     -50,
+     70,
+     8
+    ],
+    "diameter": 8,
+    "faceIds": [
+     67
+    ],
+    "id": "shaft-1",
+    "length": 10,
+    "type": "shaft"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     50,
+     70,
+     8
+    ],
+    "diameter": 8,
+    "faceIds": [
+     90
+    ],
+    "id": "shaft-2",
+    "length": 10,
+    "type": "shaft"
+   },
+   {
+    "area": 18416.6286,
+    "center": [
+     3.6762,
+     1.8882,
+     1.5
+    ],
+    "faceIds": [
+     11,
+     91
+    ],
+    "id": "wall-1",
+    "normal": [
+     0,
+     0,
+     -1
+    ],
+    "thickness": 3,
+    "type": "thin-wall"
+   },
+   {
+    "area": 240,
+    "center": [
+     -28.2531,
+     70,
+     7.7983
+    ],
+    "faceIds": [
+     71,
+     72
+    ],
+    "id": "wall-2",
+    "normal": [
+     0,
+     -1,
+     0
+    ],
+    "thickness": 1.5,
+    "type": "thin-wall"
+   },
+   {
+    "area": 240,
+    "center": [
+     22.5479,
+     70,
+     6.7096
+    ],
+    "faceIds": [
+     85,
+     86
+    ],
+    "id": "wall-3",
+    "normal": [
+     0,
+     -1,
+     0
+    ],
+    "thickness": 1.5,
+    "type": "thin-wall"
+   },
+   {
+    "area": 90.1021,
+    "center": [
+     -1.2941,
+     62.75,
+     7.2476
+    ],
+    "faceIds": [
+     9,
+     12
+    ],
+    "id": "wall-4",
+    "normal": [
+     0,
+     -1,
+     0
+    ],
+    "thickness": 1.5,
+    "type": "thin-wall"
+   }
+  ],
+  "thickness": {
+   "median": 3,
+   "min": 1.5,
+   "minAt": [
+    -2.7352,
+    62.75,
+    9.848
+   ]
+  }
+ }
+}

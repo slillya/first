@@ -1,0 +1,356 @@
+{
+ "name": "u-slot-tab-a.stl",
+ "triangles": 56,
+ "input": "7f52a075ed4004b7",
+ "segmentation": {
+  "faces": 16,
+  "hash": "1fafb20a6d5a8bc4"
+ },
+ "part": {
+  "bbox": {
+   "max": [
+    20,
+    15,
+    3.2
+   ],
+   "min": [
+    -20,
+    -15,
+    0
+   ]
+  },
+  "draft": {
+   "faces": [
+    {
+     "area": 34.1241,
+     "center": [
+      4,
+      -1.6003,
+      1.0807
+     ],
+     "draftDeg": 0,
+     "faceId": 1
+    },
+    {
+     "area": 2,
+     "center": [
+      -4.5,
+      -10,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 3
+    },
+    {
+     "area": 34.157,
+     "center": [
+      -5,
+      -1.4608,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 4
+    },
+    {
+     "area": 20,
+     "center": [
+      0,
+      7.0785,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 5
+    },
+    {
+     "area": 34.157,
+     "center": [
+      5,
+      -1.4608,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 6
+    },
+    {
+     "area": 60,
+     "center": [
+      -20,
+      0,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 7
+    },
+    {
+     "area": 80,
+     "center": [
+      0,
+      15,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 8
+    },
+    {
+     "area": 80,
+     "center": [
+      0,
+      -15,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 9
+    },
+    {
+     "area": 60,
+     "center": [
+      20,
+      0,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 10
+    },
+    {
+     "area": 2,
+     "center": [
+      4.5,
+      -10,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 11
+    },
+    {
+     "area": 34.1241,
+     "center": [
+      -4,
+      -1.6003,
+      1.0807
+     ],
+     "draftDeg": 0,
+     "faceId": 13
+    },
+    {
+     "area": 16,
+     "center": [
+      0,
+      6.0785,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 15
+    }
+   ],
+   "listBelowDeg": 5,
+   "pull": [
+    0,
+    0,
+    1
+   ]
+  },
+  "features": [
+   {
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "bendNormal": [
+     0,
+     0,
+     1
+    ],
+    "faceIds": [
+     0,
+     1,
+     13,
+     14,
+     15
+    ],
+    "hook": {
+     "height": 1.2,
+     "leadAngleDeg": 30,
+     "returnAngleDeg": 45
+    },
+    "id": "cantilever-1",
+    "inWall": true,
+    "length": 14,
+    "rootCenter": [
+     0,
+     -10,
+     1
+    ],
+    "rootRadius": null,
+    "thicknessRoot": 2,
+    "thicknessTip": 2,
+    "tipCenter": [
+     0,
+     4,
+     1
+    ],
+    "type": "cantilever",
+    "width": 8
+   },
+   {
+    "center": [
+     -4,
+     -10,
+     1
+    ],
+    "faceIds": [
+     3,
+     13
+    ],
+    "id": "corner-3",
+    "length": 2,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 5
+   },
+   {
+    "center": [
+     -5,
+     -10,
+     1
+    ],
+    "faceIds": [
+     3,
+     4
+    ],
+    "id": "corner-2",
+    "length": 2,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 5
+   },
+   {
+    "center": [
+     -5,
+     7.0785,
+     1
+    ],
+    "faceIds": [
+     4,
+     5
+    ],
+    "id": "corner-4",
+    "length": 2,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 7.9215
+   },
+   {
+    "center": [
+     0,
+     2.8,
+     2
+    ],
+    "faceIds": [
+     12,
+     14
+    ],
+    "id": "corner-7",
+    "length": 8,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 2
+   },
+   {
+    "center": [
+     4,
+     -10,
+     1
+    ],
+    "faceIds": [
+     1,
+     11
+    ],
+    "id": "corner-1",
+    "length": 2,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 5
+   },
+   {
+    "center": [
+     5,
+     -10,
+     1
+    ],
+    "faceIds": [
+     6,
+     11
+    ],
+    "id": "corner-6",
+    "length": 2,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 5
+   },
+   {
+    "center": [
+     5,
+     7.0785,
+     1
+    ],
+    "faceIds": [
+     5,
+     6
+    ],
+    "id": "corner-5",
+    "length": 2,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 7.9215
+   },
+   {
+    "area": 1128.8969,
+    "center": [
+     1.1717,
+     -0.1809,
+     1
+    ],
+    "faceIds": [
+     2,
+     12
+    ],
+    "id": "wall-1",
+    "normal": [
+     0,
+     0,
+     -1
+    ],
+    "thickness": 2,
+    "type": "thin-wall"
+   }
+  ],
+  "overhangs": {
+   "build": [
+    0,
+    0,
+    1
+   ],
+   "faces": [],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 2,
+   "min": 2,
+   "minAt": [
+    4.6262,
+    7.988,
+    1
+   ]
+  },
+  "undercuts": {
+   "faces": [],
+   "pull": [
+    0,
+    0,
+    1
+   ],
+   "totalArea": 0
+  }
+ }
+}

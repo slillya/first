@@ -1,0 +1,168 @@
+{
+ "name": "filleted-bracket-1.brep",
+ "triangles": 84,
+ "input": "9dc4e1bda20eed16",
+ "segmentation": null,
+ "part": {
+  "bbox": {
+   "max": [
+    30,
+    0,
+    25
+   ],
+   "min": [
+    0,
+    -20,
+    0
+   ]
+  },
+  "draft": {
+   "faces": [
+    {
+     "area": 106.2159,
+     "center": [
+      8.9109,
+      0,
+      6.416
+     ],
+     "draftDeg": 0,
+     "faceId": 821187378
+    },
+    {
+     "area": 440,
+     "center": [
+      2,
+      -10,
+      14
+     ],
+     "draftDeg": 0,
+     "faceId": 915340129
+    },
+    {
+     "area": 40,
+     "center": [
+      30,
+      -10,
+      1
+     ],
+     "draftDeg": 0,
+     "faceId": 1189700250
+    },
+    {
+     "area": 106.2159,
+     "center": [
+      8.9109,
+      -20,
+      6.416
+     ],
+     "draftDeg": 0,
+     "faceId": 1398046217
+    },
+    {
+     "area": 500,
+     "center": [
+      0,
+      -10,
+      12.5
+     ],
+     "draftDeg": 0,
+     "faceId": 1452089373
+    }
+   ],
+   "listBelowDeg": 5,
+   "pull": [
+    0,
+    0,
+    1
+   ]
+  },
+  "features": [
+   {
+    "center": [
+     2.3719,
+     -10,
+     2.3719
+    ],
+    "faceIds": [
+     373109049,
+     821187378,
+     915340129,
+     1398046217,
+     1815139837
+    ],
+    "id": "corner-1",
+    "length": 20,
+    "radius": 1,
+    "type": "inside-corner",
+    "wallThickness": 2
+   },
+   {
+    "area": 440,
+    "center": [
+     1,
+     -9.9929,
+     13.8864
+    ],
+    "faceIds": [
+     915340129,
+     1452089373
+    ],
+    "id": "wall-2",
+    "normal": [
+     -1,
+     0,
+     0
+    ],
+    "thickness": 2,
+    "type": "thin-wall"
+   },
+   {
+    "area": 538.5,
+    "center": [
+     16.0354,
+     -10.3579,
+     1
+    ],
+    "faceIds": [
+     1596186973,
+     1815139837
+    ],
+    "id": "wall-1",
+    "normal": [
+     0,
+     0,
+     -1
+    ],
+    "thickness": 2,
+    "type": "thin-wall"
+   }
+  ],
+  "overhangs": {
+   "build": [
+    0,
+    0,
+    1
+   ],
+   "faces": [],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 2,
+   "min": 2,
+   "minAt": [
+    16.0735,
+    -15.8192,
+    1
+   ]
+  },
+  "undercuts": {
+   "faces": [],
+   "pull": [
+    0,
+    0,
+    1
+   ],
+   "totalArea": 0
+  }
+ }
+}

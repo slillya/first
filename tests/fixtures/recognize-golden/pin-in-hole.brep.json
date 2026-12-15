@@ -1,0 +1,206 @@
+{
+ "name": "pin-in-hole.brep",
+ "triangles": 520,
+ "input": "a880dfde33554a63",
+ "segmentation": null,
+ "part": {
+  "bbox": {
+   "max": [
+    15,
+    15,
+    8
+   ],
+   "min": [
+    -15,
+    -15,
+    -2
+   ]
+  },
+  "draft": {
+   "faces": [
+    {
+     "area": 180,
+     "center": [
+      15,
+      0,
+      3
+     ],
+     "draftDeg": 0,
+     "faceId": 82720497
+    },
+    {
+     "area": 61.2365,
+     "center": [
+      0,
+      2.0674,
+      3
+     ],
+     "draftDeg": 0,
+     "faceId": 368444980
+    },
+    {
+     "area": 180,
+     "center": [
+      0,
+      -15,
+      3
+     ],
+     "draftDeg": 0,
+     "faceId": 586612566
+    },
+    {
+     "area": 188.4174,
+     "center": [
+      0,
+      0,
+      3
+     ],
+     "draftDeg": 0,
+     "faceId": 880494619
+    },
+    {
+     "area": 180,
+     "center": [
+      -15,
+      0,
+      3
+     ],
+     "draftDeg": 0,
+     "faceId": 1046238752
+    },
+    {
+     "area": 61.2365,
+     "center": [
+      0,
+      -2.0674,
+      3
+     ],
+     "draftDeg": 0,
+     "faceId": 1468466782
+    },
+    {
+     "area": 180,
+     "center": [
+      0,
+      15,
+      3
+     ],
+     "draftDeg": 0,
+     "faceId": 2146926852
+    }
+   ],
+   "listBelowDeg": 5,
+   "pull": [
+    0,
+    0,
+    1
+   ]
+  },
+  "features": [
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     0,
+     0,
+     3
+    ],
+    "clearance": 0.5,
+    "faceIds": [
+     368444980,
+     880494619,
+     1468466782
+    ],
+    "holeDiameter": 6.5,
+    "holeId": "hole-1",
+    "id": "pair-1",
+    "overlap": 6,
+    "shaftDiameter": 6,
+    "shaftId": "shaft-1",
+    "type": "coaxial-pair"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "center": [
+     0,
+     0,
+     3
+    ],
+    "depth": 6,
+    "diameter": 6.5,
+    "faceIds": [
+     368444980,
+     1468466782
+    ],
+    "id": "hole-1",
+    "through": false,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     0,
+     0,
+     3
+    ],
+    "diameter": 6,
+    "faceIds": [
+     880494619
+    ],
+    "id": "shaft-1",
+    "length": 10,
+    "type": "shaft"
+   }
+  ],
+  "overhangs": {
+   "build": [
+    0,
+    0,
+    1
+   ],
+   "faces": [
+    {
+     "angleDeg": 90,
+     "area": 866.8702,
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "faceId": 1213894736,
+     "span": 30
+    }
+   ],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 10,
+   "min": 5.9888,
+   "minAt": [
+    0.0561,
+    -0.1378,
+    -1.0074
+   ]
+  },
+  "undercuts": {
+   "faces": [],
+   "pull": [
+    0,
+    0,
+    1
+   ],
+   "totalArea": 0
+  }
+ }
+}

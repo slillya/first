@@ -1,0 +1,176 @@
+{
+ "name": "pin-plate.brep.build-x",
+ "triangles": 264,
+ "input": "4b055ad95f9a7d8e",
+ "segmentation": null,
+ "part": {
+  "bbox": {
+   "max": [
+    15,
+    15,
+    16
+   ],
+   "min": [
+    -15,
+    -15,
+    0
+   ]
+  },
+  "draft": {
+   "faces": [
+    {
+     "area": 120,
+     "center": [
+      0,
+      15,
+      2
+     ],
+     "draftDeg": 0,
+     "faceId": 180246772
+    },
+    {
+     "area": 120,
+     "center": [
+      15,
+      0,
+      2
+     ],
+     "draftDeg": 0,
+     "faceId": 595202896
+    },
+    {
+     "area": 120,
+     "center": [
+      -15,
+      0,
+      2
+     ],
+     "draftDeg": 0,
+     "faceId": 800322685
+    },
+    {
+     "area": 120,
+     "center": [
+      0,
+      -15,
+      2
+     ],
+     "draftDeg": 0,
+     "faceId": 1704581955
+    },
+    {
+     "area": 301.4679,
+     "center": [
+      0,
+      0,
+      10
+     ],
+     "draftDeg": 0,
+     "faceId": 1983968110
+    }
+   ],
+   "listBelowDeg": 5,
+   "pull": [
+    0,
+    0,
+    1
+   ]
+  },
+  "features": [
+   {
+    "center": [
+     0,
+     0,
+     4
+    ],
+    "faceIds": [
+     1229997399,
+     1983968110
+    ],
+    "id": "corner-1",
+    "length": 25.1223,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 4
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     0,
+     0,
+     10
+    ],
+    "diameter": 8,
+    "faceIds": [
+     1983968110
+    ],
+    "id": "shaft-1",
+    "length": 12,
+    "type": "shaft"
+   },
+   {
+    "area": 834.75,
+    "center": [
+     -0.2544,
+     -0.0127,
+     2
+    ],
+    "faceIds": [
+     1229997399,
+     2004350031
+    ],
+    "id": "wall-1",
+    "normal": [
+     0,
+     0,
+     -1
+    ],
+    "thickness": 4,
+    "type": "thin-wall"
+   }
+  ],
+  "overhangs": {
+   "build": [
+    1,
+    0,
+    0
+   ],
+   "faces": [
+    {
+     "angleDeg": 90,
+     "area": 100.4893,
+     "center": [
+      -3.3052,
+      0,
+      10
+     ],
+     "faceId": 1983968110,
+     "span": null
+    }
+   ],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 7.991,
+   "min": 4,
+   "minAt": [
+    -5.189,
+    -4.7368,
+    2
+   ]
+  },
+  "undercuts": {
+   "faces": [],
+   "pull": [
+    0,
+    0,
+    1
+   ],
+   "totalArea": 0
+  }
+ }
+}

@@ -1,0 +1,367 @@
+{
+ "name": "box-1.0.brep",
+ "triangles": 28,
+ "input": "b2102a3a3525dc3c",
+ "segmentation": null,
+ "part": {
+  "bbox": {
+   "max": [
+    20,
+    15,
+    20
+   ],
+   "min": [
+    -20,
+    -15,
+    0
+   ]
+  },
+  "draft": {
+   "faces": [
+    {
+     "area": 600,
+     "center": [
+      20,
+      0,
+      10
+     ],
+     "draftDeg": 0,
+     "faceId": 65043810
+    },
+    {
+     "area": 800,
+     "center": [
+      0,
+      15,
+      10
+     ],
+     "draftDeg": 0,
+     "faceId": 560316922
+    },
+    {
+     "area": 532,
+     "center": [
+      -19,
+      0,
+      10.5
+     ],
+     "draftDeg": 0,
+     "faceId": 968845784
+    },
+    {
+     "area": 600,
+     "center": [
+      -20,
+      0,
+      10
+     ],
+     "draftDeg": 0,
+     "faceId": 1005269918
+    },
+    {
+     "area": 532,
+     "center": [
+      19,
+      0,
+      10.5
+     ],
+     "draftDeg": 0,
+     "faceId": 1220938754
+    },
+    {
+     "area": 800,
+     "center": [
+      0,
+      -15,
+      10
+     ],
+     "draftDeg": 0,
+     "faceId": 1238522813
+    },
+    {
+     "area": 722,
+     "center": [
+      0,
+      14,
+      10.5
+     ],
+     "draftDeg": 0,
+     "faceId": 1812224341
+    },
+    {
+     "area": 722,
+     "center": [
+      0,
+      -14,
+      10.5
+     ],
+     "draftDeg": 0,
+     "faceId": 1862573391
+    }
+   ],
+   "listBelowDeg": 5,
+   "pull": [
+    0,
+    0,
+    1
+   ]
+  },
+  "features": [
+   {
+    "center": [
+     -19,
+     -14,
+     10.5
+    ],
+    "faceIds": [
+     968845784,
+     1862573391
+    ],
+    "id": "corner-6",
+    "length": 19,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 1
+   },
+   {
+    "center": [
+     -19,
+     0,
+     1
+    ],
+    "faceIds": [
+     968845784,
+     1125867589
+    ],
+    "id": "corner-7",
+    "length": 28,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 1
+   },
+   {
+    "center": [
+     -19,
+     14,
+     10.5
+    ],
+    "faceIds": [
+     968845784,
+     1812224341
+    ],
+    "id": "corner-4",
+    "length": 19,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 1
+   },
+   {
+    "center": [
+     0,
+     -14,
+     1
+    ],
+    "faceIds": [
+     1125867589,
+     1862573391
+    ],
+    "id": "corner-8",
+    "length": 38,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 1
+   },
+   {
+    "center": [
+     0,
+     14,
+     1
+    ],
+    "faceIds": [
+     1125867589,
+     1812224341
+    ],
+    "id": "corner-5",
+    "length": 38,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 1
+   },
+   {
+    "center": [
+     19,
+     -14,
+     10.5
+    ],
+    "faceIds": [
+     1220938754,
+     1862573391
+    ],
+    "id": "corner-2",
+    "length": 19,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 1
+   },
+   {
+    "center": [
+     19,
+     0,
+     1
+    ],
+    "faceIds": [
+     1125867589,
+     1220938754
+    ],
+    "id": "corner-3",
+    "length": 28,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 1
+   },
+   {
+    "center": [
+     19,
+     14,
+     10.5
+    ],
+    "faceIds": [
+     1220938754,
+     1812224341
+    ],
+    "id": "corner-1",
+    "length": 19,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 1
+   },
+   {
+    "area": 1064,
+    "center": [
+     -0.4715,
+     -0.3953,
+     0.5
+    ],
+    "faceIds": [
+     1125867589,
+     1313995539
+    ],
+    "id": "wall-1",
+    "normal": [
+     0,
+     0,
+     -1
+    ],
+    "thickness": 1,
+    "type": "thin-wall"
+   },
+   {
+    "area": 520.9003,
+    "center": [
+     -19.5,
+     0.182,
+     9.8997
+    ],
+    "faceIds": [
+     968845784,
+     1005269918
+    ],
+    "id": "wall-5",
+    "normal": [
+     -1,
+     0,
+     0
+    ],
+    "thickness": 1,
+    "type": "thin-wall"
+   },
+   {
+    "area": 532,
+    "center": [
+     19.5,
+     0.3293,
+     10.8041
+    ],
+    "faceIds": [
+     65043810,
+     1220938754
+    ],
+    "id": "wall-4",
+    "normal": [
+     1,
+     0,
+     0
+    ],
+    "thickness": 1,
+    "type": "thin-wall"
+   },
+   {
+    "area": 706,
+    "center": [
+     0.0228,
+     14.5,
+     10.7191
+    ],
+    "faceIds": [
+     560316922,
+     1812224341
+    ],
+    "id": "wall-3",
+    "normal": [
+     0,
+     1,
+     0
+    ],
+    "thickness": 1,
+    "type": "thin-wall"
+   },
+   {
+    "area": 722,
+    "center": [
+     0.0838,
+     -14.5,
+     10.9621
+    ],
+    "faceIds": [
+     1238522813,
+     1862573391
+    ],
+    "id": "wall-2",
+    "normal": [
+     0,
+     -1,
+     0
+    ],
+    "thickness": 1,
+    "type": "thin-wall"
+   }
+  ],
+  "overhangs": {
+   "build": [
+    0,
+    0,
+    1
+   ],
+   "faces": [],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 1,
+   "min": 1,
+   "minAt": [
+    19.5,
+    0.4738,
+    15.8192
+   ]
+  },
+  "undercuts": {
+   "faces": [],
+   "pull": [
+    0,
+    0,
+    1
+   ],
+   "totalArea": 0
+  }
+ }
+}

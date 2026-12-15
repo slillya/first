@@ -1,0 +1,157 @@
+{
+ "name": "ledge.brep",
+ "triangles": 20,
+ "input": "c552cf7b5fed9a66",
+ "segmentation": null,
+ "part": {
+  "bbox": {
+   "max": [
+    40,
+    8,
+    23
+   ],
+   "min": [
+    0,
+    -8,
+    0
+   ]
+  },
+  "draft": {
+   "faces": [
+    {
+     "area": 320,
+     "center": [
+      10.625,
+      -8,
+      14.3125
+     ],
+     "draftDeg": 0,
+     "faceId": 662413582
+    },
+    {
+     "area": 368,
+     "center": [
+      0,
+      0,
+      11.5
+     ],
+     "draftDeg": 0,
+     "faceId": 909174028
+    },
+    {
+     "area": 48,
+     "center": [
+      40,
+      0,
+      21.5
+     ],
+     "draftDeg": 0,
+     "faceId": 1364641872
+    },
+    {
+     "area": 320,
+     "center": [
+      10.625,
+      8,
+      14.3125
+     ],
+     "draftDeg": 0,
+     "faceId": 1391616892
+    },
+    {
+     "area": 320,
+     "center": [
+      10,
+      0,
+      10
+     ],
+     "draftDeg": 0,
+     "faceId": 1769675119
+    }
+   ],
+   "listBelowDeg": 5,
+   "pull": [
+    0,
+    0,
+    1
+   ]
+  },
+  "features": [
+   {
+    "center": [
+     10,
+     0,
+     20
+    ],
+    "faceIds": [
+     334839967,
+     1769675119
+    ],
+    "id": "corner-1",
+    "length": 16,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 3
+   },
+   {
+    "area": 468.8,
+    "center": [
+     25.673,
+     -0.599,
+     21.5
+    ],
+    "faceIds": [
+     334839967,
+     650603367
+    ],
+    "id": "wall-1",
+    "normal": [
+     0,
+     0,
+     1
+    ],
+    "thickness": 3,
+    "type": "thin-wall"
+   }
+  ],
+  "overhangs": {
+   "build": [
+    0,
+    0,
+    1
+   ],
+   "faces": [
+    {
+     "angleDeg": 90,
+     "area": 480,
+     "center": [
+      25,
+      0,
+      20
+     ],
+     "faceId": 334839967,
+     "span": 16
+    }
+   ],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 10,
+   "min": 3,
+   "minAt": [
+    11.5142,
+    7.4801,
+    21.5
+   ]
+  },
+  "undercuts": {
+   "faces": [],
+   "pull": [
+    0,
+    0,
+    1
+   ],
+   "totalArea": 0
+  }
+ }
+}

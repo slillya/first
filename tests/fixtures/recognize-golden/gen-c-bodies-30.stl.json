@@ -1,0 +1,319 @@
+{
+ "name": "gen-c-bodies-30.stl",
+ "triangles": 2100,
+ "input": "3349eed5ea5bd999",
+ "segmentation": {
+  "faces": 135,
+  "hash": "ad8598a665838b1b"
+ },
+ "part": {
+  "bbox": {
+   "max": [
+    43.5,
+    35,
+    5
+   ],
+   "min": [
+    0,
+    0,
+    0
+   ]
+  },
+  "features": [
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     10,
+     1.5,
+     2.5
+    ],
+    "diameter": 3,
+    "faceIds": [
+     6
+    ],
+    "id": "shaft-1",
+    "length": 5,
+    "type": "shaft"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     10,
+     17.5,
+     2.5
+    ],
+    "diameter": 3,
+    "faceIds": [
+     60
+    ],
+    "id": "shaft-7",
+    "length": 5,
+    "type": "shaft"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     10,
+     25.5,
+     2.5
+    ],
+    "diameter": 3,
+    "faceIds": [
+     87
+    ],
+    "id": "shaft-10",
+    "length": 5,
+    "type": "shaft"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     10,
+     33.5,
+     2.5
+    ],
+    "diameter": 3,
+    "faceIds": [
+     114
+    ],
+    "id": "shaft-13",
+    "length": 5,
+    "type": "shaft"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     10,
+     9.5,
+     2.5
+    ],
+    "diameter": 3,
+    "faceIds": [
+     33
+    ],
+    "id": "shaft-4",
+    "length": 5,
+    "type": "shaft"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     26,
+     1.5,
+     2.5
+    ],
+    "diameter": 3,
+    "faceIds": [
+     15
+    ],
+    "id": "shaft-2",
+    "length": 5,
+    "type": "shaft"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     26,
+     17.5,
+     2.5
+    ],
+    "diameter": 3,
+    "faceIds": [
+     69
+    ],
+    "id": "shaft-8",
+    "length": 5,
+    "type": "shaft"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     26,
+     25.5,
+     2.5
+    ],
+    "diameter": 3,
+    "faceIds": [
+     96
+    ],
+    "id": "shaft-11",
+    "length": 5,
+    "type": "shaft"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     26,
+     33.5,
+     2.5
+    ],
+    "diameter": 3,
+    "faceIds": [
+     123
+    ],
+    "id": "shaft-14",
+    "length": 5,
+    "type": "shaft"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     26,
+     9.5,
+     2.5
+    ],
+    "diameter": 3,
+    "faceIds": [
+     42
+    ],
+    "id": "shaft-5",
+    "length": 5,
+    "type": "shaft"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     42,
+     1.5,
+     2.5
+    ],
+    "diameter": 3,
+    "faceIds": [
+     24
+    ],
+    "id": "shaft-3",
+    "length": 5,
+    "type": "shaft"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     42,
+     17.5,
+     2.5
+    ],
+    "diameter": 3,
+    "faceIds": [
+     78
+    ],
+    "id": "shaft-9",
+    "length": 5,
+    "type": "shaft"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     42,
+     25.5,
+     2.5
+    ],
+    "diameter": 3,
+    "faceIds": [
+     105
+    ],
+    "id": "shaft-12",
+    "length": 5,
+    "type": "shaft"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     42,
+     33.5,
+     2.5
+    ],
+    "diameter": 3,
+    "faceIds": [
+     132
+    ],
+    "id": "shaft-15",
+    "length": 5,
+    "type": "shaft"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     42,
+     9.5,
+     2.5
+    ],
+    "diameter": 3,
+    "faceIds": [
+     51
+    ],
+    "id": "shaft-6",
+    "length": 5,
+    "type": "shaft"
+   }
+  ],
+  "thickness": {
+   "median": 2.9856,
+   "min": 2,
+   "minAt": [
+    3.1638,
+    0.9203,
+    1
+   ]
+  }
+ }
+}

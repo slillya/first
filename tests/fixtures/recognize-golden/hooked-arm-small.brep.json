@@ -1,0 +1,296 @@
+{
+ "name": "hooked-arm-small.brep",
+ "triangles": 44,
+ "input": "258d86154abddc42",
+ "segmentation": null,
+ "part": {
+  "bbox": {
+   "max": [
+    15,
+    10,
+    15.0785
+   ],
+   "min": [
+    -15,
+    -10,
+    0
+   ]
+  },
+  "draft": {
+   "faces": [
+    {
+     "area": 150,
+     "center": [
+      0,
+      10,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 530307177
+    },
+    {
+     "area": 60.4708,
+     "center": [
+      0,
+      0,
+      10.0392
+     ],
+     "draftDeg": 0,
+     "faceId": 584813157
+    },
+    {
+     "area": 150,
+     "center": [
+      0,
+      -10,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 924436370
+    },
+    {
+     "area": 100,
+     "center": [
+      -15,
+      0,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 1151971146
+    },
+    {
+     "area": 48,
+     "center": [
+      0,
+      1.5,
+      9
+     ],
+     "draftDeg": 0,
+     "faceId": 1425034385
+    },
+    {
+     "area": 16.3648,
+     "center": [
+      3,
+      0.8376,
+      10.3177
+     ],
+     "draftDeg": 0,
+     "faceId": 1535943377
+    },
+    {
+     "area": 100,
+     "center": [
+      15,
+      0,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 1666320157
+    },
+    {
+     "area": 16.3648,
+     "center": [
+      -3,
+      0.8376,
+      10.3177
+     ],
+     "draftDeg": 0,
+     "faceId": 1853992402
+    }
+   ],
+   "listBelowDeg": 5,
+   "pull": [
+    0,
+    0,
+    1
+   ]
+  },
+  "features": [
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "bendNormal": [
+     0,
+     1,
+     0
+    ],
+    "faceIds": [
+     15134245,
+     436610053,
+     467774637,
+     584813157,
+     655511578,
+     853517505,
+     1425034385,
+     1535943377,
+     1853992402
+    ],
+    "hook": {
+     "height": 1.2,
+     "leadAngleDeg": 30,
+     "returnAngleDeg": 90
+    },
+    "id": "cantilever-1",
+    "inWall": false,
+    "length": 8,
+    "rootCenter": [
+     0,
+     0.75,
+     5
+    ],
+    "rootRadius": null,
+    "thicknessRoot": 1.5,
+    "thicknessTip": 1.5,
+    "tipCenter": [
+     0,
+     0.75,
+     13
+    ],
+    "type": "cantilever",
+    "width": 6
+   },
+   {
+    "center": [
+     -3,
+     0.75,
+     5
+    ],
+    "faceIds": [
+     964857562,
+     1853992402
+    ],
+    "id": "corner-2",
+    "length": 1.5,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 5
+   },
+   {
+    "center": [
+     0,
+     0,
+     5
+    ],
+    "faceIds": [
+     584813157,
+     964857562
+    ],
+    "id": "corner-5",
+    "length": 6,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 1.5
+   },
+   {
+    "center": [
+     0,
+     1.5,
+     13
+    ],
+    "faceIds": [
+     655511578,
+     1425034385
+    ],
+    "id": "corner-1",
+    "length": 6,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 1.5
+   },
+   {
+    "center": [
+     0,
+     1.5,
+     5
+    ],
+    "faceIds": [
+     964857562,
+     1425034385
+    ],
+    "id": "corner-4",
+    "length": 6,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 1.5
+   },
+   {
+    "center": [
+     3,
+     0.75,
+     5
+    ],
+    "faceIds": [
+     964857562,
+     1535943377
+    ],
+    "id": "corner-3",
+    "length": 1.5,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 5
+   }
+  ],
+  "overhangs": {
+   "build": [
+    0,
+    0,
+    1
+   ],
+   "faces": [
+    {
+     "angleDeg": 90,
+     "area": 7.2,
+     "center": [
+      0,
+      2.1,
+      13
+     ],
+     "faceId": 655511578,
+     "span": 1.2
+    }
+   ],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 6,
+   "min": 1.5,
+   "minAt": [
+    -0.6081,
+    0.75,
+    6.3643
+   ]
+  },
+  "undercuts": {
+   "faces": [
+    {
+     "area": 7.2,
+     "center": [
+      0,
+      2.1,
+      13
+     ],
+     "faceId": 655511578
+    },
+    {
+     "area": 48,
+     "center": [
+      0.0385,
+      1.5,
+      8.9487
+     ],
+     "faceId": 1425034385
+    }
+   ],
+   "pull": [
+    0,
+    0,
+    1
+   ],
+   "totalArea": 55.2
+  }
+ }
+}

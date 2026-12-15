@@ -1,0 +1,313 @@
+{
+ "name": "hooked-arm-L16-fillet.brep",
+ "triangles": 180,
+ "input": "f805919d8281f50f",
+ "segmentation": null,
+ "part": {
+  "bbox": {
+   "max": [
+    15,
+    10,
+    23.0785
+   ],
+   "min": [
+    -15,
+    -10,
+    0
+   ]
+  },
+  "draft": {
+   "faces": [
+    {
+     "area": 28.6077,
+     "center": [
+      4,
+      0.8001,
+      14.2976
+     ],
+     "draftDeg": 0,
+     "faceId": 442970323
+    },
+    {
+     "area": 100,
+     "center": [
+      -15,
+      0,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 493293194
+    },
+    {
+     "area": 150,
+     "center": [
+      0,
+      10,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 627056985
+    },
+    {
+     "area": 28.6076,
+     "center": [
+      -4,
+      0.8001,
+      14.2976
+     ],
+     "draftDeg": 0,
+     "faceId": 694553551
+    },
+    {
+     "area": 122,
+     "center": [
+      0,
+      1.5,
+      13.375
+     ],
+     "draftDeg": 0,
+     "faceId": 785378471
+    },
+    {
+     "area": 138.6277,
+     "center": [
+      0,
+      0,
+      14.4142
+     ],
+     "draftDeg": 0,
+     "faceId": 2018663653
+    },
+    {
+     "area": 150,
+     "center": [
+      0,
+      -10,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 2058720568
+    },
+    {
+     "area": 100,
+     "center": [
+      15,
+      0,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 2065559190
+    }
+   ],
+   "listBelowDeg": 5,
+   "pull": [
+    0,
+    0,
+    1
+   ]
+  },
+  "features": [
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "bendNormal": [
+     0,
+     1,
+     0
+    ],
+    "faceIds": [
+     84036622,
+     220842128,
+     442970323,
+     475801095,
+     480200846,
+     577452302,
+     694553551,
+     785378471,
+     1064332802,
+     1754488390,
+     2018663653
+    ],
+    "hook": {
+     "height": 1.2,
+     "leadAngleDeg": 30,
+     "returnAngleDeg": 90
+    },
+    "id": "cantilever-1",
+    "inWall": false,
+    "length": 16,
+    "rootCenter": [
+     0,
+     0.75,
+     5
+    ],
+    "rootRadius": 0.75,
+    "thicknessRoot": 1.5,
+    "thicknessTip": 1.5,
+    "tipCenter": [
+     0,
+     0.75,
+     21
+    ],
+    "type": "cantilever",
+    "width": 8
+   },
+   {
+    "center": [
+     -4,
+     0.75,
+     5
+    ],
+    "faceIds": [
+     694553551,
+     1042433956
+    ],
+    "id": "corner-1",
+    "length": 3,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 5
+   },
+   {
+    "center": [
+     0,
+     -0.2789,
+     5.2789
+    ],
+    "faceIds": [
+     442970323,
+     694553551,
+     1042433956,
+     1064332802,
+     2018663653
+    ],
+    "id": "corner-5",
+    "length": 8,
+    "radius": 0.75,
+    "type": "inside-corner",
+    "wallThickness": 1.5
+   },
+   {
+    "center": [
+     0,
+     1.5,
+     21
+    ],
+    "faceIds": [
+     475801095,
+     785378471
+    ],
+    "id": "corner-2",
+    "length": 8,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 1.5
+   },
+   {
+    "center": [
+     0,
+     1.7789,
+     5.2789
+    ],
+    "faceIds": [
+     442970323,
+     480200846,
+     694553551,
+     785378471,
+     1042433956
+    ],
+    "id": "corner-4",
+    "length": 8,
+    "radius": 0.75,
+    "type": "inside-corner",
+    "wallThickness": 1.5
+   },
+   {
+    "center": [
+     4,
+     0.75,
+     5
+    ],
+    "faceIds": [
+     442970323,
+     1042433956
+    ],
+    "id": "corner-3",
+    "length": 3,
+    "radius": 0,
+    "type": "inside-corner",
+    "wallThickness": 5
+   }
+  ],
+  "overhangs": {
+   "build": [
+    0,
+    0,
+    1
+   ],
+   "faces": [
+    {
+     "angleDeg": 90,
+     "area": 9.6,
+     "center": [
+      0,
+      2.1,
+      21
+     ],
+     "faceId": 475801095,
+     "span": 1.2
+    }
+   ],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 5,
+   "min": 1.5,
+   "minAt": [
+    2.6741,
+    0.75,
+    7.6687
+   ]
+  },
+  "undercuts": {
+   "faces": [
+    {
+     "area": 9.6,
+     "center": [
+      0.4444,
+      2.0333,
+      21
+     ],
+     "faceId": 475801095
+    },
+    {
+     "area": 9.421,
+     "center": [
+      -0.1481,
+      1.6816,
+      5.3726
+     ],
+     "faceId": 480200846
+    },
+    {
+     "area": 122,
+     "center": [
+      0.25,
+      1.5,
+      12.8984
+     ],
+     "faceId": 785378471
+    }
+   ],
+   "pull": [
+    0,
+    0,
+    1
+   ],
+   "totalArea": 141.021
+  }
+ }
+}

@@ -1,0 +1,197 @@
+{
+ "name": "pin-in-hole.stl",
+ "triangles": 684,
+ "input": "ad49d32720f8374f",
+ "segmentation": {
+  "faces": 10,
+  "hash": "76a0cc5cde673c55"
+ },
+ "part": {
+  "bbox": {
+   "max": [
+    15,
+    15,
+    8
+   ],
+   "min": [
+    -15,
+    -15,
+    -2
+   ]
+  },
+  "draft": {
+   "faces": [
+    {
+     "area": 180,
+     "center": [
+      15,
+      0,
+      3
+     ],
+     "draftDeg": 0,
+     "faceId": 0
+    },
+    {
+     "area": 180,
+     "center": [
+      0,
+      15,
+      3
+     ],
+     "draftDeg": 0,
+     "faceId": 1
+    },
+    {
+     "area": 180,
+     "center": [
+      -15,
+      0,
+      3
+     ],
+     "draftDeg": 0,
+     "faceId": 2
+    },
+    {
+     "area": 180,
+     "center": [
+      0,
+      -15,
+      3
+     ],
+     "draftDeg": 0,
+     "faceId": 3
+    },
+    {
+     "area": 122.4936,
+     "center": [
+      0,
+      0,
+      3
+     ],
+     "draftDeg": 0,
+     "faceId": 4
+    },
+    {
+     "area": 188.4516,
+     "center": [
+      0,
+      0,
+      3
+     ],
+     "draftDeg": 0,
+     "faceId": 7
+    }
+   ],
+   "listBelowDeg": 5,
+   "pull": [
+    0,
+    0,
+    1
+   ]
+  },
+  "features": [
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     0,
+     0,
+     3
+    ],
+    "clearance": 0.5,
+    "faceIds": [
+     4,
+     7
+    ],
+    "holeDiameter": 6.5,
+    "holeId": "hole-1",
+    "id": "pair-1",
+    "overlap": 6,
+    "shaftDiameter": 6,
+    "shaftId": "shaft-1",
+    "type": "coaxial-pair"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "center": [
+     0,
+     0,
+     3
+    ],
+    "depth": 6,
+    "diameter": 6.5,
+    "faceIds": [
+     4
+    ],
+    "id": "hole-1",
+    "through": false,
+    "type": "hole"
+   },
+   {
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "center": [
+     0,
+     0,
+     3
+    ],
+    "diameter": 6,
+    "faceIds": [
+     7
+    ],
+    "id": "shaft-1",
+    "length": 10,
+    "type": "shaft"
+   }
+  ],
+  "overhangs": {
+   "build": [
+    0,
+    0,
+    1
+   ],
+   "faces": [
+    {
+     "angleDeg": 90,
+     "area": 866.8479,
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "faceId": 5,
+     "span": 30
+    }
+   ],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 10,
+   "min": 5.9958,
+   "minAt": [
+    -0.0064,
+    0.0336,
+    -1.0339
+   ]
+  },
+  "undercuts": {
+   "faces": [],
+   "pull": [
+    0,
+    0,
+    1
+   ],
+   "totalArea": 0
+  }
+ }
+}

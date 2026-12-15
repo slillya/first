@@ -1,0 +1,101 @@
+{
+ "name": "plain-plate.stl",
+ "triangles": 12,
+ "input": "cc6c11fe5ee26f55",
+ "segmentation": {
+  "faces": 6,
+  "hash": "ff8534bb01885d5d"
+ },
+ "part": {
+  "bbox": {
+   "max": [
+    20,
+    10,
+    5
+   ],
+   "min": [
+    -20,
+    -10,
+    0
+   ]
+  },
+  "draft": {
+   "faces": [
+    {
+     "area": 100,
+     "center": [
+      20,
+      0,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 0
+    },
+    {
+     "area": 200,
+     "center": [
+      0,
+      10,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 1
+    },
+    {
+     "area": 100,
+     "center": [
+      -20,
+      0,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 2
+    },
+    {
+     "area": 200,
+     "center": [
+      0,
+      -10,
+      2.5
+     ],
+     "draftDeg": 0,
+     "faceId": 3
+    }
+   ],
+   "listBelowDeg": 5,
+   "pull": [
+    0,
+    0,
+    1
+   ]
+  },
+  "features": [],
+  "overhangs": {
+   "build": [
+    0,
+    0,
+    1
+   ],
+   "faces": [],
+   "listAboveDeg": 30
+  },
+  "thickness": {
+   "median": 20,
+   "min": 5,
+   "minAt": [
+    8.3134,
+    -9.3957,
+    2.5
+   ]
+  },
+  "undercuts": {
+   "faces": [],
+   "pull": [
+    0,
+    0,
+    1
+   ],
+   "totalArea": 0
+  }
+ }
+}
