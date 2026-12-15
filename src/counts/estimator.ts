@@ -34,12 +34,20 @@
 // of B recomputed quantiles) is available as method "bootstrap-origins"; the simulation reports both. The bootstrap
 // under-covers the 10th and 90th percentiles at 30 origins (about 0.75 to 0.86), so it is not the default.
 // A percentile point is given only when min(q, 1 - q) x origins >= 2.5 (thresholds.minOriginsPerTail): with alike
-// designs inside an origin, the 10th and 90th percentiles of 10 to 20 origins covered only 0.69 to 0.89.
+// designs inside an origin, the 10th and 90th percentiles of 10 to 20 origins covered only 0.69 to 0.89 (the
+// derivation of 2.5 is written next to Thresholds.minOriginsPerTail in types.ts).
+//
+// ONE-ORIGIN-ROBUST INTERVAL (proportion and Woodruff percentile). An origin collected because of what it holds (a
+// flood of one author's parts) still carries one vote in m, so it can shift a share by about 1/m, which for a rare key
+// exceeds the interval's width. The interval reported is therefore the union of the all-origins interval and the
+// intervals computed with each single origin left out: it holds even if any one collected origin is unrepresentative,
+// not several. The estimate stays the all-origins estimate; "too few" is judged on the full sample only. The origin
+// whose removal moves the estimate most is reported with the estimate without it. No factor is fitted.
 import { kishEss, makeRng, median, tQuantile, weightedQuantileSorted, wilson } from "./stats";
 import {
   STRATUM_FIELDS, TOO_FEW,
   type Collection, type CollectedDesign, type Counts, type EstimatorOptions, type Excluded, type Exclusions, type FramedCount,
-  type OwnerCount, type PercentileMethod, type PercentilePoint, type PercentileStat, type ProportionStat, type RateResult, type Route, type Sighting,
+  type Influence, type OwnerCount, type PercentileMethod, type PercentilePoint, type PercentileStat, type ProportionStat, type RateResult, type Route, type Sighting,
   type SourceMix, type Stratum, type StratumField, type StratumFilter, type Thresholds,
 } from "./types";
 
@@ -268,6 +276,7 @@ function correctedSize(p: number, v: number, nKish: number, m: number): number {
   return Math.min(nKish, (p * (1 - p)) / v);
 }
 
+const ONE_ORIGIN = "wide enough for any one collected origin being unrepresentative, not for several";
 const fmt = (x: number, d = 3) => (Number.isFinite(x) ? x.toFixed(d) : String(x));
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
@@ -321,12 +330,46 @@ export function proportion(index: CountIndex, key: string, filter: StratumFilter
   const { mean: p, v } = clusterVariance(z);
   const essUsed = correctedSize(p, v, essKish, m);
   const c = tQuantile((1 + level) / 2, m - 1);
-  const interval = wilson(p, essUsed, c);
+  const intervalAllOrigins = wilson(p, essUsed, c);
+  // One-origin-robust interval: the union of the all-origins interval and the interval with each origin left out.
+  // Closed form from running sums, O(m): with S = sum z_o, S2 = sum z_o^2 and R = sum 1/n_o (the Kish denominator,
+  // since sum w^2 = sum_o n_o (1/n_o)^2), leaving out origin j gives m' = m - 1, p_j = (S - z_j) / m',
+  // s_j^2 = (S2 - z_j^2 - m' p_j^2) / (m' - 1), v_j = s_j^2 / m', nKish_j = m'^2 / (R - 1/n_j), and the same corrected
+  // Wilson interval with t on m' - 1 degrees of freedom.
+  let S = 0;
+  let S2 = 0;
+  let R = 0;
+  const sizes = [...groups.values()].map((g) => g.length);
+  for (let j = 0; j < m; j++) {
+    S += z[j];
+    S2 += z[j] * z[j];
+    R += 1 / sizes[j];
+  }
+  const interval: [number, number] = [intervalAllOrigins[0], intervalAllOrigins[1]];
+  let mostInfluential: Influence | undefined;
+  if (m >= 3) {
+    const names = [...groups.keys()];
+    const mj = m - 1;
+    const cj = tQuantile((1 + level) / 2, mj - 1);
+    let best = -1;
+    for (let j = 0; j < m; j++) {
+      const pj = (S - z[j]) / mj;
+      const vj = Math.max(0, S2 - z[j] * z[j] - mj * pj * pj) / (mj - 1) / mj;
+      const iv = wilson(pj, correctedSize(pj, vj, (mj * mj) / (R - 1 / sizes[j]), mj), cj);
+      interval[0] = Math.min(interval[0], iv[0]);
+      interval[1] = Math.max(interval[1], iv[1]);
+      if (Math.abs(pj - p) > best) {
+        best = Math.abs(pj - p);
+        mostInfluential = { origin: names[j], designs: sizes[j], estimateWithout: pj };
+      }
+    }
+  }
+  const moves = mostInfluential ? ` The most influential origin (${mostInfluential.designs} designs) moves this figure from ${fmt(p)} to ${fmt(mostInfluential.estimateWithout)}.` : "";
   return {
-    ...common, essUsed, figure: { verdict: "estimate", level, estimate: p, interval },
+    ...common, essUsed, figure: { verdict: "estimate", level, estimate: p, interval, intervalAllOrigins, ...(mostInfluential ? { mostInfluential } : {}) },
     wording:
       `${key}, of what has been collected (${where}): in ${counts.designs} of ${sample.length} designs from ${m} origins; ` +
-      `share with each origin voting once ${fmt(p)} (${pct(level)} interval ${fmt(interval[0])} to ${fmt(interval[1])}, effective sample size ${fmt(essUsed, 1)}). ` +
+      `share with each origin voting once ${fmt(p)} (${pct(level)} interval ${fmt(interval[0])} to ${fmt(interval[1])}, ${ONE_ORIGIN}; effective sample size ${fmt(essUsed, 1)}).${moves} ` +
       `Sources: ${mixWords(mix)}.${exclusionWords(excluded)}${listed}`,
   };
 }
@@ -384,34 +427,76 @@ export function percentile(index: CountIndex, key: string, filter: StratumFilter
   if (sample.length < t.minDesigns || m < t.minOrigins || m < 2) {
     return { ...common, essUsed: 0, figure: { verdict: TOO_FEW, need: { ...t }, have }, wording: `${key}, ${what}, of what has been collected (${where}): ${tooFewWords(have, t)}.${exclusionWords(excluded)}` };
   }
-  const c = tQuantile((1 + level) / 2, m - 1);
-  // Woodruff: score-test acceptance region of the distribution function around q, mapped back through the values.
-  const woodruff = (q: number, xi: number) => {
-    const below = new Float64Array(m);
-    for (let j = 0; j < sv.length && sv[j] <= xi; j++) below[so[j]] += 1;
-    const z = Array.from(below, (b, o) => b / size[o]);
-    const { v } = clusterVariance(z);
-    const n = correctedSize(q, v, essKish, m);
-    return { n, h: c * Math.sqrt((q * (1 - q)) / n) };
-  };
-  let total = 0;
-  for (const x of sw) total += x;
-  const firstAbove = (u: number) => {
-    let cum = 0;
-    for (let j = 0; j < sv.length; j++) {
-      cum += sw[j];
-      if (cum > u * total * (1 + 1e-12)) return sv[j];
-    }
-    return sv[sv.length - 1];
-  };
-  const estimates = qs.map((q) => weightedQuantileSorted(sv, sw, q));
-  let intervals: [number, number][];
-  if (method === "woodruff") {
-    intervals = qs.map((q, i) => {
-      const { h } = woodruff(q, estimates[i]);
-      return [q - h > 0 ? weightedQuantileSorted(sv, sw, q - h) : sv[0], q + h < 1 ? firstAbove(q + h) : sv[sv.length - 1]];
+  // Woodruff interval with one origin left out (ex = -1: none). Weights of the left-out origin are set to zero; the
+  // remaining origins keep their own weights 1/n_o, so each still votes once.
+  const names = [...groups.keys()];
+  const wex = new Float64Array(sv.length);
+  const woodruffAt = (ex: number) => {
+    let total = 0;
+    for (let j = 0; j < sv.length; j++) total += wex[j] = so[j] === ex ? 0 : sw[j];
+    const mA = ex >= 0 ? m - 1 : m;
+    const kish = kishEss(Array.from(wex).filter((x) => x > 0));
+    const c = tQuantile((1 + level) / 2, mA - 1);
+    let first = NaN;
+    let last = NaN;
+    for (let j = 0; j < sv.length; j++) if (wex[j] > 0) { if (Number.isNaN(first)) first = sv[j]; last = sv[j]; }
+    const firstAbove = (u: number) => {
+      let cum = 0;
+      for (let j = 0; j < sv.length; j++) {
+        cum += wex[j];
+        if (wex[j] > 0 && cum > u * total * (1 + 1e-12)) return sv[j];
+      }
+      return last;
+    };
+    return qs.map((q) => {
+      const est = weightedQuantileSorted(sv, wex, q);
+      // Score-test region around q for the distribution function at the estimate, its variance from the origins.
+      const below = new Float64Array(m);
+      for (let j = 0; j < sv.length && sv[j] <= est; j++) below[so[j]] += 1;
+      const zs: number[] = [];
+      for (let o = 0; o < m; o++) if (o !== ex) zs.push(below[o] / size[o]);
+      const n = correctedSize(q, clusterVariance(zs).v, kish, mA);
+      const h = c * Math.sqrt((q * (1 - q)) / n);
+      const iv: [number, number] = [q - h > 0 ? weightedQuantileSorted(sv, wex, q - h) : first, q + h < 1 ? firstAbove(q + h) : last];
+      return { est, iv, n };
     });
-  } else {
+  };
+  const full = woodruffAt(-1);
+  const estimates = full.map((r) => r.est);
+  const intervalsAll: [number, number][] = full.map((r) => r.iv);
+  let intervals: [number, number][] = intervalsAll.map((iv) => [iv[0], iv[1]]);
+  const influence: (Influence | undefined)[] = qs.map(() => undefined);
+  if (method === "woodruff" && m >= 3) {
+    // One-origin-robust interval: union over leaving out each origin. Cost O(m x N x |qs|) at bundle time (N designs in
+    // the sample). Above 200 origins only the origins that can move the interval ends most are tried: leaving out
+    // origin j changes the weighted distribution function at any x by (Fhat(x) - z_j(x)) / (m - 1), so the largest
+    // movers at an end x are the origins with the largest |Fhat(x) - z_j(x)|; the 32 largest at each end of each
+    // all-origins interval are tried. Every origin moves F by at most 1 / (m - 1) there, so the ones skipped move it less.
+    let candidates = names.map((_, o) => o);
+    if (m > 200) {
+      const pickSet = new Set<number>();
+      intervalsAll.forEach(([lo, hi]) => {
+        for (const x of [lo, hi]) {
+          const below = new Float64Array(m);
+          let F = 0;
+          for (let j = 0; j < sv.length && sv[j] <= x; j++) below[so[j]] += 1;
+          for (let o = 0; o < m; o++) F += below[o] / size[o] / m;
+          names.map((_, o) => o).sort((a, b) => Math.abs(F - below[b] / size[b]) - Math.abs(F - below[a] / size[a]) || a - b).slice(0, 32).forEach((o) => pickSet.add(o));
+        }
+      });
+      candidates = [...pickSet].sort((a, b) => a - b);
+    }
+    const best = qs.map(() => -1);
+    for (const o of candidates) {
+      woodruffAt(o).forEach((r, i) => {
+        intervals[i] = [Math.min(intervals[i][0], r.iv[0]), Math.max(intervals[i][1], r.iv[1])];
+        if (Math.abs(r.est - estimates[i]) > best[i]) {
+          best[i] = Math.abs(r.est - estimates[i]);
+          influence[i] = { origin: names[o], designs: size[o], estimateWithout: r.est };
+        }
+      });
+    }
+  } else if (method === "bootstrap-origins") {
     const B = options.resamples ?? 1000;
     const rng = makeRng(options.seed ?? 1);
     const boots = qs.map(() => new Float64Array(B));
@@ -430,21 +515,33 @@ export function percentile(index: CountIndex, key: string, filter: StratumFilter
       return [pick(a), pick(1 - a)];
     });
   }
-  const essUsed = woodruff(0.5, weightedQuantileSorted(sv, sw, 0.5)).n;
+  const robust = method === "woodruff";
+  // Effective sample size reported: the corrected size at the median.
+  const iMid = qs.indexOf(0.5);
+  const essUsed = iMid >= 0 ? full[iMid].n : (() => {
+    const est = weightedQuantileSorted(sv, sw, 0.5);
+    const below = new Float64Array(m);
+    for (let j = 0; j < sv.length && sv[j] <= est; j++) below[so[j]] += 1;
+    return correctedSize(0.5, clusterVariance(Array.from(below, (b, o) => b / size[o])).v, essKish, m);
+  })();
   const perTail = t.minOriginsPerTail ?? DEFAULT_THRESHOLDS.minOriginsPerTail;
   const points: PercentilePoint[] = qs.map((q, i) =>
     Math.min(q, 1 - q) * m >= perTail - 1e-9
-      ? { q, verdict: "estimate", estimate: estimates[i], interval: intervals[i] }
+      ? { q, verdict: "estimate", estimate: estimates[i], interval: intervals[i], intervalAllOrigins: robust ? intervalsAll[i] : intervals[i], ...(influence[i] ? { mostInfluential: influence[i] } : {}) }
       : { q, verdict: TOO_FEW, needOrigins: Math.ceil(perTail / Math.min(q, 1 - q) - 1e-9) },
   );
+  const ord = (q: number) => `${Math.round(q * 100)}th percentile`;
   const pts = points
-    .map((p) => `${Math.round(p.q * 100)}th percentile ` + (p.verdict === "estimate" ? `${fmt(p.estimate)} (${fmt(p.interval[0])} to ${fmt(p.interval[1])})` : `${TOO_FEW} (needs ${p.needOrigins} origins)`))
+    .map((p) => `${ord(p.q)} ` + (p.verdict === "estimate" ? `${fmt(p.estimate)} (${fmt(p.interval[0])} to ${fmt(p.interval[1])})` : `${TOO_FEW} (needs ${p.needOrigins} origins)`))
     .join("; ");
+  const mid = points.find((p) => p.verdict === "estimate" && p.mostInfluential) as Extract<PercentilePoint, { verdict: "estimate" }> | undefined;
+  const moves = mid?.mostInfluential ? ` The most influential origin (${mid.mostInfluential.designs} designs) moves the ${ord(mid.q)} from ${fmt(mid.estimate)} to ${fmt(mid.mostInfluential.estimateWithout)}.` : "";
+  const how = robust ? `${pct(level)} intervals, each ${ONE_ORIGIN}` : `${pct(level)} intervals by bootstrap over origins, not widened for an unrepresentative origin and known to be too narrow at the 10th and 90th percentiles`;
   return {
     ...common, essUsed, figure: { verdict: "estimate", level, points },
     wording:
       `${key}, ${what} across ${sample.length} designs from ${m} origins with each origin voting once, of what has been collected (${where}): ` +
-      `${pts}; ${pct(level)} intervals. Sources: ${mixWords(mix)}.${exclusionWords(excluded)}`,
+      `${pts}; ${how}.${moves} Sources: ${mixWords(mix)}.${exclusionWords(excluded)}`,
   };
 }
 

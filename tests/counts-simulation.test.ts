@@ -10,11 +10,12 @@ const FULL = process.env.COUNTS_FULL === "1";
 const f3 = (x: number) => (Number.isFinite(x) ? x.toFixed(3) : "  -  ");
 const popSeed = (pi: number, rho: number) => 1000 + Math.round(pi * 100) * 10 + Math.round(rho * 10);
 
+const plantName = (p: CellResult["plants"]) => (p === true ? "all five" : p === false ? "honest" : p.join("+"));
 function cellLine(c: CellResult): string {
-  const pc = c.percentile.map((p) => `q${p.q}: rep ${f3(p.reported)} W ${f3(p.woodruff)} B ${f3(p.bootstrap)}`).join(" | ");
-  const ko = c.byKeyOrigins.map((b) => `>=${b.atLeast}: ${f3(b.reported)}/${f3(b.corrected)}`).join(" ");
-  return `rho ${c.rho} m ${String(c.m).padStart(3)} pi ${String(c.pi).padEnd(4)} plants ${c.plants ? "on " : "off"} truth ${f3(c.truth)} reported ${f3(c.reported)} ` +
-    `cov corrected ${f3(c.coverage.corrected)} kish ${f3(c.coverage.kishWilson)} origins ${f3(c.coverage.originWilson)} mean ${f3(c.meanEstimate)} width ${f3(c.meanWidth)} | by key origins ${ko} || ${pc}`;
+  const pc = c.percentile.map((p) => `q${p.q}: rep ${f3(p.reported)} W ${f3(p.woodruff)} (all ${f3(p.woodruffAllOrigins)}, x${f3(p.widthRatio)}) B ${f3(p.bootstrap)}`).join(" | ");
+  return `rho ${c.rho} m ${String(c.m).padStart(3)} pi ${String(c.pi).padEnd(4)} ${plantName(c.plants).padEnd(8)} truth ${f3(c.truth)} reported ${f3(c.reported)} ` +
+    `cov robust ${f3(c.coverage.robust)} all-origins ${f3(c.coverage.allOrigins)} kish ${f3(c.coverage.kishWilson)} origin-count ${f3(c.coverage.originWilson)} ` +
+    `mean ${f3(c.meanEstimate)} width ${f3(c.meanWidth)} ratio ${f3(c.widthRatio)} || ${pc}`;
 }
 
 describe("headline: the honest figure stays near the truth while the raw count is off by the planted factor", () => {
@@ -57,12 +58,21 @@ describe("headline: the honest figure stays near the truth while the raw count i
 });
 
 describe("coverage of nominal 95% intervals (small default run)", () => {
-  for (const [pi, rho, m] of [[0.2, 0.3, 30], [0.5, 0.8, 30]] as const) {
-    it(`pi ${pi}, rho ${rho}, ${m} origins, all biases planted: at least 90% of 150 collections`, () => {
-      const c = coverageCell(makePopulation(pi, rho, popSeed(pi, rho)), m, true, 150, 200, 5000);
+  // With N collections, the observed coverage of an interval whose true coverage is 0.90 has standard error
+  // sqrt(0.9 x 0.1 / N). The assertion allows three standard errors below 0.90 (one-sided, false alarm under 0.2%):
+  // N = 150 gives 0.90 - 0.073 = 0.827; N = 200 gives 0.90 - 0.064 = 0.836.
+  const floor = (n: number) => 0.9 - 3 * Math.sqrt((0.9 * 0.1) / n);
+  const cells: [number, number, number, boolean | readonly Plant[], number][] = [
+    [0.2, 0.3, 30, true, 150],
+    [0.5, 0.8, 30, true, 150],
+    [0.02, 0.3, 100, ["flood"], 200], // a rare key with a flooding origin: the case the one-origin interval is for
+  ];
+  for (const [pi, rho, m, plants, n] of cells) {
+    it(`pi ${pi}, rho ${rho}, ${m} origins, ${plantName(plants)}: at least ${floor(n).toFixed(3)} of ${n} collections`, () => {
+      const c = coverageCell(makePopulation(pi, rho, popSeed(pi, rho)), m, plants, n, 200, 5000);
       console.log(cellLine(c));
-      expect(c.coverage.corrected).toBeGreaterThanOrEqual(0.9);
-      for (const p of c.percentile) if (p.reported > 0) expect(p.woodruff).toBeGreaterThanOrEqual(0.9);
+      expect(c.coverage.robust).toBeGreaterThanOrEqual(floor(n));
+      for (const p of c.percentile) if (p.reported * n >= 50) expect(p.woodruff).toBeGreaterThanOrEqual(floor(p.reported * n));
     }, 120_000);
   }
 });
@@ -76,30 +86,26 @@ describe.runIf(FULL)("coverage: full grid, 1,000 collections per cell", () => {
       for (const pi of [0.02, 0.2, 0.5, 0.9]) {
         const pop = makePopulation(pi, rho, popSeed(pi, rho));
         for (const m of [10, 30, 100]) {
-          for (const plants of [true, false]) {
+          for (const plants of [false, ["flood"] as const, true]) {
             const c = coverageCell(pop, m, plants, 1000, 500, 20_000);
             console.log(cellLine(c));
             cells.push(c);
           }
         }
       }
-      // The requirement, at and above the thresholds: corrected proportion and Woodruff percentile intervals cover the
-      // truth in at least 90% of the collections that report a number.
-      // Percentile points count only where at least 50 collections gave them (fewer is noise, and is printed above).
+      // The requirement, at and above the thresholds: the reported proportion and Woodruff percentile intervals cover
+      // the truth in at least 90% of the collections that report a number (percentile points where at least 50 did).
       const failing = cells.filter(
-        (c) => (c.m >= DEFAULT_THRESHOLDS.minOrigins && c.reported > 0 && !(c.coverage.corrected >= 0.9)) ||
-          c.percentile.some((p) => p.reported * c.collections >= 50 && !(p.woodruff >= 0.9)),
+        (c) => (c.reported > 0 && !(c.coverage.robust >= 0.9)) || c.percentile.some((p) => p.reported * c.collections >= 50 && !(p.woodruff >= 0.9)),
       );
       expect(failing.map(cellLine)).toEqual([]);
     }, 3_600_000);
   }
-  it.runIf(!rhoOnly || process.env.COUNTS_FULL_RARE === "1")("a rare key (pi 0.02) with all biases planted, 100 and 300 origins", () => {
+  it.runIf(!rhoOnly || process.env.COUNTS_FULL_LIMITS === "1")("limits, outside the guarantee: two flooding origins; a share-0 flood against a common key", () => {
     for (const rho of [0, 0.3, 0.8]) {
-      const pop = makePopulation(0.02, rho, popSeed(0.02, rho));
-      for (const m of [100, 300]) {
-        const c = coverageCell(pop, m, true, 1000, 500, 30_000);
-        console.log(cellLine(c));
-        if (m === 300) expect(c.coverage.corrected).toBeGreaterThanOrEqual(0.9);
+      for (const [pi, flood] of [[0.02, { count: 2, share: 1 }], [0.2, { count: 2, share: 1 }], [0.9, { count: 1, share: 0 }]] as const) {
+        const pop = makePopulation(pi, rho, popSeed(pi, rho), 4000, flood);
+        for (const m of [30, 100]) console.log(`LIMIT floods ${flood.count} share ${flood.share} | ${cellLine(coverageCell(pop, m, ["flood"], 1000, 500, 30_000))}`);
       }
     }
   }, 3_600_000);

@@ -68,7 +68,11 @@ export interface Thresholds {
   minDesigns: number;
   minOrigins: number;
   /** A percentile q is given only when min(q, 1 - q) x origins reaches this (default 2.5: a 10th or 90th percentile
-   * needs 25 origins, a median 5). Set from the simulation, where tail intervals under-covered below it. */
+   * needs 25 origins, a median 5). Derivation: an interval end is always a collected value, so the interval can reach
+   * past the true q-quantile only if at least one origin lies beyond it on the short side; with m independent origins
+   * that fails with probability (1 - q)^m <= exp(-q m). Coverage of 0.90 needs exp(-q m) <= 0.10, q m >= ln 10 = 2.30;
+   * 2.5 gives exp(-2.5) = 0.082, so the smallest (largest) collected origin falls beyond a 10th (90th) percentile
+   * with probability at least 0.918. The simulation agrees: below it, tail coverage fell to 0.69 to 0.89. */
   minOriginsPerTail?: number;
 }
 
@@ -139,7 +143,10 @@ interface StatCommon {
 /** Origin-weighted share of designs that contain the key. */
 export interface ProportionStat extends StatCommon {
   kind: "proportion";
-  figure: Figure<{ estimate: number; interval: [number, number] }>;
+  /** interval: the reported interval, the union of the all-origins interval and every leave-one-origin-out interval;
+   * it holds even if any one collected origin is unrepresentative (not several). intervalAllOrigins: the interval from
+   * all origins alone. mostInfluential: the origin whose removal moves the estimate most. */
+  figure: Figure<{ estimate: number; interval: [number, number]; intervalAllOrigins: [number, number]; mostInfluential?: Influence }>;
   /** Catalogue designs listing the key: it exists as a standard size. Not use. */
   listedInCatalogues: number;
 }
@@ -153,8 +160,16 @@ export interface PercentileStat extends StatCommon {
   figure: Figure<{ points: PercentilePoint[] }>;
 }
 
+/** The origin whose removal moves a figure most, and the figure without it. */
+export interface Influence {
+  origin: string;
+  /** Designs of that origin in the figure's sample. */
+  designs: number;
+  estimateWithout: number;
+}
+
 export type PercentilePoint =
-  | { q: number; verdict: "estimate"; estimate: number; interval: [number, number] }
+  | { q: number; verdict: "estimate"; estimate: number; interval: [number, number]; intervalAllOrigins: [number, number]; mostInfluential?: Influence }
   | { q: number; verdict: typeof TOO_FEW; needOrigins: number };
 
 export type PercentileMethod = "woodruff" | "bootstrap-origins";

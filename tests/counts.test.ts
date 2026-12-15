@@ -123,8 +123,23 @@ describe("proportion: a design votes once, an origin votes once", () => {
     near(st.figure.estimate, 5 / 8, 1e-12);
     near(st.essKish, 96 / 13, 1e-12);
     near(st.essUsed, 96 / 13, 1e-12);
-    near(st.figure.interval[0], 0.177515, 2e-6);
-    near(st.figure.interval[1], 0.927904, 2e-6);
+    near(st.figure.intervalAllOrigins[0], 0.177515, 2e-6);
+    near(st.figure.intervalAllOrigins[1], 0.927904, 2e-6);
+  });
+
+  it("the reported interval allows for any one origin being unrepresentative", () => {
+    // Union with each origin left out (3 origins, t(0.975, 2) = 0.95 / sqrt(0.04875) = 4.302653; R = sum 1/n_o = 13/6).
+    // Without B: z 2/3, 1/3, 1/2; p 1/2; s^2 = ((1/6)^2 + (1/6)^2 + 0) / 2 = 1/36; v = 1/108; p(1-p)/v = 27;
+    //   nKish = 9 / (13/6 - 1) = 54/7 = 7.714 -> nEff 54/7; Wilson(1/2, 54/7, 4.302653) = [0.079921, 0.920079]  (lowest).
+    // Without C: z 2/3, 1, 1/2; p 13/18 = 0.7222; v = 0.021605; p(1-p)/v = 9.286; nKish = 9 / (13/6 - 1/3) = 54/11 = 4.909
+    //   -> nEff 54/11; Wilson = [0.111352, 0.981801]  (highest). Without A: [0.081071, 0.965506]; without D: [0.103254, 0.972020].
+    // Union with the all-origins [0.177515, 0.927904]: [0.079921, 0.981801]. Most influential: B (1 design), 5/8 -> 1/2.
+    if (st.figure.verdict !== "estimate") throw new Error("expected an estimate");
+    near(st.figure.interval[0], 0.079921, 2e-6);
+    near(st.figure.interval[1], 0.981801, 2e-6);
+    expect(st.figure.mostInfluential).toEqual({ origin: "B", designs: 1, estimateWithout: 0.5 });
+    expect(st.wording).toContain("wide enough for any one collected origin being unrepresentative, not for several");
+    expect(st.wording).toContain("The most influential origin (1 designs) moves this figure from 0.625 to 0.500.");
   });
 
   it("the corrected size falls below Kish when an origin's designs are alike", () => {
@@ -210,6 +225,10 @@ describe("percentiles across designs", () => {
     if (p.figure.verdict !== "estimate") return;
     expect(p.figure.points.map((x) => est(x).estimate)).toEqual([1.0, 2.5, 4.5]);
     expect(est(p.figure.points[1]).interval).toEqual([1.0, 4.5]);
+    // Leaving one origin out cannot widen [1.0, 4.5], the whole range. Medians without each origin (weights renormalised,
+    // target 1.5 of 3): without A 2.5, without B 2.5, without C 2.1, without D 2.1; the first largest move is C's (H1 only).
+    expect(est(p.figure.points[1]).mostInfluential).toEqual({ origin: "C", designs: 1, estimateWithout: 2.1 });
+    expect(p.wording).toContain("each wide enough for any one collected origin being unrepresentative, not for several");
     near(p.essUsed, 48 / 11, 1e-9);
     near(p.essKish, 16 / 3.5, 1e-12);
     expect(p.counts).toEqual({ sightings: 206, parts: 5, designs: 5, origins: 4 });
@@ -235,10 +254,31 @@ describe("percentiles across designs", () => {
     expect(statRows(p).map((r) => [r.statistic, r.q])).toEqual([["perDesign", 0.5], ["perDesign", 0.9]]);
   });
 
+  it("above 200 origins only the origins that move the interval ends most are left out, and the union still contains the all-origins interval", () => {
+    // 250 origins of one design each, values 1..250. Leaving any one out moves the distribution function by at most
+    // 1/249 anywhere, so the robust interval is at most one or two values wider than the all-origins one.
+    const designs: CollectedDesign[] = [];
+    const sightings: Sighting[] = [];
+    for (let i = 1; i <= 250; i++) {
+      designs.push({ design: `d${i}`, origin: `o${i}`, stratum: S, routes: [browse] });
+      sightings.push({ key: KEY, part: `d${i}/p`, design: `d${i}`, origin: `o${i}`, route: browse, stratum: S, value: i });
+    }
+    const p = percentile(buildIndex({ designs, sightings }), KEY, S, [0.5]);
+    if (p.figure.verdict !== "estimate") throw new Error("expected an estimate");
+    const pt = est(p.figure.points[0]);
+    expect(pt.estimate).toBe(125);
+    expect(pt.interval[0]).toBeLessThanOrEqual(pt.intervalAllOrigins[0]);
+    expect(pt.interval[1]).toBeGreaterThanOrEqual(pt.intervalAllOrigins[1]);
+    expect(pt.intervalAllOrigins[0] - pt.interval[0]).toBeLessThanOrEqual(2);
+    expect(pt.interval[1] - pt.intervalAllOrigins[1]).toBeLessThanOrEqual(2);
+    expect(pt.mostInfluential!.designs).toBe(1);
+  });
+
   it("the bootstrap over origins is deterministic for a seed", () => {
     const a = percentile(idx, KEY, S, [0.5], { method: "bootstrap-origins", resamples: 200, seed: 7 });
     const b = percentile(idx, KEY, S, [0.5], { method: "bootstrap-origins", resamples: 200, seed: 7 });
     expect(a).toEqual(b);
+    expect(a.wording).toContain("not widened for an unrepresentative origin and known to be too narrow at the 10th and 90th percentiles");
     if (a.figure.verdict !== "estimate") throw new Error("expected an estimate");
     const [lo, hi] = est(a.figure.points[0]).interval;
     // Every resampled median is one of the five design values.

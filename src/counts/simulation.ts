@@ -23,6 +23,8 @@
 //   feedback  the owner's registry, 40 designs of which 31 have the key, and 25 copies changed from them, all with the
 //             key, collected again by browsing a site that reposted them (marked as changed from the owner's parts).
 // With plants off, the flood origin is an ordinary member and is sampled like any other.
+// Limit measurements (outside the one-origin guarantee) use makePopulation's flood option: two flooding origins, or a
+// flooding origin whose designs never have the key (share 0) against a common key.
 import { buildIndex, percentile, proportion } from "./estimator";
 import { makeRng, median, normalQuantile, tQuantile, weightedQuantile, wilson } from "./stats";
 import type { CollectedDesign, Collection, Route, Sighting, Stratum } from "./types";
@@ -49,7 +51,8 @@ export interface Population {
   rho: number;
   target: PopOrigin[];
   other: PopOrigin[];
-  flood: PopOrigin;
+  /** The flooding origins (one unless the flood option asks for more); all are members of the population. */
+  floods: PopOrigin[];
   truth: { proportion: number; quantiles: number[] };
 }
 
@@ -112,14 +115,19 @@ function makeOrigin(r: Rng, id: string, pi: number, rho: number, n?: number, p?:
 
 const designValue = (d: PopDesign) => median(d.holes.flat());
 
-export function makePopulation(pi: number, rho: number, seed: number, nOrigins = 4000): Population {
+export function makePopulation(pi: number, rho: number, seed: number, nOrigins = 4000, flood = { count: 1, share: 1 }): Population {
   const r = makeRng(seed);
   const target: PopOrigin[] = [];
   for (let i = 0; i < nOrigins; i++) target.push(makeOrigin(r, `t${i}`, pi, rho));
-  const flood = makeOrigin(r, "flood", pi, rho, 300, 1);
-  target.push(flood);
+  const floods = [makeOrigin(r, "flood", pi, rho, 300, flood.share)];
+  target.push(floods[0]);
   const other: PopOrigin[] = [];
   for (let i = 0; i < 1000; i++) other.push(makeOrigin(r, `x${i}`, pi / 4, rho));
+  for (let i = 1; i < flood.count; i++) {
+    const f = makeOrigin(r, `flood${i + 1}`, pi, rho, 300, flood.share);
+    floods.push(f);
+    target.push(f);
+  }
   let s = 0;
   const vals: number[] = [];
   const ws: number[] = [];
@@ -132,7 +140,7 @@ export function makePopulation(pi: number, rho: number, seed: number, nOrigins =
     }
   }
   const quantiles = SIM_QS.map((q) => (vals.length ? weightedQuantile(vals, ws, q) : NaN));
-  return { pi, rho, target, other, flood, truth: { proportion: s / target.length, quantiles } };
+  return { pi, rho, target, other, floods, truth: { proportion: s / target.length, quantiles } };
 }
 
 export interface Raw {
@@ -199,10 +207,11 @@ export function collect(pop: Population, m: number, plants: boolean | readonly P
       }
     }
   };
-  const pool = on.has("flood") ? pop.target.filter((o) => o !== pop.flood) : pop.target;
+  const isFlood = (o: PopOrigin) => pop.floods.includes(o);
+  const pool = on.has("flood") ? pop.target.filter((o) => !isFlood(o)) : pop.target;
   browseOrigins(pool, m, TARGET);
   browseOrigins(pop.other, Math.ceil(m / 2), OTHER);
-  if (on.has("flood")) for (const d of pop.flood.designs) emit(pop.flood.id, d, TARGET, browse, 3);
+  if (on.has("flood")) for (const f of pop.floods) for (const d of f.designs) emit(f.id, d, TARGET, browse, 3);
   {
     const withKey = browsed.filter((b) => b.d.has);
     if (on.has("holes500") && withKey.length) {
@@ -217,7 +226,7 @@ export function collect(pop: Population, m: number, plants: boolean | readonly P
   }
   if (on.has("search")) {
     const candidates: { o: string; d: PopDesign }[] = [];
-    for (const o of pop.target) if (o !== pop.flood) for (const d of o.designs) if (d.has) candidates.push({ o: o.id, d });
+    for (const o of pop.target) if (!isFlood(o)) for (const d of o.designs) if (d.has) candidates.push({ o: o.id, d });
     const search: Route = { kind: "search", searchedKey: SIM_KEY };
     for (const c of pick(candidates, 150)) emit(c.o, c.d, TARGET, search, 1);
   }
@@ -255,27 +264,29 @@ export interface CellResult {
   /** Share of collections that gave a number (not "too few"). */
   reported: number;
   /** Coverage of the 95% interval, among collections that gave a number, for each proportion method. */
-  coverage: { corrected: number; kishWilson: number; originWilson: number };
+  /** robust: the reported (one-origin-robust) interval; allOrigins: the corrected interval from all origins alone. */
+  coverage: { robust: number; allOrigins: number; kishWilson: number; originWilson: number };
   meanEstimate: number;
   meanWidth: number;
-  /** Proportion coverage among collections whose figure rests on at least this many origins containing the key. */
-  byKeyOrigins: { atLeast: number; reported: number; corrected: number }[];
+  /** Mean over collections of (reported width) / (all-origins width): the cost of the one-origin guarantee. */
+  widthRatio: number;
   /** Percentile points given (not "too few", including the per-tail rule) and their coverage. */
-  percentile: { q: number; truth: number; reported: number; woodruff: number; bootstrap: number }[];
+  percentile: { q: number; truth: number; reported: number; woodruff: number; woodruffAllOrigins: number; bootstrap: number; widthRatio: number }[];
 }
-export const KEY_ORIGIN_BUCKETS = [3, 5, 10] as const;
 
 /** Coverage of the proportion and percentile intervals over many collections from one population. */
 export function coverageCell(pop: Population, m: number, plants: boolean | readonly Plant[], collections: number, resamples: number, seed: number): CellResult {
   const z = normalQuantile(0.975);
   let rep = 0;
   let cCor = 0;
+  let cAll = 0;
+  let sumRatio = 0;
   let cKish = 0;
   let cOrig = 0;
   let sumEst = 0;
   let sumW = 0;
-  const pq = SIM_QS.map(() => ({ rep: 0, w: 0, b: 0 }));
-  const kb = KEY_ORIGIN_BUCKETS.map(() => ({ rep: 0, cov: 0 }));
+  const pq = SIM_QS.map(() => ({ rep: 0, w: 0, wa: 0, b: 0, ratio: 0 }));
+  const width = (iv: [number, number]) => iv[1] - iv[0];
   const inside = (x: number, iv: [number, number]) => iv[0] <= x && x <= iv[1];
   for (let k = 0; k < collections; k++) {
     const { collection } = collect(pop, m, plants, seed + 7919 * k);
@@ -286,14 +297,9 @@ export function coverageCell(pop: Population, m: number, plants: boolean | reado
       const p = st.figure.estimate;
       sumEst += p;
       sumW += st.figure.interval[1] - st.figure.interval[0];
-      const hit = inside(pop.truth.proportion, st.figure.interval);
-      if (hit) cCor++;
-      KEY_ORIGIN_BUCKETS.forEach((b, i) => {
-        if (st.counts.origins >= b) {
-          kb[i].rep++;
-          if (hit) kb[i].cov++;
-        }
-      });
+      if (inside(pop.truth.proportion, st.figure.interval)) cCor++;
+      if (inside(pop.truth.proportion, st.figure.intervalAllOrigins)) cAll++;
+      sumRatio += width(st.figure.interval) / width(st.figure.intervalAllOrigins);
       if (inside(pop.truth.proportion, wilson(p, st.essKish, z))) cKish++;
       if (inside(pop.truth.proportion, wilson(p, st.sample.origins, tQuantile(0.975, st.sample.origins - 1)))) cOrig++;
     }
@@ -305,6 +311,8 @@ export function coverageCell(pop: Population, m: number, plants: boolean | reado
         if (pt.verdict !== "estimate" || bp?.verdict !== "estimate") return;
         pq[i].rep++;
         if (inside(pop.truth.quantiles[i], pt.interval)) pq[i].w++;
+        if (inside(pop.truth.quantiles[i], pt.intervalAllOrigins)) pq[i].wa++;
+        pq[i].ratio += width(pt.intervalAllOrigins) > 0 ? width(pt.interval) / width(pt.intervalAllOrigins) : 1;
         if (inside(pop.truth.quantiles[i], bp.interval)) pq[i].b++;
       });
     }
@@ -312,9 +320,11 @@ export function coverageCell(pop: Population, m: number, plants: boolean | reado
   const frac = (a: number, b: number) => (b ? a / b : NaN);
   return {
     pi: pop.pi, rho: pop.rho, m, plants, collections, truth: pop.truth.proportion, reported: rep / collections,
-    coverage: { corrected: frac(cCor, rep), kishWilson: frac(cKish, rep), originWilson: frac(cOrig, rep) },
-    meanEstimate: frac(sumEst, rep), meanWidth: frac(sumW, rep),
-    byKeyOrigins: KEY_ORIGIN_BUCKETS.map((b, i) => ({ atLeast: b, reported: kb[i].rep / collections, corrected: frac(kb[i].cov, kb[i].rep) })),
-    percentile: SIM_QS.map((q, i) => ({ q, truth: pop.truth.quantiles[i], reported: pq[i].rep / collections, woodruff: frac(pq[i].w, pq[i].rep), bootstrap: frac(pq[i].b, pq[i].rep) })),
+    coverage: { robust: frac(cCor, rep), allOrigins: frac(cAll, rep), kishWilson: frac(cKish, rep), originWilson: frac(cOrig, rep) },
+    meanEstimate: frac(sumEst, rep), meanWidth: frac(sumW, rep), widthRatio: frac(sumRatio, rep),
+    percentile: SIM_QS.map((q, i) => ({
+      q, truth: pop.truth.quantiles[i], reported: pq[i].rep / collections,
+      woodruff: frac(pq[i].w, pq[i].rep), woodruffAllOrigins: frac(pq[i].wa, pq[i].rep), bootstrap: frac(pq[i].b, pq[i].rep), widthRatio: frac(pq[i].ratio, pq[i].rep),
+    })),
   };
 }
