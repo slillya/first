@@ -62,6 +62,12 @@ describe("scoreboard command", () => {
     for (const id of ["vibration.staticDeflection", "machineelements.shaftCriticalSpeedSingleMass"]) expect(json.properties.unitLabels.unconfirmed).toContain(id);
   });
 
+  it("says how many passing problems have published keys and how many have plan-reference or original keys", () => {
+    const t = json.benchmark.totals;
+    expect(page).toContain(`${t.publishedPassed} of the ${t.passed} passing problems have published keys from course solutions; ${t.passed - t.publishedPassed} have plan-reference or original keys`);
+    expect(page).not.toContain("answer keys from course solutions)");
+  });
+
   it("grade counts equal the derived grades", () => {
     const g = computeGrades();
     expect(json.grades.calculations).toEqual({ total: CALCS.length, byGrade: countByGrade(g.calculations) });

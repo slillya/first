@@ -156,7 +156,9 @@ export function render(sb: Scoreboard): string {
   const t = sb.benchmark.totals;
   L.push("SCOREBOARD: how far each part has been checked (every figure is derived; nothing is typed in)");
   L.push("");
-  L.push("1. Benchmark by exam section (answer keys from course solutions)");
+  const own = t.passed - t.publishedPassed;
+  const allOwn = sb.benchmark.sections.filter((x) => x.passed > 0 && x.publishedPassed === 0).map((x) => `all ${x.passed} of section ${x.id}`);
+  L.push(`1. Benchmark by exam section (answer keys: ${t.publishedPassed} of the ${t.passed} passing problems have published keys from course solutions; ${own} have plan-reference or original keys${allOwn.length ? `, including ${allOwn.join(" and ")}` : ""})`);
   L.push(`${pad("Section", 42)}${pad("Probs", 7, true)}${pad("Pass", 6, true)}${pad("Fail", 6, true)}${pad("Suspect", 9, true)}${pad("Pub-pass", 10, true)}`);
   for (const s of sb.benchmark.sections) L.push(`${pad(`${s.id}. ${s.name}`, 42)}${pad(s.problems, 7, true)}${pad(s.passed, 6, true)}${pad(s.failed, 6, true)}${pad(s.keySuspect, 9, true)}${pad(s.publishedPassed, 10, true)}`);
   L.push(`${pad("Total", 42)}${pad(t.problems, 7, true)}${pad(t.passed, 6, true)}${pad(t.failed, 6, true)}${pad(t.keySuspect, 9, true)}${pad(t.publishedPassed, 10, true)}`);
