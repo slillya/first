@@ -13,6 +13,11 @@ export interface BudgetOptions {
   deadline?: number;
   /** Work units done are added here (for tests that measure growth without a clock). */
   counter?: WorkCounter;
+  /**
+   * When a larger call (analyzeShape) shares one deadline across several steps: the Date.now() time it
+   * started, so a timeout reports the whole call's budget and elapsed time, not just this step's.
+   */
+  startedAt?: number;
 }
 
 /** Thrown when segmentMesh or recognize runs past its budget or deadline. No partial result exists. */
@@ -36,12 +41,15 @@ export class Budget {
   ops = 0;
   stage = "start";
   private nextCheck = CHECK_EVERY;
-  private readonly start = performance.now();
+  private readonly start: number;
   private readonly end: number;
   private readonly allowed: number;
   private readonly counter?: WorkCounter;
 
   constructor(opts: BudgetOptions = {}) {
+    const now = performance.now();
+    const ago = opts.startedAt != null && Number.isFinite(opts.startedAt) ? Math.max(0, Date.now() - opts.startedAt) : 0;
+    this.start = now - ago;
     let allowed = Infinity;
     if (opts.budgetMs != null) {
       if (!(opts.budgetMs >= 0)) throw new Error("budgetMs must be a non-negative number");
@@ -49,7 +57,7 @@ export class Budget {
     }
     if (opts.deadline != null) {
       if (!Number.isFinite(opts.deadline)) throw new Error("deadline must be a finite time in milliseconds");
-      allowed = Math.min(allowed, opts.deadline - Date.now());
+      allowed = Math.min(allowed, opts.deadline - Date.now() + ago);
     }
     this.allowed = allowed;
     this.end = this.start + allowed;

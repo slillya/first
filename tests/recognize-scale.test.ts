@@ -4,6 +4,8 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { RecognizeTimeoutError, recognize, type RecognizeOptions, type WorkCounter } from "../src/review/recognize";
 import { segmentMesh } from "../src/review/mesh/segment";
+import { analyzeShape } from "../src/review/analyze";
+import type { Shape3D } from "replicad";
 import type { PartFeatures, ReviewMesh } from "../src/review/types";
 import * as F from "./fixtures/parts";
 import { disjointOfSize, mechanicalSoup, type ModelInput, torusOfSize, triangleCount } from "./fixtures/recognize-golden/models";
@@ -95,6 +97,62 @@ describe("time budget", () => {
     if (input.kind !== "soup") throw new Error("soup expected");
     expect(() => segmentMesh(input.positions, input.indices, { budgetMs: -1 })).toThrow(/budgetMs/);
   });
+});
+
+// analyzeShape (the worker's and the tool server's entry) fixes one deadline on entry and shares it between
+// meshing the solid, segmentation and recognition. On the segmented (STL) path the only use of the solid is its
+// tessellation, so a stand-in whose mesh() hands back a large triangle set, or takes a set time, lets the
+// deadline be placed without depending on how fast the kernel meshes on this machine.
+describe("analyzeShape: one deadline over the whole call", () => {
+  const big = torusOfSize(200_000);
+  if (big.kind !== "soup") throw new Error("soup expected");
+  const standIn = (busyMs = 0): Shape3D =>
+    ({
+      boundingBox: { bounds: [[-40, -40, -10], [40, 40, 10]] },
+      mesh: () => {
+        const end = performance.now() + busyMs;
+        while (performance.now() < end);
+        return { vertices: big.positions, triangles: big.indices };
+      },
+    }) as unknown as Shape3D;
+  const caught = (f: () => unknown): RecognizeTimeoutError => {
+    try {
+      f();
+    } catch (e) {
+      if (e instanceof RecognizeTimeoutError) return e;
+      throw e;
+    }
+    throw new Error("no RecognizeTimeoutError");
+  };
+
+  it("a small budget on a large STL stops in segmentation with the typed error", () => {
+    const e = caught(() => analyzeShape(standIn(), true, { budgetMs: 50 }));
+    expect(e.code).toBe("RECOGNIZE_TIMEOUT");
+    expect(e.stage).toMatch(/^segment: /);
+    expect(e.budgetMs).toBe(50); // the whole call's budget, not what was left for this step
+  }, 60_000);
+
+  it("time spent meshing counts against the same budget", () => {
+    const e = caught(() => analyzeShape(standIn(120), true, { budgetMs: 60 }));
+    expect(e.stage).toBe("meshing the solid");
+    expect(e.budgetMs).toBe(60);
+    expect(e.elapsedMs).toBeGreaterThanOrEqual(110);
+    // A deadline already past stops it too, and a negative budget is refused.
+    expect(caught(() => analyzeShape(standIn(), true, { deadline: Date.now() - 1 })).stage).toBe("meshing the solid");
+    expect(() => analyzeShape(standIn(), true, { budgetMs: -1 })).toThrow(/budgetMs/);
+  });
+
+  it("a generous budget gives the same result as none, on both paths", () => {
+    const arm = { L: 12, b: 8, t: 1.5, H: 1.2, leadDeg: 30, returnDeg: 90 };
+    for (const segmented of [true, false]) {
+      // One shape: B-rep face ids are kernel hash codes and differ between two builds of the same model.
+      const shape = F.hookedArm(arm);
+      const plain = analyzeShape(shape, segmented);
+      expect(plain.features.some((f) => f.type === "cantilever")).toBe(true);
+      expect(analyzeShape(shape, segmented, { budgetMs: 600_000 })).toEqual(plain);
+      expect(analyzeShape(shape, segmented, { deadline: Date.now() + 600_000 })).toEqual(plain);
+    }
+  }, 60_000);
 });
 
 describe.runIf(process.env.RECOGNIZE_SCALE === "1")("recognizer timing study (RECOGNIZE_SCALE=1)", () => {
