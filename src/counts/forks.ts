@@ -140,27 +140,35 @@ export function forkNetworkRoles(files: readonly NetworkFile[]): { roles: Networ
 const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Round 5c: path lineage (section 10, amended). forkFileOrigin and forkNetworkRoles above answer "who made these bytes";
-// the build now uses forkNetworkLineage below, which answers "is this file the fork owner's own design". Requirement:
+// Rounds 5c and 5d: path lineage (section 10, amended). forkFileOrigin and forkNetworkRoles above answer "who made these
+// bytes"; the build uses forkNetworkLineage below, which answers "is this file the fork owner's own design". Requirement:
 // whatever recorded input is missing and whatever the forks did to the maker's files, the origins a fork network adds
-// beyond its makers must not grow with the number of forks. A file a fork derived from a maker's file is not an
-// independent design (its holes are the maker's decision, copied). In order, for one file of one fork:
+// beyond its makers must not grow with the number of forks or of intermediate forks. A file a fork derived from a maker's
+// file is not an independent design (its holes are the maker's decision, copied). In order, for one file of one fork:
 //   a. bytes of a file of the root (source)                  -> maker-copy of the root's owner (a holding);
 //   b. a path the root's tree holds                          -> maker-variant of the root's owner (counts nothing);
-//   c. bytes of a file of the parent                         -> maker-copy of the parent's owner (a holding);
+//   c. bytes of a file of the parent (the root's tree recorded and the parent another repository): bytes only the parent
+//      holds are no proof that the parent made them (a stale intermediate still holds the root's deleted parts). So:
+//      c1. the parent is a fork in this network with a known comparison and holds the file at that path: the sub-fork's
+//          copy takes the role of the parent's own file (touched by the parent: the parent's design; untouched: nothing);
+//      c2. otherwise, if the same bytes or shape class sit under two or more different parents of the network, they
+//          predate those parents: maker-variant of the root's owner with no current file (counts nothing);
+//      c3. otherwise the parent's: maker-copy of the parent's owner (a hard fork's own parts);
+//      when the root's tree is not recorded, the root's owner stands in (stand-in);
 //   d. a path the parent's tree holds                        -> maker-variant of the parent's owner (counts nothing);
-//      in c and d, when the root differs from the parent and its tree is not recorded, the root's owner stands in;
 //   e. the parent's tree is not recorded                     -> stand-in: a holding of the root's owner;
 //   f. the fork's comparison is known and it did not touch the path (a stale revision of a path the maker deleted)
 //                                                            -> maker-variant with no current file (counts nothing);
-//   g. otherwise (a new path, new bytes): a candidate. Its shape class decides: a class of a maker's file (collected, or
-//      copied or stood-in within the network) folds into that maker; a class several forks hold folds into the fork made
-//      first (then by owner name); a class no one else holds is the fork owner's own design.
+//   g. otherwise (a new path, new bytes): a candidate. Candidates are linked when they share a shape class or a family
+//      (the face-graph hash that ignores dimensions). A candidate whose class is a maker's folds into that maker (a
+//      renamed re-save); one linked to a maker only through the family is a variant of the maker's part (counts
+//      nothing). Otherwise the fork made first (then by owner name) in a linked group holds the design; the others fold
+//      into it when they share its class and count nothing when they share only the family.
 // A maker-variant counts nothing: the maker's current file at that path stands for the design (makerCurrent lists it).
 // ---------------------------------------------------------------------------------------------------------------------
 
 /** A repository's tree as path -> blob id, or null when it was not recorded. */
-export interface LineageTree { owner: string; paths: ReadonlyMap<string, string> | null }
+export interface LineageTree { owner: string; paths: ReadonlyMap<string, string> | null; /** owner/repo, to find the parent among the network's forks */ repo?: string }
 export interface LineageFork {
   repo: string;
   owner: string;
@@ -172,13 +180,14 @@ export interface LineageFork {
   aheadBy?: number | null;
   changedPaths?: ReadonlySet<string> | null;
 }
-export interface LineageFile { fork: LineageFork; path: string; blob: string; shapeClass: string }
+export interface LineageFile { fork: LineageFork; path: string; blob: string; shapeClass: string; /** family hash (solids), if any */ family?: string | null }
 
 export type LineageRole =
   /** the maker's bytes: a holding of the maker's design */
   | { role: "maker-copy"; origin: string }
-  /** derived from the maker's file at that path (re-saved, revised, stale): counts nothing; `current` stands for it */
-  | { role: "maker-variant"; origin: string; current: string | null }
+  /** derived from the maker's file at that path (re-saved, revised, stale), a size variant of a maker's part, or bytes that
+   *  predate the network's intermediate forks: counts nothing; `current` (if any) stands for it */
+  | { role: "maker-variant"; origin: string; current: string | null; why?: "predates-parents" | "maker-family" | "fork-family" }
   /** undecidable (a tree not recorded): a holding of the root's owner, who stands in for the network's makers */
   | { role: "stand-in"; origin: string; missing: "parent-tree" | "source-tree" }
   /** a part the fork owner added that is no copy or variant of anyone's in the network */
@@ -193,8 +202,10 @@ const blobsOf = (paths: ReadonlyMap<string, string>): Set<string> => {
   return s;
 };
 
-/** The lineage step (a to f) for one file, or null for a candidate (g). */
-function lineageOf(file: LineageFile): Exclude<LineageRole, { role: "own-design" | "folded" }> | null {
+type Step = Exclude<LineageRole, { role: "own-design" | "folded" }> | { role: "parent-only" } | null;
+
+/** The lineage step (a to f) for one file, "parent-only" for c1 to c3, or null for a candidate (g). */
+function lineageOf(file: LineageFile): Step {
   const { fork, path, blob } = file;
   if (!blob || !path) throw new Error("a fork's file needs its path and blob id");
   const distinct = fork.source !== undefined;
@@ -206,7 +217,7 @@ function lineageOf(file: LineageFile): Exclude<LineageRole, { role: "own-design"
   }
   const rootMissing = distinct && !S.paths;
   if (P.paths) {
-    if (blobsOf(P.paths).has(blob)) return rootMissing ? { role: "stand-in", origin: S.owner, missing: "source-tree" } : { role: "maker-copy", origin: P.owner };
+    if (blobsOf(P.paths).has(blob)) return rootMissing ? { role: "stand-in", origin: S.owner, missing: "source-tree" } : distinct ? { role: "parent-only" } : { role: "maker-copy", origin: P.owner };
     if (P.paths.has(path)) return { role: "maker-variant", origin: rootMissing ? S.owner : P.owner, current: P.paths.get(path)! };
   } else {
     return { role: "stand-in", origin: S.owner, missing: "parent-tree" };
@@ -216,38 +227,103 @@ function lineageOf(file: LineageFile): Exclude<LineageRole, { role: "own-design"
   return null;
 }
 
+const known = (f: LineageFork) => f.aheadBy === 0 || f.changedPaths != null;
+const parentKey = (f: LineageFork) => f.parent.repo ?? `owner:${f.parent.owner}`;
+
 /**
- * Roles of the files of one fork network (see the round 5c header). `makerShapes` maps the shape classes of the files
- * the network's makers hold in the collection (apart from forks) to the maker's origin.
+ * Roles of the files of one fork network (see the header above). `makerShapes` and `makerFamilies` map the shape classes and
+ * family hashes of the files the network's makers hold in the collection (apart from forks) to the maker's origin.
  */
 export function forkNetworkLineage(
   files: readonly LineageFile[],
   makerShapes: ReadonlyMap<string, string> = new Map(),
+  makerFamilies: ReadonlyMap<string, string> = new Map(),
 ): { roles: LineageRole[]; makerCurrent: { origin: string; blob: string }[] } {
-  const roles: LineageRole[] = new Array(files.length);
+  const roles: (LineageRole | undefined)[] = new Array(files.length);
   const shapes = new Map(makerShapes);
+  const families = new Map(makerFamilies);
   const candidates: number[] = [];
-  const current = new Map<string, { origin: string; blob: string }>();
+  const parentOnly: number[] = [];
   files.forEach((f, i) => {
     const r = lineageOf(f);
-    if (!r) return void candidates.push(i);
-    roles[i] = r;
-    if (r.role === "maker-copy" || r.role === "stand-in") { if (!shapes.has(f.shapeClass)) shapes.set(f.shapeClass, r.origin); }
-    else if (r.current !== null) current.set(`${r.origin}\u0000${r.current}`, { origin: r.origin, blob: r.current });
+    if (r === null) candidates.push(i);
+    else if (r.role === "parent-only") parentOnly.push(i);
+    else roles[i] = r;
   });
-  const byClass = new Map<string, number[]>();
-  for (const i of candidates) (byClass.get(files[i].shapeClass) ?? byClass.set(files[i].shapeClass, []).get(files[i].shapeClass)!).push(i);
-  for (const [cls, list] of byClass) {
-    const maker = shapes.get(cls);
+
+  // c1 to c3: bytes only the parent holds
+  const forkByRepo = new Map(files.map((f) => [f.fork.repo, f.fork]));
+  const fileAt = new Map(files.map((f, i) => [`${f.fork.repo}\u0000${f.path}\u0000${f.blob}`, i]));
+  const parentsOf = new Map<string, Set<string>>();
+  const note = (k: string, p: string) => (parentsOf.get(k) ?? parentsOf.set(k, new Set()).get(k)!).add(p);
+  for (const i of parentOnly) {
+    note(`b:${files[i].blob}`, parentKey(files[i].fork));
+    note(`c:${files[i].shapeClass}`, parentKey(files[i].fork));
+  }
+  const deferred = new Map<number, number>(); // file -> the parent's own file whose role it takes
+  for (const i of parentOnly) {
+    const f = files[i];
+    const pf = f.fork.parent.repo !== undefined ? forkByRepo.get(f.fork.parent.repo) : undefined;
+    const j = pf && known(pf) ? fileAt.get(`${pf.repo}\u0000${f.path}\u0000${f.blob}`) : undefined;
+    if (j !== undefined && j !== i) { deferred.set(i, j); continue; }
+    const many = (parentsOf.get(`b:${f.blob}`)!.size > 1) || (parentsOf.get(`c:${f.shapeClass}`)!.size > 1);
+    const S = f.fork.source!;
+    roles[i] = many ? { role: "maker-variant", origin: S.owner, current: null, why: "predates-parents" } : { role: "maker-copy", origin: f.fork.parent.owner };
+  }
+  files.forEach((f, i) => {
+    const r = roles[i];
+    if (r && (r.role === "maker-copy" || r.role === "stand-in")) {
+      if (!shapes.has(f.shapeClass)) shapes.set(f.shapeClass, r.origin);
+      if (f.family && !families.has(f.family)) families.set(f.family, r.origin);
+    }
+  });
+
+  // g: candidates linked by shape class or family
+  const link = new Map<string, number>();
+  const up = candidates.map((_, k) => k);
+  const find = (k: number): number => (up[k] === k ? k : (up[k] = find(up[k])));
+  candidates.forEach((i, k) => {
+    for (const key of [`c:${files[i].shapeClass}`, ...(files[i].family ? [`f:${files[i].family}`] : [])]) {
+      const o = link.get(key);
+      if (o === undefined) link.set(key, k);
+      else up[find(k)] = find(o);
+    }
+  });
+  const groups = new Map<number, number[]>();
+  candidates.forEach((i, k) => (groups.get(find(k)) ?? groups.set(find(k), []).get(find(k))!).push(i));
+  for (const list of groups.values()) {
+    const viaClass = list.map((i) => shapes.get(files[i].shapeClass)).find((x) => x !== undefined);
+    const viaFamily = list.map((i) => (files[i].family ? families.get(files[i].family!) : undefined)).find((x) => x !== undefined);
+    const maker = viaClass ?? viaFamily;
     if (maker !== undefined) {
-      for (const i of list) roles[i] = { role: "folded", origin: files[i].fork.owner, into: maker, why: "maker-shape" };
+      for (const i of list) {
+        const m = shapes.get(files[i].shapeClass);
+        roles[i] = m !== undefined ? { role: "folded", origin: files[i].fork.owner, into: m, why: "maker-shape" } : { role: "maker-variant", origin: maker, current: null, why: "maker-family" };
+      }
       continue;
     }
     const first = [...list].sort((x, y) => cmp(files[x].fork.created, files[y].fork.created) || cmp(files[x].fork.owner, files[y].fork.owner))[0];
     const owner = files[first].fork.owner;
+    const ownClasses = new Set(list.filter((i) => files[i].fork.owner === owner).map((i) => files[i].shapeClass));
     for (const i of list) {
-      roles[i] = files[i].fork.owner === owner ? { role: "own-design", origin: owner } : { role: "folded", origin: files[i].fork.owner, into: owner, why: "other-fork-shape" };
+      roles[i] = files[i].fork.owner === owner ? { role: "own-design", origin: owner }
+        : ownClasses.has(files[i].shapeClass) ? { role: "folded", origin: files[i].fork.owner, into: owner, why: "other-fork-shape" }
+        : { role: "maker-variant", origin: owner, current: null, why: "fork-family" };
     }
   }
-  return { roles, makerCurrent: [...current.values()] };
+
+  // c1: take the parent's own file's role (chains resolve in order; a cycle cannot arise from parent links, but is guarded)
+  for (let pass = 0; deferred.size && pass <= files.length; pass++) {
+    for (const [i, j] of deferred) {
+      const r = roles[j];
+      if (!r) continue;
+      roles[i] = r.role === "own-design" ? { role: "maker-copy", origin: r.origin } : r.role === "folded" ? { ...r, origin: files[i].fork.owner } : { ...r };
+      deferred.delete(i);
+    }
+  }
+  for (const i of deferred.keys()) roles[i] = { role: "maker-copy", origin: files[i].fork.parent.owner };
+
+  const current = new Map<string, { origin: string; blob: string }>();
+  for (const r of roles) if (r && r.role === "maker-variant" && r.current !== null) current.set(`${r.origin}\u0000${r.current}`, { origin: r.origin, blob: r.current });
+  return { roles: roles as LineageRole[], makerCurrent: [...current.values()] };
 }

@@ -123,20 +123,20 @@ describe("what the collector records", () => {
 // Round 5c: the lead's probe of missing inputs and re-saved or changed files (L1 to L5), through the tables. Requirement: whatever
 // recorded input is missing and whatever the forks did to the maker's files, the origins a fork network adds beyond its makers do not
 // grow with the number of forks. Base world as above: 1/10.
-interface F { name: string; parent: string; source: string; created: string; ahead: number | null; changed: string[] | null; files: { part: number; path: string; blob: string; key?: boolean; tag?: string }[] }
-async function world5c(w: { maker?: boolean; trees: Record<string, [string, string][]>; forks: F[] }) {
+interface F { name: string; parent: string; source: string; created: string; ahead: number | null; changed: string[] | null; files: { part: number; path: string; blob: string; key?: boolean; tag?: string; family?: string }[] }
+async function world5c(w: { maker?: boolean; makerFamily?: boolean; trees: Record<string, [string, string][]>; forks: F[] }) {
   const kb = await openMemoryDb();
   const bodies = new Map<string, Uint8Array>();
-  const add = (part: number, h: ReturnType<typeof holding>, key: boolean, tag?: string) =>
-    addFake(kb, bodies, { box: boxOfPart(part), holes: [...(key ? [5.1054] : []), ...filler], dims: INCH_DIMS, tag: tag ?? `p${part}` }, h);
-  if (w.maker !== false) for (const part of [1, 2, 3]) await add(part, holding("maker"), true);
+  const add = (part: number, h: ReturnType<typeof holding>, key: boolean, tag?: string, family?: string) =>
+    addFake(kb, bodies, { box: boxOfPart(part), holes: [...(key ? [5.1054] : []), ...filler], dims: INCH_DIMS, tag: tag ?? `p${part}`, ...(family ? { family } : {}) }, h);
+  if (w.maker !== false) for (const part of [1, 2, 3]) await add(part, holding("maker"), true, undefined, w.makerFamily ? `fam${part}` : undefined);
   for (let o = 0; o < 9; o++) await add(10 + o, holding(`other${o}`), false);
   for (const [repo, list] of Object.entries(w.trees)) for (const [p, b] of list) await kb.db.run("INSERT INTO count_trees (repo, path, blob) VALUES (?, ?, ?)", [repo, p, b]);
   for (const f of w.forks) {
     const repo = `${f.name}/proj`;
     await kb.db.run("INSERT INTO count_forks (repo, origin, parent, source, created, ahead_by, changed_paths) VALUES (?, ?, ?, ?, ?, ?, ?)", [repo, f.name, f.parent, f.source, f.created, f.ahead, f.changed ? JSON.stringify(f.changed) : null]);
     for (const file of f.files) {
-      const id = await add(file.part, holding(f.name), file.key ?? true, file.tag);
+      const id = await add(file.part, holding(f.name), file.key ?? true, file.tag, file.family);
       await addForkFile(kb.db, id, f.name, "browse", repo, file.path, file.blob);
     }
   }
@@ -220,5 +220,64 @@ describe("round 5c: the figure does not grow with the number of forks", () => {
     const p = await world5c({ trees: { [PARENT]: makerTree }, forks: passed });
     expect(p.f.estimate).toBeCloseTo(2 / 11, 12);
     expect(p.f.origins).toBe(2);
+  });
+});
+
+// Round 5d: the lead's second probe (M1 to M7). Bytes only an intermediate fork holds are no proof it made them, and a renamed
+// size variant (same family hash, other shape class) is a variant of the maker's part.
+describe("round 5d: intermediate forks and size variants", () => {
+  const base = { estimate: 0.1, origins: 1, designs: 3, sample_origins: 10, sample_designs: 12, gate: "published" };
+  const old = { part: 50, path: "old.step", blob: "o1" };
+  const mids = (collected: boolean, n = 6) => {
+    const trees: Record<string, [string, string][]> = { [PARENT]: makerTree };
+    const forks: F[] = [];
+    for (let k = 0; k < n; k++) {
+      trees[`mid${k}/proj`] = [...makerTree, ["old.step", "o1"]];
+      if (collected) forks.push({ name: `mid${k}`, parent: PARENT, source: PARENT, created: day(k), ahead: 0, changed: [], files: [...copies, old] });
+      for (let j = 0; j < 2; j++) forks.push({ name: `leaf${k}${j}`, parent: `mid${k}/proj`, source: PARENT, created: day(10 + 2 * k + j), ahead: 0, changed: [], files: [...copies, old] });
+    }
+    return { trees, forks };
+  };
+
+  it("M1: six stale intermediates (not collected) hold a part the root deleted; their sub-forks copy it: it predates them (1/10)", async () => {
+    const { f, forks } = await world5c(mids(false));
+    expect(f).toEqual(base);
+    expect(forks.stale).toBe(12);
+    // one such intermediate alone is taken as the part's maker: one origin, which does not grow (2/11, the old part has the key)
+    const one = await world5c(mids(false, 1));
+    expect(one.f.estimate).toBeCloseTo(2 / 11, 12);
+    expect(one.f.origins).toBe(2);
+  });
+
+  it("M5: the intermediates collected (0 ahead): their sub-forks' copies follow the intermediates' own lineage, nothing (1/10)", async () => {
+    const { f, forks } = await world5c(mids(true));
+    expect(f).toEqual(base);
+    expect(forks.stale).toBe(18);
+  });
+
+  it("M2: twenty forks add a size variant of the maker's part 1 under a new name (same family, other class): nothing (1/10)", async () => {
+    const forks = Array.from({ length: 20 }, (_, i) => ({ name: name(i), parent: PARENT, source: PARENT, created: day(i), ahead: 1, changed: [`a1_long${i}.step`], files: [...copies, { part: 100 + i, path: `a1_long${i}.step`, blob: `v${i}`, family: "fam1" }] }));
+    const { f, forks: rep } = await world5c({ makerFamily: true, trees: { [PARENT]: makerTree }, forks });
+    expect(f).toEqual(base);
+    expect(rep.stale).toBe(20);
+    // without a maker of that family the variants are one fork's design, the first: 2/11
+    const own = await world5c({ trees: { [PARENT]: makerTree }, forks });
+    expect(own.f.estimate).toBeCloseTo(2 / 11, 12);
+    expect(own.f.origins).toBe(2);
+  });
+
+  it("M4: a hard fork (not collected) with three parts of its own, ten sub-forks copy everything: one origin (1/11)", async () => {
+    const hard: [string, string][] = [...makerTree, ["h1.step", "h1"], ["h2.step", "h2"], ["h3.step", "h3"]];
+    const forks = Array.from({ length: 10 }, (_, i) => ({ name: `leaf${i}`, parent: "hard/proj", source: PARENT, created: day(i), ahead: 0, changed: [], files: [...copies, ...[1, 2, 3].map((p) => ({ part: 60 + p, path: `h${p}.step`, blob: `h${p}`, key: false }))] }));
+    const { f } = await world5c({ trees: { [PARENT]: makerTree, "hard/proj": hard }, forks });
+    expect(f.estimate).toBeCloseTo(1 / 11, 12);
+    expect(f.sample_origins).toBe(11);
+  });
+
+  it("M6 and M7: a fork's own part counts (2/11); twenty forks holding a deleted part with unknown comparisons add one (2/11)", async () => {
+    const m6 = await world5c({ trees: { [PARENT]: makerTree }, forks: [{ name: "fork00", parent: PARENT, source: PARENT, created: day(0), ahead: 1, changed: ["mine.step"], files: [...copies, { part: 70, path: "mine.step", blob: "x1" }] }] });
+    expect(m6.f.estimate).toBeCloseTo(2 / 11, 12);
+    const m7 = await world5c({ trees: { [PARENT]: makerTree }, forks: twenty(() => [...copies, old], { ahead: null, changed: null }) });
+    expect(m7.f.estimate).toBeCloseTo(2 / 11, 12);
   });
 });

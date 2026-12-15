@@ -81,3 +81,51 @@ describe("one network", () => {
     expect(makerCurrent).toEqual([{ origin: "mid", blob: "M" }]);
   });
 });
+
+// Round 5d: bytes only the parent holds, and families.
+describe("round 5d: bytes only the parent holds", () => {
+  const rootT = { ...tree("root", [["a.step", "A"]]), repo: "root/p" };
+  const midT = (k: number) => ({ ...tree(`mid${k}`, [["a.step", "A"], ["old.step", "O"]]), repo: `mid${k}/p` });
+  const leaf = (k: number, j: number, o: Partial<LineageFork> = {}): LineageFork => ({ repo: `leaf${k}${j}/p`, owner: `leaf${k}${j}`, created: `2021-02-0${j + 1}`, parent: midT(k), source: rootT, aheadBy: 0, changedPaths: null, ...o });
+
+  it("c2: the same bytes under two different parents predate them: nothing; under one parent: that parent's (c3)", () => {
+    const two = forkNetworkLineage([file("old.step", "O", "cO", leaf(0, 0)), file("old.step", "O", "cO", leaf(1, 0))]).roles;
+    expect(two).toEqual([0, 1].map(() => ({ role: "maker-variant", origin: "root", current: null, why: "predates-parents" })));
+    const sameParent = forkNetworkLineage([file("old.step", "O", "cO", leaf(0, 0)), file("old.step", "O", "cO", leaf(0, 1))]).roles;
+    expect(sameParent).toEqual([{ role: "maker-copy", origin: "mid0" }, { role: "maker-copy", origin: "mid0" }]);
+    // the same shape class under other bytes counts as the same evidence
+    const byClass = forkNetworkLineage([file("old.step", "O", "cO", leaf(0, 0)), file("x.step", "O2", "cO", leaf(1, 0, { parent: { ...midT(1), paths: new Map([["x.step", "O2"]]) } }))]).roles;
+    expect(byClass.every((r) => r.role === "maker-variant")).toBe(true);
+  });
+
+  it("c1: a collected parent with a known comparison decides: untouched by it, nothing; touched by it, its design", () => {
+    const mid: LineageFork = { repo: "mid0/p", owner: "mid0", created: "2021-01-01", parent: rootT, aheadBy: 0, changedPaths: null };
+    const r = forkNetworkLineage([file("old.step", "O", "cO", mid), file("old.step", "O", "cO", leaf(0, 0))]).roles;
+    expect(r).toEqual([{ role: "maker-variant", origin: "root", current: null }, { role: "maker-variant", origin: "root", current: null }]);
+    const made: LineageFork = { ...mid, aheadBy: 1, changedPaths: new Set(["old.step"]) };
+    const r2 = forkNetworkLineage([file("old.step", "O", "cO", made), file("old.step", "O", "cO", leaf(0, 0))]).roles;
+    expect(r2).toEqual([{ role: "own-design", origin: "mid0" }, { role: "maker-copy", origin: "mid0" }]);
+  });
+});
+
+describe("round 5d: families link candidates", () => {
+  it("a candidate sharing only a maker's family is a variant of the maker's part: nothing", () => {
+    const r = forkNetworkLineage([{ ...file("long.step", "L", "cL"), family: "F1" }], new Map(), new Map([["F1", "mid"]])).roles;
+    expect(r).toEqual([{ role: "maker-variant", origin: "mid", current: null, why: "maker-family" }]);
+    // a maker family reached through a copy in the network counts as well
+    const viaCopy = forkNetworkLineage([{ ...file("m.step", "M", "cM"), family: "F2" }, { ...file("long.step", "L", "cL"), family: "F2" }]).roles;
+    expect(viaCopy[1]).toEqual({ role: "maker-variant", origin: "mid", current: null, why: "maker-family" });
+  });
+
+  it("among forks: the first holds the design; the same class folds into it, a family relative counts nothing", () => {
+    const a = fork({ repo: "a/p", owner: "a", created: "2021-01-01" });
+    const b = fork({ repo: "b/p", owner: "b", created: "2021-02-01" });
+    const c = fork({ repo: "c/p", owner: "c", created: "2021-03-01" });
+    const r = forkNetworkLineage([{ ...file("p.step", "P1", "cP", a), family: "F" }, { ...file("p.step", "P2", "cP", b), family: "F" }, { ...file("q.step", "Q", "cQ", c), family: "F" }]).roles;
+    expect(r).toEqual([
+      { role: "own-design", origin: "a" },
+      { role: "folded", origin: "b", into: "a", why: "other-fork-shape" },
+      { role: "maker-variant", origin: "a", current: null, why: "fork-family" },
+    ]);
+  });
+});

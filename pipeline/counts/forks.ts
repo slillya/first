@@ -1,6 +1,6 @@
 // Forks in the counts build (specification section 10). The rule itself is src/counts/forks.ts (forkFileOrigin, forkNetworkRoles).
 // This file records what the rule needs (the fork's parent and root, the trees, the paths and blob ids of the fork's files) and applies
-// its answer to the holdings before the collection is assembled. Round 5c: path lineage (forkNetworkLineage): a file a fork derived
+// its answer to the holdings before the collection is assembled. Rounds 5c and 5d: path lineage (forkNetworkLineage): a file a fork derived
 // from a maker's file is the maker's, and the origins a network adds beyond its makers do not grow with the number of forks.
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -128,7 +128,7 @@ export async function applyForks(db: SqlDriver, holdings: readonly HoldingLike[]
   const trees = new Map<string, Map<string, string>>();
   for (const t of treeRows) (trees.get(t.repo) ?? trees.set(t.repo, new Map()).get(t.repo)!).set(t.path, t.blob);
   const treeOf = new Map<string, LineageTree>();
-  const tree = (repo: string): LineageTree => treeOf.get(repo) ?? treeOf.set(repo, { owner: ownerOf(repo), paths: trees.get(repo) ?? null }).get(repo)!;
+  const tree = (repo: string): LineageTree => treeOf.get(repo) ?? treeOf.set(repo, { owner: ownerOf(repo), paths: trees.get(repo) ?? null, repo }).get(repo)!;
 
   const forkOf = new Map<string, LineageFork>();
   for (const f of forks) {
@@ -147,6 +147,8 @@ export async function applyForks(db: SqlDriver, holdings: readonly HoldingLike[]
   const base = holdings.filter((h) => !taken.has(forkKey(h.file_id, h.origin, h.route)));
   const present = new Set(base.filter((h) => analysed.has(h.file_id)).map((h) => h.origin));
   const forkBlobs = new Set(mine.map((f) => f.blob));
+  // family hashes of solids (the build merges one family into one design within an origin; across a network it marks a variant)
+  const familyOf = new Map((await db.all<{ file_id: number; family: string | null }>("SELECT s.file_id, s.family FROM count_shapes s JOIN count_files f ON f.file_id = s.file_id WHERE f.geometry = 'solid' AND s.family IS NOT NULL")).map((r) => [r.file_id, r.family]));
   const forkOwners = new Set(forks.map((f) => f.origin));
   const result: HoldingLike[] = [...base];
   const addEntry = (origin: string, route: string) => (out.entries.get(origin) ?? out.entries.set(origin, new Set()).get(origin)!).add(route);
@@ -175,9 +177,15 @@ export async function applyForks(db: SqlDriver, holdings: readonly HoldingLike[]
       if (fk.source) makers.add(fk.source.owner);
     }
     const makerShapes = new Map<string, string>();
-    for (const h of base) if (makers.has(h.origin) && analysed.has(h.file_id) && !makerShapes.has(classOf(h.file_id))) makerShapes.set(classOf(h.file_id), h.origin);
-    const lf: LineageFile[] = group.map((g) => ({ fork: forkOf.get(g.repo)!, path: g.path, blob: g.blob, shapeClass: classOf(g.file_id) }));
-    const { roles, makerCurrent } = forkNetworkLineage(lf, makerShapes);
+    const makerFamilies = new Map<string, string>();
+    for (const h of base) {
+      if (!makers.has(h.origin) || !analysed.has(h.file_id)) continue;
+      if (!makerShapes.has(classOf(h.file_id))) makerShapes.set(classOf(h.file_id), h.origin);
+      const fam = familyOf.get(h.file_id);
+      if (fam && !makerFamilies.has(fam)) makerFamilies.set(fam, h.origin);
+    }
+    const lf: LineageFile[] = group.map((g) => ({ fork: forkOf.get(g.repo)!, path: g.path, blob: g.blob, shapeClass: classOf(g.file_id), family: familyOf.get(g.file_id) ?? null }));
+    const { roles, makerCurrent } = forkNetworkLineage(lf, makerShapes, makerFamilies);
     const attributed = new Set<string>();
     group.forEach((g, i) => {
       const r = roles[i];
