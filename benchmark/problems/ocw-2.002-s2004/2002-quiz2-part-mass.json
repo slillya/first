@@ -1,0 +1,30 @@
+{
+  "id": "2002-quiz2-part-mass",
+  "topic": "I.D",
+  "source": {
+    "id": "ocw-2.002-s2004",
+    "title": "MIT OpenCourseWare 2.002 Mechanics and Materials II, Spring 2004, homework with solutions",
+    "url": "https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/resources/quiz2_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Quiz 2, problem 2 (handwritten solution quiz2_sol, page 2.3)"
+  },
+  "statement": "A steel part of volume 12.6e3 mm^3 has density 7.8e3 kg/m^3. Find its mass.",
+  "givens": {
+    "volume": {
+      "value": 12600.0,
+      "unit": "mm3"
+    },
+    "density": {
+      "value": 7800.0,
+      "unit": "kg/m3"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "mass",
+      "unit": "kg",
+      "answer": 0.098,
+      "tolerance": 0.02
+    }
+  ]
+}

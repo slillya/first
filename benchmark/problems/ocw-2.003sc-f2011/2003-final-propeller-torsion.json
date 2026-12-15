@@ -1,0 +1,55 @@
+{
+  "id": "2003-final-propeller-torsion",
+  "topic": "V.E",
+  "source": {
+    "id": "ocw-2.003sc-f2011",
+    "title": "MIT OpenCourseWare 2.003SC Engineering Dynamics, Fall 2011, problem sets with solutions",
+    "url": "https://ocw.mit.edu/courses/2-003sc-engineering-dynamics-fall-2011/resources/mit2_003scf11_finsol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Final exam (Quiz 3), problem 3 (solution mit2_003scf11_finsol)"
+  },
+  "statement": "A propeller with moment of inertia 100 kg.m2 about its axis is mounted on a torsional shaft of stiffness 1600*pi^2 N.m/rad with damping 8*pi N.m.s/rad. A harmonic torque at 6*pi rad/s acts on it, and the static rotation under the torque amplitude would be 0.2 rad. Find the natural frequency, the damping ratio and the steady-state rotation amplitude.",
+  "givens": {
+    "Izz": {
+      "value": 100,
+      "unit": "kg.m2"
+    },
+    "kt": {
+      "value": 15791.367041742973,
+      "unit": "N.m/rad"
+    },
+    "ct": {
+      "value": 25.132741228718345,
+      "unit": "1"
+    },
+    "drive_frequency": {
+      "value": 18.84955592153876,
+      "unit": "rad/s"
+    },
+    "static_rotation": {
+      "value": 0.2,
+      "unit": "rad"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "natural frequency",
+      "unit": "rad/s",
+      "answer": 12.566370614359172,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "damping ratio",
+      "unit": "1",
+      "answer": 0.01,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "steady-state rotation amplitude",
+      "unit": "rad",
+      "answer": 0.16,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Torsional damping 8*pi N.m.s/rad is carried as a bare number because that unit is not in the table."
+}

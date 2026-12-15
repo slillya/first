@@ -1,0 +1,41 @@
+{
+  "id": "2002-quiz2-plastic-zone-specimen-size",
+  "topic": "II.G",
+  "source": {
+    "id": "ocw-2.002-s2004",
+    "title": "MIT OpenCourseWare 2.002 Mechanics and Materials II, Spring 2004, homework with solutions",
+    "url": "https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/resources/quiz2_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Quiz 2, problem 2 (handwritten solution quiz2_sol, page 2.1)"
+  },
+  "statement": "A compact-tension specimen is to be made from a steel with yield strength 1400 MPa and estimated plane-strain toughness 100 MPa*sqrt(m). Estimate the plastic zone size r = (1/2pi)(K/sigma_y)^2, and with the rule that crack length, ligament and thickness must each be at least 15 times that size, find the minimum thickness.",
+  "givens": {
+    "yield_strength": {
+      "value": 1400,
+      "unit": "MPa"
+    },
+    "toughness": {
+      "value": 100,
+      "unit": "1"
+    },
+    "size_factor": {
+      "value": 15,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "plastic zone size",
+      "unit": "mm",
+      "answer": 0.81,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "minimum thickness",
+      "unit": "mm",
+      "answer": 12.15,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Toughness is carried as a bare number in MPa*sqrt(m). The published 12.15 mm is 15 times the rounded 0.81 mm (unrounded 12.2 mm)."
+}

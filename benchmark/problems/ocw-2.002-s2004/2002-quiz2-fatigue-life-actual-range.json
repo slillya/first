@@ -1,0 +1,61 @@
+{
+  "id": "2002-quiz2-fatigue-life-actual-range",
+  "topic": "II.H",
+  "source": {
+    "id": "ocw-2.002-s2004",
+    "title": "MIT OpenCourseWare 2.002 Mechanics and Materials II, Spring 2004, homework with solutions",
+    "url": "https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/resources/quiz2_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Quiz 2, problem 4B and extra credit (handwritten solution quiz2_sol, pages 4.2 to 4.5)"
+  },
+  "statement": "A fatigue crack grows from 1 mm to 165 mm under a stress range of 100 MPa with Q = 1.12 and the growth law da/dN = da0*(dK/dK0)^m, with m = 4, dK0 = 10 MPa*sqrt(m) and da0 = 3e-6 mm/cycle. Find the number of cycles using the closed-form integral for constant stress range. The part actually failed in 140000 cycles, so use life proportional to range^(-m) to infer the actual stress range.",
+  "givens": {
+    "initial_crack": {
+      "value": 1,
+      "unit": "mm"
+    },
+    "final_crack": {
+      "value": 165,
+      "unit": "mm"
+    },
+    "design_range": {
+      "value": 100,
+      "unit": "MPa"
+    },
+    "Q": {
+      "value": 1.12,
+      "unit": "1"
+    },
+    "exponent": {
+      "value": 4,
+      "unit": "1"
+    },
+    "dK0": {
+      "value": 10,
+      "unit": "1"
+    },
+    "da0": {
+      "value": 3e-06,
+      "unit": "mm"
+    },
+    "actual_cycles": {
+      "value": 140000,
+      "unit": "1"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "predicted cycles",
+      "unit": "1",
+      "answer": 2150000.0,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "inferred actual stress range",
+      "unit": "MPa",
+      "answer": 197,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Life per cycle count; the source quotes 2.1e6 in one line and 2.15e6 in another, and 197 MPa for the actual range (the arithmetic with 2.15e6 gives 198)."
+}

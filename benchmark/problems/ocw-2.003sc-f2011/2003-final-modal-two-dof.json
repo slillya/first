@@ -1,0 +1,54 @@
+{
+  "id": "2003-final-modal-two-dof",
+  "topic": "V.E",
+  "source": {
+    "id": "ocw-2.003sc-f2011",
+    "title": "MIT OpenCourseWare 2.003SC Engineering Dynamics, Fall 2011, problem sets with solutions",
+    "url": "https://ocw.mit.edu/courses/2-003sc-engineering-dynamics-fall-2011/resources/mit2_003scf11_finsol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Final exam (Quiz 3), problem 1 (solution mit2_003scf11_finsol)"
+  },
+  "statement": "After modal decomposition, a two-degree-of-freedom system has modal masses 48.981 and 11.5579 kg, modal stiffnesses 190.4875 and 210.5125 N/m, and a first modal damping of 9.5244 N.s/m. Find both natural frequencies and the first modal damping ratio.",
+  "givens": {
+    "M1": {
+      "value": 48.981,
+      "unit": "kg"
+    },
+    "M2": {
+      "value": 11.5579,
+      "unit": "kg"
+    },
+    "K1": {
+      "value": 190.4875,
+      "unit": "N/m"
+    },
+    "K2": {
+      "value": 210.5125,
+      "unit": "N/m"
+    },
+    "C1": {
+      "value": 9.5244,
+      "unit": "N.s/m"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "first natural frequency",
+      "unit": "rad/s",
+      "answer": 1.972,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "second natural frequency",
+      "unit": "rad/s",
+      "answer": 4.269,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "first modal damping ratio",
+      "unit": "1",
+      "answer": 0.0493,
+      "tolerance": 0.02
+    }
+  ]
+}

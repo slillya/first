@@ -1,0 +1,35 @@
+{
+  "id": "2002-quiz2-tank-fracture-toughness",
+  "topic": "II.G",
+  "source": {
+    "id": "ocw-2.002-s2004",
+    "title": "MIT OpenCourseWare 2.002 Mechanics and Materials II, Spring 2004, homework with solutions",
+    "url": "https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/resources/quiz2_sol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Quiz 2, problem 4A (handwritten solution quiz2_sol, page 4.1)"
+  },
+  "statement": "A plate failed with a single edge crack 0.165 m long when the peak cyclic stress was 200 MPa. Taking the geometry factor Q as 1.12 and K = Q*sigma*sqrt(pi*a), find the stress intensity at failure, which equals the toughness of the material.",
+  "givens": {
+    "peak_stress": {
+      "value": 200,
+      "unit": "MPa"
+    },
+    "geometry_factor": {
+      "value": 1.12,
+      "unit": "1"
+    },
+    "crack_length": {
+      "value": 0.165,
+      "unit": "m"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "stress intensity at fracture",
+      "unit": "1",
+      "answer": 161.3,
+      "tolerance": 0.02
+    }
+  ],
+  "notes": "Stress intensity in MPa*sqrt(m), carried as a bare number."
+}

@@ -1,0 +1,40 @@
+{
+  "id": "2003-final-isolation-bearings",
+  "topic": "V.E",
+  "source": {
+    "id": "ocw-2.003sc-f2011",
+    "title": "MIT OpenCourseWare 2.003SC Engineering Dynamics, Fall 2011, problem sets with solutions",
+    "url": "https://ocw.mit.edu/courses/2-003sc-engineering-dynamics-fall-2011/resources/mit2_003scf11_finsol/",
+    "license": "CC BY-NC-SA 4.0 (as stated on the OCW course pages)",
+    "locator": "Final exam (Quiz 3), problem 2 (solution mit2_003scf11_finsol)"
+  },
+  "statement": "A machine on four identical isolation springs in parallel has a natural frequency of 3 Hz and a damping ratio of 0.13. The floor vibrates vertically at 10 Hz. Find the ratio of machine motion amplitude to floor motion amplitude, and the frequency of the machine's steady-state motion.",
+  "givens": {
+    "natural_frequency": {
+      "value": 3,
+      "unit": "Hz"
+    },
+    "damping_ratio": {
+      "value": 0.13,
+      "unit": "1"
+    },
+    "floor_frequency": {
+      "value": 10,
+      "unit": "Hz"
+    }
+  },
+  "asks": [
+    {
+      "quantity": "transmissibility",
+      "unit": "1",
+      "answer": 0.13,
+      "tolerance": 0.02
+    },
+    {
+      "quantity": "response frequency",
+      "unit": "Hz",
+      "answer": 10,
+      "tolerance": 0.02
+    }
+  ]
+}
