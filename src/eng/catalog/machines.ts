@@ -244,7 +244,7 @@ export const MACHINES_CALCS: CalcDef[] = [
     args: { radiusRatio: num("1", "Armature radius, new over old") },
     results: { value: res("1", "Torque constant, new over old") },
     run: scalar(torqueConstantRatioForArmatureRadius, ["radiusRatio"]),
-    example: { args: { radiusRatio: 1.5 }, expect: { value: 1.5 }, tolerance: 1e-9, origin: t("Kt ratio follows the armature radius ratio 1.5", "scaling agrees with recomputing the motor") },
+    example: { args: { radiusRatio: 2 }, expect: { value: 2 }, tolerance: 1e-9, origin: t("Kt ratio follows the armature radius ratio (doubling the radius doubles Kt)", "scaling agrees with recomputing the motor") },
     keyed: "published",
   },
   {

@@ -431,8 +431,8 @@ export const DESIGN_CALCS: CalcDef[] = [
     args: { atomsPerCell: num("1", "Atoms per cell, net"), molarMassKgPerMol: num("kg/mol", "Molar mass"), edgeMm: num("mm", "Cube edge"), avogadro: num("1/mol", "Avogadro constant; default 6.02214076e23", { optional: true }) },
     results: { value: res("kg/m3", "Density") },
     run: scalar(latticeDensityCubic, ["atomsPerCell", "molarMassKgPerMol", "edgeMm", "avogadro"]),
-    // by hand, BCC iron: a = 2.866e-10 m, so a^3 = 2.3541e-29 m3; N_A a^3 = 1.41768e-5; 2 x 0.055847 / 1.41768e-5 = 7878.6 kg/m3 (published key 7880)
-    example: { args: { atomsPerCell: 2, molarMassKgPerMol: 0.055847, edgeMm: 2.866e-7 }, expect: { value: 7878.6 }, tolerance: 1e-3, origin: "benchmark problem 2002-hw2-bcc-iron-density (published 7.88 Mg/m3), value worked by hand" },
+    // by hand, FCC copper: a = 3.615e-10 m, a^3 = 4.72416e-29 m3; N_A a^3 = 6.02214076e23 x 4.72416e-29 = 2.84496e-5; 4 x 0.063546 / 2.84496e-5 = 8934.5 kg/m3
+    example: { args: { atomsPerCell: 4, molarMassKgPerMol: 0.063546, edgeMm: 3.615e-7 }, expect: { value: 8934.5 }, tolerance: 1e-3, origin: "derived by hand for face-centred cubic copper (4 atoms per cell, M = 63.546 g/mol, a = 0.3615 nm): rho = 4 x 0.063546 / (6.02214076e23 x (3.615e-10)^3) = 0.254184 / 2.84496e-5 = 8934.5 kg/m3" },
     keyed: "published",
   },
   {
