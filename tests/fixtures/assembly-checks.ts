@@ -26,6 +26,8 @@ export interface ExpFit {
   engaged?: number;
   /** blocked along +dir / -dir of the given direction (built coordinates) */
   stops?: { along: V3; plus: boolean; minus: boolean };
+  /** a clearance too wide to locate (ruling RA3): reported as a fit, makes no mate */
+  passThrough?: boolean;
 }
 export interface ExpJoint {
   a: string;
@@ -43,6 +45,10 @@ export interface Expect {
   noInterference?: boolean;
   groups?: string[][];
   joints?: ExpJoint[];
+  /** mobility of the one connected set (ruling RA7) */
+  mobility?: number;
+  /** rigid groups of the other reading, when undecided fits exist (ruling RA2); null: no other reading */
+  otherGroups?: string[][] | null;
 }
 
 export interface Errors {
@@ -101,7 +107,7 @@ export function check(r: AssemblyReport, exp: Expect, M: Map3 = IDENTITY_MAP): E
   err.mates = `${used.size}/${exp.mates.length}`;
   for (const f of exp.fits ?? []) {
     const ctx = `fit ${f.shaft} in ${f.hole}`;
-    const xs = r.pairs.flatMap((p) => p.fits).filter((x) => name(x.shaftPart) === f.shaft && name(x.holePart) === f.hole && x.role !== "pass-through");
+    const xs = r.pairs.flatMap((p) => p.fits).filter((x) => name(x.shaftPart) === f.shaft && name(x.holePart) === f.hole && (x.role === "pass-through") === !!f.passThrough);
     expect(xs.length, `${ctx}: found`).toBeGreaterThan(0);
     for (const x of xs) {
       const e = Math.abs(x.diametralClearance - f.clearance);
@@ -134,6 +140,12 @@ export function check(r: AssemblyReport, exp: Expect, M: Map3 = IDENTITY_MAP): E
   if (exp.groups) {
     const got = r.kinematics.rigidGroups.map((g) => g.parts.map(name).sort().join(" + ")).sort();
     expect(got).toEqual(exp.groups.map((g) => [...g].sort().join(" + ")).sort());
+  }
+  if (exp.mobility !== undefined) expect(r.kinematics.sets.map((x) => x.mobility), "mobility").toEqual([exp.mobility]);
+  if (exp.otherGroups !== undefined) {
+    const o = r.kinematics.otherReading;
+    if (exp.otherGroups === null) expect(o).toBeNull();
+    else expect(o!.rigidGroups.map((g) => g.map(name).sort().join(" + ")).sort()).toEqual(exp.otherGroups.map((g) => [...g].sort().join(" + ")).sort());
   }
   if (exp.joints) expect(r.kinematics.joints.map((j) => j.freedom.text).length, "joints between rigid groups").toBe(exp.joints.length);
   for (const j of exp.joints ?? []) {

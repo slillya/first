@@ -1,6 +1,6 @@
 // Small dense linear algebra for the motion analysis: null spaces by elimination with full pivoting, orthonormal
 // bases, and a phase-one simplex for cone feasibility. Kernel-free.
-import { RANK_TOL } from "./tolerances";
+import { COMPLEMENT_TOL, LP_ARTIFICIAL_TOL, LP_CHECK_TOL, LP_PERTURB, LP_PIVOT_TOL, LP_TIE_TOL, ORTHO_TOL, RANK_TOL } from "./tolerances";
 
 export type Vec = number[];
 
@@ -10,6 +10,15 @@ export const dot = (a: Vec, b: Vec) => {
   return s;
 };
 export const norm = (a: Vec) => Math.sqrt(dot(a, a));
+
+let lastRank = 0;
+
+/** Rank of M (rows of length n), by the same elimination as nullspace. */
+export function rank(M: Vec[], n: number, tol = RANK_TOL): number {
+  if (!M.length) return 0;
+  nullspace(M, n, tol);
+  return lastRank;
+}
 
 /**
  * Orthonormal basis of the null space of M (rows of length n): vectors x with M x = 0. Reduced row echelon form
@@ -22,7 +31,7 @@ export function nullspace(M: Vec[], n: number, tol = RANK_TOL): Vec[] {
   for (const r of A) for (const x of r) scale = Math.max(scale, Math.abs(x));
   const pivCols: number[] = [];
   const colUsed = new Array<boolean>(n).fill(false);
-  const eps = tol * Math.max(scale, 1e-300);
+  const eps = tol * Math.max(scale, Number.MIN_VALUE);
   let r = 0;
   if (scale > 0)
     for (; r < rows; r++) {
@@ -47,6 +56,7 @@ export function nullspace(M: Vec[], n: number, tol = RANK_TOL): Vec[] {
       colUsed[bj] = true;
       pivCols.push(bj);
     }
+  lastRank = pivCols.length;
   const free: number[] = [];
   for (let j = 0; j < n; j++) if (!colUsed[j]) free.push(j);
   const basis: Vec[] = free.map((f) => {
@@ -59,9 +69,9 @@ export function nullspace(M: Vec[], n: number, tol = RANK_TOL): Vec[] {
 }
 
 /** Orthonormal basis of the span of the vectors (modified Gram-Schmidt, twice; dependent vectors dropped). */
-export function orthonormalize(vs: Vec[], tol = 1e-9): Vec[] {
+export function orthonormalize(vs: Vec[], tol = ORTHO_TOL): Vec[] {
   const out: Vec[] = [];
-  const ref = Math.max(1e-300, ...vs.map(norm));
+  const ref = Math.max(Number.MIN_VALUE, ...vs.map(norm));
   for (const v0 of vs) {
     const v = v0.slice();
     for (let pass = 0; pass < 2; pass++)
@@ -88,7 +98,7 @@ export function complement(Q: Vec[], n: number): Vec[] {
         for (let j = 0; j < n; j++) e[j] -= d * q[j];
       }
     const l = norm(e);
-    if (l > 1e-6) out.push(e.map((x) => x / l));
+    if (l > COMPLEMENT_TOL) out.push(e.map((x) => x / l));
   }
   return out.slice(k);
 }
@@ -100,6 +110,16 @@ export class LpUndetermined extends Error {}
  * none exists. Phase one of the simplex method with Bland's rule (no cycling), on a dense tableau.
  */
 export function coneFeasible(G: Vec[], h: Vec, m: number, maxIter = 200_000): Vec | null {
+  try {
+    return simplexPhaseOne(G, h, m, maxIter, 0);
+  } catch (e) {
+    if (!(e instanceof LpUndetermined) || e.message !== "iteration limit") throw e;
+    // degenerate cycling under round-off: relax each inequality by a distinct small amount and solve again
+    return simplexPhaseOne(G, h, m, maxIter, LP_PERTURB);
+  }
+}
+
+function simplexPhaseOne(G: Vec[], h: Vec, m: number, maxIter: number, perturb: number): Vec | null {
   const k = G.length;
   // columns: z+ (m), z- (m), s (k), s0, a, rhs
   const nc = 2 * m + k + 2;
@@ -112,6 +132,7 @@ export function coneFeasible(G: Vec[], h: Vec, m: number, maxIter = 200_000): Ve
       T[o + m + j] = G[i][j];
     }
     T[o + 2 * m + i] = 1;
+    T[o + nc] = (perturb * (i + 1)) / k;
   }
   {
     const o = k * W;
@@ -128,7 +149,7 @@ export function coneFeasible(G: Vec[], h: Vec, m: number, maxIter = 200_000): Ve
   basis.push(2 * m + k + 1);
   const art = 2 * m + k + 1;
   // objective: minimise a; reduced cost of column j is -T[k][j] for non-basic j (a = rhs - sum of row k terms)
-  const eps = 1e-10;
+  const eps = LP_PIVOT_TOL;
   for (let it = 0; it < maxIter; it++) {
     // value of a
     const aRow = basis.indexOf(art);
@@ -145,7 +166,7 @@ export function coneFeasible(G: Vec[], h: Vec, m: number, maxIter = 200_000): Ve
       const a = T[i * W + enter];
       if (a > eps) {
         const ratio = T[i * W + nc] / a;
-        if (ratio < best - 1e-12 || (Math.abs(ratio - best) <= 1e-12 && basis[i] < basis[leave])) { best = ratio; leave = i; }
+        if (ratio < best - LP_TIE_TOL || (Math.abs(ratio - best) <= LP_TIE_TOL && basis[i] < basis[leave])) { best = ratio; leave = i; }
       }
     }
     if (leave < 0) throw new LpUndetermined("unbounded phase-one step");
@@ -163,13 +184,15 @@ export function coneFeasible(G: Vec[], h: Vec, m: number, maxIter = 200_000): Ve
     if (it === maxIter - 1) throw new LpUndetermined("iteration limit");
   }
   const aRow = basis.indexOf(art);
-  if (aRow >= 0 && T[aRow * W + nc] > 1e-7) return null;
+  if (aRow >= 0 && T[aRow * W + nc] > LP_ARTIFICIAL_TOL) return null;
   const x = new Array<number>(nc).fill(0);
   basis.forEach((b, i) => { x[b] = T[i * W + nc]; });
   const z = new Array<number>(m);
   for (let j = 0; j < m; j++) z[j] = x[j] - x[m + j];
-  // verify in the original constraints (guards against round-off in the tableau)
-  if (dot(h, z) < 1 - 1e-6) return null;
-  for (const g of G) if (dot(g, z) < -1e-6 * Math.max(1, norm(z))) return null;
+  // verify in the original constraints (guards against round-off in the tableau). The check is on the solution scaled
+  // to h . z = 1, against each row's own size, not against the size of z: a z that reaches h . z = 1 only by being huge
+  // (h nearly orthogonal to the cone, from inconsistent rows) would otherwise pass with a large violation.
+  if (dot(h, z) < 1 - LP_CHECK_TOL) return null;
+  for (const g of G) if (dot(g, z) < -LP_CHECK_TOL * norm(g)) return null;
   return z;
 }

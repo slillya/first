@@ -23,15 +23,22 @@ describe("assembly analysis: E planted interference", () => {
       expect(i.containedPart).toBeNull();
       const err = Math.abs(i.volume - volume) / volume;
       expect(err, `${i.volume} vs ${volume}`).toBeLessThan(0.01);
-      // the overlap sits below the block's top face, as deep as the tool went in
-      expect(i.bbox.max[2]).toBeCloseTo(40, 6);
-      expect(i.bbox.min[2]).toBeCloseTo(40 - depth, 6);
-      for (let k = 0; k < 3; k++) expect(i.centroid[k]).toBeGreaterThanOrEqual(i.bbox.min[k]), expect(i.centroid[k]).toBeLessThanOrEqual(i.bbox.max[k]);
+      // the overlap sits below the block's top face, as deep as the tool went in (the common solid was built: box known)
+      const bbox = i.bbox!, centroid = i.centroid!;
+      expect(bbox.max[2]).toBeCloseTo(40, 6);
+      expect(bbox.min[2]).toBeCloseTo(40 - depth, 6);
+      for (let k = 0; k < 3; k++) expect(centroid[k]).toBeGreaterThanOrEqual(bbox.min[k]), expect(centroid[k]).toBeLessThanOrEqual(bbox.max[k]);
+      // depth 2 V / A of the common solid (ruling RA5): a slab of thickness t gives t, any other shape less than its
+      // greatest thickness, here the depth the tool went in
+      expect(i.depth).toBeGreaterThan(1e-4);
+      expect(i.depth).toBeLessThanOrEqual(depth + 1e-9);
       expect(p.distance).toBeNull();
       expect(p.mates).toEqual([]);
-      // the motion analysis takes the overlap as joining them, and says so
-      expect(r.kinematics.rigidGroups).toHaveLength(1);
-      expect(r.kinematics.rigidGroups[0].basis[0]).toMatch(/overlap/);
+      // nothing explains the overlap: no reading, and the motion between the parts is not determined (rulings RA4,
+      // RA12; round 1 joined them into one rigid group)
+      expect(i.readings.map((x) => x.reading)).toEqual(["no reading"]);
+      expect(r.kinematics.rigidGroups).toHaveLength(2);
+      expect(r.kinematics.joints.map((j) => [j.freedom.kind, j.freedom.dof])).toEqual([["undetermined", null]]);
       console.log(`[assembly] E ${kind} ${depth}: volume ${i.volume.toFixed(6)} vs ${volume.toFixed(6)} mm3, relative error ${err.toExponential(2)}, ${ms.toFixed(0)} ms`);
     }, T);
 });
@@ -67,6 +74,10 @@ describe("assembly analysis: negative controls", () => {
     expect(p.contacts).toEqual([]);
     expect(p.mates).toEqual([]);
     expect([p.distance!.supportA, p.distance!.supportB]).not.toContain("face");
+    // touching parts are never "free" (ruling RA4)
+    expect(p.freedom.kind).toBe("undetermined");
+    expect(p.freedom.dof).toBeNull();
+    expect(p.freedom.text).toMatch(/the parts touch \(what touches: .*\) but the contact is not classified/);
   }, T);
   it("a part wholly inside another is reported as contained, with its whole volume", () => {
     const r = analyzeAssembly(containment().parts);
