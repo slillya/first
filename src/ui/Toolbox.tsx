@@ -25,6 +25,7 @@ import {
   undo,
   type SketchTool,
 } from "../model/store";
+import { openReview } from "../review/state";
 import { viewport, type StandardView } from "../view/Viewport";
 import { exportPart, importPart, newEdgeFeature, newExtrude, newPlane, newRevolve, newShell } from "./actions";
 import { Icon } from "./Icon";
@@ -196,6 +197,7 @@ export function Toolbox() {
                 <Tool icon="download" label="STL" onClick={() => void exportPart("stl")} />
                 <Tool icon="plus" label="Import STEP / STL" onClick={() => picker.current?.click()} />
                 <Tool icon="redo" label="Redo" disabled={!canRedo.value} keepOpen onClick={redo} />
+                <Tool icon="review" label="Review" onClick={openReview} />
                 <Tool icon="files" label="Files" onClick={() => (filesOpen.value = "browse")} />
               </Section>
             </>

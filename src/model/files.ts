@@ -2,8 +2,9 @@
 // storage for now behind this small interface, so a cloud store can replace
 // it once there are accounts.
 import { signal } from "@preact/signals";
+import { getMaterial, getProcess } from "../eng";
 import { normalizeSketch } from "../sketch/build";
-import { AssemblySchema, FeatureSchema, type AnyDoc, type AssemblyDoc, type Feature, type FileEntry, type PartDoc } from "./schema";
+import { AssemblySchema, FeatureSchema, USE_CASE_MAX, type AnyDoc, type AssemblyDoc, type Feature, type FileEntry, type PartDoc } from "./schema";
 
 const INDEX_KEY = "napkin.files.v1";
 const CURRENT_KEY = "napkin.current";
@@ -33,13 +34,21 @@ const newFileId = () => `f${Date.now().toString(36)}${Math.floor(Math.random() *
 
 /** Parses a stored part, dropping features that no longer validate and upgrading old sketches. */
 export function parsePart(raw: unknown, fallbackName = "Part1"): PartDoc {
-  const d = (raw ?? {}) as { name?: unknown; features?: unknown[] };
+  const d = (raw ?? {}) as { name?: unknown; features?: unknown[]; material?: unknown; process?: unknown; useCase?: unknown };
   const features = (Array.isArray(d.features) ? d.features : []).flatMap((f): Feature[] => {
     const r = FeatureSchema.safeParse(f);
     if (!r.success) return [];
     return [r.data.type === "sketch" ? normalizeSketch(r.data) : r.data];
   });
-  return { name: typeof d.name === "string" && d.name ? d.name : fallbackName, features };
+  const doc: PartDoc = { name: typeof d.name === "string" && d.name ? d.name : fallbackName, features };
+  // Unknown ids (a renamed material, a hand-edited file) are dropped rather than kept as dead values.
+  const material = typeof d.material === "string" ? getMaterial(d.material)?.id : undefined;
+  const process = typeof d.process === "string" ? getProcess(d.process)?.id : undefined;
+  const useCase = typeof d.useCase === "string" ? d.useCase.slice(0, USE_CASE_MAX) : "";
+  if (material) doc.material = material;
+  if (process) doc.process = process;
+  if (useCase) doc.useCase = useCase;
+  return doc;
 }
 
 function parseAssembly(raw: unknown, fallbackName: string): AssemblyDoc {

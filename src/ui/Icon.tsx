@@ -34,6 +34,7 @@ const PATHS: Record<string, string> = {
   plane: "M3 15l6-8h12l-6 8zM9 7v0",
   face: "M5 9l7-4 7 4-7 4zM5 9v6l7 4 7-4V9",
   history: "M4 6h16M4 12h10M4 18h13",
+  review: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16.2 16.2L21 21M8 11l2 2 3.5-4",
   warn: "M12 4l9 16H3zM12 10v4M12 17h.01",
   arc: "M4 18A14 14 0 0 1 20 8M4 18h.01M20 8h.01",
   dim: "M4 8v8M20 8v8M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3",

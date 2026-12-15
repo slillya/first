@@ -148,6 +148,7 @@ export class Viewport {
   private geoCache = new Map<MeshData, { geo: BufferGeometry; edges: LineSegmentsGeometry; verts: Vec3[] }>();
   private bodyMats: MeshStandardMaterial[] = [];
   private selGroup = new Group();
+  private reviewGroup = new Group();
   private planeGroup = new Group();
   private sketchGroup = new Group();
   private liveGroup = new Group();
@@ -188,7 +189,7 @@ export class Viewport {
       this.camera.add(l, l.target);
     }
     this.scene.add(this.camera, new AmbientLight(0xffffff, 0.75));
-    this.scene.add(this.solidGroup, this.gridGroup, this.planeGroup, this.sketchGroup, this.selGroup, this.liveGroup, this.triad());
+    this.scene.add(this.solidGroup, this.gridGroup, this.planeGroup, this.sketchGroup, this.selGroup, this.reviewGroup, this.liveGroup, this.triad());
 
     this.bindPointers();
     new ResizeObserver(() => this.resize()).observe(container);
@@ -309,6 +310,7 @@ export class Viewport {
         return { id: w.id, data: w.data, group, mesh: body, verts: g.verts };
       });
       this.shownKey = key;
+      this.clearGroup(this.reviewGroup);
       // Free the GPU buffers of meshes that are no longer shown.
       const inUse = new Set(want.map((w) => w.data));
       for (const [data, c] of this.geoCache)
@@ -530,7 +532,7 @@ export class Viewport {
     this.requestRender();
   }
 
-  private highlight(solid: Solid, faces: number[], edges: number[], points: Vec3[]) {
+  private highlight(solid: Solid, faces: number[], edges: number[], points: Vec3[], into: Group = this.selGroup) {
     const data = solid.data;
     for (const faceId of faces) {
       const grp = data.faceGroups.find((g) => g.faceId === faceId);
@@ -542,7 +544,7 @@ export class Viewport {
       m.renderOrder = 2;
       m.matrixAutoUpdate = false;
       m.matrix.copy(solid.group.matrix);
-      this.selGroup.add(m);
+      into.add(m);
     }
     const segs: number[] = [];
     for (const edgeId of edges) {
@@ -553,7 +555,7 @@ export class Viewport {
     if (l) {
       l.matrixAutoUpdate = false;
       l.matrix.copy(solid.group.matrix);
-      this.selGroup.add(l);
+      into.add(l);
     }
     if (points.length) {
       const g = new BufferGeometry();
@@ -562,7 +564,7 @@ export class Viewport {
       p.renderOrder = 7;
       p.matrixAutoUpdate = false;
       p.matrix.copy(solid.group.matrix);
-      this.selGroup.add(p);
+      into.add(p);
     }
   }
 
@@ -589,6 +591,30 @@ export class Viewport {
         sel.vertices.map((v) => v.point),
       );
     this.selGroup.updateMatrixWorld(true);
+    this.requestRender();
+  }
+
+  /**
+   * Marks a spot found by the design review: a ring-and-dot marker at `point`,
+   * and the feature's faces when their ids are display-mesh ids. Separate from
+   * the user's selection, so tapping the model is unaffected. Null clears it.
+   */
+  setReviewFocus(focus: { point: Vec3; faceIds?: number[] } | null) {
+    this.clearGroup(this.reviewGroup);
+    const solid = this.solids[0];
+    if (focus && solid && !asm.value) {
+      if (focus.faceIds?.length) this.highlight(solid, focus.faceIds, [], [], this.reviewGroup);
+      const g = new BufferGeometry();
+      g.setAttribute("position", new BufferAttribute(new Float32Array(focus.point), 3));
+      const dot = (color: number, size: number, order: number, shared = true) => {
+        const p = new Points(g, new PointsMaterial({ color, size, sizeAttenuation: false, depthTest: false, depthWrite: false, transparent: true }));
+        p.userData.sharedGeometry = shared; // the last one frees the geometry
+        p.renderOrder = order;
+        return p;
+      };
+      this.reviewGroup.add(dot(0xffffff, 24, 8), dot(0xe5484d, 18, 9), dot(0xffffff, 7, 10, false));
+      this.reviewGroup.updateMatrixWorld(true);
+    }
     this.requestRender();
   }
 

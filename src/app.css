@@ -1024,3 +1024,254 @@ button:disabled {
   position: absolute;
   inset: -5px;
 }
+
+/* ---- Design review ----------------------------------------------------- */
+
+/* The sheet takes the chat box's place; the model stays visible above it. */
+.bottom:has(.review) > :not(.review) {
+  display: none;
+}
+
+.review {
+  display: flex;
+  flex-direction: column;
+  max-height: min(54vh, calc(var(--vvh, 100vh) - var(--safe-t) - 120px));
+}
+
+.review-body {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 0 4px 2px;
+}
+
+.review-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.26);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 16px;
+}
+
+select.review-input {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 17px) 15px, calc(100% - 12px) 15px;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 28px;
+}
+
+.review-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 14px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.review-status.error {
+  color: var(--err);
+}
+
+.review-summary {
+  margin: 10px 14px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.review-none {
+  margin: 0 14px 8px;
+}
+
+.findings {
+  list-style: none;
+  margin: 0;
+  padding: 0 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.finding {
+  border-radius: 14px;
+  background: var(--raise);
+  border: 1px solid transparent;
+}
+
+.finding.focused {
+  border-color: var(--accent);
+}
+
+.finding.claude {
+  border-left: 3px solid #8e9bff;
+}
+
+.finding-head {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+  color: var(--text);
+}
+
+.sev {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #1f1e1d;
+  margin-top: 1px;
+}
+
+.sev.error {
+  background: var(--err);
+}
+
+.sev.warn {
+  background: #e8b04a;
+}
+
+.sev.info {
+  background: #7fb2ff;
+}
+
+.finding-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.finding-detail {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.from-claude {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 8px;
+  background: rgba(142, 155, 255, 0.18);
+  color: #b4bcff;
+  font-size: 11px;
+  font-weight: 600;
+  vertical-align: 1px;
+}
+
+.finding-more {
+  padding: 0 12px 10px 44px;
+  font-size: 13px;
+}
+
+.finding-more p {
+  margin: 0 0 6px;
+}
+
+.finding-more code {
+  font-size: 12px;
+  color: var(--text);
+}
+
+.values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+
+.values div {
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.26);
+  font-variant-numeric: tabular-nums;
+}
+
+.values dt {
+  display: inline;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.values dd {
+  display: inline;
+  margin: 0 0 0 6px;
+}
+
+.measured {
+  margin: 10px 10px 0;
+  font-size: 13px;
+}
+
+.measured summary {
+  padding: 8px 4px;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.measured .muted {
+  margin: 0 4px 6px;
+}
+
+.measure-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.measure-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 4px;
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.measure-list b i {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 6px;
+}
+
+.measure-list span {
+  color: var(--muted);
+}
+
+.ask {
+  padding: 4px 10px 10px;
+}
+
+.ask .wide:disabled {
+  opacity: 0.45;
+}
+
+.primary-soft {
+  background: rgba(217, 119, 87, 0.2);
+  color: var(--accent);
+}
+
+.claude-note {
+  margin: 8px 4px 0;
+  font-size: 14px;
+  line-height: 1.4;
+}

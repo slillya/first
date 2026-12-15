@@ -5,6 +5,7 @@ import { Composer, ReplyBubble } from "./Composer";
 import { DimLabels } from "./DimLabels";
 import { FeatureTree } from "./FeatureTree";
 import { Files } from "./Files";
+import { Review } from "./Review";
 import { BottomCard } from "./Sheets";
 import { Toolbox } from "./Toolbox";
 
@@ -61,6 +62,7 @@ export function App() {
         </div>
       )}
       <div class="bottom" ref={bottom}>
+        <Review />
         <ReplyBubble />
         <BottomCard />
         <Composer />

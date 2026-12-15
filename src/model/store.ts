@@ -25,6 +25,7 @@ import {
   defaultName,
   ID_PREFIX,
   isAssembly,
+  USE_CASE_MAX,
   newId,
   type AnyDoc,
   type AssemblyDoc,
@@ -360,6 +361,16 @@ export function withoutFeature(d: PartDoc, id: string): PartDoc {
     ...d,
     features: d.features.filter((f) => f.id !== id && !((f.type === "extrude" || f.type === "revolve") && f.sketch === id)),
   };
+}
+
+/** Material, process and use case of the open part; an empty value clears it. One undo step each. */
+export function setPartProps(patch: Partial<Pick<PartDoc, "material" | "process" | "useCase">>) {
+  if (asm.value) return;
+  const next: PartDoc = { ...doc.value, ...patch };
+  for (const k of ["material", "process", "useCase"] as const) if (!next[k]) delete next[k];
+  if (next.useCase !== undefined) next.useCase = next.useCase.slice(0, USE_CASE_MAX);
+  if (JSON.stringify(next) === JSON.stringify(doc.value)) return;
+  void commit(next);
 }
 
 export const feature = (id: string | null | undefined) => doc.value.features.find((f) => f.id === id);

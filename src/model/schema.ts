@@ -263,9 +263,18 @@ export type ImportFeature = z.infer<typeof ImportSchema>;
 export type Feature = z.infer<typeof FeatureSchema>;
 export type FeatureType = Feature["type"];
 
+/** Longest "what is this part for?" text kept on a part. */
+export const USE_CASE_MAX = 500;
+
 export interface PartDoc {
   name: string;
   features: Feature[];
+  /** Material id from src/eng (materials.json); the design review reads it. */
+  material?: string;
+  /** Process id from src/eng (processes.json). */
+  process?: string;
+  /** What the part is for, in the user's words (at most USE_CASE_MAX characters). */
+  useCase?: string;
 }
 
 /** SolidWorks-style default label for a new feature. */
