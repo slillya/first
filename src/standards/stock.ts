@@ -34,7 +34,7 @@ export const GAUGE_TABLES = {
 } satisfies Record<string, Table<Gauge>>;
 export const GAUGE_SYSTEMS = Object.keys(GAUGE_TABLES) as (keyof typeof GAUGE_TABLES)[];
 export function gaugeThickness(system: keyof typeof GAUGE_TABLES, gauge: number): number | undefined {
-  return GAUGE_TABLES[system].rows.find((r) => r.gauge === gauge)?.thickness;
+  return (Object.hasOwn(GAUGE_TABLES, system) ? GAUGE_TABLES[system] : undefined)?.rows.find((r) => r.gauge === gauge)?.thickness;
 }
 
 export interface Thickness { series: string; system: "metric" | "inch"; size: string; nominal: number; thickness: number; note?: string } // mm

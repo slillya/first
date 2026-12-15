@@ -4,10 +4,11 @@
 import { describe, it, expect } from "vitest";
 import {
   identifyHole, posteriorAll, topHypothesis, formatIdentification, unitSystemEvidence, parseThreadNote, computeThreadTies, KNOWN_TIES, MODEL,
-  HYPOTHESES, NONSTANDARD, THREADS, describeKey, type Candidate, type HoleObservation, type Identification,
+  HYPOTHESES, NONSTANDARD, THREADS, describeKey, readThreadNote, HoleInputError, CALIBRATION_STATEMENT, type HoleObservation, type Identification,
 } from "../src/standards";
 
 const IN = 25.4;
+const near1 = (a: number, b: number) => expect(Math.abs(a - b)).toBeLessThan(1e-12);
 const isThread = (c: { key: string }) => c.key.startsWith("thread-internal/");
 
 function mulberry32(seed: number) {
@@ -17,7 +18,7 @@ function mulberry32(seed: number) {
 function normal(rand: () => number) { return Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand()); }
 
 /** Draws (key, measured diameter) from the model's own generative story. mixMetric: true share of metric among metric+inch. */
-function sampler(rand: () => number, mixMetric?: number) {
+function sampler(rand: () => number, mixMetric?: number, misspec?: { extraSd?: number; bias?: number }) {
   let M = 0, I = 0;
   for (const h of HYPOTHESES) { if (h.system === "metric") M += h.prior; else if (h.system === "inch") I += h.prior; }
   const w = HYPOTHESES.map((h) => h.prior * (mixMetric === undefined || h.system === "neutral" ? 1 : h.system === "metric" ? (mixMetric * (M + I)) / M : ((1 - mixMetric) * (M + I)) / I));
@@ -31,7 +32,8 @@ function sampler(rand: () => number, mixMetric?: number) {
     if (h.alts.length === 0) return { key: h.key, x: MODEL.flat.min + rand() * (MODEL.flat.max - MODEL.flat.min) };
     let v = rand(), a = h.alts[h.alts.length - 1];
     for (const alt of h.alts) { if (v < alt.w) { a = alt; break; } v -= alt.w; }
-    return { key: h.key, x: a.d + normal(rand) * Math.sqrt(sigma * sigma + MODEL.sModel * MODEL.sModel) };
+    const sd = Math.sqrt(sigma * sigma + MODEL.sModel * MODEL.sModel + (misspec?.extraSd ?? 0) ** 2);
+    return { key: h.key, x: Math.max(1e-3, a.d + (misspec?.bias ?? 0) + normal(rand) * sd) };
   };
 }
 
@@ -79,10 +81,14 @@ describe("exact solids: every thread at its tap-drill diameter", () => {
     for (let i = 0; i < computed.length; i++) expect(Math.abs(KNOWN_TIES[i].diameter - computed[i].diameter)).toBeLessThan(1e-3);
     console.log("KNOWN_TIES\n" + KNOWN_TIES.map((t) => `${t.exact ? "exact" : "near "} ${t.diameter.toFixed(4)} mm: ${t.keys.join(", ")}`).join("\n"));
   });
-  it("a blind cone-bottom hole at the tap drill: the first thread candidate is that thread (or an exact tie with it)", () => {
+  it("a blind cone-bottom hole at the tap drill: the first thread candidate is that thread, or an exact tie, or the result says it cannot separate them", () => {
+    // With the guessed preferred-size weights (ISO 261: first choice 1, second 0.3, third 0.1) a hole at the tap drill of a
+    // second- or third-choice size can be led by another thread that has a modelled diameter at the same place (a first-choice
+    // size cut at its major diameter, for instance). That is a real coincidence, not a bug: the test requires the result to say so.
     let maxTieGap = 0;
     const tieOf = new Map<string, string[]>();
     for (const t of KNOWN_TIES) if (t.exact) for (const k of t.keys) tieOf.set(k, t.keys);
+    const led: string[] = [];
     for (const t of THREADS) {
       const r = identifyHole({ diameter: t.tapDrill.diameter, sigma: 0.002, through: false, bottom: "cone" }, { full: true });
       const first = threadsOf(r)[0];
@@ -93,9 +99,15 @@ describe("exact solids: every thread at its tap-drill diameter", () => {
         // Equal to first order. The members' OTHER modelled diameters (minor, major) can sit a few hundredths of a mm
         // from the measurement and add a tiny, genuine, unequal term (about 2e-5 relative at worst): see the printed maximum.
         for (const p of ps) { const rel = Math.abs(p - ps[0]) / ps[0]; maxTieGap = Math.max(maxTieGap, rel); expect(rel, `${t.designation} tie members must have equal probability`).toBeLessThan(1e-3); }
-      } else expect(first.key, `${t.designation} (${t.tapDrill.diameter.toFixed(4)} mm)`).toBe(t.key);
+      } else if (first.key !== t.key) {
+        led.push(`${t.designation} (${t.tapDrill.diameter.toFixed(4)} mm) led by ${first.key} expecting ${first.expectedDiameter!.toFixed(4)} mm`);
+        expect(Math.abs(first.expectedDiameter! - t.tapDrill.diameter), `${t.designation}: the leader must model the same diameter`).toBeLessThanOrEqual(0.005);
+        expect(r.ambiguity, `${t.designation}: the result must say it cannot separate`).not.toBeNull();
+        expect(r.ambiguity!.members.map((m) => m.key), t.designation).toContain(t.key);
+      }
     }
-    console.log(`largest relative probability gap inside an exact tie: ${maxTieGap.toExponential(2)}`);
+    console.log(`largest relative probability gap inside an exact tie: ${maxTieGap.toExponential(2)}\nthreads not first at their own tap drill (${led.length} of ${THREADS.length}):\n${led.join("\n")}`);
+    expect(led.length).toBeLessThan(THREADS.length * 0.1);
   });
   it("a tie is never broken silently: both members are listed in the default candidates with equal probability (to 1e-3)", () => {
     for (const t of KNOWN_TIES.filter((x) => x.exact)) {
@@ -137,11 +149,13 @@ describe("neighbours: 1/4-20 and M6", () => {
     const c = r.candidates.find((x) => x.key === "thread-internal/UNC/0.250-20")!;
     expect(c.evidence.find((e) => e.kind === "unit-system")!.factor).toBeCloseTo(1.8, 12);
   });
-  it("a thread note overrides everything", () => {
-    const r = identifyHole({ diameter: 5.0, sigma: 0.002, through: false, bottom: "cone", threadNote: "1/4-20 UNC-2B" });
-    show("5.00 mm exact, note 1/4-20 UNC-2B", r);
-    expect(r.candidates[0].key).toBe("thread-internal/UNC/0.250-20");
+  it("a thread note overrides the diameter ranking when the diameter can fit it", () => {
+    // 5.00 mm exact is the M6 tap drill, but also the M5 major diameter: a note saying M5x0.8 settles it
+    const r = identifyHole({ diameter: 5.0, sigma: 0.002, through: false, bottom: "cone", threadNote: "M5x0.8 6H" });
+    show("5.00 mm exact, note M5x0.8 6H", r);
+    expect(r.candidates[0].key).toBe("thread-internal/M/M5x0.8");
     expect(r.candidates[0].probability).toBeCloseTo(MODEL.statedProbability, 9);
+    expect(r.ambiguity).toBeNull();
     expect(r.candidates[0].evidence.some((e) => e.kind === "thread-note" && /stated in the file/.test(e.detail))).toBe(true);
     expect(r.candidates.reduce((a, c) => a + c.probability, 0) + r.other.probability).toBeCloseTo(1, 9);
   });
@@ -152,28 +166,70 @@ describe("neighbours: 1/4-20 and M6", () => {
 });
 
 describe("thread notes", () => {
-  it("parses common spellings", () => {
-    const k = (s: string) => parseThreadNote(s)?.key;
-    expect(k("1/4-20 UNC-2B")).toBe("thread-internal/UNC/0.250-20");
-    expect(k("M6x1-6H")).toBe("thread-internal/M/M6x1");
-    expect(k("M6")).toBe("thread-internal/M/M6x1");
-    expect(k("M8 x 1")).toBe("thread-internal/M/M8x1");
-    expect(k("M8")).toBe("thread-internal/M/M8x1.25");
-    expect(k("#10-32 UNF-2B")).toBe("thread-internal/UNF/0.190-32");
-    expect(k("10-24 UNC")).toBe("thread-internal/UNC/0.190-24");
-    expect(k("No. 6-32")).toBe("thread-internal/UNC/0.138-32");
-    expect(k("1-1/8-7 UNC")).toBe("thread-internal/UNC/1.125-7");
-    expect(k("1 1/8-12 UNF")).toBe("thread-internal/UNF/1.125-12");
-    expect(k("1-8 UNC")).toBe("thread-internal/UNC/1.000-8");
-    expect(k("3/8-24")).toBe("thread-internal/UNF/0.375-24");
-    expect(k("1/4 UNC")).toBe("thread-internal/UNC/0.250-20");
-    expect(k("M6x0.75")).toBe("thread-internal/M/M6x0.75");
-    expect(k("TAP 5/16-18 THRU")).toBe("thread-internal/UNC/0.313-18");
-    expect(parseThreadNote("hello")).toBeNull();
+  const thread = (n: string) => { const r = readThreadNote(n); return r.kind === "thread" ? r.thread.key : r.kind; };
+  it("reads the callouts of items 7 and 8; digits are never joined across a space", () => {
+    const lines: string[] = [];
+    const cases: [string, string][] = [
+      ["M3 6H", "thread-internal/M/M3x0.5"], ["M1 6H", "thread-internal/M/M1x0.25"], ["M5 6H", "thread-internal/M/M5x0.8"], ["M2 6H", "thread-internal/M/M2x0.4"],
+      ["M6 6H", "thread-internal/M/M6x1"], ["M6x1 6H", "thread-internal/M/M6x1"], ["M8x1.25 6H", "thread-internal/M/M8x1.25"], ["M6x1-6H", "thread-internal/M/M6x1"],
+      ["M3x0.5 6H THRU", "thread-internal/M/M3x0.5"], ["2X M5x0.8 THRU", "thread-internal/M/M5x0.8"], ["4X M3", "thread-internal/M/M3x0.5"],
+      [".250-20 UNC", "thread-internal/UNC/0.250-20"], ["0.190-32 UNF-2B", "thread-internal/UNF/0.190-32"], ["M4 X 10 DP", "thread-internal/M/M4x0.7"],
+      ["M8 x 1", "thread-internal/M/M8x1"], ["M8", "thread-internal/M/M8x1.25"], ["M6x0.75", "thread-internal/M/M6x0.75"],
+      ["1/4-20 UNC-2B", "thread-internal/UNC/0.250-20"], ["#10-32 UNF-2B", "thread-internal/UNF/0.190-32"], ["10-24 UNC", "thread-internal/UNC/0.190-24"],
+      ["No. 6-32", "thread-internal/UNC/0.138-32"], ["1-1/8-7 UNC", "thread-internal/UNC/1.125-7"], ["1 1/8-12 UNF", "thread-internal/UNF/1.125-12"],
+      ["1-8 UNC", "thread-internal/UNC/1.000-8"], ["3/8-24", "thread-internal/UNF/0.375-24"], ["1/4 UNC", "thread-internal/UNC/0.250-20"],
+      ["TAP 5/16-18 THRU", "thread-internal/UNC/0.313-18"], ["10-32 UNF 2X", "thread-internal/UNF/0.190-32"], ["Ø5 THRU, M6 TAP", "thread-internal/M/M6x1"],
+      ["M12x1.75-6H x 20 DP", "thread-internal/M/M12x1.75"], ["10-24 X 1/2 DEEP", "thread-internal/UNC/0.190-24"], ["M 6", "thread-internal/M/M6x1"],
+    ];
+    for (const [n, want] of cases) { lines.push(`${JSON.stringify(n).padEnd(26)} -> ${thread(n)}`); expect(thread(n), n).toBe(want); }
+    // not plain internal threads: typed results, never a thread
+    const kinds: [string, string, string?][] = [
+      ["M6x1 STI", "unsupported", "insert"], ["M6 HELICOIL", "unsupported", "insert"], ["1/4-20 HELI-COIL", "unsupported", "insert"], ["#8-32 INSERT", "unsupported", "insert"],
+      ["1/4-28 UNJF", "unsupported", "UNJ"], ["1/4-28 UNJ", "unsupported", "UNJ"], ["1/2-10 ACME", "unsupported", "ACME"], ["STUB ACME 3/4-12", "unsupported", "ACME"],
+      ["Tr20x4", "unsupported", "trapezoidal"], ["1/8-27 NPT", "unsupported", "pipe"], ["1/4-18 NPTF", "unsupported", "pipe"], ["1/4-19 BSPP", "unsupported", "pipe"],
+      ["BSPT 1/4-19", "unsupported", "pipe"], ["G1/4", "unsupported", "pipe"], ["R1/4", "unsupported", "pipe"], ["Rc 1/4", "unsupported", "pipe"], ["PG7", "unsupported", "pipe"],
+      ["1/2-20 UNEF", "series-mismatch"], ["M20x1.5 6g", "external"], ["1/4-20 UNC-2A", "external"], ["M6x1-6g (external)", "external"], ["M6x1.5", "unlisted"], ["M100x6", "unlisted"],
+      ["see drawing", "unreadable"], ["TAP DRILL 5.0", "unreadable"],
+    ];
+    for (const [n, kind, what] of kinds) {
+      const r = readThreadNote(n);
+      lines.push(`${JSON.stringify(n).padEnd(26)} -> ${r.kind}${r.kind === "unsupported" ? " " + r.what : ""}${r.kind === "series-mismatch" ? " " + r.detail : ""}`);
+      expect(r.kind, n).toBe(kind); if (what) expect((r as { what: string }).what, n).toBe(what);
+      expect(parseThreadNote(n), n).toBeNull();
+    }
+    console.log("THREAD NOTE READING\n" + lines.join("\n"));
   });
-  it("a stated thread whose size the diameter contradicts is warned about, but still settles it", () => {
+  it("1/2-20 UNEF is not read as UNF: the written series does not list that pitch", () => {
+    const r = readThreadNote("1/2-20 UNEF");
+    expect(r.kind).toBe("series-mismatch"); expect((r as { detail: string }).detail).toMatch(/does not list 1\/2-20/);
+    const id = identifyHole({ diameter: 11.0, sigma: 0.02, threadNote: "1/2-20 UNEF" });
+    expect(id.noteStatus!.result).toBe("series-mismatch"); expect(id.candidates.find((c) => c.key === "thread-internal/UNF/0.500-20")?.probability ?? 0).toBeLessThan(0.9);
+  });
+  it("M3 6H at 2.5 mm is M3, not M36x4", () => {
+    const r = identifyHole({ diameter: 2.5, sigma: 0.01, threadNote: "M3 6H" });
+    expect(r.candidates[0].key).toBe("thread-internal/M/M3x0.5"); expect(r.candidates.some((c) => c.key === "thread-internal/M/M36x4" && c.probability > 0.01)).toBe(false);
+  });
+  it("inserts, UNJ, ACME, pipe threads are reported as not supported and pin no thread", () => {
+    for (const n of ["M6 HELICOIL", "1/4-28 UNJF", "1/2-10 ACME", "1/8-27 NPT", "Tr20x4"]) {
+      const r = identifyHole({ diameter: 5.5, sigma: 0.02, threadNote: n });
+      expect(r.noteStatus!.result, n).toBe("unsupported"); expect(r.noteStatus!.unsupported).toBeDefined(); expect(r.warnings.join(" ")).toMatch(/not supported/i);
+      for (const c of r.candidates) expect(c.evidence.some((e) => e.kind === "thread-note"), n).toBe(false);
+      expect(r.candidates[0].probability, n).toBeLessThan(0.9);
+    }
+  });
+  it("an external thread is not reported as an internal key", () => {
+    const r = identifyHole({ diameter: 20.0, sigma: 0.01, threadNote: "M20x1.5 6g" });
+    expect(r.noteStatus!.result).toBe("external");
+    for (const c of r.candidates) expect(c.evidence.some((e) => e.kind === "thread-note")).toBe(false);
+  });
+  it("a note that disagrees with the diameter by more than a few sigma is a conflict, not settled at 0.99", () => {
     const r = identifyHole({ diameter: 9.0, sigma: 0.01, threadNote: "M6" });
-    expect(r.candidates[0].key).toBe("thread-internal/M/M6x1"); expect(r.warnings.join(" ")).toMatch(/stated thread/);
+    show("9.0 mm, note M6", r);
+    expect(r.noteStatus!.conflict).toBeDefined(); expect(r.noteStatus!.conflict!.stated).toBe("M6x1");
+    const m6 = r.candidates.find((c) => c.key === "thread-internal/M/M6x1")!;
+    expect(m6, "the stated thread is still listed").toBeDefined(); expect(m6.probability).toBeLessThan(0.01);
+    expect(r.candidates[0].probability).toBeLessThan(0.99); expect(r.noteStatus!.text).toMatch(/note says M6x1/);
+    expect(m6.evidence.some((e) => e.kind === "thread-note" && e.factor === 1)).toBe(true);
   });
 });
 
@@ -195,7 +251,7 @@ describe("companions and other evidence", () => {
     const m = identifyHole({ diameter: 6.6, sigma: 0.05, through: true, companions: [{ kind: "countersink", diameter: 12.6, angle: 90 }] });
     expect(m.candidates.some((c) => c.key === "clearance-hole/metric/M6/medium" && c.evidence.some((e) => e.kind === "companion" && e.factor > 1))).toBe(true);
     const i = identifyHole({ diameter: 6.756, sigma: 0.05, through: true, companions: [{ kind: "countersink", diameter: 12.9, angle: 82 }] });
-    expect(i.candidates[0].key).toBe("clearance-hole/inch/0.250/normal");
+    expect(i.candidates[0].key).toBe("clearance-hole/inch-shop/0.250/free");
   });
   it("a hex pocket for an M6 nut (10 mm across flats) favours the M6 clearance hole", () => {
     const r = identifyHole({ diameter: 6.6, sigma: 0.05, through: true, companions: [{ kind: "hex-pocket", diameter: 10.2 }] });
@@ -226,9 +282,14 @@ describe("unit system evidence", () => {
     const both = unitSystemEvidence([25.4, 12.7, 127]);
     expect(both).toBeGreaterThan(0.4); expect(both).toBeLessThan(0.6);
     expect(unitSystemEvidence([])).toBeCloseTo(0.5, 12);
-    expect(unitSystemEvidence(Array(400).fill(6.35))).toBe(MODEL.unit.max);
-    expect(unitSystemEvidence(Array(400).fill(10.1))).toBe(MODEL.unit.min);
+    expect(unitSystemEvidence(Array.from({ length: 60 }, (_, i) => (2 * i + 1) * 0.396875))).toBe(MODEL.unit.max);
+    expect(unitSystemEvidence(Array.from({ length: 60 }, (_, i) => 10.1 + 0.2 * i))).toBe(MODEL.unit.min);
     const one = unitSystemEvidence([19.05]); expect(one).toBeGreaterThan(0.6); expect(one).toBeLessThan(0.98);
+  });
+  it("repeated values count once: a bolt pattern is one piece of evidence", () => {
+    near1(unitSystemEvidence([6.35]), unitSystemEvidence([6.35, 6.35, 6.35, 6.35]));
+    near1(unitSystemEvidence([6.35, 10.1]), unitSystemEvidence([6.35, 6.351, 10.1, 10.1, 10.1]));
+    expect(unitSystemEvidence([6.35, 19.05])).toBeGreaterThan(unitSystemEvidence([6.35]));
   });
   it("ignores non-finite and non-positive values", () => { expect(unitSystemEvidence([NaN, -3, 0, Infinity])).toBeCloseTo(0.5, 12); });
 });
@@ -284,5 +345,114 @@ describe("simulation from the model's own prior (checks the arithmetic, not the 
     const r = ece(20240202, 20000, 0.8);
     console.log(`CALIBRATION 80% metric truth, default prior assumed, 20000 draws: ECE ${r.e.toFixed(4)}\n${r.rows.join("\n")}`);
     expect(Number.isFinite(r.e)).toBe(true);
+  }, 60000);
+});
+
+describe("input validation, units, floors", () => {
+  it("bad input is a typed error, never a ranking", () => {
+    const bad: [string, HoleObservation][] = [
+      ["diameter", { diameter: 0, sigma: 0.02 }], ["diameter", { diameter: -5, sigma: 0.02 }], ["diameter", { diameter: NaN, sigma: 0.02 }], ["diameter", { diameter: Infinity, sigma: 0.02 }],
+      ["sigma", { diameter: 5, sigma: -0.01 }], ["sigma", { diameter: 5, sigma: NaN }], ["sigma", { diameter: 5, sigma: Infinity }],
+      ["unitEvidence", { diameter: 5, sigma: 0.02, unitEvidence: { inch: 1.5 } }], ["unitEvidence", { diameter: 5, sigma: 0.02, unitEvidence: { inch: -0.1 } }], ["unitEvidence", { diameter: 5, sigma: 0.02, unitEvidence: { inch: NaN } }],
+      ["unit", { diameter: 5, sigma: 0.02, unit: "cm" as never }], ["kind", { diameter: 5, sigma: 0.02, kind: "guess" as never }],
+      ["companions", { diameter: 5, sigma: 0.02, companions: [{ kind: "counterbore", diameter: NaN }] }],
+    ];
+    for (const [field, obs] of bad) {
+      expect(() => identifyHole(obs), JSON.stringify(obs)).toThrow(HoleInputError);
+      try { identifyHole(obs); } catch (e) { expect((e as HoleInputError).field).toBe(field); }
+      expect(() => posteriorAll(obs)).toThrow(HoleInputError); expect(() => topHypothesis(obs)).toThrow(HoleInputError);
+    }
+    expect(() => identifyHole({ diameter: 5, sigma: 0.02 }, { maxCandidates: 0 })).toThrow(HoleInputError);
+    expect(() => identifyHole({ diameter: 5, sigma: 0.02 }, { coverage: 2 })).toThrow(HoleInputError);
+    expect(() => identifyHole({ diameter: 5, sigma: 0.02 }, { priors: { "thread-internal/UNC/0.250-20": -1000 } })).toThrow(HoleInputError);
+  });
+  it("sigma 0 means exact and is accepted", () => {
+    const r = identifyHole({ diameter: 5.1054, sigma: 0 });
+    expect(Number.isFinite(r.candidates[0].probability)).toBe(true); expect(r.candidates.reduce((a, c) => a + c.probability, 0) + r.other.probability).toBeCloseTo(1, 9);
+  });
+  it("inches passed as mm are not ranked as a drill: small diameters get the no-standard-size hole and a warning that names unit \"in\"", () => {
+    for (const [d, sg] of [[0.201, 0.001], [1e-9, 0.02], [0.05, 0.01]]) {
+      const r = identifyHole({ diameter: d, sigma: sg });
+      expect(r.candidates[0].key, String(d)).toBe(NONSTANDARD); expect(r.candidates[0].probability).toBeGreaterThan(0.9);
+      expect(r.warnings.join(" ")).toMatch(/outside the 0\.3 to 50 mm/); expect(r.warnings.join(" ")).toMatch(/unit: "in"/);
+    }
+    const big = identifyHole({ diameter: 120, sigma: 0.02 }); expect(big.candidates[0].key).toBe(NONSTANDARD); expect(big.warnings.join(" ")).toMatch(/outside/);
+  });
+  it("unit: 'in' converts diameter, sigma and companions: 0.201 in is the 1/4-20 tap drill and the #10 free fit", () => {
+    const r = identifyHole({ diameter: 0.201, sigma: 0.001, unit: "in" });
+    expect(r.input.diameter).toBeCloseTo(0.201 * IN, 12); expect(r.input.sigma).toBeCloseTo(0.0254, 12);
+    expect(r.candidates.slice(0, 3).map((c) => c.key)).toContain("thread-internal/UNC/0.250-20");
+    const c = identifyHole({ diameter: 0.2598, sigma: 0.001, unit: "in", through: true, companions: [{ kind: "counterbore", diameter: 0.433, depth: 0.256 }] });
+    expect(c.candidates[0].key).toBe("clearance-hole/metric/M6/medium"); // 6.6 mm and 11 mm
+  });
+  it("kind sets a floor on sigma: a measured part is at least 0.05 mm, a mesh 0.02, an exact solid none", () => {
+    const m = identifyHole({ diameter: 5.1, sigma: 0.002, kind: "measured-part" });
+    expect(m.input.sigma).toBe(0.05); expect(m.input.sigmaRaisedFrom).toBe(0.002); expect(m.warnings.join(" ")).toMatch(/floor for a measured-part/);
+    expect(identifyHole({ diameter: 5.1, sigma: 0.002, kind: "mesh" }).input.sigma).toBe(0.02);
+    const e = identifyHole({ diameter: 5.1, sigma: 0.002, kind: "exact-solid" }); expect(e.input.sigma).toBe(0.002); expect(e.input.sigmaRaisedFrom).toBeNull();
+    expect(identifyHole({ diameter: 5.1, sigma: 0.2, kind: "measured-part" }).input.sigma).toBe(0.2);
+  });
+});
+
+describe("ties across every hypothesis are reported, not hidden", () => {
+  it("5.1 mm: a 1/4-20 tap drill or a #10 free-fit clearance hole, the same drill (#7), diameter alone cannot tell", () => {
+    const r = identifyHole({ diameter: 5.1, sigma: 0.02 });
+    console.log(formatIdentification(r));
+    expect(r.ambiguity).not.toBeNull();
+    const keys = r.ambiguity!.members.map((m) => m.key);
+    expect(keys).toContain("thread-internal/UNC/0.250-20"); expect(keys).toContain("clearance-hole/inch-shop/0.190/free");
+    expect(r.ambiguity!.text).toMatch(/1\/4-20 tap drill/); expect(r.ambiguity!.text).toMatch(/#10 free-fit clearance hole/); expect(r.ambiguity!.text).toMatch(/the same drill \(#7\)/); expect(r.ambiguity!.text).toMatch(/diameter alone cannot tell/);
+    expect(r.ambiguity!.separators.join(" ")).toMatch(/thread note/); expect(r.ambiguity!.separators.join(" ")).toMatch(/mating part/); expect(r.ambiguity!.separators.join(" ")).toMatch(/counterbore or countersink/);
+    expect(formatIdentification(r)).toMatch(/CANNOT SEPARATE: .*the same drill \(#7\)/);
+  });
+  it("clearly separated holes report no ambiguity; a settled note reports none", () => {
+    expect(identifyHole({ diameter: 25.0, sigma: 0.002, through: true, companions: [{ kind: "counterbore", diameter: 40 }] }).ambiguity).toBeNull();
+    expect(identifyHole({ diameter: 5.1, sigma: 0.02, threadNote: "1/4-20 UNC" }).ambiguity).toBeNull();
+  });
+  it("the ambiguity is found for every diameter at which a thread, a clearance hole and a drill coincide", () => {
+    let n = 0;
+    for (const h of HYPOTHESES.filter((x) => x.cls === "tapped")) {
+      const d = h.alts[0].d;
+      if (!HYPOTHESES.some((x) => x.cls === "clearance" && Math.abs(x.alts[0].d - d) < 1e-3)) continue;
+      const r = identifyHole({ diameter: d, sigma: 0.002 });
+      expect(r.ambiguity, `${h.key} at ${d.toFixed(4)}`).not.toBeNull(); expect(r.ambiguity!.members.some((m) => m.key.startsWith("clearance-hole/"))).toBe(true); n++;
+    }
+    console.log(`tap drills that coincide with a clearance hole: ${n}`);
+    expect(n).toBeGreaterThan(5);
+  });
+});
+
+describe("honesty of the printed confidence", () => {
+  it("every result carries the grade and the calibration statement; the text says the prior is guessed", () => {
+    const r = identifyHole({ diameter: 5.1, sigma: 0.02 });
+    expect(r.modelGrade).toBe(MODEL.grade); expect(r.modelGrade).toBe("V0"); expect(r.calibration).toBe(CALIBRATION_STATEMENT);
+    expect(r.calibration).toMatch(/own assumptions/); expect(r.calibration).toMatch(/guessed prior/);
+    const t = formatIdentification(r);
+    expect(t).toMatch(/prior: guessed \(V0\)/); expect(t).toMatch(/calibration: .*own assumptions/);
+    // two significant figures
+    for (const m of t.matchAll(/^\s*(\d\.\d+(?:e-\d+)?)\s{2}\S+/gm)) expect(m[1].replace(/^0\.0*/, "").replace(/e.*/, "").length, m[1]).toBeLessThanOrEqual(2);
+  });
+  it("preferred-size guess: a first-choice M5 tap drill outranks an M3.5 clearance hole at 4.2 mm", () => {
+    const w = (k: string) => HYPOTHESES.find((h) => h.key === k)!.weight;
+    expect(w("thread-internal/M/M5x0.8")).toBe(1); expect(w("clearance-hole/metric/M3.5/coarse")).toBe(MODEL.preferred.second); expect(w("thread-internal/M/M7x1")).toBe(MODEL.preferred.third);
+    expect(w("thread-internal/UNC/0.250-20")).toBe(1);
+    const r = identifyHole({ diameter: 4.2, sigma: 0.02 });
+    expect(prob(r, "thread-internal/M/M5x0.8")!).toBeGreaterThan(prob(r, "clearance-hole/metric/M3.5/coarse")!);
+  });
+  it("misspecified holes (reviewer's two cases): the output carries the warning; the measured accuracy is printed, not asserted", () => {
+    const cases: [string, { extraSd?: number; bias?: number }][] = [["holes scattered 0.02 mm", { extraSd: 0.02 }], ["holes cut 0.03 mm oversize", { bias: 0.03 }]];
+    for (const [name, mis] of cases) {
+      const rand = mulberry32(555), draw = sampler(rand, undefined, mis);
+      let n = 0, hit = 0, conf = 0;
+      for (let i = 0; i < 6000; i++) {
+        const { key, x } = draw(0.002);
+        const top = topHypothesis({ diameter: x, sigma: 0.002 });
+        if (top.probability >= 0.9) { n++; conf += top.probability; hit += top.key === key ? 1 : 0; }
+      }
+      console.log(`MISSPECIFIED, ${name}, sigma 0.002: top candidates stated 0.9 or more: ${n}; mean stated ${(conf / n).toFixed(3)}; accuracy ${(hit / n).toFixed(3)}`);
+      const r = identifyHole({ diameter: 5.1, sigma: 0.002 });
+      expect(formatIdentification(r)).toMatch(/guessed/); expect(r.calibration).toMatch(/scattered by 0\.02 mm or cut 0\.03 mm oversize are over-confident/);
+      expect(n).toBeGreaterThan(0);
+    }
   }, 60000);
 });

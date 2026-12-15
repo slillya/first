@@ -299,7 +299,7 @@
    "confirmed": false
   },
   {
-   "key": "clearance-hole/inch/0.250/normal",
+   "key": "clearance-hole/inch-shop/0.250/free",
    "quantity": "clearance-diameter",
    "value": 0.266,
    "unit": "in",
@@ -308,7 +308,7 @@
    "confirmed": false
   },
   {
-   "key": "clearance-hole/inch/0.250/close",
+   "key": "clearance-hole/inch-shop/0.250/close",
    "quantity": "clearance-diameter",
    "value": 0.257,
    "unit": "in",
@@ -317,7 +317,7 @@
    "confirmed": false
   },
   {
-   "key": "clearance-hole/inch/0.375/normal",
+   "key": "clearance-hole/inch-shop/0.375/free",
    "quantity": "clearance-diameter",
    "value": 0.397,
    "unit": "in",
@@ -713,7 +713,7 @@
    "confirmed": false
   },
   {
-   "key": "heads/flat-head/M6",
+   "key": "heads/flat-head-iso/M6",
    "quantity": "included-angle",
    "value": 90,
    "unit": "deg",
@@ -722,7 +722,7 @@
    "confirmed": false
   },
   {
-   "key": "heads/flat-head/0.250",
+   "key": "heads/flat-head-machine/0.250",
    "quantity": "included-angle",
    "value": 82,
    "unit": "deg",
@@ -749,7 +749,7 @@
    "confirmed": false
   },
   {
-   "key": "stock/sheet/steel-msg/16",
+   "key": "stock/sheet-steel-msg/16",
    "quantity": "gauge-thickness",
    "value": 0.0598,
    "unit": "in",
@@ -758,7 +758,7 @@
    "confirmed": false
   },
   {
-   "key": "stock/sheet/steel-msg/14",
+   "key": "stock/sheet-steel-msg/14",
    "quantity": "gauge-thickness",
    "value": 0.0747,
    "unit": "in",
@@ -767,7 +767,7 @@
    "confirmed": false
   },
   {
-   "key": "stock/sheet/steel-msg/11",
+   "key": "stock/sheet-steel-msg/11",
    "quantity": "gauge-thickness",
    "value": 0.1196,
    "unit": "in",
@@ -776,7 +776,7 @@
    "confirmed": false
   },
   {
-   "key": "stock/sheet/steel-msg/20",
+   "key": "stock/sheet-steel-msg/20",
    "quantity": "gauge-thickness",
    "value": 0.0359,
    "unit": "in",
@@ -785,7 +785,7 @@
    "confirmed": false
   },
   {
-   "key": "stock/sheet/galvanised/16",
+   "key": "stock/sheet-galvanised/16",
    "quantity": "gauge-thickness",
    "value": 0.0635,
    "unit": "in",
@@ -794,7 +794,7 @@
    "confirmed": false
   },
   {
-   "key": "stock/sheet/aluminium-bs/10",
+   "key": "stock/sheet-aluminium-bs/10",
    "quantity": "gauge-thickness",
    "value": 0.1019,
    "unit": "in",
@@ -803,7 +803,7 @@
    "confirmed": false
   },
   {
-   "key": "stock/sheet/stainless/16",
+   "key": "stock/sheet-stainless/16",
    "quantity": "gauge-thickness",
    "value": 0.0625,
    "unit": "in",
@@ -812,7 +812,7 @@
    "confirmed": false
   },
   {
-   "key": "stock/sheet/steel-msg/10",
+   "key": "stock/sheet-steel-msg/10",
    "quantity": "gauge-thickness",
    "value": 0.1345,
    "unit": "in",

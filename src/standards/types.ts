@@ -12,10 +12,12 @@ export interface Table<T> {
   grade: Grade;
   sources: string[];
   rows: T[];
+  /** free-text notes on provenance, for example which published chart a column follows */
+  notes?: string[];
 }
 
-export function table<T>(name: string, basis: Basis, grade: Grade, rows: T[]): Table<T> {
-  return { name, basis, grade, sources: [], rows };
+export function table<T>(name: string, basis: Basis, grade: Grade, rows: T[], notes?: string[]): Table<T> {
+  return notes ? { name, basis, grade, sources: [], rows, notes } : { name, basis, grade, sources: [], rows };
 }
 
 export const IN = 25.4;
@@ -36,3 +38,7 @@ export function parseFraction(s: string): number {
 export function inchSpelling(inches: number): string {
   return inches.toFixed(3);
 }
+
+/** Where a row's value comes from. Nothing here is "confirmed": that needs two published sources. */
+export type RowStatus = "recall" | "secondhand" | "disputed";
+export interface RowProvenance { status: RowStatus; basis: string; confirmed: false }

@@ -6,7 +6,7 @@ import spot from "../src/standards/data/spot-checks.json";
 import {
   THREADS, threadByDesignation, threadByKey, tapDrillDisagreements, TAP_DRILL_OVERRIDES, TAP_DRILL_CHART, percentThread,
   NUMBER_DRILLS, LETTER_DRILLS, FRACTIONAL_DRILLS, METRIC_DRILLS, INCH_DRILLS, METRIC_TAP_DRILLS, nearestDrills, drillByName, DRILL_TABLES, ALL_DRILLS,
-  CLEARANCE_TABLE, clearanceHole, SOCKET_HEAD_TABLE, FLAT_HEAD_TABLE, HEX_TABLE, WASHER_TABLE, socketHead, flatHead, hexRow, washer,
+  CLEARANCE_TABLE, clearanceHole, clearanceRow, type ClearanceSeries, type FlatHeadSeries, SOCKET_HEAD_TABLE, FLAT_HEAD_TABLE, HEX_TABLE, WASHER_TABLE, socketHead, flatHead, hexRow, washer,
   PINS_TABLE, GAUGE_TABLES, gaugeThickness, THICKNESS_TABLES, END_MILL_TABLE, ROUTER_BIT_TABLE, COLLET_TABLE, THREADS_TABLE,
   DRILL_POINT_ANGLES, COUNTERSINK_ANGLES, allKeys, featureKey, parseFeatureKey, describeKey,
 } from "../src/standards";
@@ -86,10 +86,12 @@ describe("thread geometry, worked by hand", () => {
     // 26/39 = 2/3; 92^(2/3) = e^(0.6667 x 4.52179) = e^3.01453 = 20.379; x 0.005 = 0.101896.
     near(GAUGE_TABLES["aluminium-bs"].rows.find((r) => r.gauge === 10)!.thicknessIn, 0.1019, 1e-4);
   });
-  it("metric flat head: practical head 2.1 D and sharp 2.24 D, 90 degrees; inch 82 degrees", () => {
-    // M6: 2.1 x 6 = 12.6; 2.24 x 6 = 13.44.
-    const m = flatHead("M6")!; near(m.headDiameter, 12.6, 1e-9); near(m.theoreticalDiameter!, 13.44, 1e-9); expect(m.angle).toBe(90);
-    expect(flatHead("0.250")!.angle).toBe(82);
+  it("metric flat head: sharp maximum 2.24 D, standard minimum, 90 degrees; inch 82 degrees", () => {
+    // M6: sharp-edge maximum 2.24 x 6 = 13.44; the standard's minimum head diameter 11.34 (a different column, not 2.1 d).
+    const m = flatHead("iso10642", "M6")!; near(m.theoreticalMax, 13.44, 1e-9); near(m.actualMin!, 11.34, 1e-9); expect(m.angle).toBe(90);
+    expect(flatHead("asme-b18.6.3", "0.250")!.angle).toBe(82); expect(flatHead("asme-b18.3", "0.250")!.angle).toBe(82);
+    // two named inch series that must not be mixed: socket and machine screw 1/4 differ
+    expect(flatHead("asme-b18.3", "0.250")!.theoreticalMax).not.toBeCloseTo(flatHead("asme-b18.6.3", "0.250")!.theoreticalMax, 3);
   });
 });
 
@@ -176,12 +178,28 @@ describe("tap drills: the 75% rule against the typed chart", () => {
 });
 
 describe("other tables", () => {
-  it("clearance holes are larger than the nominal size and rise with the class", () => {
+  it("clearance holes are larger than the nominal size and rise with the class, in every series", () => {
     for (const r of CLEARANCE_TABLE.rows) {
-      const v = r.system === "metric" ? [r.fits.fine, r.fits.medium, r.fits.coarse] : [r.fits.close, r.fits.normal, r.fits.loose];
+      const v = Object.values(r.fits);
       const nom = r.system === "metric" ? Number(r.nominal.slice(1)) : Number(r.nominal) * IN;
-      expect(v[0]).toBeGreaterThan(nom); expect(v[0]).toBeLessThan(v[1]); expect(v[1]).toBeLessThan(v[2]); expect(v[2]).toBeLessThan(nom * 1.35 + 1.5);
+      expect(v[0], `${r.series} ${r.label}`).toBeGreaterThan(nom);
+      for (let i = 1; i < v.length; i++) expect(v[i], `${r.series} ${r.label}`).toBeGreaterThan(v[i - 1]);
+      expect(v[v.length - 1]).toBeLessThan(nom * 1.35 + 1.5);
+      expect(r.confirmed).toBe(false); expect(r.basis.length).toBeGreaterThan(5); expect(["recall", "secondhand", "disputed"]).toContain(r.status);
     }
+    expect(CLEARANCE_TABLE.grade).toBe("V0");
+  });
+  it("the two inch series keep their own names: shop free-fit #10 is the #7 drill, ASME B18.2.8 normal #10 is not", () => {
+    near(clearanceHole("inch-shop", "0.190", "free")!, 0.201 * IN, 1e-9);
+    near(clearanceHole("inch-asme", "0.190", "normal")!, 0.221 * IN, 1e-9);
+    expect(clearanceHole("inch-asme", "0.190", "free")).toBeUndefined();
+    expect(clearanceHole("metric", "M6", "constructor")).toBeUndefined();
+  });
+  it("M1.8 is marked disputed", () => { expect(clearanceRow("metric", "M1.8")!.status).toBe("disputed"); });
+  it("inch socket head hex keys: #4 3/32, #5 3/32, #6 7/64, #8 9/64, #10 5/32; rows #0 to #3 exist", () => {
+    const key = (n: string) => socketHead(n)!.hexKey / IN;
+    near(key("0.112"), 3 / 32, 1e-9); near(key("0.125"), 3 / 32, 1e-9); near(key("0.138"), 7 / 64, 1e-9); near(key("0.164"), 9 / 64, 1e-9); near(key("0.190"), 5 / 32, 1e-9);
+    for (const [n, dk] of [["0.060", 0.096], ["0.073", 0.118], ["0.086", 0.140], ["0.099", 0.161]] as const) { near(socketHead(n)!.headDiameter / IN, dk, 1e-9); near(socketHead(n)!.headHeight / IN, Number(n), 1e-9); }
   });
   it("socket head: height equals nominal diameter (metric), head about 1.5 D from M5 up; key 3 or more mm from M4", () => {
     for (const r of SOCKET_HEAD_TABLE.rows.filter((x) => x.system === "metric")) near(r.headHeight, Number(r.nominal.slice(1)), 1e-9);
@@ -209,8 +227,8 @@ describe("other tables", () => {
 describe("feature keys", () => {
   it("examples from the plan exist and describe", () => {
     const ks = new Set(allKeys());
-    for (const k of ["thread-internal/UNC/0.250-20", "thread-internal/UNF/0.190-32", "thread-internal/M/M6x1", "clearance-hole/inch/0.250/normal", "clearance-hole/metric/M6/medium",
-      "counterbore/socket-head/M6", "countersink/flat-head/0.250", "dowel-hole/metric/6", "drilled-hole/number/7", "stock/sheet/steel-msg/16", "cutter/end-mill/inch/0.250"]) {
+    for (const k of ["thread-internal/UNC/0.250-20", "thread-internal/UNF/0.190-32", "thread-internal/M/M6x1", "clearance-hole/inch-asme/0.250/normal", "clearance-hole/inch-shop/0.250/free", "clearance-hole/metric/M6/medium",
+      "counterbore/socket-head/M6", "countersink/flat-head-socket/0.250", "countersink/flat-head-iso/M6", "dowel-hole/metric/6", "drilled-hole/number/7", "stock/sheet-steel-msg/16", "stock/plywood-inch/0.250", "cutter/end-mill-inch/0.250"]) {
       expect(ks.has(k), k).toBe(true); expect(describeKey(k).length).toBeGreaterThan(5);
     }
     expect(describeKey("thread-internal/UNC/0.250-20")).toBe("hole to be tapped 1/4-20 UNC");
@@ -220,6 +238,17 @@ describe("feature keys", () => {
     expect(new Set(ks).size).toBe(ks.length);
     for (const k of ks) { const p = parseFeatureKey(k); expect(featureKey(p)).toBe(k); expect(p.feature).toBe(p.feature.toLowerCase()); if (p.cls) expect(p.cls).toBe(p.cls.toLowerCase()); expect(describeKey(k).length).toBeGreaterThan(5); }
     console.log(`KEYS: ${ks.length}`);
+  });
+  it("stock and cutter keys follow <feature>/<series>/<size>[/<class>] with the unit in the series", () => {
+    for (const k of allKeys().filter((x) => x.startsWith("stock/") || x.startsWith("cutter/"))) expect(k.split("/").length, k).toBe(3);
+  });
+  it("describeKey rejects prototype names and unknown parts with 'unknown feature key'", () => {
+    for (const k of ["clearance-hole/metric/M6/constructor", "clearance-hole/metric/M6/__proto__", "clearance-hole/__proto__/M6/medium", "stock/sheet-__proto__/16", "stock/sheet-constructor/16", "stock/sheet-toString/16",
+      "thread-internal/UNC/0.999-99", "counterbore/__proto__/M6", "countersink/constructor/M6", "drilled-hole/number/__proto__", "drilled-hole/letter/toString", "nothing/at/all"]) {
+      expect(() => describeKey(k), k).toThrow(/unknown feature key/);
+    }
+    expect(clearanceHole("metric", "M6", "hasOwnProperty")).toBeUndefined();
+    expect(gaugeThickness("__proto__" as never, 16)).toBeUndefined();
   });
   it("rejects malformed keys and upper-case features", () => {
     expect(() => parseFeatureKey("thread-internal/UNC")).toThrow(); expect(() => parseFeatureKey("a/b/c/d/e")).toThrow(); expect(() => featureKey({ feature: "Thread", series: "a", size: "b" })).toThrow();
@@ -236,17 +265,17 @@ function resolve(s: Spot): number | undefined {
   switch (s.quantity) {
     case "tap-drill-diameter": return mm(threadByKey(s.key)?.tapDrill.diameter);
     case "major-diameter": return mm(threadByKey(s.key)?.D);
-    case "clearance-diameter": return mm(clearanceHole(p[2], p[3]));
+    case "clearance-diameter": return mm(clearanceHole(p[1] as ClearanceSeries, p[2], p[3]));
     case "head-diameter": return mm(p[1] === "socket-head" ? socketHead(p[2])?.headDiameter : undefined);
     case "head-height": return mm(socketHead(p[2])?.headHeight);
     case "hex-key": return mm(socketHead(p[2])?.hexKey);
     case "counterbore-diameter": return mm(socketHead(p[2])?.cbDiameter ?? undefined);
     case "counterbore-depth": return mm(socketHead(p[2])?.cbDepth ?? undefined);
     case "nut-across-flats": return mm(hexRow(p[2])?.nutAcrossFlats ?? undefined);
-    case "included-angle": return flatHead(p[2])?.angle;
+    case "included-angle": return flatHead(({ "flat-head-iso": "iso10642", "flat-head-socket": "asme-b18.3", "flat-head-machine": "asme-b18.6.3" } as Record<string, FlatHeadSeries>)[p[1].replace("heads/", "")], p[2])?.angle;
     case "washer-outer-diameter": return mm(washer(p[2])?.outerDiameter);
     case "washer-inner-diameter": return mm(washer(p[2])?.innerDiameter);
-    case "gauge-thickness": return mm(gaugeThickness(p[2] as keyof typeof GAUGE_TABLES, Number(p[3])));
+    case "gauge-thickness": return mm(gaugeThickness(p[1].slice(6) as keyof typeof GAUGE_TABLES, Number(p[2])));
     case "drill-diameter": return mm(p[1] === "number" ? drillByName(`#${p[2]}`)?.diameter : drillByName(p[2])?.diameter);
     case "collet-max-bore": return COLLET_TABLE.rows.find((r) => r.name === p[2])?.maxBore;
     case "dowel-diameter": return PINS_TABLE.rows.find((r) => r.system === p[1] && r.size === p[2])?.diameter;
@@ -267,4 +296,115 @@ describe("spot checks against recalled published values", () => {
       expect(Math.abs(v! - r.value), `${r.key} ${r.quantity}: table ${v} vs recalled ${r.value} ${r.unit}`).toBeLessThanOrEqual(r.tolerance);
     }
   });
+});
+
+// ---- second author: a list written separately (src/standards/data/second-author.json, unchanged from the lead) ----
+// Agreement shows that two people recall the same values, not that either is right. Groups the file marks as
+// disputed are compared too and named in the output; a disagreement there is allowed only if the table row says it is disputed.
+import second from "../src/standards/data/second-author.json";
+import { parseFraction, inchSpelling as inchSp } from "../src/standards";
+
+const S = second as unknown as Record<string, any>;
+const designationOf = (size: string, tpi: number) => `${size}-${tpi}`;
+const fracInch = (name: string): number => {
+  const v = String(name);
+  if (v.startsWith("#")) return S.numberDrills[v.slice(1)];
+  if (/^[A-Z]$/.test(v)) return S.letterDrills[v];
+  return parseFraction(v);
+};
+const nominalOf = (label: string) => (label.startsWith("#") ? 0.06 + 0.013 * Number(label.slice(1)) : parseFraction(label));
+
+describe("second author: drills, threads, tap drills", () => {
+  it("number drills #1-#80 agree", () => {
+    for (let n = 1; n <= 80; n++) near(NUMBER_DRILLS[n - 1].inches!, S.numberDrills[String(n)], 1e-9);
+    expect(Object.keys(S.numberDrills).length).toBe(80);
+  });
+  it("letter drills A-Z agree", () => {
+    for (const d of LETTER_DRILLS) near(d.inches!, S.letterDrills[d.name], 1e-9);
+    expect(Object.keys(S.letterDrills).length).toBe(26);
+  });
+  for (const series of ["UNC", "UNF", "UNEF"] as const) {
+    it(`${series}: every size and its threads per inch agree, both ways`, () => {
+      const mine = THREADS.filter((t) => t.series === series).map((t) => designationOf(t.designation.slice(0, t.designation.lastIndexOf("-")), t.tpi!)).sort();
+      const theirs = Object.entries(S[series] as Record<string, number>).map(([sz, tpi]) => designationOf(sz, tpi)).sort();
+      expect(mine).toEqual(theirs);
+    });
+  }
+  it("metric coarse pitches agree, both ways", () => {
+    const mine = THREADS.filter((t) => t.series === "metric coarse").map((t) => `${t.D}:${t.P}`).sort();
+    const theirs = Object.entries(S.metricCoarsePitchMm as Record<string, number>).map(([d, p]) => `${Number(d)}:${p}`).sort();
+    expect(mine).toEqual(theirs);
+  });
+  it("inch tap-drill chart agrees (the drill chosen, as a diameter)", () => {
+    for (const [des, drill] of Object.entries(S.inchTapDrillChart as Record<string, string>)) {
+      const t = th(des); expect(t, des).toBeDefined();
+      near(t.tapDrill.diameter / IN, fracInch(drill), 1e-6);
+    }
+  });
+  it("metric tap drills agree", () => {
+    for (const [m, mm] of Object.entries(S.metricTapDrillMm as Record<string, number>)) {
+      const t = THREADS.find((x) => x.series === "metric coarse" && `M${x.D}` === m)!;
+      expect(t, m).toBeDefined(); near(t.tapDrill.diameter, mm, 1e-9);
+    }
+  });
+  it("stress areas agree to the 3 significant figures given", () => {
+    for (const [m, a] of Object.entries(S.stressAreaMm2 as Record<string, number>)) {
+      const t = THREADS.find((x) => x.series === "metric coarse" && `M${x.D}` === m)!;
+      expect(Math.abs(t.stressArea - a) / a, m).toBeLessThan(0.004);
+    }
+    for (const [des, a] of Object.entries(S.stressAreaIn2 as Record<string, number>)) expect(Math.abs(th(des).stressArea / (IN * IN) - a) / a, des).toBeLessThan(0.005);
+  });
+});
+
+describe("second author: fasteners, clearance holes, gauges", () => {
+  const disagreements: string[] = [];
+  const cmp = (what: string, mine: number, theirs: number, tol: number, flaggedDisputed: boolean, groupDisputed: boolean) => {
+    if (Math.abs(mine - theirs) <= tol) return;
+    disagreements.push(`${what}: table ${mine} vs second author ${theirs}${groupDisputed ? " (group disputed)" : ""}${flaggedDisputed ? " (row flagged disputed)" : ""}`);
+    expect(flaggedDisputed, `${what}: table ${mine} vs second author ${theirs}`).toBe(true);
+  };
+  it("ISO 273 clearance holes agree (M1.8 is disputed)", () => {
+    for (const [m, v] of Object.entries(S.iso273ClearanceMm as Record<string, number[]>)) {
+      const r = clearanceRow("metric", m)!; expect(r, m).toBeDefined();
+      ["fine", "medium", "coarse"].forEach((c, i) => cmp(`ISO 273 ${m} ${c}`, r.fits[c], v[i], 1e-9, false, false));
+    }
+    const r = clearanceRow("metric", "M1.8")!;
+    ["fine", "medium", "coarse"].forEach((c, i) => cmp(`ISO 273 M1.8 ${c}`, r.fits[c], S.iso273_M1_8_disputed.lead[i], 1e-9, r.status === "disputed", true));
+  });
+  it("socket head cap screws: metric head diameters and keys, inch head diameters and keys agree", () => {
+    for (const [m, v] of Object.entries(S.shcsHeadDiaMm as Record<string, number>)) near(socketHead(m)!.headDiameter, v, 1e-9);
+    for (const [m, v] of Object.entries(S.shcsHexKeyMm as Record<string, number>)) near(socketHead(m)!.hexKey, v, 1e-9);
+    for (const [l, v] of Object.entries(S.inchShcsHeadDia as Record<string, number>)) near(socketHead(inchSp(nominalOf(l)))!.headDiameter / IN, v, 1e-9);
+    for (const [l, v] of Object.entries(S.inchShcsKey_addedAfterReview.values as Record<string, string>)) {
+      const r = socketHead(inchSp(nominalOf(l)))!; expect(r, l).toBeDefined();
+      near(r.hexKey / IN, parseFraction(v), 1e-9);
+      near(r.headHeight / IN, nominalOf(l), 1e-9); // head height equals the nominal diameter
+    }
+    expect(SOCKET_HEAD_TABLE.rows.filter((r) => r.system === "inch").length).toBe(Object.keys(S.inchShcsKey_addedAfterReview.values).length);
+  });
+  it("hex nut across flats agree (ISO 4032: M10 16, M12 18)", () => {
+    for (const [m, v] of Object.entries(S.hexNutAcrossFlatsMm as Record<string, number>)) near(hexRow(m)!.nutAcrossFlats!, v, 1e-9);
+  });
+  it("steel sheet gauges agree", () => {
+    for (const [g, v] of Object.entries(S.steelSheetGaugeIn as Record<string, number>)) near(gaugeThickness("steel-msg", Number(g))! / IN, v, 1e-9);
+  });
+  for (const [group, series, cols] of [["inchClearanceAsmeB18_2_8_addedAfterReview", "inch-asme", ["close", "normal", "loose"]], ["inchClearanceShopChart_addedAfterReview", "inch-shop", ["close", "free"]]] as const) {
+    it(`${series} clearance holes agree, both ways${group.includes("Asme") ? " (rows 1/2 to 1 are disputed in the second list)" : ""}`, () => {
+      const g = S[group], dis: string[] = g.disputed ?? [];
+      for (const [l, v] of Object.entries(g.values as Record<string, number[]>)) {
+        const r = CLEARANCE_TABLE.rows.find((x) => x.series === series && x.label === l)!; expect(r, `${series} ${l}`).toBeDefined();
+        cols.forEach((c, i) => cmp(`${series} ${l} ${c}`, r.fits[c] / IN, v[i], 1e-9, r.status === "disputed", dis.includes(l)));
+        if (dis.includes(l)) console.log(`DISPUTED group row compared: ${series} ${l}: table ${cols.map((c) => (r.fits[c] / IN).toFixed(4)).join(" / ")} in, second author ${v.join(" / ")}; table row status ${r.status}`);
+      }
+      expect(CLEARANCE_TABLE.rows.filter((x) => x.series === series).map((x) => x.label).sort()).toEqual(Object.keys(g.values).sort());
+    });
+  }
+  it("flat heads: ISO 10642 theoretical and actual minimum, inch socket and machine-screw series agree", () => {
+    for (const [m, v] of Object.entries(S.flatHeadIso10642Mm_addedAfterReview.theoreticalMax as Record<string, number>)) near(flatHead("iso10642", m)!.theoreticalMax, v, 1e-9);
+    for (const [m, v] of Object.entries(S.flatHeadIso10642Mm_addedAfterReview.actualMin as Record<string, number>)) near(flatHead("iso10642", m)!.actualMin!, v, 1e-9);
+    for (const [l, v] of Object.entries(S.flatHeadInch_addedAfterReview.socketB18_3 as Record<string, number>)) near(flatHead("asme-b18.3", inchSp(nominalOf(l)))!.theoreticalMax / IN, v, 1e-9);
+    for (const [l, v] of Object.entries(S.flatHeadInch_addedAfterReview.machineScrewB18_6_3 as Record<string, number>)) near(flatHead("asme-b18.6.3", inchSp(nominalOf(l)))!.theoreticalMax / IN, v, 1e-9);
+    expect(FLAT_HEAD_TABLE.rows.filter((r) => r.series === "asme-b18.3").length).toBe(Object.keys(S.flatHeadInch_addedAfterReview.socketB18_3).length);
+  });
+  it("prints the disagreements with the second author (none outside rows flagged disputed)", () => { console.log(`SECOND-AUTHOR DISAGREEMENTS: ${disagreements.length}\n${disagreements.join("\n")}`); });
 });

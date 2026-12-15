@@ -9,3 +9,4 @@ export * from "./stock";
 export * from "./cutters";
 export * from "./keys";
 export * from "./identify";
+export * from "./notes";
