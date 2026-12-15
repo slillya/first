@@ -1,0 +1,585 @@
+{
+  "covers": "sha256 of the canonical JSON (sorted keys, no spaces) of { source, statement, givens, asks, keyOrigin }",
+  "entries": [
+    {
+      "id": "1050-ps1-block-on-incline",
+      "hash": "2ce5ed5147d6458457e05d208465ed0c29c9079db45ae2b11b4f657eafb24ff1",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "1050-ps10-w18x50-properties",
+      "hash": "316aabbaacf0fafc92b48358bc5d7dec4704daca370abe75ae9872273b41cbbd",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "1050-ps10-wire-on-drum",
+      "hash": "9683b2f5cb5ee9bf52de0ee415b8eebf72820ba0b380b7aa9e89c2f587af7d4f",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "1050-ps4-stress-transform-30deg",
+      "hash": "6b4fda2961103a04e934d30ce5ff2a59a8a501a5cff1ca1dd0d829ac915f281d",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "1050-ps4-thin-can-stresses",
+      "hash": "fea40982433b28443e8603a37b35bf0c4458e2a201d06784b4ef50540c22cd26",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "1050-ps4-tube-pressure-torque",
+      "hash": "0b3fe656f2fa24ffe5b6c17e3fb0cdacc4be54c47c780ab432513e168c3e8b70",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "1050-ps5-rigid-beam-two-springs",
+      "hash": "68e154740763572957a728967dae9fcb87c25d355340765fb36fb37fd03191ac",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "1050-ps7-strain-rosette",
+      "hash": "d4bf598d629d63cfe95b6ebd948918c8f14a62294e8de47b95dc683a8f5bddf7",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "1050-ps7-strain-rosette-shear",
+      "hash": "9f511416c4df851b9d7979f5a02617ed002766f37d5a9620c42307fd1ca9ab88",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "1050-ps8-aluminium-shaft-twist",
+      "hash": "d2e1b482d1432b28ccc5b6638ab3342308f6a2813b6f050302f390f61289d58b",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "1050-ps8-plastic-torque-ratio",
+      "hash": "fca87add176cf660288183dd13e3efbf2e5defe3cbd159d21004429df583ec7d",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "1050-ps8-square-around-circle-shaft",
+      "hash": "471fc0b2cf61895900585d08c29c3d639ddbec5a7ff8d70685c511e465ce4f7f",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "1050-ps8-square-in-circle-shaft",
+      "hash": "c8a5e265399a73dd80ef145ec4b3e5dc40a89be5c32a546f10bc05fc83bfceb7",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "1050-ps9-w10x60-bending-stress",
+      "hash": "9ab752ead57d01fbd87ffa16b6af642bbefbf689bb8856c2c8aed54e013c3ad9",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "1050-ps9-w10x60-shear-stress",
+      "hash": "ff9add0d5d4d86d93b7e0241e4eb350976360e86d3094b7a4925ebf3b8d4da80",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "1050-ps9-wood-chip-i-beam",
+      "hash": "dcd522a7306a1989230e829355f59450f8d62115230b767b171566877f7f29be",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2002-hw1-afm-cantilever-stiffness",
+      "hash": "c3e26e8656a632683b02a7b2453b598a49496153e3fafd1e56f390622c04e891",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2002-hw1-bacteria-cantilever",
+      "hash": "e38ccd8942bb355f7da322d2554571a09fece0f6dab6a572c3667b199319f8dc",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2002-hw1-cantilever-strain-gauges",
+      "hash": "cacd904ce98bbe3f9d23c662440e30aaeebcb6d95da0f56379aee415178d73e1",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2002-hw2-bcc-iron-density",
+      "hash": "a0164861314a166ee179f354628446370982b9749cba6389918a90f90175f42e",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2002-hw2-thermal-gradient-cantilever",
+      "hash": "e1f9f8ce88819eada295a73503f7bfaf00cd12047105c773cde3d77e05b1d435",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2002-hw3-thermoelastic-stress-tensor",
+      "hash": "3fa1ed33830adac47cd5e9a2414b9be6ef4ceb3e750463d642ea63a1475406be",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2002-hw4-cold-rolled-bar",
+      "hash": "ff8e4039a3b9819b248adcdbd0a482706f04d129ed587260fbf25e06adbdc143",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2002-hw4-compression-specimen-diameter",
+      "hash": "974a841b439807c0e88b9b0ea78d0f1097ee49cbcc50b9d16d0a315c469939f5",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2002-hw4-diamond-square-bending",
+      "hash": "2efb615853f81a47a17e2513ff050fae89b1a977da3aad45d7ff0bc4dc2d7a92",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2002-hw5-4340-bending-fracture",
+      "hash": "c9e1427d948425714ce5c89a84ba49bd8799b24d588edb327b34dc833731f219",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2002-hw5-7075-edge-crack-stress",
+      "hash": "bcabd055e09268fce3f60ebe534f914ee771bab1ad7dddb18789a30da7dba639",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2002-hw5-bridge-steel-crack-sizes",
+      "hash": "2fe0101fea1d5f60cf4ad15a363f494301c1837f1330d973e64f9dd70517d974",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2002-hw6-fatigue-life-stress",
+      "hash": "5a7f2d748f944829cb3b4ab2ce436d601790b666ff73e52984fc28bb821fa20d",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2002-hw6-paris-law-fit",
+      "hash": "f164239d2540eb651f723fbd969947f2e2d636905a4b5af9cdbf80f6800c4fdd",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2002-pquiz1-al-pc-laminate-heating",
+      "hash": "50974d21a256aa2dbebfc9f352f64ad97927792d979f2b17da8e94e8355def7a",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2002-quiz1-tube-axial-load-pressure",
+      "hash": "62281252d59baaddb724ba5c004370af9c7051927605996ddd8e4298fc239298",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2002-quiz2-fatigue-life-actual-range",
+      "hash": "4f2151c6f35412a76831322f7f063518375b60828c4561baadfccf4009872928",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2002-quiz2-part-mass",
+      "hash": "44c726bb56087be095f0d41bf466dd63247391fd06c3efb71666ff12655c1656",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2002-quiz2-plastic-zone-specimen-size",
+      "hash": "a2a34536f2057b6770e2e7b6e4f463f1fe59a0e78a016ddc51a90cc2b224f3a2",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2002-quiz2-tank-fracture-toughness",
+      "hash": "0d585bfb616dec8c21850dbcd6a9806aa22854073c6a5a3efd554591068cdc5d",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2003-final-isolation-bearings",
+      "hash": "c54f2e263e7e41ca2641d4d7328ac93aedabf61876e41c6ec0fcdd8c5a528479",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2003-final-modal-two-dof",
+      "hash": "b90a62463ebf380ad829e2b43bea84ca9a0cc05f75556b503f6fc7df187b089b",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2003-final-propeller-torsion",
+      "hash": "dc79216dc86fd1a0e22e9590e37d500acc59ee4088442f461e49b021e27dc5b4",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2003-ps10-block-on-oscillating-block",
+      "hash": "586d1eeeffc6ecc4c63ea6942b03ae76f4a71abcaa90f99ebb37de59d8338ff7",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2003-ps10-cart-rod-two-dof",
+      "hash": "f0d1f25f973fdf10097cf8cf6bffe544ad6b44da9b2899277d7275b605ce785f",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2003-ps10-hinged-body-inertia",
+      "hash": "7228c7b474422cb179ac23d355dad1ea54a0ef6ecdea5d4e1373c2a0ac675eb2",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2003-ps10-light-station-resonance",
+      "hash": "65050a732ed4551f96e2d64a703e347410d7e326f14ed3ef894244e8f2c4b829",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2003-ps10-mortar-rail-car",
+      "hash": "8e36fba23958d5bdfd97ec6dbfba9393bd43623378f0ba4d5bd4c5fa45c0b147",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2003-ps10-vibration-isolation-table",
+      "hash": "6d5b71250d43e10dcd3121928a6cd9200b659f6f63dbcaea3f4c2badcc4b7be9",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2003-ps9-sdof-forced-response",
+      "hash": "b634c45f2c1f88799ecfa89ae0a814b1bfff2bcb25c4eb81c883ebb8b2ca42a0",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2003-ps9-sdof-initial-conditions",
+      "hash": "64c81de86086ccb897df52c84e57533722bba998b76f6fe73b95fb930cc8015a",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2007-exam1-bike-chain-tension",
+      "hash": "d1a153e3ca5626cd506d56ecdf6c08e4275e4455d082584b92556b25e108ab60",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2007-exam1-motor-larger-armature",
+      "hash": "319a696fdee855325a9b4b8183380c3a6468206d6008f14626ffac5b6c674f5b",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2007-exam1a-motor-double-windings",
+      "hash": "cca118f0384ebfe96f91bf0e028f33e7953019fd34946fcf28d1bc21b1f2b395",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2007-exam2-gear-pair-px24",
+      "hash": "ec523a7c1338dd792d1e41adb6a0dafa813c45cfa04f079835853a8799926cf7",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2007-exam2-pneumatic-piston-force",
+      "hash": "a8c99f97e08c55fe61874b9f6ec79a453b41f386c2172c6c678bd14ae2322a2d",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2007-exam2a-gear-pair-px32",
+      "hash": "90b09285eaf78b4722c1085060f15ffe638721e938185c068f3a1c164c74e1fa",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2007-exam2a-pneumatic-end-of-stroke-pressure",
+      "hash": "fd6072caa499d9aafcd3bf0aa9587f0191d410877c93830a1c1673df0c57d2ff",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2007-hw2-servo-vehicle-ramp",
+      "hash": "b7d13db84bd03963baa020b43caa55e367716318fa23daf607f2357b2080bf9e",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2007-hw2-vehicle-min-friction",
+      "hash": "c4c5eaeff429db2c585654503ac5978d3840acd0ed01c31eb8905272a5419fba",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2007-hw3-gear-separation-force",
+      "hash": "69440c0314d94a7578f867c2f8f5335d41bc4b320fe34b19e85179aaa08a8905",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    },
+    {
+      "id": "2007-hw3-pneumatic-tank",
+      "hash": "fc3316c56b68eb5c6bee0db550f7c7a917195aed73b0cf5df610e088af4ceab6",
+      "audit": {
+        "state": "not-audited",
+        "by": null,
+        "on": null,
+        "note": ""
+      }
+    }
+  ]
+}

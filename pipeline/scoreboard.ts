@@ -56,6 +56,7 @@ export interface Scoreboard {
     reviewRules: { total: number; byGrade: Record<Grade, number> };
     checks: { total: number; byGrade: Record<string, number> };
     functions: { total: number; excluded: number; wholeChecked: number; wholeTotal: number; recordsChecked: number; recordsTotal: number; fieldsChecked: number; fieldsTotal: number };
+    publishedKeys: { total: number; confirmed: number; differs: number; notAudited: number; problems: string[]; unauditedEntries: number };
     secondExamples: { cases: number; calculations: number; compared: number; agree: number; ruled: number; refused: number; differing: string[]; leftOut: string[]; aloneCount: number; alone: string[] };
     entries: { allV2: number; someV2: number; v2: number; v2Single: number; v2Units: number; v2UnitsSingle: number; noneV2: number; partial: { id: string; unchecked: string[] }[]; lost: string[] };
     evidenceProblem: string | null;
@@ -118,9 +119,10 @@ export async function collect(opts: { table?: string; python?: string } = {}): P
         fieldsChecked: allFields.filter((f) => f.keyChecked).length,
         fieldsTotal: allFields.length,
       },
+      publishedKeys: { total: g.manifest.total, confirmed: g.manifest.confirmed, differs: g.manifest.differs, notAudited: g.manifest.notAudited, problems: g.manifest.problems, unauditedEntries: g.calculations.filter((c) => Object.values(c.results).some((r) => r.unaudited)).length },
       secondExamples: (() => {
         const r = secondExamples();
-        const alone = g.calculations.filter((c) => c.grade !== "V2" && c.secondExample === "none").map((c) => c.id);
+        const alone = g.calculations.filter((c) => c.grade !== "V2" && !Object.values(c.results).some((r) => r.unaudited) && c.secondExample === "none").map((c) => c.id);
         return { cases: r.cases.length, calculations: r.calculations, compared: r.compared, agree: r.agree, ruled: r.ruled, refused: r.refused, differing: r.differing.map((d) => d.key), leftOut: r.leftOut, aloneCount: alone.length, alone };
       })(),
       entries: {
@@ -159,6 +161,7 @@ export async function collect(opts: { table?: string; python?: string } = {}): P
   if (cf.derive.status === "unavailable") sb.incomplete.push(cf.derive.message);
   for (const k of ["P1", "P2", "P3", "P4"] as const) if (sb.properties[k].failing) red.push(`properties ${k}: ${sb.properties[k].failing} failure(s)`);
   if (sb.grades.evidenceProblem) red.push(sb.grades.evidenceProblem);
+  for (const m of g.manifest.problems) red.push(`published keys: ${m}`);
   if (g.inconsistencies.length) red.push(`grades: ${g.inconsistencies.length} inconsistenc${g.inconsistencies.length === 1 ? "y" : "ies"}`);
   return sb;
 }
@@ -197,7 +200,8 @@ export function render(sb: Scoreboard): string {
   L.push(c.derive.status === "ok" ? `re-derived from the stated formulas by derive.py: every stored value reproduced (${c.cases} cases)` : c.derive.status === "unavailable" ? c.derive.message : "re-derived by derive.py: MISMATCH (see RED)");
   L.push("");
   const g = sb.grades;
-  L.push("3. Grades (V0 entered, V1 self-consistent, V2 from mutation evidence against a published key)");
+  L.push("3. Grades (V0 entered, V1 self-consistent, V2 a published key confirmed against its source checks the function, shown by mutation evidence)");
+  L.push(`published keys ${g.publishedKeys.total}; confirmed against the source ${g.publishedKeys.confirmed}; differ ${g.publishedKeys.differs}; not audited ${g.publishedKeys.notAudited} (benchmark/reference/published-keys.json; a calculation is V2 only when a confirmed key checks it)`);
   L.push(`calculations (${g.calculations.total})   ${grades(g.calculations.byGrade)}`);
   L.push(`solvers (${g.solvers.total})   ${grades(g.solvers.byGrade)}   (a solver is V2 when a passing published-key problem runs it, V1 when a passing plan-reference or original one does; this is the benchmark's own check, not a mutation result)`);
   L.push(`seed rules (${g.seedRules.total})   ${grades(g.seedRules.byGrade)}`);
@@ -212,14 +216,15 @@ export function render(sb: Scoreboard): string {
     L.push(`calculation entries (a grade per result, the entry takes the lowest): every result V2 ${e.allV2}, some results V2 ${e.someV2}, none V2 ${e.noneV2}`);
     L.push(`exported functions of src/eng ${f.total} (${f.excluded} excluded as not calculations): functions returning a plain number or list, key-checked as a whole ${f.wholeChecked} of ${f.wholeTotal}; functions returning a record, with a key-checked field ${f.recordsChecked} of ${f.recordsTotal} (fields ${f.fieldsChecked} of ${f.fieldsTotal})`);
     L.push(`V2 rests on: ${e.v2} entries are V2 (${e.v2Single} of them rest on a single published problem); the ${e.v2Units} functions or fields behind them are checked by published problems, ${e.v2UnitsSingle} of them by exactly one problem at one operating point.`);
-    L.push("The check: a 7% change of the result must make a published-key problem fail, in both directions. It does not cover a term that is small at that operating point or a branch outside it.");
-    L.push("V2 legend: a 7% error in the result of the function this entry calls makes at least one published-key problem fail, in both directions. It does not cover the entry's argument mapping, which rests on the entry's example and the unit-label line.");
+    L.push(`calculations a published key checks but nobody has audited against its source (V1 until a confirmed key checks them): ${g.publishedKeys.unauditedEntries}`);
+    L.push("V2 certifies: a published key, confirmed against its source, checks the function at one operating point: an error of 7% in its result there would be noticed, in both directions.");
+    L.push("V2 does not certify: other operating points, other branches, signs, arguments that the problem passes as a constant, and the catalog's unit labels are not checked by it.");
     for (const x of e.partial) L.push(`   some results V2, not checked by a published key: ${x.id}: ${x.unchecked.join(", ")}`);
   }
   const sx = g.secondExamples;
   L.push(`second-author examples (written from each entry's interface alone, never from its code or its first example; they raise no grade): ${sx.cases} cases for ${sx.calculations} calculations; results compared ${sx.compared}, agree ${sx.agree}, agree after a ruling ${sx.ruled}; cases refused by the function as ruled ${sx.refused}; cases that differ: ${sx.differing.length}${sx.differing.length ? ` (${sx.differing.join("; ")})` : ""}`);
   L.push(`left out by the authors (tables and empirical fits they would not vouch for): ${sx.leftOut.length}: ${sx.leftOut.join(", ")}`);
-  L.push(`calculations that still rest on their author's example alone (not V2 and no second example): ${sx.aloneCount}: ${sx.alone.join(", ")}`);
+  L.push(`calculations that still rest on their author's example alone (no published key checks them, not even an unaudited one, and no second example): ${sx.aloneCount}: ${sx.alone.join(", ")}`);
   L.push(g.inconsistencies.length ? `grade inconsistencies: ${g.inconsistencies.length}` : "grade inconsistencies: none (the catalog's keyed field agrees with the mutation evidence)");
   L.push("");
   const p = sb.properties;

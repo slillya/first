@@ -81,11 +81,14 @@ describe("scoreboard command", () => {
   it("says what V2 rests on, computed from the evidence, and what the check does not cover", () => {
     const e = json.grades.entries;
     expect(e.v2).toBe(json.grades.calculations.byGrade.V2);
-    expect(e.v2Single).toBeGreaterThan(0);
+    // ruling 2: no published key is confirmed against its source yet, so V2 is 0 until the audit is imported
+    if (json.grades.publishedKeys.confirmed === 0) expect(e.v2).toBe(0);
     expect(e.v2Single).toBeLessThanOrEqual(e.v2);
     expect(e.v2UnitsSingle).toBeLessThanOrEqual(e.v2Units);
     expect(page).toContain(`${e.v2} entries are V2 (${e.v2Single} of them rest on a single published problem)`);
-    expect(page).toContain("does not cover a term that is small at that operating point or a branch outside it");
+    expect(page).toContain(`published keys ${json.grades.publishedKeys.total}; confirmed against the source ${json.grades.publishedKeys.confirmed}; differ ${json.grades.publishedKeys.differs}; not audited ${json.grades.publishedKeys.notAudited}`);
+    expect(page).toContain("V2 certifies: a published key, confirmed against its source");
+    expect(page).toContain("V2 does not certify: other operating points, other branches, signs, arguments that the problem passes as a constant");
     expect(page).toContain("a solver is V2 when a passing published-key problem runs it");
   });
 
@@ -106,7 +109,7 @@ describe("scoreboard command", () => {
     expect(x.leftOut.length).toBe(7);
     expect([...x.alone].sort()).toEqual([...x.leftOut].sort());
     expect(page).toContain(`${x.cases} cases for ${x.calculations} calculations; results compared ${x.compared}, agree ${x.agree}, agree after a ruling ${x.ruled}`);
-    expect(page).toContain(`calculations that still rest on their author's example alone (not V2 and no second example): ${x.aloneCount}: ${x.alone.join(", ")}`);
+    expect(page).toContain(`calculations that still rest on their author's example alone (no published key checks them, not even an unaudited one, and no second example): ${x.aloneCount}: ${x.alone.join(", ")}`);
   });
 
   it("says how many passing problems have published keys and how many have plan-reference or original keys", () => {
@@ -232,7 +235,7 @@ describe("a forged evidence file with a valid hash", () => {
       useStoredEvidenceText(null);
       const good = await collect();
       expect(good.grades.calculations.byGrade).toEqual(countByGrade(computeGrades(undefined, undefined, verified.evidence ?? null).calculations));
-      expect(good.grades.calculations.byGrade.V2).toBeGreaterThan(90);
+      expect(good.grades.publishedKeys.unauditedEntries + good.grades.calculations.byGrade.V2).toBeGreaterThan(90);
     } finally {
       useStoredEvidenceText(null);
     }

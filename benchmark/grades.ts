@@ -11,7 +11,7 @@
 // No rule is above V0 until its threshold is confirmed against two sources (plan section 8.1): the figures below say so.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CALCS, EXCLUDED } from "../src/eng/catalog";
 import { SEED_RULES } from "../knowledge/seed-search";
@@ -22,7 +22,8 @@ import { buildReport, loadProblems, type LoadedFile, type Report } from "./runne
 import { SOLVERS } from "./solvers";
 import { secondExamples } from "./reference/second";
 import { candidates, killedBothWays, readEvidence, type Evidence } from "./mutation";
-import { evidenceProblem, exampleReproduces as exampleReproducesMessage, gradeEntries, type EntryGrade } from "./reference/evidence";
+import { confirmedBothWays, evidenceProblem, exampleReproduces as exampleReproducesMessage, gradeEntries, type EntryGrade } from "./reference/evidence";
+import { checkManifest, readManifest, type AuditState, type ManifestReport } from "./reference/published-keys";
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const GRADES = ["V0", "V1", "V2", "V3", "V4", "V5"] as const;
@@ -66,8 +67,10 @@ export interface FunctionGrade {
   calledInBenchmark: boolean;
   /** A plain-number (or list) function: the whole-function mutant is killed both ways. A record function: at least one field is. */
   keyChecked: boolean;
-  /** Record functions: each numeric field with whether it is key-checked. */
-  fields: { name: string; keyChecked: boolean }[];
+  /** A published key checks it in both directions but no key that does is confirmed against its source (not yet audited, or differs). */
+  keyCheckedUnaudited: boolean;
+  /** Record functions: each numeric field with whether it is key-checked (by a confirmed key) and whether only by a key not confirmed. */
+  fields: { name: string; keyChecked: boolean; keyCheckedUnaudited: boolean }[];
 }
 
 export interface ClosedFormSummary {
@@ -104,6 +107,8 @@ export interface GradeReport {
   /** Why the evidence cannot be used, when it cannot. */
   evidenceProblem: string | undefined;
   closedForm: ClosedFormSummary;
+  /** The manifest of published keys against the committed problems: counts by audit state and the reasons for RED. */
+  manifest: ManifestReport;
   functions: FunctionGrade[];
   calculations: CalcGrade[];
   solvers: Graded[];
@@ -225,7 +230,7 @@ function quantitiesIn(node: unknown): { verified: boolean }[] {
 }
 
 /** `evidence`: what verifiedEvidence() returned (undefined or null: none, and no grade above V1). */
-export function computeGrades(loaded?: LoadedFile[], report?: Report, evidence?: Evidence | null, closedFormOverride?: ClosedFormSummary): GradeReport {
+export function computeGrades(loaded?: LoadedFile[], report?: Report, evidence?: Evidence | null, closedFormOverride?: ClosedFormSummary, statesOverride?: ReadonlyMap<string, AuditState>): GradeReport {
   loaded ??= loadProblems([join(ROOT, "benchmark", "problems"), join(ROOT, "benchmark", "private")], ROOT);
   report ??= buildReport(loaded);
   // evidence comes from verifiedEvidence() (re-derived in this process) or is absent: the stored file is never read here
@@ -234,22 +239,25 @@ export function computeGrades(loaded?: LoadedFile[], report?: Report, evidence?:
   const usable = problem ? undefined : stored;
   const inconsistencies: string[] = [];
   const closedForm = closedFormOverride ?? closedFormSummary();
+  // the audit state of every published key: a grade of V2 needs a confirmed one
+  const manifest = checkManifest(loaded.filter((l) => l.file.split(sep).join("/").startsWith("benchmark/problems/")), readManifest(ROOT));
 
   // ---- functions of src/eng, from the evidence (candidates are read from the source, not from the call map)
   const names = new Set(candidates().map((c) => c.fn));
   for (const n of Object.keys(EXCLUDED)) if (!names.has(n) && !/^[A-Z0-9_]+$/.test(n)) inconsistencies.push(`${n} is in EXCLUDED but is not an exported function of src/eng`);
   const functions: FunctionGrade[] = usable
     ? Object.entries(usable.functions).sort(([a], [b]) => a.localeCompare(b)).map(([fn, e]) => {
-        const fields = Object.entries(e.fields).map(([name, u]) => ({ name, keyChecked: killedBothWays(u) }));
-        const keyChecked = e.shape === "record" ? fields.some((f) => f.keyChecked) : e.shape === "none" ? false : killedBothWays(e.whole);
-        return { fn, module: e.module, excluded: fn in EXCLUDED, shape: e.shape, calledInBenchmark: e.calledInBenchmark, keyChecked, fields: e.shape === "record" ? fields : [] };
+        const fields = Object.entries(e.fields).map(([name, u]) => ({ name, keyChecked: confirmedBothWays(u, statesOverride ?? manifest.states), keyCheckedUnaudited: killedBothWays(u) && !confirmedBothWays(u, statesOverride ?? manifest.states) }));
+        const keyChecked = e.shape === "record" ? fields.some((f) => f.keyChecked) : e.shape === "none" ? false : confirmedBothWays(e.whole, statesOverride ?? manifest.states);
+        const keyCheckedUnaudited = !keyChecked && (e.shape === "record" ? fields.some((f) => f.keyCheckedUnaudited) : e.shape === "none" ? false : killedBothWays(e.whole));
+        return { fn, module: e.module, excluded: fn in EXCLUDED, shape: e.shape, calledInBenchmark: e.calledInBenchmark, keyChecked, keyCheckedUnaudited, fields: e.shape === "record" ? fields : [] };
       })
     : [];
   for (const f of functions) if (f.excluded && CALCS.some((c) => nameOf(c.id) === f.fn)) inconsistencies.push(`${f.fn} is in EXCLUDED but has a catalog entry`);
   const exportedNames = new Set(candidates().map((c) => c.fn));
 
   // ---- calculations: a grade per result from the evidence; the entry is the lowest
-  const entries = gradeEntries(usable);
+  const entries = gradeEntries(usable, CALCS, statesOverride ?? manifest.states);
   const calculations: CalcGrade[] = CALCS.map((c, i) => {
     const fn = nameOf(c.id);
     const e = entries[i];
@@ -303,5 +311,5 @@ export function computeGrades(loaded?: LoadedFile[], report?: Report, evidence?:
   const verified = quantities.filter((q) => q.verified).length;
   const checks = { total: quantities.length, byGrade: { V0: quantities.length - verified, V1: verified }, verified };
 
-  return { loaded, report, evidence: usable, evidenceProblem: problem, closedForm, functions, calculations, solvers, seedRules, reviewRules, checks, inconsistencies };
+  return { loaded, report, evidence: usable, evidenceProblem: problem, closedForm, manifest, functions, calculations, solvers, seedRules, reviewRules, checks, inconsistencies };
 }

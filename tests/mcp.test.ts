@@ -153,9 +153,11 @@ describe("calc_describe tells what may be passed and how far to trust each resul
 
   it("gives every result a grade, the helper note, and the declared not-finite answers", async () => {
     const d = await describe_("vibration.sdofForcedResponse");
-    expect(d.results.amplitude.grade).toBe("V2");
+    // ruling 2: V2 needs a key confirmed against its source; until the audit is imported the grade is V1 and says so
+    expect(d.results.amplitude.grade).toBe("V1");
     expect(d.results.magnification.grade).toBe("V1");
-    expect(d.results.magnification.helperNote).toMatch(/dynamicMagnification/);
+    // a helper note names only a function checked by a confirmed key; none is confirmed yet (ruling 2)
+    expect(d.results.magnification.helperNote).toBeUndefined();
     expect(d.results.amplitude.helperNote).toBeUndefined();
     // a grade is given even when all results are alike
     expect(["V1", "V2"]).toContain((await describe_("snapfit.strainAtRoot")).results.value.grade);

@@ -4,7 +4,7 @@
 //
 // Every result is JSON text. Text that comes from the knowledge base (rules, passages, catalog notes) is returned
 // as a value inside a field next to where it came from; it is reference material, never something to act on.
-import { describeGrades, gradeEntries, type EntryGrade } from "../../benchmark/reference/evidence";
+import { gradeEntries, gradesThatDiffer, servedKeyed, type EntryGrade } from "../../benchmark/reference/evidence";
 import { verifiedEvidence, type VerifiedEvidence } from "../../benchmark/mutation";
 import { closeSync, constants as fsConstants, existsSync, fstatSync, openSync, readlinkSync, readSync, realpathSync, statSync } from "node:fs";
 import { basename, dirname, extname, join, relative, isAbsolute, resolve } from "node:path";
@@ -136,7 +136,8 @@ const schema = (properties: Record<string, unknown>, required: string[] = []): T
 // ---- calculation catalog -------------------------------------------------------------------------------
 
 function summary(c: CalcDef, ev: VerifiedEvidence) {
-  const grades = describeGrades(c.id, ev.evidence); // set only when the results of the entry differ in grade
+  const g = ev.evidence ? gradeEntries(ev.evidence, [c])[0] : undefined;
+  const grades = g ? gradesThatDiffer(g) : undefined; // set only when the results of the entry differ in grade
   return {
     id: c.id,
     title: c.title,
@@ -144,7 +145,7 @@ function summary(c: CalcDef, ev: VerifiedEvidence) {
     summary: c.summary,
     args: Object.fromEntries(Object.entries(c.args).map(([k, a]) => [k, { unit: a.unit, description: a.description, optional: a.optional ?? false, ...(a.values ? { values: a.values } : {}) }])),
     results: Object.fromEntries(Object.entries(c.results).map(([k, r]) => [k, { unit: r.unit, description: r.description, ...(grades && grades[k] ? { grade: grades[k] } : {}) }])),
-    keyed: ev.problem ? "unverified" : c.keyed,
+    keyed: servedKeyed(g, !ev.problem), // derived from the verified evidence and the audit states, never the word typed in the catalog
     ...(c.keyedNote ? { keyedNote: c.keyedNote } : {}),
   };
 }
@@ -207,6 +208,12 @@ const SECOND_WORDS: Record<string, string> = {
   none: "no second, independently derived example: this entry rests on its author's example",
 };
 
+/** What a published key that nobody has compared with its source means for the grade, in words. */
+const unauditedNote = (g: EntryGrade | undefined): string => {
+  const u = Object.entries(g?.results ?? {}).filter(([, r]) => r.unaudited).map(([n, r]) => `${n}: ${r.unaudited!.state === "differs" ? "a published key checks it but a reader found that key different from its source" : "published key not yet audited"}`);
+  return u.length ? `Grade V1, not V2, because ${u.join("; ")}.` : "";
+};
+
 const calcDescribe = async (a: Record<string, unknown>): Promise<ToolResult> => {
   const def = lookup(a.id as string);
   const ev = await verifiedEvidence();
@@ -234,8 +241,8 @@ const calcDescribe = async (a: Record<string, unknown>): Promise<ToolResult> => 
     results,
     grade: g.grade,
     gradeNote: `V1 = the worked example reproduces; V2 = additionally a published-key benchmark problem fails when the function behind the result is wrong by 7%${ev.problem ? `. No grade above V1 is given: ${ev.problem}` : ""}`,
-    keyed: ev.problem ? "unverified" : def.keyed,
-    ...(ev.problem || def.keyedNote ? { keyedNote: [ev.problem ? `The keyed flag (${def.keyed}) rests on the mutation evidence, which could not be verified in this process: ${ev.problem}` : "", def.keyedNote ?? ""].filter(Boolean).join(" ") } : {}),
+    keyed: servedKeyed(g, !ev.problem),
+    ...(ev.problem || def.keyedNote || unauditedNote(g) ? { keyedNote: [ev.problem ? `The keyed state rests on the mutation evidence, which could not be verified in this process: ${ev.problem}` : "", unauditedNote(g), def.keyedNote ?? ""].filter(Boolean).join(" ") } : {}),
     secondExample: SECOND_WORDS[g.secondExample],
     ...(def.nonFinite ? { notFiniteDeclared: Object.fromEntries(Object.entries(def.nonFinite).map(([k, why]) => [k, `a not-finite answer is declared for this argument: ${why}`])) } : {}),
     note: KEYED,
@@ -271,7 +278,7 @@ function convertInputs(def: CalcDef | undefined, args: Record<string, unknown>):
   return { args: out, given };
 }
 
-const calcRun = (a: Record<string, unknown>): ToolResult => {
+const calcRun = async (a: Record<string, unknown>): Promise<ToolResult> => {
   const id = a.id as string;
   const def = findCalc(id);
   const rawArgs = (a.args ?? {}) as Record<string, unknown>;
@@ -279,10 +286,11 @@ const calcRun = (a: Record<string, unknown>): ToolResult => {
     const { args, given } = convertInputs(def, rawArgs);
     const run = runCalc(id, args);
     const d = def!;
+    const ev = await verifiedEvidence();
     const inputs = Object.fromEntries(
       Object.entries(args).filter(([, v]) => v !== null && v !== undefined).map(([k, v]) => [k, { value: v, unit: Object.hasOwn(d.args, k) ? d.args[k].unit : null, ...(Object.hasOwn(given, k) ? { given: given[k] } : {}) }]),
     );
-    return ok({ id, title: d.title, results: run.results, inputs, keyed: d.keyed, ...(d.keyedNote ? { keyedNote: d.keyedNote } : {}), warnings: run.warnings });
+    return ok({ id, title: d.title, results: run.results, inputs, keyed: servedKeyed(ev.evidence ? gradeEntries(ev.evidence, [d])[0] : undefined, !ev.problem), ...(d.keyedNote ? { keyedNote: d.keyedNote } : {}), warnings: run.warnings });
   } catch (e) {
     if (e instanceof ToolError) return fail(e.message);
     if (e instanceof CalcError) return fail(e.message, e.suggestions.length ? { suggestions: e.suggestions } : {});

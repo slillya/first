@@ -74,13 +74,15 @@ function walk(dir: string, out: string[]) {
 }
 
 /** Parse and validate one problem's JSON text. */
-export function parseProblem(text: string): { problem?: Problem; error?: string } {
+export function parseProblem(text: string, opts: { defaultKeyOrigin?: "published" } = {}): { problem?: Problem; error?: string } {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch (e) {
     return { error: `invalid JSON: ${(e as Error).message}` };
   }
+  // only the held-out exam loader names a default: its files are all published keys by construction and are not edited here
+  if (opts.defaultKeyOrigin && raw && typeof raw === "object" && !("keyOrigin" in raw)) raw = { ...(raw as object), keyOrigin: opts.defaultKeyOrigin };
   const r = ProblemSchema.safeParse(raw);
   if (!r.success) return { error: r.error.issues.map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`).join("; ") };
   const p = r.data;
@@ -94,14 +96,14 @@ export function parseProblem(text: string): { problem?: Problem; error?: string 
 }
 
 /** Load every *.json under the given directories (template.json is skipped). Duplicate ids are errors. */
-export function loadProblems(dirs: string[], root: string): LoadedFile[] {
+export function loadProblems(dirs: string[], root: string, opts: { defaultKeyOrigin?: "published" } = {}): LoadedFile[] {
   const files: string[] = [];
   for (const d of dirs) walk(d, files);
   const out: LoadedFile[] = [];
   const seen = new Map<string, string>();
   for (const f of files) {
     const rel = relative(root, f);
-    const { problem, error } = parseProblem(readFileSync(f, "utf8"));
+    const { problem, error } = parseProblem(readFileSync(f, "utf8"), opts);
     if (error || !problem) {
       out.push({ file: rel, error });
       continue;

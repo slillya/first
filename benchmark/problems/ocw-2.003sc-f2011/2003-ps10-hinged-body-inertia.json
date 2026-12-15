@@ -1,6 +1,7 @@
 {
   "id": "2003-ps10-hinged-body-inertia",
   "topic": "V.E",
+  "keyOrigin": "published",
   "source": {
     "id": "ocw-2.003sc-f2011",
     "title": "MIT OpenCourseWare 2.003SC Engineering Dynamics, Fall 2011, problem sets with solutions",

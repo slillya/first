@@ -9,16 +9,23 @@ import { dirname, join } from "node:path";
 import { findCalc } from "../src/eng/catalog";
 import { ROOT, RULE_TEST_FILES, computeGrades, countByGrade, nameOf, reviewRuleIds } from "../benchmark/grades";
 import { EVIDENCE_FILE, verifiedEvidence, useStoredEvidenceText, verifyEvidence, verifyEvidenceText, candidates, currentInputsHash, killedBothWays, readEvidence, serializeEvidence, type Evidence, type Unit } from "../benchmark/mutation";
-import { STALE_MESSAGE, evidenceProblem, gradeEntries } from "../benchmark/reference/evidence";
+import { STALE_MESSAGE, evidenceProblem, gradeEntries, servedKeyed } from "../benchmark/reference/evidence";
 import { COVERED } from "../benchmark/reference/covered";
+import { importAudit } from "../benchmark/reference/audit-import";
+import { checkManifest, readManifest, type AuditState } from "../benchmark/reference/published-keys";
 import { SOLVERS } from "../benchmark/solvers";
 import { SEED_RULES } from "../knowledge/seed-search";
 
 // grades above V1 are taken only from evidence that a full re-run in this process reproduced
 const verified = await verifiedEvidence();
+// g: the grades as the page gives them, with the audit states of the manifest as they are (a V2 needs a confirmed published key);
+// gc: the same evidence with every published key taken as confirmed, to test the mechanism that grants V2 while no audit has landed.
 const g = computeGrades(undefined, undefined, verified.evidence ?? null);
+const publishedIds = g.loaded.flatMap((l) => (l.problem?.keyOrigin === "published" ? [l.problem.id] : []));
+const allConfirmed = new Map<string, AuditState>(publishedIds.map((id) => [id, "confirmed"]));
+const gc = computeGrades(g.loaded, g.report, verified.evidence ?? null, undefined, allConfirmed);
 const evidence = readEvidence()!;
-const grade = (id: string) => g.calculations.find((c) => c.id === id)!;
+const grade = (id: string) => gc.calculations.find((c) => c.id === id)!;
 
 describe("mutation evidence", () => {
   it("is fresh: it was made from the files as they are now", () => {
@@ -67,7 +74,7 @@ describe("mutation evidence", () => {
       // with the stored file taken on its hash alone the entry would be V2: that is the forgery
       const forgedEv = JSON.parse(forgedText()) as Evidence;
       expect(evidenceProblem(forgedEv)).toBeUndefined();
-      expect(gradeEntries(forgedEv, [findCalc("wear.archardDepth")!])[0].grade).toBe("V2");
+      expect(gradeEntries(forgedEv, [findCalc("wear.archardDepth")!], allConfirmed)[0].grade).toBe("V2");
     }, 300_000);
 
     it("calc_describe and calc_search serve V1 for the forged entry, with the reason", async () => {
@@ -85,6 +92,8 @@ describe("mutation evidence", () => {
       expect(data.keyed).toBe("unverified");
       expect(real.keyed).toBe("unverified");
       expect(real.keyedNote).toMatch(/rests on the mutation evidence, which could not be verified/);
+      const run = JSON.parse((await callTool(tools, "calc_run", { id: "snapfit.strainAtRoot", args: { t: 1.5, y: 1.2, L: 8 } })).text);
+      expect(JSON.stringify(run)).toContain("unverified");
       const s = JSON.parse((await callTool(tools, "calc_search", { query: "archard wear depth" })).text);
       expect(s.gradeNote).toMatch(/no grade above V1/);
       // the honest file again: the grades are back
@@ -168,7 +177,7 @@ const fake = (fnName: string, id: string, u: Partial<Unit>, shape: "number" | "r
   functions: { [fnName]: { module: "m", calledInBenchmark: true, calledInCatalog: true, shape, whole: shape === "number" ? unit({ ...u, catalog: { [`${id}.${field}`]: { up: F, down: 1 / F } } }) : unit(), fields: shape === "record" ? { [field]: unit({ ...u, catalog: { [`${id}.${field}`]: { up: F, down: 1 / F } } }) } : {} } },
 });
 const F = 1.07;
-const resultGrade = (ev: Evidence) => gradeEntries(ev, [findCalc("basic.partMassFromVolume")!])[0].results.value.grade;
+const resultGrade = (ev: Evidence, state: AuditState = "confirmed") => gradeEntries(ev, [findCalc("basic.partMassFromVolume")!], new Map<string, AuditState>([["p", state]]))[0].results.value.grade;
 
 describe("V2 comes from mutation evidence only", () => {
   const id = "basic.partMassFromVolume";
@@ -182,6 +191,21 @@ describe("V2 comes from mutation evidence only", () => {
   });
   it("a function killed in both directions is V2", () => {
     expect(resultGrade(fake("partMassFromVolume", id, { up: ["p"], down: ["p"] }))).toBe("V2");
+  });
+  it("a published key that nobody has compared with its source, or one that differs from it, gives V1 and says why; only a confirmed key gives V2", () => {
+    const ev = fake("partMassFromVolume", id, { up: ["p"], down: ["p"] });
+    const one = (state: AuditState) => gradeEntries(ev, [findCalc("basic.partMassFromVolume")!], new Map<string, AuditState>([["p", state]]))[0];
+    expect(one("not-audited").results.value.grade).toBe("V1");
+    expect(one("not-audited").results.value.unaudited?.state).toBe("not-audited");
+    expect(one("differs").results.value.grade).toBe("V1");
+    expect(one("differs").results.value.unaudited?.state).toBe("differs");
+    expect(one("confirmed").results.value.grade).toBe("V2");
+    expect(servedKeyed(one("not-audited"), true)).toBe("published key not yet audited");
+    expect(servedKeyed(one("differs"), true)).toBe("published key differs from its source");
+    expect(servedKeyed(one("confirmed"), true)).toBe("published");
+    expect(servedKeyed(one("confirmed"), false)).toBe("unverified");
+    // derived keyed does not depend on the audit: the typed word is compared with it either way
+    expect(one("not-audited").derivedKeyed).toBe("published");
   });
   it("a catalog result that does not change by the factor itself is not V2", () => {
     const ev = fake("partMassFromVolume", id, { up: ["p"], down: ["p"] });
@@ -203,7 +227,7 @@ describe("V2 comes from mutation evidence only", () => {
     expect(Object.keys(g)).not.toContain("callmap");
   });
   it("the grades of an entry are per result and the entry takes the lowest", () => {
-    const rect = g.calculations.find((c) => c.id === "sections.rectangleSection")!;
+    const rect = gc.calculations.find((c) => c.id === "sections.rectangleSection")!;
     expect(Object.fromEntries(Object.entries(rect.results).map(([k, r]) => [k, r.grade]))).toEqual({ area: "V1", I: "V2", c: "V2", S: "V1", Z: "V1" });
     expect(rect.grade).toBe("V1");
   });
@@ -226,17 +250,18 @@ describe("the named weakly-keyed functions and fields in the real evidence", () 
     for (const [id, result] of [["gears.spurGearMatingPitchDiameter", "value"], ["plasticity.planeStrainRollingEquivalentStrain", "value"], ["sections.rectangleSection", "area"], ["vibration.baseMotionIsolation", "frequencyRatio"], ["stress.planeStressNormalStrains", "ey"], ["stress.principalStressesPlane", "tauMaxInPlane"], ["beams.microcantileverResonance", "mass"],
       ["vibration.sdofForcedResponse", "magnification"], ["vibration.sdofFreeResponseFromInitialConditions", "dampedFrequency"], ["beams.microcantileverResonance", "stiffness"],
       ["sections.rectangleSection", "S"], ["sections.rectangleSection", "Z"], ["thermalstress.thermoelasticStress", "s23"]] as const)
-      expect(g.calculations.find((c) => c.id === id)!.results[result].grade, `${id}.${result}`).not.toBe("V2");
+      expect(gc.calculations.find((c) => c.id === id)!.results[result].grade, `${id}.${result}`).not.toBe("V2");
   });
   it("a key-checked helper does not grade the entry that returns its value in a field no key checks; the helper is noted", () => {
-    const r = g.calculations.find((c) => c.id === "vibration.sdofForcedResponse")!.results.magnification;
+    const r = gc.calculations.find((c) => c.id === "vibration.sdofForcedResponse")!.results.magnification;
     expect(r.grade).not.toBe("V2");
     expect(r.helper).toContain("dynamicMagnification");
     // only a mutant of the entry's own function grades it: every V2 via-name begins with the entry's function
-    for (const c of g.calculations) for (const [r2, x] of Object.entries(c.results)) if (x.grade === "V2") expect(x.via!.split(".")[0], `${c.id}.${r2}`).toBe(c.id.split(".")[1]);
+    for (const c of gc.calculations) for (const [r2, x] of Object.entries(c.results)) if (x.grade === "V2") expect(x.via!.split(".")[0], `${c.id}.${r2}`).toBe(c.id.split(".")[1]);
   });
   it("every V2 result rests on a unit killed in both directions by a passing published-key problem", () => {
-    for (const c of g.calculations)
+    expect(gc.calculations.some((c) => c.grade === "V2")).toBe(true);
+    for (const c of gc.calculations)
       for (const [r, x] of Object.entries(c.results)) {
         if (x.grade !== "V2") continue;
         const [fn, field] = x.via!.split(".");
@@ -247,11 +272,68 @@ describe("the named weakly-keyed functions and fields in the real evidence", () 
   });
 });
 
+describe("V2 needs a confirmed published key", () => {
+  it("while no key is confirmed against its source the page has V2 0, and every published key is not audited", () => {
+    // the honest state until the independent audit lands: change these counts when the audit is imported (benchmark/reference/audit-import.ts)
+    expect(g.manifest.problems).toEqual([]);
+    expect(g.manifest.total).toBe(58);
+    expect(g.manifest.notAudited + g.manifest.confirmed + g.manifest.differs).toBe(58);
+    if (g.manifest.confirmed === 0) expect(g.calculations.filter((c) => c.grade === "V2")).toEqual([]);
+    expect(g.calculations.filter((c) => Object.values(c.results).some((r) => r.unaudited)).length).toBeGreaterThan(90);
+  });
+  it("the same evidence with every published key confirmed gives the V2 entries the evidence supports", () => {
+    expect(gc.calculations.filter((c) => c.grade === "V2").length).toBeGreaterThan(90);
+    for (const c of gc.calculations) expect(c.derivedKeyed, c.id).toBe(g.calculations.find((x) => x.id === c.id)!.derivedKeyed);
+  });
+  it("the manifest check is RED for a published problem missing from it and for an entry that has no problem", () => {
+    const m = JSON.parse(JSON.stringify(readManifest()!));
+    const gone = m.entries.pop();
+    expect(checkManifest(g.loaded, m).problems.join(" ")).toContain(gone.id);
+    const m2 = JSON.parse(JSON.stringify(readManifest()!));
+    m2.entries.push({ ...m2.entries[0], id: "no-such-problem" });
+    expect(checkManifest(g.loaded, m2).problems.join(" ")).toContain("no-such-problem");
+  });
+  it("the audit importer maps the auditor's states, refuses an unknown id, a changed problem and a changed key, and writes nothing on a refusal", () => {
+    const m = readManifest()!;
+    const probs = g.loaded.flatMap((l) => (l.problem?.keyOrigin === "published" ? [l.problem] : []));
+    const p = probs[0];
+    const a = p.asks[0];
+    const ok = { id: p.id, state: "confirmed", sourceSha256: "ab".repeat(32), values: [{ ask: a.quantity, key: a.answer, source: a.answer, agrees: true }], note: "n" };
+    const r = importAudit(m, probs, [ok], "t", "2026-01-01");
+    expect(r.refused).toEqual([]);
+    expect(r.manifest!.entries.find((e) => e.id === p.id)!.audit).toMatchObject({ state: "confirmed", by: "t", on: "2026-01-01", sourceSha256: "ab".repeat(32) });
+    expect(r.manifest!.entries.filter((e) => e.audit.state === "confirmed").length).toBe(1);
+    expect(importAudit(m, probs, [{ ...ok, state: "confirmed-by-evaluation" }], "t", "d").manifest!.entries.find((e) => e.id === p.id)!.audit.state).toBe("confirmed");
+    expect(importAudit(m, probs, [{ ...ok, state: "differs" }], "t", "d").manifest!.entries.find((e) => e.id === p.id)!.audit.state).toBe("differs");
+    for (const st of ["locator-not-found", "source-unreachable", "no-solution-in-source"]) {
+      const x = importAudit(m, probs, [{ ...ok, state: st }], "t", "d").manifest!.entries.find((e) => e.id === p.id)!.audit;
+      expect(x.state).toBe("not-audited");
+      expect(x.note).toContain(st);
+    }
+    expect(importAudit(m, probs, [{ ...ok, id: "nope" }], "t", "d").manifest).toBeUndefined();
+    expect(importAudit(m, probs, [{ ...ok, state: "maybe" }], "t", "d").manifest).toBeUndefined();
+    expect(importAudit(m, probs, [{ ...ok, sourceSha256: undefined }], "t", "d").manifest).toBeUndefined();
+    expect(importAudit(m, probs, [{ ...ok, values: [{ ...ok.values[0], key: a.answer * 2 }] }], "t", "d").refused.join(" ")).toMatch(/changed since the audit/);
+    const changed = probs.map((q) => (q.id === p.id ? { ...q, asks: q.asks.map((x) => ({ ...x, answer: x.answer * 2 })) } : q));
+    expect(importAudit(m, changed, [ok], "t", "d").refused.join(" ")).toMatch(/hash differs/);
+  });
+  it("a published key that is confirmed counts only while the problem is unchanged: a changed problem is not audited", () => {
+    const p = g.loaded.find((l) => l.problem?.keyOrigin === "published")!.problem!;
+    const m = JSON.parse(JSON.stringify(readManifest()!));
+    m.entries.find((e: { id: string }) => e.id === p.id).audit.state = "confirmed";
+    expect(checkManifest(g.loaded, m).states.get(p.id)).toBe("confirmed");
+    const changed = g.loaded.map((l) => (l.problem?.id === p.id ? { ...l, problem: { ...p, asks: p.asks.map((a) => ({ ...a, answer: a.answer * 1.5 })) } } : l));
+    const r = checkManifest(changed, m);
+    expect(r.states.get(p.id)).toBe("not-audited");
+    expect(r.problems.join(" ")).toMatch(/has changed since the manifest entry was made/);
+  });
+});
+
 describe("grades of the calculations", () => {
   it("the catalog's keyed field equals what the evidence gives", () => {
     const wrong = CALCS.filter((c) => c.keyed !== grade(c.id).derivedKeyed).map((c) => `${c.id}: keyed ${c.keyed}, evidence ${grade(c.id).derivedKeyed}`);
     expect(wrong).toEqual([]);
-    expect(CALCS.filter((c) => (c.keyed === "published") !== Object.values(grade(c.id).results).some((r) => r.grade === "V2"))).toEqual([]);
+    expect(CALCS.filter((c) => (c.keyed === "published") !== Object.values(grade(c.id).results).some((r) => r.grade === "V2" || r.unaudited)).map((c) => c.id)).toEqual([]);
   });
 
   it("every entry is at least V1 and has a reason", () => {

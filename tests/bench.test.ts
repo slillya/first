@@ -14,6 +14,7 @@ const source = { id: "fixture", title: "Fixture", url: "none", license: "origina
 const fixture = (over: Partial<ProblemInput> = {}): ProblemInput => ({
   id: "fx-1",
   topic: "II.A",
+  keyOrigin: "original",
   source,
   statement: "A bar in tension.",
   givens: { F: { value: 10, unit: "kN" }, d: { value: 20, unit: "mm" } },
@@ -238,11 +239,26 @@ describe("runner behaviour", () => {
     expect(rep.results.filter((r) => r.id.startsWith("fit-")).every((r) => r.topic === "VI.B")).toBe(true);
     expect(rep.results.find((r) => r.id === "pressfit-lame-steel")!.topic).toBe("II.I");
   });
-  it("counts only published keys as externally keyed, defaulting to published", () => {
-    const mk = (id: string, keyOrigin?: "published" | "plan-reference" | "original") => ({ file: id, problem: load(fixture({ id, ...(keyOrigin ? { keyOrigin } : {}) })) });
-    const rep = buildReport([mk("a"), mk("b", "published"), mk("c", "plan-reference"), mk("d", "original")]);
+  it("counts only published keys as externally keyed; a key origin is stated, never assumed", () => {
+    const ocw = { id: "fixture", title: "Fixture", url: "https://ocw.mit.edu/courses/fixture/", license: "CC BY-NC-SA 4.0", locator: "problem 1" };
+    const mk = (id: string, keyOrigin: "published" | "plan-reference" | "original") => ({ file: id, problem: load(fixture({ id, keyOrigin, ...(keyOrigin === "published" ? { source: ocw } : {}) })) });
+    const rep = buildReport([mk("a", "published"), mk("b", "published"), mk("c", "plan-reference"), mk("d", "original")]);
     expect(rep.totals.passed).toBe(4);
     expect(rep.totals.publishedPassed).toBe(2);
     expect(rep.sections.find((s) => s.id === "II")!.publishedPassed).toBe(2);
+    // no keyOrigin: refused (it used to default to published)
+    const { keyOrigin: _k, ...bare } = fixture({ source: ocw });
+    expect(parseProblem(JSON.stringify(bare)).error).toMatch(/keyOrigin/);
+    // a published key must cite a fetchable source on a listed host, with a locator
+    expect(parseProblem(JSON.stringify(fixture({ keyOrigin: "published" }))).error).toMatch(/must cite an https URL on one of ocw\.mit\.edu/);
+    expect(parseProblem(JSON.stringify(fixture({ keyOrigin: "published", source: { ...ocw, url: "http://ocw.mit.edu/x" } }))).error).toMatch(/https URL/);
+    expect(parseProblem(JSON.stringify(fixture({ keyOrigin: "published", source: { ...ocw, url: "https://example.com/solution" } }))).error).toMatch(/https URL/);
+    expect(parseProblem(JSON.stringify(fixture({ keyOrigin: "published", source: { ...ocw, locator: " " } }))).error).toMatch(/locator/);
+    // a plan-reference or original problem carries no URL it was not read from
+    expect(parseProblem(JSON.stringify(fixture({ keyOrigin: "plan-reference", source: { ...ocw } }))).error).toMatch(/must not carry a URL/);
+    expect(parseProblem(JSON.stringify(fixture({ keyOrigin: "original", source: { ...ocw } }))).error).toMatch(/must not carry a URL/);
+    // the held-out exam loader, and only it, names the default
+    expect(parseProblem(JSON.stringify(bare), { defaultKeyOrigin: "published" }).error).toBeUndefined();
   });
+
 });

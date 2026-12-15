@@ -58,7 +58,7 @@ export function shownOf(p: Problem): Shown {
  */
 export function buildExam(root: string = REPO_ROOT, set: ExamSet = "frozen"): ExamItem[] {
   const dir = join(root, "benchmark", set === "frozen" ? "problems" : "heldout");
-  const loaded = loadProblems([dir], root);
+  const loaded = loadProblems([dir], root, set === "heldout" ? { defaultKeyOrigin: "published" } : {});
   const items: ExamItem[] = [];
   for (const l of loaded) {
     const p = l.problem;

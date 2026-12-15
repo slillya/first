@@ -102,7 +102,7 @@ describe("the second example beside the grade", () => {
     expect(by("endurance.goodmanSafetyFactor").secondExample).toBe("agrees");
     expect(by("snapfit.rootKt").secondExample).toBe("none");
     // what rests on its author's example alone: no second example and not V2 (the seven left out)
-    expect(withSecond.filter((e) => e.secondExample === "none" && e.grade !== "V2").map((e) => e.id).sort()).toEqual(loadLeftOut().map((x) => x.id).sort());
+    expect(withSecond.filter((e) => e.secondExample === "none" && e.grade !== "V2" && !Object.values(e.results).some((r) => r.unaudited)).map((e) => e.id).sort()).toEqual(loadLeftOut().map((x) => x.id).sort());
     expect(withSecond.filter((e) => e.secondExample === "differs")).toEqual([]);
     // grades do not depend on the second examples: the same grades with the evidence withheld are V1
     for (const e of without) expect(["V0", "V1"]).toContain(e.grade);

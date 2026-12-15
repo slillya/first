@@ -3,6 +3,7 @@
 // returns a plain number) that published-key problems check in both directions. Nothing else, no call map and no list, grants it.
 import { CALCS, runCalc, type CalcDef } from "../../src/eng/catalog";
 import { secondExampleOf, type SecondExample } from "./second";
+import { keyStates, type AuditState } from "./published-keys";
 import { FACTOR, currentInputsHash, killedBothWays, type Evidence, type Unit } from "../mutation";
 
 export type ResultGradeName = "V0" | "V1" | "V2";
@@ -10,8 +11,13 @@ export interface ResultGrade {
   grade: ResultGradeName;
   /** "function" or "function.field" whose published-key check makes the result V2. */
   via?: string;
-  /** The published-key problems that check the `via` unit (a kill in either direction), by id; present when the grade is V2. */
+  /** The published-key problems whose keys are confirmed against their source and that check the `via` unit (a kill in either direction), by id; present when the grade is V2. */
   problems?: string[];
+  /**
+   * Set when a published key checks the `via` unit in both directions but no key that does is confirmed against its source:
+   * "not-audited" (nobody has compared the key with its source) or "differs" (a reader found it different). The grade is then V1.
+   */
+  unaudited?: { via: string; state: "not-audited" | "differs"; problems: string[] };
   /** A key-checked function that feeds this result without being the entry's own function (a note only; it never raises the grade). */
   helper?: string;
   /** Same measured link, checked by problems with a plan-reference or original key only. */
@@ -28,6 +34,9 @@ export interface EntryGrade {
   /** A second, independently derived example (benchmark/reference/second-examples): agrees, ruled (at least one case needed a ruling), differs (a case differs with no ruling), none. It raises no grade. */
   secondExample: SecondExample;
 }
+
+/** A published key that is confirmed against its source kills the unit's mutant in both directions. */
+export const confirmedBothWays = (u: Unit, states: ReadonlyMap<string, AuditState>): boolean => u.up.some((id) => states.get(id) === "confirmed") && u.down.some((id) => states.get(id) === "confirmed");
 
 export const STALE_MESSAGE = "mutation evidence is stale: run npm run mutation and commit benchmark/reference/mutation.json";
 export const MISSING_MESSAGE = "mutation evidence is missing: run npm run mutation and commit benchmark/reference/mutation.json";
@@ -62,8 +71,9 @@ const hasNumber = (v: unknown): boolean => (typeof v === "number" ? true : Array
  * A function field counts as key-checked when published-key problems fail under its 1.07 mutant in both directions; a
  * result is its direct image when the catalog result changes by the factor itself, both directions (within 1e-6).
  */
-export function gradeEntries(evidence: Evidence | undefined, calcs: CalcDef[] = CALCS): EntryGrade[] {
-  const images = new Map<string, { via: string; keyed: boolean; ref: boolean; ids: string[] }[]>();
+export function gradeEntries(evidence: Evidence | undefined, calcs: CalcDef[] = CALCS, states: ReadonlyMap<string, AuditState> = keyStates()): EntryGrade[] {
+  const images = new Map<string, { via: string; keyed: boolean; anyKeyed: boolean; ref: boolean; ids: string[]; allIds: string[] }[]>();
+  const confirmed = (ids: string[]) => ids.filter((id) => states.get(id) === "confirmed");
   const helpers = new Map<string, string[]>();
   if (evidence) {
     for (const [fn, e] of Object.entries(evidence.functions)) {
@@ -72,8 +82,8 @@ export function gradeEntries(evidence: Evidence | undefined, calcs: CalcDef[] = 
         for (const [key, r] of Object.entries(u.catalog))
           if (near(r.up, FACTOR) && near(r.down, 1 / FACTOR)) {
             // Only a mutant of the entry's own function grades the entry; the function of an entry <module>.<fn> is fn.
-            if (key.split(".")[1] === fn) images.set(key, [...(images.get(key) ?? []), { via: name, keyed: killedBothWays(u), ref: u.refUp.length > 0 && u.refDown.length > 0, ids: [...new Set([...u.up, ...u.down])].sort() }]);
-            else if (killedBothWays(u)) helpers.set(key, [...(helpers.get(key) ?? []), name]);
+            if (key.split(".")[1] === fn) images.set(key, [...(images.get(key) ?? []), { via: name, keyed: confirmed(u.up).length > 0 && confirmed(u.down).length > 0, anyKeyed: killedBothWays(u), ref: u.refUp.length > 0 && u.refDown.length > 0, ids: [...new Set([...confirmed(u.up), ...confirmed(u.down)])].sort(), allIds: [...new Set([...u.up, ...u.down])].sort() }]);
+            else if (confirmedBothWays(u, states)) helpers.set(key, [...(helpers.get(key) ?? []), name]);
           }
     }
   }
@@ -94,14 +104,33 @@ export function gradeEntries(evidence: Evidence | undefined, calcs: CalcDef[] = 
       }
       const im = images.get(`${c.id}.${name}`) ?? [];
       const v2 = im.find((i) => i.keyed);
+      const unaud = v2 ? undefined : im.find((i) => i.anyKeyed);
       const ref = im.find((i) => i.ref);
-      results[name] = { grade: v2 ? "V2" : reproduces ? "V1" : "V0", ...(v2 ? { via: v2.via, problems: v2.ids } : {}), ...(ref ? { refVia: ref.via } : {}), ...(!v2 && helpers.has(`${c.id}.${name}`) ? { helper: helpers.get(`${c.id}.${name}`)!.join(", ") } : {}) };
+      const unauditedState = unaud ? (unaud.allIds.some((id) => (states.get(id) ?? "not-audited") === "not-audited") ? "not-audited" : "differs") : undefined;
+      results[name] = { grade: v2 ? "V2" : reproduces ? "V1" : "V0", ...(v2 ? { via: v2.via, problems: v2.ids } : {}), ...(unaud ? { unaudited: { via: unaud.via, state: unauditedState!, problems: unaud.allIds } } : {}), ...(ref ? { refVia: ref.via } : {}), ...(!v2 && helpers.has(`${c.id}.${name}`) ? { helper: helpers.get(`${c.id}.${name}`)!.join(", ") } : {}) };
     }
     const gs = Object.values(results).map((r) => r.grade);
     const grade: ResultGradeName = gs.length === 0 ? (reproduces ? "V1" : "V0") : gs.includes("V0") ? "V0" : gs.includes("V1") ? "V1" : "V2";
-    const derivedKeyed = gs.includes("V2") ? "published" : Object.values(results).some((r) => r.refVia) ? "plan-reference" : "none";
+    const derivedKeyed = gs.includes("V2") || Object.values(results).some((r) => r.unaudited) ? "published" : Object.values(results).some((r) => r.refVia) ? "plan-reference" : "none";
     return { id: c.id, grade, results, ungraded, derivedKeyed, secondExample: secondExampleOf(c.id) };
   });
+}
+
+/**
+ * The keyed state that is served (calc_describe, calc_search, calc_run) and printed: derived from the evidence that was verified in
+ * this process and from the audit states of the manifest, never the word typed in the catalog.
+ *   unverified                           the evidence could not be verified in this process
+ *   published                            a published key, confirmed against its source, makes a mutant of the function fail
+ *   published key not yet audited        a published key checks it but nobody has compared that key with its source
+ *   published key differs from its source  a reader found the key different from its source
+ *   plan-reference / none                as derived from the evidence
+ */
+export function servedKeyed(g: EntryGrade | undefined, verified: boolean): string {
+  if (!verified || !g) return "unverified";
+  if (g.derivedKeyed !== "published") return g.derivedKeyed;
+  const rs = Object.values(g.results);
+  if (rs.some((r) => r.grade === "V2")) return "published";
+  return rs.every((r) => !r.unaudited || r.unaudited.state === "differs") ? "published key differs from its source" : "published key not yet audited";
 }
 
 /**
@@ -111,7 +140,10 @@ export function gradeEntries(evidence: Evidence | undefined, calcs: CalcDef[] = 
 export function describeGrades(id: string, evidence: Evidence | undefined): Record<string, ResultGradeName> | undefined {
   const c = CALCS.find((x) => x.id === id);
   if (!c || !evidence) return undefined;
-  const g = gradeEntries(evidence, [c])[0];
+  return gradesThatDiffer(gradeEntries(evidence, [c])[0]);
+}
+/** The per-result grades of an entry graded, only when they differ. */
+export function gradesThatDiffer(g: EntryGrade): Record<string, ResultGradeName> | undefined {
   const names = Object.keys(g.results);
   return new Set(names.map((n) => g.results[n].grade)).size > 1 ? Object.fromEntries(names.map((n) => [n, g.results[n].grade])) : undefined;
 }
