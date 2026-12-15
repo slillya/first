@@ -2,7 +2,7 @@
 // vibration. Header units: mm, N, N.mm, degrees for gears and elements; SI base units (m, kg, s, N, N/m, N.s/m,
 // rad/s, rad) for vibration and mechanisms; MPa, mm3 and N.mm (MPa.mm3) for pneumatics.
 import {
-  spurGearCentreDistance, spurGearNormalToothForce, spurGearOutputTorque, spurGearPitchDiameterFromModule, spurGearRatio, spurGearSeparatingForce,
+  spurGearCentreDistance, spurGearNormalToothForce, spurGearOutputTorque, spurGearPitchDiameterFromModule, spurGearRatio, spurGearMatingPitchDiameter, spurGearSeparatingForce,
   spurGearTangentialForce,
 } from "../gears";
 import { beltDriveTorque, capstanTensionRatio, chainTightSideTension, powerFromTorqueAndSpeed, torqueFromPowerAndSpeed } from "../drives";
@@ -58,6 +58,18 @@ export const MACHINES_CALCS: CalcDef[] = [
     results: { value: res("N.mm", "Torque on the driven gear") },
     run: scalar(spurGearOutputTorque, ["inputTorque", "teethDriver", "teethDriven", "efficiency"]),
     example: { args: { inputTorque: 10, teethDriver: 20, teethDriven: 40, efficiency: 0.95 }, expect: { value: 19 }, tolerance: 1e-9, origin: t("10 through 20 to 40 teeth at 95 percent = 19", "output torque") },
+    keyed: "published",
+  },
+  {
+    id: "gears.spurGearMatingPitchDiameter",
+    title: "Pitch diameter of the mating spur gear",
+    summary: "d2 = d1 N2 / N1 for gears of the same pitch or module.",
+    domain: "gears",
+    args: { pitchDiameter1: num("mm", "Pitch diameter of gear 1"), teeth1: num("1", "Teeth on gear 1"), teeth2: num("1", "Teeth on gear 2") },
+    results: { value: res("mm", "Pitch diameter of gear 2") },
+    run: scalar(spurGearMatingPitchDiameter, ["pitchDiameter1", "teeth1", "teeth2"]),
+    // by hand: 30 mm x 40 / 20 = 60 mm
+    example: { args: { pitchDiameter1: 30, teeth1: 20, teeth2: 40 }, expect: { value: 60 }, tolerance: 1e-9, origin: "derived by hand: 30 x 40 / 20 = 60 mm" },
     keyed: "published",
   },
   {

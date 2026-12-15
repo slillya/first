@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "dezeigner": {
+      "command": "npx",
+      "args": ["tsx", "server/mcp/server.ts"],
+      "env": { "DEZEIGNER_DATA": "./data" }
+    }
+  }
+}

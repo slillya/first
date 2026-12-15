@@ -41,6 +41,8 @@ export interface CalcDef {
   example: CalcExample;
   /** "published": a published-key benchmark problem that passes exercises it; "plan-reference": tested only against the plan's reference values; "none": hand-derived tests only. */
   keyed: "published" | "plan-reference" | "none";
+  /** For a function a published key checks only in part (benchmark PARTLY_VERIFIED): what is and is not keyed. Such a function is "none" as a whole. */
+  keyedNote?: string;
 }
 
 export type Args = Record<string, unknown>;

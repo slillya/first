@@ -15,7 +15,7 @@ import {
   bendingStress, bendingStressFromCurvature, bendingStressRatioSameMoment, bendingStressSymmetric, cantileverLoadFromTwoGauges, cantileverSurfaceStrain,
   cantileverTipDeflection, cantileverTipStiffness, cantileverUniformTipDeflection, fixedFixedCentreLoadDeflection, microcantileverResonance,
   rectangularCantileverTipStiffness, simplySupportedCentreLoadDeflection, simplySupportedUniformDeflection, simplySupportedUniformMaxMoment,
-  simplySupportedUniformMaxShear, transverseShearStress,
+  simplySupportedUniformMaxShear, transverseShearStress, wireOnDrumStress,
 } from "../beams";
 import { columnCriticalLoad, eulerCriticalLoad, eulerCriticalStress, johnsonCriticalStress, johnsonTransitionSlenderness, radiusOfGyration, slendernessRatio } from "../buckling";
 import {
@@ -154,7 +154,8 @@ export const MECHANICS_CALCS: CalcDef[] = [
     },
     run: (a: Args) => ({ ...polygonSection(pointList(a.vertices, "vertices")) }),
     example: { args: { vertices: [[0, 0], [20, 0], [20, 30], [0, 30]] }, expect: { area: 600, I: 45000, S: 3000, Z: 4500, shapeFactor: 1.5 }, tolerance: 1e-9, origin: T("polygon rectangle 20 x 30 gives shape factor 1.5", MECH, "polygon rectangle gives shape factor 1.5") },
-    keyed: "published",
+    keyed: "none",
+    keyedNote: 'Only the shape factor Z/S and one S ratio (square on its corner against flat) are keyed.',
   },
   {
     id: "sections.squareBendingShapeFactors",
@@ -386,7 +387,8 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("N.mm", "Torque") },
     run: scalar(solidShaftYieldTorque, ["R", "tauY"]),
     example: { args: { R: 10, tauY: 100 }, expect: { value: 157079.63 }, tolerance: 1e-6, origin: T("T_y = pi R^3 tau/2 = 157079.6 for R = 10, tau = 100", MECH, "fully plastic over yield torque is 4/3") },
-    keyed: "published",
+    keyed: "none",
+    keyedNote: 'Only the ratio Tp/Ty = 4/3 is keyed; the absolute torque is not.',
   },
   {
     id: "torsion.solidShaftFullyPlasticTorque",
@@ -397,7 +399,8 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("N.mm", "Torque") },
     run: scalar(solidShaftFullyPlasticTorque, ["R", "tauY"]),
     example: { args: { R: 10, tauY: 100 }, expect: { value: 209439.51 }, tolerance: 1e-6, origin: T("T_p = 2 pi R^3 tau/3 = 209439.5 for R = 10, tau = 100", MECH, "fully plastic over yield torque is 4/3") },
-    keyed: "published",
+    keyed: "none",
+    keyedNote: 'Only the ratio Tp/Ty = 4/3 is keyed; the absolute torque is not.',
   },
   {
     id: "torsion.rectangleTorsion",
@@ -502,6 +505,18 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { value: res("MPa", "Flexural stress") },
     run: scalar(bendingStressFromCurvature, ["E", "c", "radiusOfCurvature"]),
     example: { args: { E: 200000, c: 1, radiusOfCurvature: 500 }, expect: { value: 400 }, tolerance: 1e-9, origin: T("E = 200000, c = 1, R = 500 gives 400 MPa", MECH, "stress from wrapping on a radius") },
+    keyed: "none",
+  },
+  {
+    id: "beams.wireOnDrumStress",
+    title: "Peak flexural stress of a round wire wound on a drum",
+    summary: "sigma = E c / (R + c): the wire axis lies at the drum radius plus the wire radius. Throws for a non-positive curvature radius.",
+    domain: "beams",
+    args: { E: num("MPa", "Young's modulus"), wireRadius: num("mm", "Wire radius c"), drumRadius: num("mm", "Drum surface radius R") },
+    results: { value: res("MPa", "Peak flexural stress") },
+    run: scalar(wireOnDrumStress, ["E", "wireRadius", "drumRadius"]),
+    // by hand: E 200000, c 0.5, R 99.5 -> curvature radius 100 -> 200000 x 0.5 / 100 = 1000 MPa
+    example: { args: { E: 200000, wireRadius: 0.5, drumRadius: 99.5 }, expect: { value: 1000 }, tolerance: 1e-9, origin: "derived by hand: 200000 x 0.5 / (99.5 + 0.5) = 1000 MPa" },
     keyed: "published",
   },
   {
@@ -770,7 +785,8 @@ export const MECHANICS_CALCS: CalcDef[] = [
     results: { freeTipDeflection: res("mm", "Tip deflection the free cantilever would show"), tipForce: res("N", "Tip force that brings the tip back to zero"), rootStress: res("MPa", "Bending stress at the root face") },
     run: options(thermalGradientCantileverTipHeld),
     example: { args: { E: 2e5, alpha: 1e-5, dTFace: 50, L: 100, b: 10, h: 2 }, expect: { freeTipDeflection: 2.5, tipForce: 10, rootStress: 150 }, tolerance: 1e-9, origin: T("tip-held gradient cantilever: 2.5 mm, 10 N, 150 MPa", MECH, "tip-held thermal gradient cantilever") },
-    keyed: "published",
+    keyed: "none",
+    keyedNote: 'Only rootStress is keyed; tipForce and freeTipDeflection are not.',
   },
   {
     id: "thermalstress.maxGradientForYieldTipHeld",

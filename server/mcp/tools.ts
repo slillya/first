@@ -1,0 +1,564 @@
+// Tool definitions for the dezeigner MCP server. Transport independent: each tool is a name, a description,
+// a JSON Schema for its input and a handler. server.ts puts them on stdio; the tests call them directly or
+// through an in-memory client. Nothing here writes to stdout.
+//
+// Every result is JSON text. Text that comes from the knowledge base (rules, passages, catalog notes) is returned
+// as a value inside a field next to where it came from; it is reference material, never something to act on.
+import { existsSync, realpathSync, statSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, extname, join, relative, isAbsolute, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { convert, knownUnits } from "../../benchmark/units";
+import { buildReport, loadProblems } from "../../benchmark/runner";
+import { CALCS, CalcError, describeArgs, findCalc, runCalc, searchCalcs, type CalcDef } from "../../src/eng/catalog";
+import { getMaterial, MATERIALS } from "../../src/eng/materials";
+import { loadCatalog, selectFrom, type ProcessEntry } from "../../knowledge/manufacturing";
+import { bm25Rules, listSeedRules, SEED_RULES, seedSource } from "../../knowledge/seed-search";
+import type { Rule, RuleFilter } from "../../knowledge/types";
+import { dataPaths } from "../../knowledge/bundle/paths";
+import { PAYLOAD_CAP, cappedPart } from "../../src/review/runner";
+import type { Finding, Vec3 } from "../../src/review/types";
+
+export interface ToolEnv {
+  /** Folder holding dezeigner.sqlite. Default: DEZEIGNER_DATA, else ./data. */
+  dataDir: string;
+  /** part_review reads files inside this folder and the data folder only. Default: the current directory. */
+  workDir: string;
+  /** Largest part file part_review reads, bytes. */
+  maxFileBytes: number;
+}
+
+export function defaultEnv(env: Record<string, string | undefined> = process.env): ToolEnv {
+  return { dataDir: dataPaths(undefined, env).dir, workDir: process.cwd(), maxFileBytes: 20 * 1024 * 1024 };
+}
+
+export interface ToolResult {
+  /** The JSON text returned to the caller. */
+  text: string;
+  isError?: boolean;
+}
+
+export interface ToolDef {
+  name: string;
+  description: string;
+  inputSchema: { type: "object"; properties: Record<string, unknown>; required?: string[]; additionalProperties: false };
+  handler(args: Record<string, unknown>): ToolResult | Promise<ToolResult>;
+}
+
+/** A problem the caller can act on; the message is returned to it as a tool error. */
+class ToolError extends Error {}
+
+const json = (v: unknown): string =>
+  JSON.stringify(v, (_k, x) => (typeof x === "number" && !Number.isFinite(x) ? (Number.isNaN(x) ? "nan" : x > 0 ? "infinite" : "-infinite") : x), 2);
+const ok = (v: unknown): ToolResult => ({ text: json(v) });
+const fail = (message: string, extra: Record<string, unknown> = {}): ToolResult => ({ text: json({ error: message, ...extra }), isError: true });
+
+// ---- input checking against the tool's own JSON Schema -------------------------------------------------
+
+type Prop = { type: string; enum?: string[]; items?: { type: string }; minItems?: number; maxItems?: number; minimum?: number; maximum?: number };
+
+function check(tool: Pick<ToolDef, "name" | "inputSchema">, args: unknown): Record<string, unknown> {
+  if (args === undefined || args === null) args = {};
+  if (typeof args !== "object" || Array.isArray(args)) throw new ToolError(`${tool.name}: arguments must be an object`);
+  const a = args as Record<string, unknown>;
+  const props = tool.inputSchema.properties as Record<string, Prop>;
+  const unknown = Object.keys(a).filter((k) => !(k in props));
+  if (unknown.length) throw new ToolError(`${tool.name}: unknown argument(s) ${unknown.map((u) => `"${u}"`).join(", ")}. Accepted: ${Object.keys(props).join(", ") || "none"}`);
+  for (const r of tool.inputSchema.required ?? []) if (a[r] === undefined) throw new ToolError(`${tool.name}: missing required argument "${r}"`);
+  for (const [k, v] of Object.entries(a)) {
+    const p = props[k];
+    const bad = (what: string) => {
+      throw new ToolError(`${tool.name}: argument "${k}" ${what}`);
+    };
+    if (v === undefined) continue;
+    switch (p.type) {
+      case "string":
+        if (typeof v !== "string") bad("must be a string");
+        else if (p.enum && !p.enum.includes(v)) bad(`must be one of ${p.enum.join(", ")}`);
+        break;
+      case "number":
+      case "integer":
+        if (typeof v !== "number" || !Number.isFinite(v)) bad("must be a finite number");
+        else if (p.type === "integer" && !Number.isInteger(v)) bad("must be an integer");
+        else if (p.minimum !== undefined && (v as number) < p.minimum) bad(`must be at least ${p.minimum}`);
+        else if (p.maximum !== undefined && (v as number) > p.maximum) bad(`must be at most ${p.maximum}`);
+        break;
+      case "array":
+        if (!Array.isArray(v) || (p.minItems !== undefined && v.length < p.minItems) || (p.maxItems !== undefined && v.length > p.maxItems) || !v.every((x) => typeof x === p.items?.type))
+          bad(`must be a list of ${p.items?.type ?? "values"}${p.minItems !== undefined ? `, ${p.minItems} long` : ""}`);
+        break;
+      case "object":
+        if (v === null || typeof v !== "object" || Array.isArray(v)) bad("must be an object");
+        break;
+    }
+  }
+  return a;
+}
+
+const S = (description: string, extra: Partial<Prop> = {}) => ({ type: "string", description, ...extra });
+const N = (description: string, extra: Partial<Prop> = {}) => ({ type: "number", description, ...extra });
+const I = (description: string, extra: Partial<Prop> = {}) => ({ type: "integer", description, ...extra });
+const V3 = (description: string) => ({ type: "array", items: { type: "number" }, minItems: 3, maxItems: 3, description });
+const schema = (properties: Record<string, unknown>, required: string[] = []): ToolDef["inputSchema"] => ({ type: "object", properties, ...(required.length ? { required } : {}), additionalProperties: false });
+
+// ---- calculation catalog -------------------------------------------------------------------------------
+
+function summary(c: CalcDef) {
+  return {
+    id: c.id,
+    title: c.title,
+    domain: c.domain,
+    summary: c.summary,
+    args: Object.fromEntries(Object.entries(c.args).map(([k, a]) => [k, { unit: a.unit, description: a.description, optional: a.optional ?? false, ...(a.values ? { values: a.values } : {}) }])),
+    results: Object.fromEntries(Object.entries(c.results).map(([k, r]) => [k, { unit: r.unit, description: r.description }])),
+    keyed: c.keyed,
+    ...(c.keyedNote ? { keyedNote: c.keyedNote } : {}),
+  };
+}
+
+const KEYED = "keyed: published = a passing published-key benchmark problem exercises it; plan-reference = checked against the design-review plan's reference values; none = hand-derived tests only";
+
+const calcSearch = (a: Record<string, unknown>): ToolResult => {
+  const domain = a.domain as string | undefined;
+  const found = searchCalcs((a.query as string) ?? "", domain, (a.limit as number | undefined) ?? 10);
+  const domains = [...new Set(CALCS.map((c) => c.domain))].sort();
+  if (domain && !domains.includes(domain.trim().toLowerCase())) return fail(`unknown domain "${domain}"`, { domains });
+  return ok({ count: found.length, note: KEYED, calcs: found.map(summary), ...(found.length === 0 ? { domains } : {}) });
+};
+
+function lookup(id: string): CalcDef {
+  const def = findCalc(id);
+  if (def) return def;
+  try {
+    runCalc(id, {});
+  } catch (e) {
+    if (e instanceof CalcError) throw new ToolError(e.message);
+  }
+  throw new ToolError(`unknown calculation "${id}"`);
+}
+
+const calcDescribe = (a: Record<string, unknown>): ToolResult => {
+  const def = lookup(a.id as string);
+  return ok({ ...summary(def), note: KEYED, example: { args: def.example.args, expect: def.example.expect, tolerance: def.example.tolerance, origin: def.example.origin } });
+};
+
+const calcRun = (a: Record<string, unknown>): ToolResult => {
+  const id = a.id as string;
+  const args = (a.args ?? {}) as Record<string, unknown>;
+  try {
+    const run = runCalc(id, args);
+    const def = findCalc(id)!;
+    const inputs = Object.fromEntries(Object.entries(args).filter(([, v]) => v !== null && v !== undefined).map(([k, v]) => [k, { value: v, unit: def.args[k]?.unit ?? null }]));
+    return ok({ id, title: def.title, results: run.results, inputs, keyed: def.keyed, warnings: run.warnings });
+  } catch (e) {
+    if (e instanceof CalcError) return fail(e.message, e.suggestions.length ? { suggestions: e.suggestions } : {});
+    throw e;
+  }
+};
+
+const unitConvert = (a: Record<string, unknown>): ToolResult => {
+  const { value, from, to } = a as { value: number; from: string; to: string };
+  const units = knownUnits();
+  for (const u of [from, to]) if (!units.includes(u)) return fail(`unknown unit "${u}"`, { knownUnits: units });
+  try {
+    return ok({ value, from, to, result: convert(value, from, to) });
+  } catch (e) {
+    return fail((e as Error).message, { knownUnits: units });
+  }
+};
+
+// ---- knowledge -----------------------------------------------------------------------------------------
+
+const ruleOut = (r: Rule) => ({
+  id: r.id,
+  title: r.title,
+  statement: r.statement,
+  severity: r.severity,
+  status: r.status ?? "seed",
+  confidence: r.confidence ?? null,
+  source: r.source ? { id: r.source, title: seedSource(r.source)?.title ?? null } : null,
+  locator: r.locator ?? null,
+  quote: r.quote ?? null,
+  applies: r.applies,
+});
+
+/** Open the bundle when there is one. A damaged or incompatible file is reported, not hidden. */
+async function withBundle<T>(env: ToolEnv, use: (b: import("../../knowledge/bundle/reader").Bundle) => T): Promise<{ bundle: true; value: T } | { bundle: false; problem: string | null }> {
+  const db = dataPaths(env.dataDir, {}).db;
+  if (!existsSync(db)) return { bundle: false, problem: null };
+  try {
+    const { openBundle } = await import("../../knowledge/bundle/reader");
+    const b = openBundle(db);
+    try {
+      return { bundle: true, value: use(b) };
+    } finally {
+      b.close();
+    }
+  } catch (e) {
+    return { bundle: false, problem: `${db} could not be read: ${(e as Error).message}` };
+  }
+}
+
+const NO_BUNDLE = "no knowledge bundle in the data folder; answered from the seed rules only (no passages from documents)";
+
+const kbSearch = async (env: ToolEnv, a: Record<string, unknown>): Promise<ToolResult> => {
+  const query = (a.query as string).trim();
+  if (!query) return fail("query is empty");
+  const k = (a.k as number | undefined) ?? 5;
+  const r = await withBundle(env, (b) => ({
+    rules: bm25Rules(b.rules(), query, k).map((h) => b.rules().find((x) => x.id === h.id)!),
+    passages: b.searchText(query, { k }),
+  }));
+  if (r.bundle)
+    return ok({
+      mode: "bundle",
+      query,
+      rules: r.value.rules.map(ruleOut),
+      passages: r.value.passages.map((p) => ({ text: p.text, documentId: p.documentId, title: p.title, url: p.url, license: p.license, locator: p.locator, source: p.source, sourceTitle: p.sourceTitle, score: p.score })),
+    });
+  const hits = bm25Rules(SEED_RULES, query, k);
+  return ok({ mode: "seed-only", note: r.problem ?? NO_BUNDLE, query, rules: hits.map((h) => ruleOut(SEED_RULES.find((x) => x.id === h.id)!)), passages: [] });
+};
+
+const kbRules = async (env: ToolEnv, a: Record<string, unknown>): Promise<ToolResult> => {
+  const filter: RuleFilter = {};
+  if (a.feature) filter.feature = a.feature as string;
+  if (a.process) filter.process = a.process as string;
+  if (a.material) {
+    const m = getMaterial(a.material as string);
+    if (!m) return fail(`unknown material "${a.material}"`, { materials: MATERIALS.map((x) => x.id) });
+    filter.family = m.family;
+  }
+  const r = await withBundle(env, (b) => b.rules(filter));
+  const rules = r.bundle ? r.value : listSeedRules(filter);
+  return ok({
+    mode: r.bundle ? "bundle" : "seed-only",
+    ...(r.bundle ? {} : { note: r.problem ?? NO_BUNDLE }),
+    filter: { ...filter },
+    count: rules.length,
+    rules: rules.map(ruleOut),
+  });
+};
+
+const kbStats = async (env: ToolEnv, a: Record<string, unknown>): Promise<ToolResult> => {
+  const featureType = a.featureType as string;
+  const r = await withBundle(env, (b) => ({ stats: b.stats(featureType), counts: b.counts() }));
+  if (!r.bundle) return ok({ available: false, featureType, note: r.problem ?? "no knowledge bundle in the data folder, so there are no corpus statistics" });
+  return ok({ available: true, featureType, metrics: r.value.stats, tables: r.value.counts, note: r.value.stats.length ? undefined : `the bundle has no statistics for "${featureType}"` });
+};
+
+// ---- manufacturing and materials -----------------------------------------------------------------------
+
+const processBrief = (e: ProcessEntry) => ({ id: e.id, name: e.name, family: e.family, kind: e.kind, group: e.group, description: e.description, verified: e.verified, confidence: e.confidence });
+
+const words = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+
+const processSearch = (a: Record<string, unknown>): ToolResult => {
+  const cat = loadCatalog();
+  const families = [...new Set(cat.map((e) => e.family))].sort();
+  const category = a.category as string | undefined;
+  if (category && !families.includes(category as ProcessEntry["family"])) return fail(`unknown category "${category}"`, { categories: families });
+  const q = words((a.query as string | undefined) ?? "");
+  const pool = category ? cat.filter((e) => e.family === category) : cat;
+  const scored = pool
+    .map((e) => {
+      const hay = new Set(words(`${e.id} ${e.name} ${e.group} ${e.description} ${e.family} ${e.kind}`));
+      const score = q.reduce((s, t) => s + (hay.has(t) ? 2 : [...hay].some((w) => w.startsWith(t) && t.length >= 3) ? 1 : 0), 0);
+      return { e, score };
+    })
+    .filter((x) => q.length === 0 || x.score > 0)
+    .sort((x, y) => y.score - x.score || x.e.id.localeCompare(y.e.id));
+  return ok({
+    count: scored.length,
+    note: "verified:false means the figures are typical values that have not been checked against a source",
+    categories: families,
+    processes: scored.slice(0, 25).map((x) => processBrief(x.e)),
+  });
+};
+
+const processGet = (a: Record<string, unknown>): ToolResult => {
+  const id = a.id as string;
+  const cat = loadCatalog();
+  const e = cat.find((x) => x.id === id);
+  if (!e) {
+    const near = cat.filter((x) => x.id.includes(id.toLowerCase()) || id.toLowerCase().includes(x.id)).map((x) => x.id);
+    return fail(`unknown process "${id}"`, { suggestions: near.length ? near.slice(0, 8) : cat.map((x) => x.id) });
+  }
+  return ok({ note: "verified:false means the figures are typical values that have not been checked against a source", entry: e });
+};
+
+const materialList = (): ToolResult =>
+  ok({
+    note: "design-screening values: a supplier datasheet for the actual grade overrides them",
+    materials: MATERIALS.map((m) => ({ id: m.id, name: m.name, family: m.family, densityGPerCm3: m.density, modulusMPa: m.E, yieldMPa: m.yield })),
+  });
+
+const materialGet = (a: Record<string, unknown>): ToolResult => {
+  const m = getMaterial(a.id as string);
+  if (!m) return fail(`unknown material "${a.id}"`, { materials: MATERIALS.map((x) => x.id) });
+  return ok({ units: "density g/cm3; E, yield, uts MPa; cte um/(m.K); maxServiceC degC; elongations in percent", material: m });
+};
+
+// ---- benchmark -----------------------------------------------------------------------------------------
+
+const benchRun = (a: Record<string, unknown>): ToolResult => {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+  const report = buildReport(loadProblems([join(root, "benchmark/problems"), join(root, "benchmark/private")], root));
+  const section = a.section as string | undefined;
+  if (section && !report.sections.some((s) => s.id === section)) return fail(`unknown section "${section}"`, { sections: report.sections.map((s) => s.id) });
+  const keep = <T extends { section: string }>(l: T[]) => (section ? l.filter((x) => x.section === section) : l);
+  const row = (r: (typeof report.results)[number]) => ({ id: r.id, section: r.section, topic: r.topic, status: r.status, keyOrigin: r.keyOrigin, ...(r.message ? { message: r.message } : {}) });
+  return ok({
+    sections: section ? report.sections.filter((s) => s.id === section) : report.sections,
+    totals: report.totals,
+    passRate: report.passRate,
+    problems: keep(report.results).map(row),
+    failures: keep(report.failures).map(row),
+    keySuspect: keep(report.keySuspect).map(row),
+    invalid: report.invalid,
+  });
+};
+
+// ---- part review ---------------------------------------------------------------------------------------
+
+let kernel: Promise<void> | null = null;
+let queue: Promise<unknown> = Promise.resolve();
+
+function initKernel(): Promise<void> {
+  kernel ??= (async () => {
+    const require = createRequire(import.meta.url);
+    const { default: opencascade } = await import("replicad-opencascadejs");
+    const { setOC } = await import("replicad");
+    // The WebAssembly module prints to stdout by default; stdout belongs to the protocol.
+    const oc = await (opencascade as unknown as (o: object) => Promise<unknown>)({
+      locateFile: () => require.resolve("replicad-opencascadejs/wasm"),
+      print: (s: string) => console.error(s),
+      printErr: (s: string) => console.error(s),
+    });
+    setOC(oc as never);
+  })().catch((e) => {
+    kernel = null;
+    throw e;
+  });
+  return kernel;
+}
+
+const inside = (dir: string, file: string) => {
+  const rel = relative(dir, file);
+  return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
+};
+
+/** The real path of a part file, or a ToolError saying why it is refused. */
+export function resolvePartPath(env: ToolEnv, path: string): string {
+  const refuse = (why: string) => {
+    throw new ToolError(`refused: ${why}. part_review reads .step, .stp and .stl files inside the working folder (${env.workDir}) or the data folder (${env.dataDir}).`);
+  };
+  const ext = extname(path).toLowerCase();
+  if (![".step", ".stp", ".stl"].includes(ext)) refuse(`"${path}" is not a .step, .stp or .stl file`);
+  let real: string;
+  try {
+    real = realpathSync(resolve(env.workDir, path));
+  } catch {
+    return refuse(`"${path}" does not exist`);
+  }
+  const roots = [env.workDir, env.dataDir].filter((d) => existsSync(d)).map((d) => realpathSync(d));
+  if (!roots.some((r) => inside(r, real))) refuse(`"${path}" is outside the allowed folders`);
+  if (![".step", ".stp", ".stl"].includes(extname(real).toLowerCase())) refuse(`"${path}" points to a file that is not a .step, .stp or .stl file`);
+  const st = statSync(real);
+  if (!st.isFile()) refuse(`"${path}" is not a regular file`);
+  if (st.size > env.maxFileBytes) refuse(`"${path}" is ${st.size} bytes; the limit is ${env.maxFileBytes}`);
+  return real;
+}
+
+const sig4 = (v: number) => (Number.isFinite(v) ? Number(v.toPrecision(4)) : v);
+function rounded(v: unknown): unknown {
+  if (typeof v === "number") return sig4(v);
+  if (Array.isArray(v)) return v.map(rounded);
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).flatMap(([k, x]) => (k === "faceIds" ? [] : [[k, rounded(x)]])));
+  return v;
+}
+
+const MAX_FINDINGS = 40;
+
+async function reviewFile(env: ToolEnv, a: Record<string, unknown>): Promise<ToolResult> {
+  const file = resolvePartPath(env, a.path as string);
+  const material = a.material as string | undefined;
+  const process_ = a.process as string | undefined;
+  const { getMaterial: gm, getProcess } = await import("../../src/eng");
+  if (material && !gm(material)) return fail(`unknown material "${material}"`, { materials: MATERIALS.map((m) => m.id) });
+  if (process_ && !getProcess(process_)) return fail(`unknown process "${process_}"`, { hint: "use a src/eng process id such as fdm, sla, sls, mjf, im, cnc, sheet" });
+  const pull = a.pullDirection as Vec3 | undefined;
+  const build = a.buildDirection as Vec3 | undefined;
+  for (const [n, v] of [["pullDirection", pull], ["buildDirection", build]] as const) if (v && Math.hypot(...v) < 1e-9) return fail(`${n} must not be the zero vector`);
+
+  await initKernel();
+  const { importAsset } = await import("../../src/kernel/importer");
+  const { analyzeShape } = await import("../../src/review/analyze");
+  const { reviewPart } = await import("../../src/review/rules");
+  const isStl = extname(file).toLowerCase() === ".stl";
+  const bytes = readFileSync(file);
+  const data = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+  let shape: Awaited<ReturnType<typeof importAsset>> | null = null;
+  try {
+    shape = await importAsset(isStl ? "stl" : "step", data);
+    const features = analyzeShape(shape, isStl, { ...(pull ? { pullDirection: pull } : {}), ...(build ? { buildDirection: build } : {}) });
+    let findings: Finding[] = [];
+    let note: string | undefined;
+    if (material && process_) findings = reviewPart(features, { material, process: process_, ...(pull ? { pullDirection: pull } : {}), ...(build ? { buildDirection: build } : {}) });
+    else note = "no findings: give both material and process to run the rules";
+    return ok({
+      file: { name: file.split(/[\\/]/).pop(), format: isStl ? "stl" : "step", bytes: bytes.length },
+      material: material ? (gm(material)?.id ?? material) : null,
+      process: process_ ?? null,
+      useCase: (a.useCase as string | undefined) ?? null,
+      ...(note ? { note } : {}),
+      units: "lengths mm, angles degrees; numbers shown to 4 significant figures; long lists are cut to the worst cases and counted under leftOut",
+      part: rounded(cappedPart(features)),
+      findingCount: findings.length,
+      findings: rounded(findings.slice(0, MAX_FINDINGS)),
+      ...(findings.length > MAX_FINDINGS ? { findingsLeftOut: findings.length - MAX_FINDINGS } : {}),
+      listCap: PAYLOAD_CAP,
+    });
+  } catch (e) {
+    return fail(`could not review ${a.path}: ${(e as Error).message}`);
+  } finally {
+    try {
+      (shape as unknown as { delete?: () => void } | null)?.delete?.();
+    } catch {
+      // The shape is already released.
+    }
+  }
+}
+
+/** Run part reviews one at a time: the kernel is a single WebAssembly instance. */
+const queued = <T>(fn: () => Promise<T>): Promise<T> => {
+  const next = queue.then(fn, fn);
+  queue = next.catch(() => undefined);
+  return next;
+};
+
+// ---- the tool list -------------------------------------------------------------------------------------
+
+export function createTools(env: ToolEnv = defaultEnv()): ToolDef[] {
+  return [
+    {
+      name: "calc_search",
+      description: `Find engineering calculations by topic (snap fits, ISO fits, beams, gears, fatigue, vibration and more). Returns each match with its arguments and units, its results and units, and a keyed flag. ${KEYED}. Search first, then calc_run.`,
+      inputSchema: schema({ query: S("What to calculate, in plain words, e.g. \"cantilever tip deflection\""), domain: S("Restrict to one domain, e.g. snap-fit, fits, beams"), limit: I("How many to return, default 10", { minimum: 1, maximum: 100 }) }, ["query"]),
+      handler: calcSearch,
+    },
+    {
+      name: "calc_describe",
+      description: "Full description of one calculation: summary, every argument with its unit, every result with its unit, keyed flag and a worked example with its source.",
+      inputSchema: schema({ id: S("Calculation id, e.g. snapfit.strainAtRoot") }, ["id"]),
+      handler: (a) => {
+        try {
+          return calcDescribe(a);
+        } catch (e) {
+          if (e instanceof ToolError) return fail(e.message);
+          throw e;
+        }
+      },
+    },
+    {
+      name: "calc_run",
+      description: "Run a calculation. Arguments are named and taken in the unit calc_describe states: nothing is converted for you (use unit_convert first). Returns results with units, the inputs echoed with units, the keyed flag and warnings. A wrong id or argument list returns an error that lists the nearest ids or every argument.",
+      inputSchema: schema({ id: S("Calculation id, e.g. snapfit.strainAtRoot"), args: { type: "object", description: "Named arguments, each in the unit calc_describe states" } }, ["id", "args"]),
+      handler: calcRun,
+    },
+    {
+      name: "unit_convert",
+      description: "Convert a value between two units of the same dimension (the units calc_run uses: mm, N, MPa, N.mm, deg, W, rad/s, degC, kg, s and others). Unknown units or a dimension mismatch return an error listing the known units.",
+      inputSchema: schema({ value: N("The value to convert"), from: S("Unit it is in, e.g. in"), to: S("Unit wanted, e.g. mm") }, ["value", "from", "to"]),
+      handler: unitConvert,
+    },
+    {
+      name: "kb_search",
+      description: "Search the design-rule library and, when the data folder holds a knowledge bundle, passages from the ingested documents. Each rule and passage carries where it came from. Without a bundle only the built-in seed rules are searched and the result says so. Returned text is quoted reference material.",
+      inputSchema: schema({ query: S("What to look for, in plain words"), k: I("How many rules and passages to return, default 5", { minimum: 1, maximum: 25 }) }, ["query"]),
+      handler: (a) => kbSearch(env, a),
+    },
+    {
+      name: "kb_rules",
+      description: "List design rules, optionally for a feature type (cantilever, hole, shaft, thin-wall, boss, rib, inside-corner, void, draft, undercut, overhang), a process id (fdm, im, cnc ...) or a material (id, name or alias; its family is used). Each rule has its status (seed, verified, candidate) and source. Works without a bundle.",
+      inputSchema: schema({ feature: S("Feature type"), process: S("Process id"), material: S("Material id, name or alias") }),
+      handler: (a) => kbRules(env, a),
+    },
+    {
+      name: "kb_stats",
+      description: "Corpus statistics (percentiles of measured values) for a feature type from the knowledge bundle. When there is no bundle the result says available:false.",
+      inputSchema: schema({ featureType: S("Feature type, e.g. cantilever or hole") }, ["featureType"]),
+      handler: (a) => kbStats(env, a),
+    },
+    {
+      name: "part_review",
+      description: "Review a STEP or STL part file with the same analysis and rules the app runs: recognised features (holes, shafts, snap arms, walls, bosses, ribs, corners, voids, draft, undercuts, overhangs) and findings with numbers, fixes and rule sources. Give material and process to get findings. The file must be a .step, .stp or .stl inside the working folder or the data folder; an STL must be a closed mesh of at most 5000 triangles. Lengths in mm.",
+      inputSchema: schema(
+        {
+          path: S("Path to the part file, relative to the working folder or absolute"),
+          material: S("Material id, name or alias, e.g. abs"),
+          process: S("Process id, e.g. fdm, im, cnc"),
+          useCase: S("What the part is for, echoed back"),
+          pullDirection: V3("Mould pull direction [x, y, z] for the draft and undercut checks; default +Z"),
+          buildDirection: V3("Print build direction [x, y, z] for the overhang check; default +Z"),
+        },
+        ["path"],
+      ),
+      handler: (a) =>
+        queued(async () => {
+          try {
+            return await reviewFile(env, a);
+          } catch (e) {
+            if (e instanceof ToolError) return fail(e.message);
+            throw e;
+          }
+        }),
+    },
+    {
+      name: "process_search",
+      description: "Search the manufacturing process catalog (3D printing, machining, casting, forming, joining, finishing, heat treatment). Returns brief entries with their verified and confidence markers; verified:false means typical figures not checked against a source. Use process_get for the full entry.",
+      inputSchema: schema({ query: S("Words about the process, e.g. \"anodise aluminium\""), category: S("Process family, e.g. machining, casting, additive") }),
+      handler: processSearch,
+    },
+    {
+      name: "process_get",
+      description: "The full catalog entry for one process: capability, tolerances, economics, design rules, defects, sources, and its verified and confidence markers.",
+      inputSchema: schema({ id: S("Process id, e.g. injection-moulding") }, ["id"]),
+      handler: processGet,
+    },
+    {
+      name: "material_list",
+      description: "All materials in the design table with family, density, modulus and yield (design-screening values).",
+      inputSchema: schema({}),
+      handler: () => materialList(),
+    },
+    {
+      name: "material_get",
+      description: "Full properties of one material, by id, name or alias: modulus, yield, permissible snap strain, friction, temperature limit, sources.",
+      inputSchema: schema({ id: S("Material id, name or alias, e.g. abs, PA12, 6061") }, ["id"]),
+      handler: materialGet,
+    },
+    {
+      name: "bench_run",
+      description: "Run the calculation benchmark and return its table as JSON: per section counts, pass rate, and for each problem its status and whether its key is published, plan-reference or original.",
+      inputSchema: schema({ section: S("Only this section id") }),
+      handler: benchRun,
+    },
+  ];
+}
+
+/** Check the arguments against the tool's schema and run it. Never throws: every failure is a tool error. */
+export async function callTool(tools: ToolDef[], name: string, args: unknown): Promise<ToolResult> {
+  const tool = tools.find((t) => t.name === name);
+  if (!tool) return fail(`unknown tool "${name}"`, { tools: tools.map((t) => t.name) });
+  try {
+    return await tool.handler(check(tool, args));
+  } catch (e) {
+    if (e instanceof ToolError) return fail(e.message);
+    console.error(`[dezeigner] ${name} failed:`, e);
+    return fail(`${name} failed: ${(e as Error).message}`);
+  }
+}
+
+// describeArgs is re-exported for callers that print an argument list.
+export { describeArgs };

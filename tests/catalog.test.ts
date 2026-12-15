@@ -4,7 +4,7 @@ import * as eng from "../src/eng";
 import { CALCS, EXCLUDED, findCalc, runCalc, searchCalcs, suggestCalcIds, CalcError } from "../src/eng/catalog";
 import { knownUnits } from "../benchmark/units";
 import { SOLVERS } from "../benchmark/solvers";
-import { NOT_EXTERNALLY_VERIFIED as MECH_UNVERIFIED } from "../benchmark/solvers-mechanics";
+import { NOT_EXTERNALLY_VERIFIED as MECH_UNVERIFIED, PARTLY_VERIFIED } from "../benchmark/solvers-mechanics";
 import { NOT_EXTERNALLY_VERIFIED as MACH_UNVERIFIED } from "../benchmark/solvers-machines";
 
 const functionNames = Object.entries(eng).filter(([, v]) => typeof v === "function").map(([k]) => k);
@@ -99,6 +99,14 @@ describe("keyed", () => {
     expect(CALCS.some((c) => c.keyed === "published")).toBe(true);
     expect(CALCS.some((c) => c.keyed === "plan-reference")).toBe(true);
   });
+
+  it("never marks a partly verified function published, and says what is keyed", () => {
+    for (const c of CALCS)
+      if (nameOf(c.id) in PARTLY_VERIFIED) {
+        expect(c.keyed, c.id).toBe("none");
+        expect(c.keyedNote, c.id).toBe(PARTLY_VERIFIED[nameOf(c.id)]);
+      }
+  });
 });
 
 describe("worked examples", () => {
@@ -190,5 +198,19 @@ describe("findCalc and searchCalcs", () => {
     expect(searchCalcs("", "gears").length).toBeGreaterThan(3);
     expect(searchCalcs("xyzzy")).toEqual([]);
     expect(searchCalcs("stress", undefined, 3)).toHaveLength(3);
+  });
+});
+
+describe("range guards in src/eng", () => {
+  it("returns a thrown error as a CalcError carrying the function's message", () => {
+    const cases: [string, Record<string, number>][] = [
+      ["endurance.sizeFactor", { d: 1000 }],
+      ["vibration.logarithmicDecrementFromDampingRatio", { dampingRatio: 1.2 }],
+      ["machineelements.wahlFactor", { springIndex: 0.5 }],
+    ];
+    for (const [id, args] of cases) {
+      expect(findCalc(id), id).toBeTruthy();
+      expect(() => runCalc(id, args), id).toThrow(/failed:/);
+    }
   });
 });
