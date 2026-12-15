@@ -59,16 +59,23 @@ export interface CollectedDesign {
 }
 
 /** One origin: how it entered the collection, and optionally the group of origins it is linked to.
- * entry: the route that brought this origin in. An origin entered through a search for a key (a design found by the
- * search, then the rest of the origin crawled) is treated, for every one of its designs, as found by that search: left
- * out of that key's figures and, under excludeSearchedForOtherKeys, of other keys' too.
- * group: origins known to be one author (one author under several names; a repost source and its aggregator) share a
- * group id and then vote once together. Absent: the origin is its own group. The estimator never links by itself;
- * possiblyOneAuthor reports candidates. */
+ * entries: the set of routes that brought this origin in (not empty; equal routes are merged). An origin found both by
+ * browsing and by a search for a key carries both. The old single `entry` stays valid as a one-route set; giving both
+ * `entry` and `entries`, or neither, is refused. An origin is treated as reached by a search (all its designs left out
+ * of the figures of the key searched for and, under excludeSearchedForOtherKeys, of other keys') only when every one of
+ * its entry routes is a search. With at least one route that is not a search, each design is judged by its own routes.
+ * group: origins known to be one author under several names share a group id and then vote once together. A group is
+ * only that: a site or account that reposts designs of several authors is not grouped; its copy of a design is folded
+ * upstream into the original design, whose origin is the original author, and the copy adds an item and a route, never
+ * a second origin. A design named under two origins is refused. Absent: the origin is its own group. A group id never
+ * coincides with an origin name. The estimator never links by itself; possiblyOneAuthor reports candidates.
+ * kind: "author" for a named author or organisation, "site" for a source site standing in for unknown authors. */
 export interface CollectedOrigin {
   origin: string;
-  entry: Route;
+  entry?: Route;
+  entries?: Route[];
   group?: string;
+  kind?: "author" | "site";
 }
 
 export interface Collection {
@@ -86,6 +93,14 @@ export interface PossibleLink {
   /** The part, file or key that links them (the first in sorted order) and how many such there are. */
   evidence: string;
   count: number;
+}
+
+/** An origin linked by a shared part or file to two or more origins that are not linked to each other. */
+export interface RepostCandidate {
+  origin: string;
+  /** The origins it shares parts or files with, sorted. */
+  copiesFrom: string[];
+  note: string;
 }
 
 /** Starting thresholds of section 9.8, below which "too few independent sightings" replaces a number. */
@@ -108,6 +123,9 @@ export interface EstimatorOptions {
   /** Leave out designs reached only by a search for a different key too (default true): a batch found by searching
    * for one size is not a sample of anything else either. False keeps only the plan's minimum rule. */
   excludeSearchedForOtherKeys?: boolean;
+  /** Candidate pairs of origins (from possiblyOneAuthor) that a person has looked at; the order of a and b does not
+   * matter. A pair decided "same-author" must be in one group (CollectedOrigin.group), else it is refused. */
+  reviewedLinks?: { a: string; b: string; decision: "same-author" | "different" }[];
 }
 
 /** The four counts of section 9.8. */
@@ -138,6 +156,12 @@ export interface Exclusions {
   /** In the owner's registry or changed from it: counted in the owner's stratum only. */
   owner: Excluded;
 }
+export interface SearchSplit {
+  /** Designs whose own routes are all searches. */
+  found: number;
+  /** Designs crawled from an origin whose entry routes are all searches (their own routes are not). */
+  crawled: number;
+}
 /** Designs of the asked stratum set aside by one rule, how many of them contain the key, and its sightings there. */
 export interface Excluded {
   designs: number;
@@ -160,6 +184,12 @@ interface StatCommon {
   stratum: StratumFilter;
   /** Stratum fields pooled over; empty when the figure is for one full stratum. */
   pooledOver: StratumField[];
+  /** Possible same-author pairs (possiblyOneAuthor), both origins voting in this statistic, not yet reviewed and not
+   * already in one group. Above zero, the interval may be too narrow. */
+  openAuthorLinks: number;
+  /** Of the designs left out because of a search, the ones found by a search themselves and the ones crawled from an
+   * origin that was reached only by a search. */
+  searchSplit: { thisKey: SearchSplit; otherKeys: SearchSplit };
   /** Sightings, parts, designs and origins of the key, after the exclusions. */
   counts: Counts;
   /** Designs and origins the figure is computed over (the denominator for a proportion). origins counts the units

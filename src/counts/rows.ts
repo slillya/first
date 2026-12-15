@@ -46,8 +46,10 @@ export interface StatRow {
   excludeSearchedForOtherKeys: boolean;
   /** Whether origins linked as one author were counted as one. */
   linkedOrigins: boolean;
-  /** How entry routes were applied: an origin's entry route counts for every one of its designs. */
+  /** How entry routes were applied. */
   entryHandling: string;
+  /** Possible same-author pairs voting here that nobody has reviewed. */
+  openAuthorLinks: number;
   excludedSearchThisKey: number;
   excludedSearchOtherKeys: number;
   excludedCatalogue: number;
@@ -59,7 +61,7 @@ export interface StatRow {
 }
 
 export const stratumCode = (f: StratumFilter): string => STRATUM_FIELDS.map((k) => f[k] ?? "*").join("|");
-export const ENTRY_HANDLING = "origin entry route applies to all its designs";
+export const ENTRY_HANDLING = "an origin is left out as reached by a search only when every one of its entry routes is a search; otherwise each design is judged by its own routes";
 
 export function statRows(stat: ProportionStat | PercentileStat): StatRow[] {
   const s = stat.settings;
@@ -71,7 +73,7 @@ export function statRows(stat: ProportionStat | PercentileStat): StatRow[] {
     verdict: stat.figure.verdict,
     level: s.level, intervalMethod: method, robustTo: method === "bootstrap-origins" ? "none" : "one origin",
     minDesigns: s.thresholds.minDesigns, minOrigins: s.thresholds.minOrigins, minOriginsPerTail: s.thresholds.minOriginsPerTail,
-    excludeSearchedForOtherKeys: s.excludeSearchedForOtherKeys, linkedOrigins: s.linkedOrigins, entryHandling: ENTRY_HANDLING,
+    excludeSearchedForOtherKeys: s.excludeSearchedForOtherKeys, linkedOrigins: s.linkedOrigins, entryHandling: ENTRY_HANDLING, openAuthorLinks: stat.openAuthorLinks,
     excludedSearchThisKey: stat.excluded.searchedForThisKey.designs, excludedSearchOtherKeys: stat.excluded.searchedForOtherKeys.designs,
     excludedCatalogue: stat.excluded.catalogue.designs, excludedOwner: stat.excluded.owner.designs,
     listedInCatalogues: stat.kind === "proportion" ? stat.listedInCatalogues : stat.excluded.catalogue.designsWithKey,

@@ -49,7 +49,7 @@ import {
   STRATUM_FIELDS, TOO_FEW,
   type CollectedDesign, type CollectedOrigin, type Collection, type Counts, type EstimatorOptions, type Excluded, type Exclusions,
   type FramedCount, type Influence, type OwnerCount, type PercentileMethod, type PercentilePoint, type PercentileStat, type PossibleLink,
-  type ProportionStat, type RateResult, type Route, type Sighting, type SourceMix, type StatSettings, type Stratum, type StratumField,
+  type ProportionStat, type RateResult, type RepostCandidate, type SearchSplit, type Route, type Sighting, type SourceMix, type StatSettings, type Stratum, type StratumField,
   type StratumFilter, type Thresholds,
 } from "./types";
 
@@ -65,9 +65,16 @@ type RawTally = Map<string, Map<string, { n: number; values: number[] }>>;
 interface DesignEntry {
   design: string;
   origin: string;
-  /** The voting unit: the origin's group, else the origin. */
+  /** The voting unit, as a tagged key ("g:" + group id, else "o:" + origin name), so that a group id and an origin
+   * name can never coincide. */
   unit: string;
-  entry: Route;
+  /** The unit as shown: the group id, else the origin name. */
+  unitLabel: string;
+  originKind?: "author" | "site";
+  /** The origin's entry routes (a set, equal routes merged). */
+  entries: Route[];
+  /** Every entry route is a search: the origin counts as reached by a search for all its designs. */
+  originSearchOnly: boolean;
   stratum: Stratum;
   routes: Route[];
   ownerDerived: boolean;
@@ -78,6 +85,8 @@ export interface CountIndex {
   readonly designs: readonly DesignEntry[];
   readonly options: Readonly<Required<EstimatorOptions>>;
   readonly linkedOrigins: boolean;
+  /** Candidate same-author pairs (possiblyOneAuthor, computed once) that are neither reviewed nor in one group. */
+  readonly openCandidates: readonly (readonly [string, string])[];
 }
 
 const routeId = (r: Route) => (r.kind === "search" ? `search:${r.searchedKey}` : r.kind);
@@ -98,7 +107,7 @@ export function designsFromSightings(sightings: readonly Sighting[]): CollectedD
       out.set(s.design, { design: s.design, origin: s.origin, stratum: { ...s.stratum }, routes: [s.route], ownerDerived: !!s.ownerDerived });
       continue;
     }
-    if (d.origin !== s.origin) throw new Error(`design ${s.design} has two origins (${d.origin}, ${s.origin}); assign one upstream`);
+    if (d.origin !== s.origin) throw new Error(`design ${s.design} has two origins (${d.origin}, ${s.origin}); fold the repost into the original design upstream and assign one`);
     if (!sameStratum(d.stratum, s.stratum)) throw new Error(`design ${s.design} has two strata; assign one upstream`);
     addRoute(d.routes, s.route);
     if (s.ownerDerived) d.ownerDerived = true;
@@ -114,29 +123,37 @@ export function buildIndex(collection: Collection, options: EstimatorOptions = {
   }
   const level = options.level ?? 0.95;
   if (!(level > 0 && level < 1)) throw new Error(`level must be in (0, 1), got ${level}`);
-  const opts: Required<EstimatorOptions> = { thresholds, level, excludeSearchedForOtherKeys: options.excludeSearchedForOtherKeys ?? true };
+  const reviewed = options.reviewedLinks ?? [];
+  const opts: Required<EstimatorOptions> = { thresholds, level, excludeSearchedForOtherKeys: options.excludeSearchedForOtherKeys ?? true, reviewedLinks: reviewed.map((r) => ({ ...r })) };
   if (!Array.isArray(collection.origins)) throw new Error("the collection has no origin table: every origin needs its entry route");
-  const origins = new Map<string, CollectedOrigin>();
+  const origins = new Map<string, { o: CollectedOrigin; entries: Route[] }>();
   for (const o of collection.origins) {
     if (origins.has(o.origin)) throw new Error(`origin ${o.origin} listed twice`);
-    if (!o.entry || !o.entry.kind) throw new Error(`origin ${o.origin} has no entry route`);
-    origins.set(o.origin, o);
+    if (o.entry !== undefined && o.entries !== undefined) throw new Error(`origin ${o.origin} gives both entry and entries; give one`);
+    const given = o.entries !== undefined ? o.entries : o.entry !== undefined ? [o.entry] : [];
+    if (!Array.isArray(given) || given.length === 0 || given.some((r) => !r || !r.kind)) throw new Error(`origin ${o.origin} has no entry route (give entry or a non-empty entries)`);
+    const entries: Route[] = [];
+    for (const r of given) addRoute(entries, r);
+    origins.set(o.origin, { o, entries });
   }
   const byId = new Map<string, DesignEntry>();
   for (const d of collection.designs) {
     if (byId.has(d.design)) throw new Error(`design ${d.design} listed twice`);
     if (d.routes.length === 0) throw new Error(`design ${d.design} has no route`);
-    const o = origins.get(d.origin);
-    if (!o) throw new Error(`design ${d.design} names origin ${d.origin}, which has no entry route in the origin table`);
+    const oe = origins.get(d.origin);
+    if (!oe) throw new Error(`design ${d.design} names origin ${d.origin}, which has no entry route in the origin table`);
     const routes: Route[] = [];
     for (const r of d.routes) addRoute(routes, r);
-    byId.set(d.design, { design: d.design, origin: d.origin, unit: o.group ?? d.origin, entry: o.entry, stratum: { ...d.stratum }, routes, ownerDerived: !!d.ownerDerived, byKey: new Map() });
+    const g = oe.o.group;
+    byId.set(d.design, {
+      design: d.design, origin: d.origin, unit: g !== undefined ? `g:${g}` : `o:${d.origin}`, unitLabel: g ?? d.origin,
+      ...(oe.o.kind ? { originKind: oe.o.kind } : {}), entries: oe.entries, originSearchOnly: oe.entries.every((r) => r.kind === "search"), stratum: { ...d.stratum }, routes, ownerDerived: !!d.ownerDerived, byKey: new Map() });
   }
   const raw = new Map<DesignEntry, Map<string, RawTally>>();
   for (const s of collection.sightings) {
     const d = byId.get(s.design);
     if (!d) throw new Error(`sighting of ${s.key} names design ${s.design}, which is not in the design table`);
-    if (d.origin !== s.origin) throw new Error(`sighting in design ${s.design} names origin ${s.origin}, the design table ${d.origin}`);
+    if (d.origin !== s.origin) throw new Error(`sighting in design ${s.design} names origin ${s.origin}, the design table ${d.origin}; a design has one origin: fold the repost into the original design upstream`);
     if (!sameStratum(d.stratum, s.stratum)) throw new Error(`sighting in design ${s.design} names another stratum than the design table`);
     if (s.value !== undefined && !Number.isFinite(s.value)) throw new Error(`sighting in design ${s.design} has a value that is not a number`);
     addRoute(d.routes, s.route);
@@ -168,25 +185,47 @@ export function buildIndex(collection: Collection, options: EstimatorOptions = {
     }
   }
   const designs = [...byId.values()].sort((a, b) => byText(a.design, b.design));
-  return { designs, options: opts, linkedOrigins: [...origins.values()].some((o) => o.group !== undefined && o.group !== o.origin) };
+  // Groups with at least two origin names are links; a lone origin under a group id is not.
+  const members = new Map<string, number>();
+  for (const { o } of origins.values()) if (o.group !== undefined) members.set(o.group, (members.get(o.group) ?? 0) + 1);
+  const inOneGroup = (a: string, b: string) => {
+    const ga = origins.get(a)?.o.group;
+    return ga !== undefined && ga === origins.get(b)?.o.group;
+  };
+  const pairId = (a: string, b: string) => (a < b ? `${a}\u0000${b}` : `${b}\u0000${a}`);
+  const seen = new Set<string>();
+  for (const r of reviewed) {
+    if (r.decision !== "same-author" && r.decision !== "different") throw new Error(`reviewed link ${r.a} / ${r.b} has the decision ${String(r.decision)}; use "same-author" or "different"`);
+    if (r.decision === "same-author" && !inOneGroup(r.a, r.b)) throw new Error(`origins ${r.a} and ${r.b} are decided to be one author but are not in one group; give them the same group id`);
+    seen.add(pairId(r.a, r.b));
+  }
+  const open = new Map<string, [string, string]>();
+  for (const l of possiblyOneAuthor(collection)) {
+    const id = pairId(l.a, l.b);
+    if (!seen.has(id) && !inOneGroup(l.a, l.b)) open.set(id, [l.a, l.b]);
+  }
+  return { designs, options: opts, linkedOrigins: [...members.values()].some((n) => n > 1), openCandidates: [...open.values()] };
 }
 
 type Klass = "included" | "owner" | "catalogue" | "searchedForThisKey" | "searchedForOtherKeys";
 
-/** Which rule, if any, sets a design aside for the key. Owner first (the system's own output never counts as collected),
- * then catalogue (a listing is never use, whatever else found it), then search. The origin's entry route counts for
- * every design of the origin: an origin that came in through a search for a key is treated as found by that search,
- * whatever routes its crawled designs carry. Otherwise a design is left out when every route that found it was a
- * search, and stays when any unselective route found it too. */
-function classify(d: DesignEntry, key: string, excludeOther: boolean): Klass {
-  if (d.ownerDerived || d.entry.kind === "owner-registry" || d.routes.some((r) => r.kind === "owner-registry")) return "owner";
-  if (d.entry.kind === "catalogue" || d.routes.some((r) => r.kind === "catalogue")) return "catalogue";
-  const searchOnly: Route[] | null = d.entry.kind === "search" ? [d.entry] : d.routes.every((r) => r.kind === "search") ? d.routes : null;
+/** Which rule, if any, sets a design aside for the key, and whether the design was found by a search itself or only
+ * crawled from an origin reached by a search. Owner first (the system's own output never counts as collected), then
+ * catalogue (a listing is never use, whatever else found it), then search. An origin whose entry routes are all
+ * searches is treated as found by those searches for every one of its designs, whatever routes the crawled designs
+ * carry. An origin with some entry route that is not a search does nothing at origin level: a design is left out
+ * when every route that found it was a search, and stays when any unselective route found it too. */
+function classify(d: DesignEntry, key: string, excludeOther: boolean): { k: Klass; crawled: boolean } {
+  if (d.ownerDerived || d.entries.some((r) => r.kind === "owner-registry") || d.routes.some((r) => r.kind === "owner-registry")) return { k: "owner", crawled: false };
+  if (d.entries.some((r) => r.kind === "catalogue") || d.routes.some((r) => r.kind === "catalogue")) return { k: "catalogue", crawled: false };
+  const own = d.routes.every((r) => r.kind === "search");
+  const searchOnly: Route[] | null = d.originSearchOnly ? d.entries : own ? d.routes : null;
   if (searchOnly) {
-    if (searchOnly.some((r) => r.kind === "search" && r.searchedKey === key)) return "searchedForThisKey";
-    if (excludeOther) return "searchedForOtherKeys";
+    const crawled = d.originSearchOnly && !own;
+    if (searchOnly.some((r) => r.kind === "search" && r.searchedKey === key)) return { k: "searchedForThisKey", crawled };
+    if (excludeOther) return { k: "searchedForOtherKeys", crawled };
   }
-  return "included";
+  return { k: "included", crawled: false };
 }
 
 function matches(s: Stratum, f: StratumFilter): boolean {
@@ -206,14 +245,18 @@ interface Split {
   sample: DesignEntry[];
   excluded: Exclusions;
   listedInCatalogues: number;
+  searchSplit: { thisKey: SearchSplit; otherKeys: SearchSplit };
 }
 function split(index: CountIndex, key: string, filter: StratumFilter): Split {
   const blank = (): Excluded => ({ designs: 0, designsWithKey: 0, sightings: 0 });
   const excluded: Exclusions = { searchedForThisKey: blank(), searchedForOtherKeys: blank(), catalogue: blank(), owner: blank() };
   const sample: DesignEntry[] = [];
+  const searchSplit = { thisKey: { found: 0, crawled: 0 }, otherKeys: { found: 0, crawled: 0 } };
   for (const d of index.designs) {
     if (!matches(d.stratum, filter)) continue;
-    const k = classify(d, key, index.options.excludeSearchedForOtherKeys);
+    const { k, crawled } = classify(d, key, index.options.excludeSearchedForOtherKeys);
+    if (k === "searchedForThisKey") searchSplit.thisKey[crawled ? "crawled" : "found"]++;
+    if (k === "searchedForOtherKeys") searchSplit.otherKeys[crawled ? "crawled" : "found"]++;
     if (k === "included") {
       sample.push(d);
       continue;
@@ -225,7 +268,7 @@ function split(index: CountIndex, key: string, filter: StratumFilter): Split {
       excluded[k].sightings += t.sightings;
     }
   }
-  return { sample, excluded, listedInCatalogues: excluded.catalogue.designsWithKey };
+  return { sample, excluded, listedInCatalogues: excluded.catalogue.designsWithKey, searchSplit };
 }
 
 /** The four counts; origins counts voting units (linked origins once). */
@@ -304,14 +347,29 @@ function mixWords(mix: SourceMix): string {
     .map(([v, r]) => `${v} ${pct(r.weightShare)}`)
     .join(", ");
 }
-function exclusionWords(e: Exclusions): string {
+function exclusionWords(e: Exclusions, sp: { thisKey: SearchSplit; otherKeys: SearchSplit }): string {
   const parts: string[] = [];
-  if (e.searchedForThisKey.designs) parts.push(`${nDesigns(e.searchedForThisKey.designs)} found by searching for this key`);
-  if (e.searchedForOtherKeys.designs) parts.push(`${e.searchedForOtherKeys.designs} found only by searches for other keys`);
+  if (sp.thisKey.found) parts.push(`${nDesigns(sp.thisKey.found)} found by searching for this key`);
+  if (sp.thisKey.crawled) parts.push(`${nDesigns(sp.thisKey.crawled)} crawled from an origin reached only by a search for this key`);
+  if (sp.otherKeys.found) parts.push(`${sp.otherKeys.found} found only by searches for other keys`);
+  if (sp.otherKeys.crawled) parts.push(`${sp.otherKeys.crawled} crawled from an origin reached only by searches for other keys`);
   if (e.catalogue.designs) parts.push(plural(e.catalogue.designs, "catalogue entry", "catalogue entries"));
   if (e.owner.designs) parts.push(`${e.owner.designs} of your own parts or copies changed from them`);
   return parts.length ? ` Left out: ${parts.join("; ")}.` : "";
 }
+/** The closing sentence when candidate same-author pairs voting here have not been looked at. */
+const openWords = (n: number) =>
+  n > 0 ? ` ${n} possible same-author ${n === 1 ? "pair has" : "pairs have"} not been reviewed; if they are one author the interval is too narrow.` : "";
+/** Candidate pairs, both origins voting in this statistic, that nobody reviewed. */
+function openLinks(index: CountIndex, designs: readonly DesignEntry[]): number {
+  if (index.openCandidates.length === 0) return 0;
+  const voting = new Set(designs.map((d) => d.origin));
+  let n = 0;
+  for (const [a, b] of index.openCandidates) if (voting.has(a) && voting.has(b)) n++;
+  return n;
+}
+/** The sentence about sites, only when some voting origin is a site or says nothing of its kind. */
+const noAuthorWords = (designs: readonly DesignEntry[]) => (designs.some((d) => d.originKind !== "author") ? ` ${NO_AUTHOR}` : "");
 const tooFewWords = (have: { designs: number; origins: number }, t: Thresholds) =>
   `${TOO_FEW} (${nDesigns(have.designs)} from ${plural(have.origins, "origin", "origins")}; a figure needs ${t.minDesigns} designs from ${t.minOrigins} origins)`;
 const originWords = (sample: { origins: number; originNames: number }) =>
@@ -346,11 +404,11 @@ function pickInfluence(cands: { name: string; size: number; est: number; iv: [nu
 /** Average over origins of their share of designs that contain the key, of what has been collected. */
 export function proportion(index: CountIndex, key: string, filter: StratumFilter = {}): ProportionStat {
   const { thresholds: t, level } = index.options;
-  const { sample, excluded, listedInCatalogues } = split(index, key, filter);
+  const { sample, excluded, listedInCatalogues, searchSplit } = split(index, key, filter);
   const counts = keyCounts(sample, key);
   const groups = byUnit(sample);
   const m = groups.size;
-  const names = [...groups.keys()];
+  const names = [...groups.values()].map((g) => sample[g[0]].unitLabel);
   const sizes: number[] = [];
   const z: number[] = [];
   for (const g of groups.values()) {
@@ -364,16 +422,17 @@ export function proportion(index: CountIndex, key: string, filter: StratumFilter
   const have = { designs: sample.length, origins: m, originNames: new Set(sample.map((d) => d.origin)).size };
   const where = stratumLabel(filter);
   const mix = sourceMix(sample, filter);
+  const open = openLinks(index, sample);
   const common = {
     kind: "proportion" as const, intervalMethod: "korn-graubard" as const, key, stratum: { ...filter }, pooledOver: pooledFields(filter), counts,
-    sample: have, settings: settingsOf(index), essKish, excluded, mix, listedInCatalogues,
+    sample: have, settings: settingsOf(index), essKish, excluded, mix, listedInCatalogues, searchSplit, openAuthorLinks: open,
   };
   const listed = listedInCatalogues ? ` Listed in ${plural(listedInCatalogues, "catalogue entry", "catalogue entries")}: it exists as a standard size (not counted as use).` : "";
   const linked = index.linkedOrigins ? ` ${LINKED}` : "";
   if (sample.length < t.minDesigns || m < t.minOrigins || m < 3) {
     return {
       ...common, essUsed: 0, figure: { verdict: TOO_FEW, need: { ...t }, have: { designs: have.designs, origins: have.origins } },
-      wording: `${key}, of what has been collected (${where}): ${tooFewWords(have, t)}.${exclusionWords(excluded)}${listed}`,
+      wording: `${key}, of what has been collected (${where}): ${tooFewWords(have, t)}.${exclusionWords(excluded, searchSplit)}${listed}${openWords(open)}`,
     };
   }
   // All units, then each unit left out, from running sums (O(m)): S = sum z, S2 = sum z^2, R = sum 1/n_u (sum of
@@ -409,8 +468,8 @@ export function proportion(index: CountIndex, key: string, filter: StratumFilter
     wording:
       `${key}, of what has been collected (${where}): on average an origin has it in ${share(p)} of its designs, each origin weighted equally ` +
       `(${pct(level)} interval ${share(interval[0])} to ${share(interval[1])}); ${counts.origins} of ${originWords(have)} use it at all, ` +
-      `in ${counts.designs} of ${nDesigns(sample.length)}. Effective sample size ${fmt(all.n, 1)}; ${ONE_ORIGIN}.${linked}${moves} ${NO_AUTHOR} ` +
-      `Sources: ${mixWords(mix)}.${exclusionWords(excluded)}${listed}`,
+      `in ${counts.designs} of ${nDesigns(sample.length)}. Effective size ${fmt(all.n, 1)} designs (${m - 1} degrees of freedom from ${plural(m, "origin", "origins")}); ${ONE_ORIGIN}.${linked}${moves}${noAuthorWords(sample)} ` +
+      `Sources: ${mixWords(mix)}.${exclusionWords(excluded, searchSplit)}${listed}${openWords(open)}`,
   };
 }
 
@@ -541,7 +600,7 @@ export function percentile(index: CountIndex, key: string, filter: StratumFilter
   const method = options.method ?? "woodruff";
   if (qs.length === 0) throw new Error("percentile needs at least one q");
   for (const q of qs) if (!(q > 0 && q < 1)) throw new Error(`percentile q must be in (0, 1), got ${q}`);
-  const { sample: all, excluded } = split(index, key, filter);
+  const { sample: all, excluded, searchSplit } = split(index, key, filter);
   const sample: DesignEntry[] = [];
   const val: number[] = [];
   for (const d of all) {
@@ -556,7 +615,7 @@ export function percentile(index: CountIndex, key: string, filter: StratumFilter
   const counts = keyCounts(sample, key);
   const groups = byUnit(sample);
   const m = groups.size;
-  const names = [...groups.keys()];
+  const names = [...groups.values()].map((g) => sample[g[0]].unitLabel);
   const unitOf = new Int32Array(sample.length);
   const size: number[] = [];
   let gi = 0;
@@ -568,16 +627,22 @@ export function percentile(index: CountIndex, key: string, filter: StratumFilter
   const have = { designs: sample.length, origins: m, originNames: new Set(sample.map((d) => d.origin)).size };
   const where = stratumLabel(filter);
   const mix = sourceMix(sample, filter);
+  const open = openLinks(index, sample);
   const what = of === "value" ? "value per design" : "sightings per design";
   const essKish = m > 0 ? (m * m) / size.reduce((a, n) => a + 1 / n, 0) : 0;
   const common = {
     kind: "percentile" as const, of, method, qs: [...qs], key, stratum: { ...filter }, pooledOver: pooledFields(filter), counts, sample: have,
-    settings: settingsOf(index), essKish, excluded, mix,
+    settings: settingsOf(index), essKish, excluded, mix, searchSplit, openAuthorLinks: open,
   };
   if (sample.length < t.minDesigns || m < t.minOrigins || m < 3) {
+    // A key that is seen but carries no measured value is said so, not as too few sightings.
+    const seen = of === "value" && sample.length === 0 ? all.filter((d) => d.byKey.has(key)) : [];
+    const lead = seen.length > 0
+      ? `seen in ${nDesigns(seen.length)} from ${plural(new Set(seen.map((d) => d.unit)).size, "origin", "origins")}, but none carries a measured value`
+      : tooFewWords(have, t);
     return {
       ...common, essUsed: 0, figure: { verdict: TOO_FEW, need: { ...t }, have: { designs: have.designs, origins: have.origins } },
-      wording: `${key}, ${what}, of what has been collected (${where}): ${tooFewWords(have, t)}.${exclusionWords(excluded)}`,
+      wording: `${key}, ${what}, of what has been collected (${where}): ${lead}.${exclusionWords(excluded, searchSplit)}${openWords(open)}`,
     };
   }
   const S = sortedOf(val, unitOf, size);
@@ -628,7 +693,7 @@ export function percentile(index: CountIndex, key: string, filter: StratumFilter
   const allEqual = S.sv[0] === S.sv[S.sv.length - 1];
   const pts = allEqual
     ? `all collected values equal ${fmt(S.sv[0])}`
-    : points.map((p) => `${ord(p.q)} ` + (p.verdict === "estimate" ? `${fmt(p.estimate)} (${fmt(p.interval[0])} to ${fmt(p.interval[1])})` : `${TOO_FEW} (needs ${p.needOrigins} origins)`)).join("; ");
+    : points.map((p) => `${ord(p.q)} ` + (p.verdict === "estimate" ? `${fmt(p.estimate)} (${fmt(p.interval[0])} to ${fmt(p.interval[1])})${p.interval[0] === p.interval[1] ? " (tied values in the collection; not a certainty)" : ""}` : `${TOO_FEW} (needs ${p.needOrigins} origins)`)).join("; ");
   // The influence line names the point nearest the median that has one.
   const mid = allEqual
     ? undefined
@@ -640,13 +705,13 @@ export function percentile(index: CountIndex, key: string, filter: StratumFilter
     ...common, essUsed, figure: { verdict: "estimate", level, points },
     wording:
       `${key}, ${what}, of what has been collected (${where}), across ${nDesigns(sample.length)} from ${originWords(have)}, each origin weighted equally: ` +
-      `${pts}; ${how}.${linked}${moves} ${NO_AUTHOR} Sources: ${mixWords(mix)}.${exclusionWords(excluded)}`,
+      `${pts}; ${how}.${linked}${moves}${noAuthorWords(sample)} Sources: ${mixWords(mix)}.${exclusionWords(excluded, searchSplit)}${openWords(open)}`,
   };
 }
 
 /** The owner's own parts: registry designs and copies changed from them. A count, not an estimate. */
 export function ownerCount(index: CountIndex, key: string, filter: StratumFilter = {}): OwnerCount {
-  const own = index.designs.filter((d) => matches(d.stratum, filter) && classify(d, key, false) === "owner");
+  const own = index.designs.filter((d) => matches(d.stratum, filter) && classify(d, key, false).k === "owner");
   const c = keyCounts(own, key);
   return {
     key, designsWithKey: c.designs, designs: own.length, parts: c.parts, sightings: c.sightings,
@@ -658,6 +723,9 @@ export function ownerCount(index: CountIndex, key: string, filter: StratumFilter
  * otherwise the bare count, worded as exactly that. The interval is Clopper-Pearson: it treats the exposed units as
  * independent trials. */
 export function rate(numerator: FramedCount, denominator: FramedCount, level = 0.95): RateResult {
+  for (const f of [numerator, denominator]) {
+    if (!Number.isInteger(f.count) || f.count < 0) throw new Error(`a count of ${f.what} must be a whole number, zero or more; got ${f.count}`);
+  }
   const bare = (reason: string): RateResult => ({ verdict: "count only", count: numerator.count, reason, wording: `Seen in ${numerator.count} ${numerator.what}. No rate: ${reason}.` });
   if (!numerator.frame || !denominator.frame || numerator.frame !== denominator.frame) {
     return bare(`the ${numerator.what} and the ${denominator.what} are not declared to come from the same frame`);
@@ -726,4 +794,23 @@ export function possiblyOneAuthor(collection: Collection, options: LinkOptions =
     for (let i = 0; i < full.length; i++) for (let j = i + 1; j < full.length; j++) add(full[i], full[j], "both hold a key in every design", key);
   }
   return [...out.values()].sort((p, q) => byText(p.a, q.a) || byText(p.b, q.b) || byText(p.reason, q.reason));
+}
+
+/** Origins that look like a repost site: linked by a shared part or file to two or more origins that are not linked
+ * to each other. Takes the result of possiblyOneAuthor. Only reports; a repost site is not grouped (a group is one
+ * author under several names): its copies are folded upstream into the original designs. */
+export function possibleRepostSites(links: readonly PossibleLink[]): RepostCandidate[] {
+  const near = new Map<string, Set<string>>();
+  const link = (a: string, b: string) => {
+    (near.get(a) ?? near.set(a, new Set()).get(a)!).add(b);
+    (near.get(b) ?? near.set(b, new Set()).get(b)!).add(a);
+  };
+  for (const l of links) if (l.reason === "shared part" || l.reason === "shared file") link(l.a, l.b);
+  const out: RepostCandidate[] = [];
+  for (const [origin, set] of near) {
+    const ns = [...set].sort(byText);
+    const apart = ns.some((x, i) => ns.slice(i + 1).some((y) => !near.get(x)!.has(y)));
+    if (apart) out.push({ origin, copiesFrom: ns, note: "possible repost site: fold its copies into the originals upstream; do not group" });
+  }
+  return out.sort((x, y) => byText(x.origin, y.origin));
 }
