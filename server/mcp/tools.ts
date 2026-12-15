@@ -32,6 +32,8 @@ export interface ToolEnv {
   maxFileBytes: number;
   /** Time limit of one part review, milliseconds. Default 60 s; DEZEIGNER_REVIEW_TIMEOUT_SECONDS changes it. */
   reviewTimeoutMs: number;
+  /** Most triangles an STL may hold for part_review (it is reviewed on its mesh). Default 200,000; DEZEIGNER_REVIEW_MAX_TRIANGLES changes it. */
+  maxStlTriangles: number;
   /** Time allowed to the feature recognizer, ms. Default: the review time limit less 5 s, at least 1 s. */
   reviewBudgetMs?: number;
   /** Set when the configured data folder was unusable (an unexpanded "${...}" or empty value) and ./data was used instead. */
@@ -53,6 +55,7 @@ export function defaultEnv(env: Record<string, string | undefined> = process.env
     dataDir: dataPaths(undefined, unusable ? { ...env, DEZEIGNER_DATA: undefined } : env).dir,
     workDir: process.cwd(),
     maxFileBytes: 20 * 1024 * 1024,
+    maxStlTriangles: Number.isInteger(Number(env.DEZEIGNER_REVIEW_MAX_TRIANGLES)) && Number(env.DEZEIGNER_REVIEW_MAX_TRIANGLES) > 0 ? Number(env.DEZEIGNER_REVIEW_MAX_TRIANGLES) : 200_000,
     reviewTimeoutMs: Number.isFinite(secs) && secs > 0 ? secs * 1000 : 60_000,
     ...(dataFolderWarning ? { dataFolderWarning } : {}),
   };
@@ -549,7 +552,7 @@ async function reviewFile(env: ToolEnv, engine: ReviewEngine, a: Record<string, 
 
   const part = await readPart(env, a.path as string);
   const budgetMs = env.reviewBudgetMs ?? Math.max(1000, env.reviewTimeoutMs - 5000);
-  const r = await engine.run({ format: part.format, bytes: part.bytes, material, process: process_, pullDirection: pull, buildDirection: build, budgetMs }, env.reviewTimeoutMs);
+  const r = await engine.run({ format: part.format, bytes: part.bytes, material, process: process_, pullDirection: pull, buildDirection: build, budgetMs, maxTriangles: env.maxStlTriangles }, env.reviewTimeoutMs);
   if (!r.ok && "tooComplex" in r)
     return fail(`the model is too complex for the time allowed: the analysis stopped during "${r.stage}" after ${Math.round(r.elapsedMs)} ms (limit ${Math.round(r.allowedMs)} ms)${r.triangles !== null ? `, ${r.triangles} triangles` : ""}. Simplify the model, or raise the review time limit`, {
       tooComplex: true, stage: r.stage, triangles: r.triangles, allowedMs: Math.round(r.allowedMs), elapsedMs: Math.round(r.elapsedMs), timeLimitMs: env.reviewTimeoutMs,
@@ -638,7 +641,7 @@ export function createTools(env: ToolEnv = defaultEnv()): ToolDef[] {
     },
     {
       name: "part_review",
-      description: "Review a STEP or STL part file with the same analysis and rules the app runs: recognised features (holes, shafts, snap arms, walls, bosses, ribs, corners, voids, draft, undercuts, overhangs) and findings with numbers, fixes and rule sources. Give material and process to get findings. The file must be a .step, .stp or .stl inside the working folder or the data folder; an STL must be a closed mesh of at most 5000 triangles. Lengths in mm.",
+      description: "Review a STEP or STL part file with the same analysis and rules the app runs: recognised features (holes, shafts, snap arms, walls, bosses, ribs, corners, voids, draft, undercuts, overhangs) and findings with numbers, fixes and rule sources. Give material and process to get findings. The file must be a .step, .stp or .stl inside the working folder or the data folder, at most 20 MB. An STL is reviewed on its triangle mesh (no solid is built) and may hold up to 200,000 triangles (limit set by the environment variable DEZEIGNER_REVIEW_MAX_TRIANGLES); a STEP file has a face limit of 20,000. Each review has a time limit (DEZEIGNER_REVIEW_TIMEOUT_SECONDS, default 60). Lengths in mm.",
       inputSchema: schema(
         {
           path: S("Path to the part file, relative to the working folder or absolute"),

@@ -21,7 +21,7 @@ import * as F from "./fixtures/parts";
 const root = mkdtempSync(join(tmpdir(), "mcp-test-"));
 const dataDir = join(root, "data");
 const otherDir = join(root, "other");
-const env: ToolEnv = { dataDir, workDir: process.cwd(), maxFileBytes: 5 * 1024 * 1024, reviewTimeoutMs: 120_000 };
+const env: ToolEnv = { dataDir, workDir: process.cwd(), maxFileBytes: 5 * 1024 * 1024, reviewTimeoutMs: 120_000, maxStlTriangles: 200_000 };
 let client: Client;
 
 beforeAll(async () => {
@@ -389,30 +389,32 @@ describe("server hardening", () => {
 describe("part review limits", () => {
   const armStl = async () => Buffer.from(await F.hookedArm({ L: 8, b: 6, t: 1.5, H: 1.2, leadDeg: 30, returnDeg: 90 }).blobSTL({ tolerance: 0.02, angularTolerance: 0.15 }).arrayBuffer());
 
+  const armStep = async () => Buffer.from(await F.hookedArm({ L: 8, b: 6, t: 1.5, H: 1.2, leadDeg: 30, returnDeg: 90 }).blobSTEP().arrayBuffer());
+
   it("refuses the header trick: 'endfacet' in the header, one triangle declared, thousands present, one spare byte", async () => {
-    const tris = 6000;
+    const tris = 200_001;
     const buf = Buffer.alloc(84 + tris * 50 + 1);
     buf.write("solid x endfacet endfacet", 0);
     buf.writeUInt32LE(1, 80);
     writeFileSync(join(dataDir, "trick.stl"), buf);
     const t0 = Date.now();
-    const r = await call("part_review", { path: join(dataDir, "trick.stl"), material: "abs", process: "im" });
+    const r = await callTool(createTools({ ...env, maxFileBytes: 20 * 1024 * 1024 }), "part_review", { path: join(dataDir, "trick.stl"), material: "abs", process: "im" });
     expect(r.isError).toBe(true);
-    expect(r.data.error).toMatch(/triangles; the limit/);
+    expect(JSON.parse(r.text).error).toMatch(/200,001 triangles; the limit is 200,000/);
     expect(Date.now() - t0).toBeLessThan(30_000);
   }, 60_000);
 
   it("stops a review at the time limit, says so, and the next call works", async () => {
-    const stl = await armStl();
-    writeFileSync(join(dataDir, "slow.stl"), stl);
+    // a STEP file needs the CAD kernel, which takes longer to start than 150 ms; an STL is reviewed on its mesh with no kernel
+    writeFileSync(join(dataDir, "slow.step"), await armStep());
     const e: ToolEnv = { ...env, reviewTimeoutMs: 150 };
     const tools = createTools(e);
-    const slow = await callTool(tools, "part_review", { path: join(dataDir, "slow.stl"), material: "abs", process: "im" });
+    const slow = await callTool(tools, "part_review", { path: join(dataDir, "slow.step"), material: "abs", process: "im" });
     expect(slow.isError).toBe(true);
     expect(JSON.parse(slow.text).error).toMatch(/time limit/);
     expect(JSON.parse(slow.text).timedOut).toBe(true);
     e.reviewTimeoutMs = 120_000;
-    const next = await callTool(tools, "part_review", { path: join(dataDir, "slow.stl"), material: "abs", process: "im" });
+    const next = await callTool(tools, "part_review", { path: join(dataDir, "slow.step"), material: "abs", process: "im" });
     expect(next.isError, next.text.slice(0, 200)).toBeUndefined();
     expect(JSON.parse(next.text).findingCount).toBeGreaterThan(0);
   }, 120_000);
@@ -441,10 +443,10 @@ describe("part review limits", () => {
   }, 60_000);
 
   it("answers calc_run while a review is running", async () => {
-    writeFileSync(join(dataDir, "busy.stl"), await armStl());
+    writeFileSync(join(dataDir, "busy.step"), await armStep());
     const tools = createTools({ ...env });
     let reviewDone = false;
-    const review = callTool(tools, "part_review", { path: join(dataDir, "busy.stl"), material: "abs", process: "im" }).then((r) => {
+    const review = callTool(tools, "part_review", { path: join(dataDir, "busy.step"), material: "abs", process: "im" }).then((r) => {
       reviewDone = true;
       return r;
     });
