@@ -61,14 +61,30 @@ describe("scoreboard command", () => {
     expect(json.properties.unitLabels.confirmed + json.properties.unitLabels.unconfirmed.length).toBe(CALCS.length);
     expect(page).toContain("unit labels unconfirmed");
     const b = json.properties.unitLabels.byBasis;
-    expect(page).toContain(`passes and runs the solver that declares the unit: ${b["published-run"]} of ${CALCS.length} entries`);
-    expect(page).toContain(`only passing plan-reference or original-key problems run: ${b["other-run"]} entries`);
-    expect(page).toContain(`no passing problem runs: ${b["not-run"]} entries (a second typing by the same hand, not evidence)`);
+    const lc = json.properties.unitLabels.labelCounts;
+    const ec = json.properties.unitLabels.entryCounts;
+    expect(page).toContain(`unit labels (numeric arguments and results with a unit): ${lc.total}; declared the same by a solver: ${lc.confirmed}; of those, a passing published-key problem's run passes a value through that very label: ${lc.byBasis["published-run"]}`);
+    expect(lc.byBasis["published-run"] + lc.byBasis["other-run"] + lc.byBasis["not-run"]).toBe(lc.confirmed);
+    // the label basis is stricter than the entry basis: fewer labels than declared labels pass through a published run
+    expect(lc.byBasis["published-run"]).toBeLessThan(lc.confirmed);
+    for (const k of ["any", "published"] as const) expect(ec[k].all + ec[k].some + ec[k].none).toBe(CALCS.length);
+    expect(page).toContain(`on the published-run basis: all labels ${ec.published.all}, some ${ec.published.some}, none ${ec.published.none}`);
     expect(b["published-run"] + b["other-run"] + b["not-run"]).toBe(json.properties.unitLabels.confirmed);
     expect(page).toContain("P4 probes points");
     expect(page).toContain("re-derived in this run by a full re-run of the mutants");
     // the three label faults the reviewer planted are not confirmed by anything here: each is listed as unconfirmed, or caught by a declaration
     for (const id of ["vibration.staticDeflection", "machineelements.shaftCriticalSpeedSingleMass"]) expect(json.properties.unitLabels.unconfirmed).toContain(id);
+  });
+
+  it("says what V2 rests on, computed from the evidence, and what the check does not cover", () => {
+    const e = json.grades.entries;
+    expect(e.v2).toBe(json.grades.calculations.byGrade.V2);
+    expect(e.v2Single).toBeGreaterThan(0);
+    expect(e.v2Single).toBeLessThanOrEqual(e.v2);
+    expect(e.v2UnitsSingle).toBeLessThanOrEqual(e.v2Units);
+    expect(page).toContain(`${e.v2} entries are V2 (${e.v2Single} of them rest on a single published problem)`);
+    expect(page).toContain("does not cover a term that is small at that operating point or a branch outside it");
+    expect(page).toContain("a solver is V2 when a passing published-key problem runs it");
   });
 
   it("says how many passing problems have published keys and how many have plan-reference or original keys", () => {

@@ -83,6 +83,20 @@ describe("units", () => {
   });
 });
 
+describe("unit labels are counted by label", () => {
+  it("a label is on the published-run basis only when a published-key problem passes a value through that label", () => {
+    const runs = { thinCylinderStresses: { published: 1, other: 0, publishedArgs: ["p"], publishedResults: ["hoop"], otherArgs: ["radius"], otherResults: [] } };
+    const e = unitLabelCoverage(CALCS, undefined, runs).entries.find((x) => x.id === "stress.thinCylinderStresses")!;
+    const basis = (n: string) => e.labels.find((l) => l.name === n)!.basis;
+    expect(basis("p")).toBe("published-run");
+    expect(basis("hoop")).toBe("published-run");
+    expect(basis("radius")).toBe("other-run");
+    expect(basis("torque")).toBe("not-run");
+    // the same solver run by a published problem confirms no label that the problem does not use
+    expect(unitLabelCoverage(CALCS, undefined, { thinCylinderStresses: { published: 1, other: 0 } }).entries.find((x) => x.id === "stress.thinCylinderStresses")!.labels.every((l) => l.basis !== "published-run")).toBe(true);
+  });
+});
+
 describe("keyed", () => {
   it("is derived from the mutation evidence (tests/grades.test.ts compares it); both published and plan-reference entries exist", () => {
     expect(CALCS.some((c) => c.keyed === "published")).toBe(true);

@@ -9,6 +9,8 @@ export interface ResultGrade {
   grade: ResultGradeName;
   /** "function" or "function.field" whose published-key check makes the result V2. */
   via?: string;
+  /** The published-key problems that check the `via` unit (a kill in either direction), by id; present when the grade is V2. */
+  problems?: string[];
   /** A key-checked function that feeds this result without being the entry's own function (a note only; it never raises the grade). */
   helper?: string;
   /** Same measured link, checked by problems with a plan-reference or original key only. */
@@ -58,7 +60,7 @@ const hasNumber = (v: unknown): boolean => (typeof v === "number" ? true : Array
  * result is its direct image when the catalog result changes by the factor itself, both directions (within 1e-6).
  */
 export function gradeEntries(evidence: Evidence | undefined, calcs: CalcDef[] = CALCS): EntryGrade[] {
-  const images = new Map<string, { via: string; keyed: boolean; ref: boolean }[]>();
+  const images = new Map<string, { via: string; keyed: boolean; ref: boolean; ids: string[] }[]>();
   const helpers = new Map<string, string[]>();
   if (evidence) {
     for (const [fn, e] of Object.entries(evidence.functions)) {
@@ -67,7 +69,7 @@ export function gradeEntries(evidence: Evidence | undefined, calcs: CalcDef[] = 
         for (const [key, r] of Object.entries(u.catalog))
           if (near(r.up, FACTOR) && near(r.down, 1 / FACTOR)) {
             // Only a mutant of the entry's own function grades the entry; the function of an entry <module>.<fn> is fn.
-            if (key.split(".")[1] === fn) images.set(key, [...(images.get(key) ?? []), { via: name, keyed: killedBothWays(u), ref: u.refUp.length > 0 && u.refDown.length > 0 }]);
+            if (key.split(".")[1] === fn) images.set(key, [...(images.get(key) ?? []), { via: name, keyed: killedBothWays(u), ref: u.refUp.length > 0 && u.refDown.length > 0, ids: [...new Set([...u.up, ...u.down])].sort() }]);
             else if (killedBothWays(u)) helpers.set(key, [...(helpers.get(key) ?? []), name]);
           }
     }
@@ -90,7 +92,7 @@ export function gradeEntries(evidence: Evidence | undefined, calcs: CalcDef[] = 
       const im = images.get(`${c.id}.${name}`) ?? [];
       const v2 = im.find((i) => i.keyed);
       const ref = im.find((i) => i.ref);
-      results[name] = { grade: v2 ? "V2" : reproduces ? "V1" : "V0", ...(v2 ? { via: v2.via } : {}), ...(ref ? { refVia: ref.via } : {}), ...(!v2 && helpers.has(`${c.id}.${name}`) ? { helper: helpers.get(`${c.id}.${name}`)!.join(", ") } : {}) };
+      results[name] = { grade: v2 ? "V2" : reproduces ? "V1" : "V0", ...(v2 ? { via: v2.via, problems: v2.ids } : {}), ...(ref ? { refVia: ref.via } : {}), ...(!v2 && helpers.has(`${c.id}.${name}`) ? { helper: helpers.get(`${c.id}.${name}`)!.join(", ") } : {}) };
     }
     const gs = Object.values(results).map((r) => r.grade);
     const grade: ResultGradeName = gs.length === 0 ? (reproduces ? "V1" : "V0") : gs.includes("V0") ? "V0" : gs.includes("V1") ? "V1" : "V2";

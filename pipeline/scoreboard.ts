@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { CALCS } from "../src/eng/catalog";
-import { GRADES, ROOT, closedFormSummary, computeGrades, countByGrade, type Grade, type GradeReport } from "../benchmark/grades";
+import { GRADES, ROOT, closedFormSummary, computeGrades, countByGrade, type CalcGrade, type Grade, type GradeReport } from "../benchmark/grades";
 import { checkDeclaredProperties, checkDimensionalScaling, domainSummary, checkToolBoundary, checkUnitInvariance, type Failure } from "../benchmark/properties";
 
 /** Boards of the plan (section 12.1) that this page builds, by number. The other rows of that table are listed as not built. */
@@ -53,7 +53,7 @@ export interface Scoreboard {
     reviewRules: { total: number; byGrade: Record<Grade, number> };
     checks: { total: number; byGrade: Record<string, number> };
     functions: { total: number; excluded: number; wholeChecked: number; wholeTotal: number; recordsChecked: number; recordsTotal: number; fieldsChecked: number; fieldsTotal: number };
-    entries: { allV2: number; someV2: number; noneV2: number; partial: { id: string; unchecked: string[] }[]; lost: string[] };
+    entries: { allV2: number; someV2: number; v2: number; v2Single: number; v2Units: number; v2UnitsSingle: number; noneV2: number; partial: { id: string; unchecked: string[] }[]; lost: string[] };
     evidenceProblem: string | null;
     inconsistencies: string[];
   };
@@ -62,7 +62,7 @@ export interface Scoreboard {
     P2: { name: string; tested: number; adjusted: Record<string, number>; exempt: Record<string, number>; failing: number; failures: Failure[] };
     P3: { name: string; entries: number; statements: number; failing: number; failures: Failure[] };
     P4: { name: string; tested: number; probes: number; errors: number; finite: number; failing: number; failures: Failure[]; acceptedNonPositive: number; negativeResults: number; undeclared: number; notFiniteDeclared: number; domains: Record<string, number>; named: string[] };
-    unitLabels: { entries: number; confirmed: number; byBasis: Record<string, number>; complete: number; unconfirmed: string[]; mismatches: Failure[] };
+    unitLabels: { entries: number; confirmed: number; byBasis: Record<string, number>; labelCounts: { total: number; confirmed: number; byBasis: Record<string, number> }; entryCounts: { any: { all: number; some: number; none: number }; published: { all: number; some: number; none: number } }; complete: number; unconfirmed: string[]; mismatches: Failure[] };
   };
   notBuilt: Board[];
   red: string[];
@@ -113,6 +113,7 @@ export async function collect(opts: { table?: string; python?: string } = {}): P
         fieldsTotal: allFields.length,
       },
       entries: {
+        ...v2Basis(g.calculations),
         allV2: g.calculations.filter((c) => graded(c) > 0 && v2Count(c) === graded(c)).length,
         someV2: g.calculations.filter((c) => v2Count(c) > 0 && v2Count(c) < graded(c)).length,
         noneV2: g.calculations.filter((c) => v2Count(c) === 0).length,
@@ -127,7 +128,7 @@ export async function collect(opts: { table?: string; python?: string } = {}): P
       P2: { name: "dimensional scaling", tested: p2.tested, adjusted: Object.fromEntries(Object.entries(p2.adjusted).map(([k, v]) => [k, v.length])), exempt: Object.fromEntries(Object.entries(p2.exempt).map(([k, v]) => [k, v.length])), failing: p2.failures.length, failures: p2.failures },
       P3: { name: "declared properties", entries: p3.entries, statements: p3.statements, failing: p3.failures.length, failures: p3.failures },
       P4: { name: "tool boundary", tested: p4.tested, probes: p4.probes, errors: p4.errors, finite: p4.finite, failing: p4.failures.length, failures: p4.failures, acceptedNonPositive: p4.acceptedNonPositive.length, negativeResults: p4.negativeResults.length, undeclared: p4.undeclared.length, notFiniteDeclared: p4.notFiniteDeclared, domains: domainSummary(), named: [...new Set(p4.acceptedNonPositive.map((x) => `${x.id}.${x.arg}: ${x.reason}`))] },
-      unitLabels: { entries: labels.entries.length, confirmed: labels.confirmed, byBasis: labels.byBasis, complete: labels.complete, unconfirmed: labels.unconfirmed, mismatches: labels.mismatches.map((m) => ({ id: m.id, message: `unit label: ${m.message}` })) },
+      unitLabels: { entries: labels.entries.length, confirmed: labels.confirmed, byBasis: labels.byBasis, labelCounts: labels.labelCounts, entryCounts: labels.entryCounts, complete: labels.complete, unconfirmed: labels.unconfirmed, mismatches: labels.mismatches.map((m) => ({ id: m.id, message: `unit label: ${m.message}` })) },
     },
     notBuilt: planBoards().filter((b) => !(b.number in BUILT_BOARDS)),
     red: [],
@@ -151,6 +152,14 @@ export async function collect(opts: { table?: string; python?: string } = {}): P
 }
 
 const pad = (s: string | number, n: number, right = false) => (right ? String(s).padStart(n) : String(s).padEnd(n));
+/** What the V2 entries rest on, computed from the grades: entries whose key-checking problems are a single problem, and the same for the function units behind them. */
+function v2Basis(calcs: CalcGrade[]) {
+  const v2 = calcs.filter((c) => c.grade === "V2");
+  const problems = (c: (typeof v2)[number]) => new Set(Object.values(c.results).flatMap((r) => r.problems ?? []));
+  const units = new Map<string, number>();
+  for (const c of v2) for (const r of Object.values(c.results)) if (r.via) units.set(r.via, r.problems?.length ?? 0);
+  return { v2: v2.length, v2Single: v2.filter((c) => problems(c).size === 1).length, v2Units: units.size, v2UnitsSingle: [...units.values()].filter((n) => n === 1).length };
+}
 const grades = (by: Record<string, number>) => GRADES.filter((x) => x in by && (by[x] > 0 || x <= "V2")).map((x) => `${x} ${by[x] ?? 0}`).join("   ");
 
 export function render(sb: Scoreboard): string {
@@ -178,7 +187,7 @@ export function render(sb: Scoreboard): string {
   const g = sb.grades;
   L.push("3. Grades (V0 entered, V1 self-consistent, V2 from mutation evidence against a published key)");
   L.push(`calculations (${g.calculations.total})   ${grades(g.calculations.byGrade)}`);
-  L.push(`solvers (${g.solvers.total})   ${grades(g.solvers.byGrade)}`);
+  L.push(`solvers (${g.solvers.total})   ${grades(g.solvers.byGrade)}   (a solver is V2 when a passing published-key problem runs it, V1 when a passing plan-reference or original one does; this is the benchmark's own check, not a mutation result)`);
   L.push(`seed rules (${g.seedRules.total})   ${grades(g.seedRules.byGrade)}`);
   L.push(`review rules (${g.reviewRules.total})   ${grades(g.reviewRules.byGrade)}`);
   L.push(`checks: manufacturing capability values (${g.checks.total})   ${grades(g.checks.byGrade)}`);
@@ -190,6 +199,8 @@ export function render(sb: Scoreboard): string {
     L.push("mutation evidence: re-derived in this run by a full re-run of the mutants and byte-equal to benchmark/reference/mutation.json");
     L.push(`calculation entries (a grade per result, the entry takes the lowest): every result V2 ${e.allV2}, some results V2 ${e.someV2}, none V2 ${e.noneV2}`);
     L.push(`exported functions of src/eng ${f.total} (${f.excluded} excluded as not calculations): functions returning a plain number or list, key-checked as a whole ${f.wholeChecked} of ${f.wholeTotal}; functions returning a record, with a key-checked field ${f.recordsChecked} of ${f.recordsTotal} (fields ${f.fieldsChecked} of ${f.fieldsTotal})`);
+    L.push(`V2 rests on: ${e.v2} entries are V2 (${e.v2Single} of them rest on a single published problem); the ${e.v2Units} functions or fields behind them are checked by published problems, ${e.v2UnitsSingle} of them by exactly one problem at one operating point.`);
+    L.push("The check: a 7% change of the result must make a published-key problem fail, in both directions. It does not cover a term that is small at that operating point or a branch outside it.");
     L.push("V2 legend: a 7% error in the result of the function this entry calls makes at least one published-key problem fail, in both directions. It does not cover the entry's argument mapping, which rests on the entry's example and the unit-label line.");
     for (const x of e.partial) L.push(`   some results V2, not checked by a published key: ${x.id}: ${x.unchecked.join(", ")}`);
   }
@@ -207,9 +218,11 @@ export function render(sb: Scoreboard): string {
   L.push(`   domains: ${d.arguments} numeric arguments: strictly positive ${d.positive}, non-negative ${d.nonNegative}, bounded range ${d.bounded}, whole-number ${d.integer}, list or field limits ${d.listLimits}, open with a stated reason ${d.openWithReason}; cross-argument checks on ${d.crossArgumentChecks} entries`);
   const u = p.unitLabels;
   L.push(`None of P1 to P4 can catch a wrong coefficient or a prefix error within one dimension (m for mm).`);
-  L.push(`unit labels confirmed by a published-key problem that passes and runs the solver that declares the unit: ${u.byBasis["published-run"]} of ${u.entries} entries (the only count that is evidence of the label)`);
-  L.push(`unit labels declared by a solver that only passing plan-reference or original-key problems run: ${u.byBasis["other-run"]} entries (weak evidence)`);
-  L.push(`unit labels in step with a solver that no passing problem runs: ${u.byBasis["not-run"]} entries (a second typing by the same hand, not evidence); labels that disagree with their solver: ${u.mismatches.length}`);
+  const lc = u.labelCounts;
+  const ec = u.entryCounts;
+  L.push(`unit labels (numeric arguments and results with a unit): ${lc.total}; declared the same by a solver: ${lc.confirmed}; of those, a passing published-key problem's run passes a value through that very label: ${lc.byBasis["published-run"]} (the only count that is evidence of the label); only passing plan-reference or original-key problems do: ${lc.byBasis["other-run"]} (weak); no passing problem does: ${lc.byBasis["not-run"]} (a second typing by the same hand, not evidence)`);
+  L.push(`entries (${u.entries}) by their labels confirmed on any basis: all labels ${ec.any.all}, some ${ec.any.some}, none ${ec.any.none}; on the published-run basis: all labels ${ec.published.all}, some ${ec.published.some}, none ${ec.published.none}`);
+  L.push(`entries by the best basis of their confirmed labels: published-run ${u.byBasis["published-run"]}, other-run ${u.byBasis["other-run"]}, not-run ${u.byBasis["not-run"]}; labels that disagree with their solver: ${u.mismatches.length}`);
   L.push(`unit labels unconfirmed (${u.unconfirmed.length} entries; a label of the right dimension and the wrong prefix would pass every check here): ${u.unconfirmed.join(", ")}`);
   for (const x of p.P4.named) L.push(`   open on purpose: ${x}`);
   L.push("");
