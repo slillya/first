@@ -31,5 +31,16 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "Published as 7.88 Mg/m3."
+  "notes": "Published as 7.88 Mg/m3.",
+  "solver": {
+    "fn": "latticeDensityCubic",
+    "args": {
+      "atomsPerCell": "atoms_per_cell",
+      "molarMass": "atomic_mass",
+      "edge": "edge"
+    },
+    "pick": {
+      "density": ""
+    }
+  }
 }

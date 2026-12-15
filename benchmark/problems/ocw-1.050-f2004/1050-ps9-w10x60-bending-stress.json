@@ -46,5 +46,17 @@
       "answer": 2229.5,
       "tolerance": 0.02
     }
-  ]
+  ],
+  "solver": {
+    "fn": "simplySupportedUniformBendingStress",
+    "args": {
+      "w": "w",
+      "L": "L",
+      "I": "I",
+      "depth": "depth"
+    },
+    "pick": {
+      "max bending stress": "sigma"
+    }
+  }
 }

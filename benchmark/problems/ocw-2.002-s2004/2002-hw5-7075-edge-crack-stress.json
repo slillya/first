@@ -21,6 +21,10 @@
     "geometry_factor": {
       "value": 1.12,
       "unit": "1"
+    },
+    "K_c": {
+      "value": 27,
+      "unit": "MPa.sqrt(m)"
     }
   },
   "asks": [
@@ -31,5 +35,16 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "Toughness 27 MPa*sqrt(m) is given in the statement text."
+  "notes": "Toughness 27 MPa*sqrt(m) is given in the statement text.",
+  "solver": {
+    "fn": "fractureStress",
+    "args": {
+      "Kc": "K_c",
+      "a": "a",
+      "Q": "geometry_factor"
+    },
+    "pick": {
+      "fracture stress": ""
+    }
+  }
 }

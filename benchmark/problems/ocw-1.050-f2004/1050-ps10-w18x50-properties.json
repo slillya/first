@@ -25,6 +25,10 @@
     "depth": {
       "value": 18.006,
       "unit": "in"
+    },
+    "density": {
+      "value": 7850,
+      "unit": "kg/m3"
     }
   },
   "asks": [
@@ -53,5 +57,21 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "Published weight uses 7850 kg/m3 = 0.2835 lbm/in3 and the lbm-to-lbf identification at standard gravity."
+  "notes": "Published weight uses 7850 kg/m3 = 0.2835 lbm/in3 and the lbm-to-lbf identification at standard gravity.",
+  "solver": {
+    "fn": "iSectionPropertiesAndWeight",
+    "args": {
+      "flangeWidth": "flange_width",
+      "flangeThickness": "flange_thickness",
+      "webThickness": "web_thickness",
+      "depth": "depth",
+      "density": "density"
+    },
+    "pick": {
+      "area": "area",
+      "weight per length": "weightPerLength",
+      "Ixx": "Ixx",
+      "Iyy": "Iyy"
+    }
+  }
 }

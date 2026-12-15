@@ -33,6 +33,22 @@
     "geometry_factor": {
       "value": 1.12,
       "unit": "1"
+    },
+    "K_A36": {
+      "value": 60,
+      "unit": "ksi.sqrt(in)"
+    },
+    "K_A441": {
+      "value": 53,
+      "unit": "ksi.sqrt(in)"
+    },
+    "K_A572": {
+      "value": 100,
+      "unit": "ksi.sqrt(in)"
+    },
+    "K_A514": {
+      "value": 60,
+      "unit": "ksi.sqrt(in)"
     }
   },
   "asks": [
@@ -61,5 +77,26 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "Toughness unit ksi*sqrt(in) has no entry in the unit table; values are carried as numbers in the problem statement only. Answers in inches."
+  "notes": "Toughness unit ksi*sqrt(in) has no entry in the unit table; values are carried as numbers in the problem statement only. Answers in inches.",
+  "solver": {
+    "fn": "criticalCrackLengthsFourSteels",
+    "args": {
+      "Kc1": "K_A36",
+      "Kc2": "K_A441",
+      "Kc3": "K_A572",
+      "Kc4": "K_A514",
+      "sy1": "sy_A36",
+      "sy2": "sy_A441",
+      "sy3": "sy_A572",
+      "sy4": "sy_A514",
+      "fraction": "design_fraction",
+      "Q": "geometry_factor"
+    },
+    "pick": {
+      "critical crack length A36": "s1",
+      "critical crack length A441": "s2",
+      "critical crack length A572": "s3",
+      "critical crack length A514": "s4"
+    }
+  }
 }

@@ -42,5 +42,22 @@
       "answer": 0.000191,
       "tolerance": 0.02
     }
-  ]
+  ],
+  "solver": {
+    "fn": "rosetteReduction",
+    "args": {
+      "e1": "eps_a",
+      "e2": "eps_b",
+      "e3": "eps_c",
+      "angle1": 0,
+      "angle2": 60,
+      "angle3": 120,
+      "queryAngle": 135
+    },
+    "pick": {
+      "eps_x": "ex",
+      "eps_y": "ey",
+      "eps_y' (45 deg frame)": "alongQuery"
+    }
+  }
 }

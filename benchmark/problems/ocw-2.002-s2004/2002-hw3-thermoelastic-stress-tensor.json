@@ -89,5 +89,28 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "In the printed solution sigma33 appears as '-4281' with the decimal point missing; digits match my own calculation (-0.4281 GPa), which is what is recorded."
+  "notes": "In the printed solution sigma33 appears as '-4281' with the decimal point missing; digits match my own calculation (-0.4281 GPa), which is what is recorded.",
+  "solver": {
+    "fn": "thermoelasticStress",
+    "args": {
+      "E": "E",
+      "nu": "nu",
+      "alpha": "alpha",
+      "dT": "dT",
+      "e11": "eps11",
+      "e22": "eps22",
+      "e33": "eps33",
+      "e12": "eps12",
+      "e13": "eps13",
+      "e23": "eps23"
+    },
+    "pick": {
+      "sigma11": "s11",
+      "sigma22": "s22",
+      "sigma33": "s33",
+      "sigma12": "s12",
+      "sigma13": "s13",
+      "sigma23": "s23"
+    }
+  }
 }

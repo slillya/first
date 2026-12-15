@@ -44,7 +44,7 @@
     },
     {
       "quantity": "fracture toughness",
-      "unit": "MPa",
+      "unit": "MPa.sqrt(m)",
       "answer": 130,
       "tolerance": 0.02
     },
@@ -55,5 +55,21 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "Toughness unit MPa*sqrt(m) not in the unit table; the toughness answer is carried as a number noted in the label."
+  "notes": "Toughness unit MPa*sqrt(m) not in the unit table; the toughness answer is carried as a number noted in the label.",
+  "solver": {
+    "fn": "edgeCrackBendingFracture",
+    "args": {
+      "width": "t",
+      "depth": "w",
+      "M": "M_max",
+      "a": "a_f",
+      "Q": "geometry_factor",
+      "sigmaY": "sigma_y"
+    },
+    "pick": {
+      "peak bending stress": "sigma",
+      "fracture toughness": "K",
+      "plastic zone size": "plasticZone"
+    }
+  }
 }

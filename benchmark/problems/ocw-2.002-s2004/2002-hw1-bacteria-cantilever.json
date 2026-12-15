@@ -52,5 +52,21 @@
       "answer": -3250.0,
       "tolerance": 0.02
     }
-  ]
+  ],
+  "solver": {
+    "fn": "microcantileverResonance",
+    "args": {
+      "E": "E",
+      "density": "rho",
+      "L": "L",
+      "b": "b",
+      "h": "h",
+      "effectiveMassFactor": "effective_mass_factor",
+      "addedMass": "added_mass_total"
+    },
+    "pick": {
+      "natural frequency": "omega",
+      "frequency shift": "deltaOmega"
+    }
+  }
 }

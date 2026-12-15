@@ -37,5 +37,17 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "The published solution assumes 32 psi and a 3 in diameter as its own estimates for a soda can."
+  "notes": "The published solution assumes 32 psi and a 3 in diameter as its own estimates for a soda can.",
+  "solver": {
+    "fn": "thinCylinderStresses",
+    "args": {
+      "p": "p",
+      "diameter": "D",
+      "t": "t"
+    },
+    "pick": {
+      "axial stress": "axial",
+      "hoop stress": "hoop"
+    }
+  }
 }

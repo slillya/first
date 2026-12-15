@@ -32,7 +32,7 @@
     },
     "dK0": {
       "value": 10,
-      "unit": "1"
+      "unit": "MPa.sqrt(m)"
     },
     "da0": {
       "value": 3e-06,
@@ -57,5 +57,22 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "Life per cycle count; the source quotes 2.1e6 in one line and 2.15e6 in another, and 197 MPa for the actual range (the arithmetic with 2.15e6 gives 198)."
+  "notes": "Life per cycle count; the source quotes 2.1e6 in one line and 2.15e6 in another, and 197 MPa for the actual range (the arithmetic with 2.15e6 gives 198).",
+  "solver": {
+    "fn": "fatigueLifeAndInferredRange",
+    "args": {
+      "a0": "initial_crack",
+      "af": "final_crack",
+      "deltaSigma": "design_range",
+      "Q": "Q",
+      "m": "exponent",
+      "dK0": "dK0",
+      "da0": "da0",
+      "actualCycles": "actual_cycles"
+    },
+    "pick": {
+      "predicted cycles": "predicted",
+      "inferred actual stress range": "inferredRange"
+    }
+  }
 }

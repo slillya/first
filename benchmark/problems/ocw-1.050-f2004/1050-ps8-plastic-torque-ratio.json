@@ -22,5 +22,15 @@
       "answer": 1.3333,
       "tolerance": 0.02
     }
-  ]
+  ],
+  "solver": {
+    "fn": "solidShaftLimitToYieldTorqueRatio",
+    "args": {
+      "R": 1,
+      "tauY": 1
+    },
+    "pick": {
+      "limit torque / yield torque": ""
+    }
+  }
 }

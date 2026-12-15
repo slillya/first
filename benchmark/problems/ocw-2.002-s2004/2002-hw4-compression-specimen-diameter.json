@@ -35,5 +35,17 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "Published solution uses true strain -0.69."
+  "notes": "Published solution uses true strain -0.69.",
+  "solver": {
+    "fn": "maxCompressionSpecimenDiameter",
+    "args": {
+      "sigma0": "s0",
+      "H": "hardening",
+      "finalHeightRatio": "height_ratio_final",
+      "loadLimit": "load_limit"
+    },
+    "pick": {
+      "max initial diameter": ""
+    }
+  }
 }

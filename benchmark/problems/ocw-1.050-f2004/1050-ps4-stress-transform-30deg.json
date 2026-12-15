@@ -53,5 +53,20 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "Published unit is not stated; values are dimensionless stress numbers."
+  "notes": "Published unit is not stated; values are dimensionless stress numbers.",
+  "solver": {
+    "fn": "planeStressRotatedAndPrincipal",
+    "args": {
+      "sx": "sigma_x",
+      "sy": "sigma_y",
+      "txy": "tau_xy",
+      "thetaDeg": "rotation"
+    },
+    "pick": {
+      "sigma_x'": "rotated.sx",
+      "sigma_y'": "rotated.sy",
+      "tau_x'y'": "rotated.txy",
+      "principal angle": "principal.angle1"
+    }
+  }
 }

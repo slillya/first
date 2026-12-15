@@ -40,5 +40,21 @@
   "keySuspect": {
     "reason": "Printed gamma_xy = -0.577e-4 equals gamma_xy/2 on the solution's own Mohr circle, and the printed eps_x' = 0.776e-4 disagrees with the transformation of the printed components (0.756e-4)."
   },
-  "notes": "Hand calculation: gamma_xy = (2/sqrt3)*(eps_b - eps_c) = -1.155e-4; the published Mohr circle plots gamma/2 = -0.577e-4, so the printed gamma_xy appears to be gamma/2. With my gamma, eps_x' = 0.756e-4 (published text 0.776e-4, the diagram shows 0.8e-4)."
+  "notes": "Hand calculation: gamma_xy = (2/sqrt3)*(eps_b - eps_c) = -1.155e-4; the published Mohr circle plots gamma/2 = -0.577e-4, so the printed gamma_xy appears to be gamma/2. With my gamma, eps_x' = 0.756e-4 (published text 0.776e-4, the diagram shows 0.8e-4).",
+  "solver": {
+    "fn": "rosetteReduction",
+    "args": {
+      "e1": "eps_a",
+      "e2": "eps_b",
+      "e3": "eps_c",
+      "angle1": 0,
+      "angle2": 60,
+      "angle3": 120,
+      "queryAngle": 45
+    },
+    "pick": {
+      "gamma_xy": "gxy",
+      "eps_x' (45 deg frame)": "alongQuery"
+    }
+  }
 }

@@ -26,10 +26,21 @@
   "asks": [
     {
       "quantity": "stress intensity at fracture",
-      "unit": "1",
+      "unit": "MPa.sqrt(m)",
       "answer": 161.3,
       "tolerance": 0.02
     }
   ],
-  "notes": "Stress intensity in MPa*sqrt(m), carried as a bare number."
+  "notes": "Stress intensity in MPa*sqrt(m), carried as a bare number.",
+  "solver": {
+    "fn": "stressIntensityFactor",
+    "args": {
+      "sigma": "peak_stress",
+      "a": "crack_length",
+      "Q": "geometry_factor"
+    },
+    "pick": {
+      "stress intensity at fracture": ""
+    }
+  }
 }

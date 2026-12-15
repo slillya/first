@@ -32,5 +32,18 @@
       "answer": 2.67,
       "tolerance": 0.02
     }
-  ]
+  ],
+  "solver": {
+    "fn": "squareVersusCircleShaft",
+    "args": {
+      "R": 1,
+      "k1": "k1",
+      "k2": "k2",
+      "diagonal": 2
+    },
+    "pick": {
+      "stiffness ratio square/circle": "stiffnessRatio",
+      "max shear stress ratio square/circle": "stressRatio"
+    }
+  }
 }

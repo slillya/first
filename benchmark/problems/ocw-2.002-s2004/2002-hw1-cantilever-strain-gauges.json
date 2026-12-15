@@ -58,5 +58,22 @@
       "answer": 0.4,
       "tolerance": 0.02
     }
-  ]
+  ],
+  "solver": {
+    "fn": "cantileverLoadFromTwoGauges",
+    "args": {
+      "E": "E",
+      "b": "b",
+      "h": "h",
+      "L": "L",
+      "spacing": "gauge_spacing",
+      "eps1": "strain_1",
+      "eps2": "strain_2"
+    },
+    "pick": {
+      "tip load": "P",
+      "gauge 1 position": "x1",
+      "gauge 2 position": "x2"
+    }
+  }
 }

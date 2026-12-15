@@ -16,7 +16,7 @@
     },
     "K_Ic": {
       "value": 115,
-      "unit": "1"
+      "unit": "MPa.sqrt(m)"
     },
     "geometry_factor": {
       "value": 1.12,
@@ -32,10 +32,14 @@
     },
     "dK0": {
       "value": 20,
-      "unit": "1"
+      "unit": "MPa.sqrt(m)"
     },
     "life": {
       "value": 100000,
+      "unit": "1"
+    },
+    "cycles_check": {
+      "value": 50000,
       "unit": "1"
     }
   },
@@ -54,10 +58,28 @@
     },
     {
       "quantity": "K at 50000 cycles",
-      "unit": "1",
+      "unit": "MPa.sqrt(m)",
       "answer": 35.8,
       "tolerance": 0.02
     }
   ],
-  "notes": "Crack growth constants and toughness are dimensionless numbers in MPa, mm and MPa*sqrt(m)."
+  "notes": "Crack growth constants and toughness are dimensionless numbers in MPa, mm and MPa*sqrt(m).",
+  "solver": {
+    "fn": "fatigueLifeDesignStress",
+    "args": {
+      "a0": "a_i",
+      "Q": "geometry_factor",
+      "da0": "da0",
+      "dK0": "dK0",
+      "m": "m",
+      "Kc": "K_Ic",
+      "life": "life",
+      "checkCycles": "cycles_check"
+    },
+    "pick": {
+      "sigma_max": "sigmaMax",
+      "crack length at 50000 cycles": "aCheck",
+      "K at 50000 cycles": "KCheck"
+    }
+  }
 }

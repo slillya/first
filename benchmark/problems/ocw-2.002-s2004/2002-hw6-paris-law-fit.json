@@ -12,19 +12,35 @@
   "givens": {
     "dK_1": {
       "value": 6.84,
-      "unit": "1"
+      "unit": "MPa.sqrt(m)"
     },
     "dK_2": {
       "value": 8.76,
-      "unit": "1"
+      "unit": "MPa.sqrt(m)"
     },
     "dK_3": {
       "value": 10.35,
-      "unit": "1"
+      "unit": "MPa.sqrt(m)"
     },
     "dK_4": {
       "value": 13.3,
-      "unit": "1"
+      "unit": "MPa.sqrt(m)"
+    },
+    "rate_1": {
+      "value": 4.26e-06,
+      "unit": "mm"
+    },
+    "rate_2": {
+      "value": 9.12e-06,
+      "unit": "mm"
+    },
+    "rate_3": {
+      "value": 1.75e-05,
+      "unit": "mm"
+    },
+    "rate_4": {
+      "value": 3.51e-05,
+      "unit": "mm"
     }
   },
   "asks": [
@@ -41,5 +57,22 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "Dimensionless numbers: dK in MPa*sqrt(m), da/dN in m/cycle."
+  "notes": "Dimensionless numbers: dK in MPa*sqrt(m), da/dN in m/cycle.",
+  "solver": {
+    "fn": "parisFitFourPoints",
+    "args": {
+      "dK1": "dK_1",
+      "dK2": "dK_2",
+      "dK3": "dK_3",
+      "dK4": "dK_4",
+      "r1": "rate_1",
+      "r2": "rate_2",
+      "r3": "rate_3",
+      "r4": "rate_4"
+    },
+    "pick": {
+      "exponent m": "m",
+      "coefficient A": "C"
+    }
+  }
 }

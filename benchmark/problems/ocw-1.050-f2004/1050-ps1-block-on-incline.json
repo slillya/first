@@ -33,5 +33,16 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "Source text states a force F on the block; the published equations take F horizontal, which is what the statement here assumes."
+  "notes": "Source text states a force F on the block; the published equations take F horizontal, which is what the statement here assumes.",
+  "solver": {
+    "fn": "inclineHorizontalForceRatio",
+    "args": {
+      "mu": "mu",
+      "angleDeg": "incline"
+    },
+    "pick": {
+      "F/W to start motion up": "startUp",
+      "F/W to prevent sliding down": "holdDown"
+    }
+  }
 }

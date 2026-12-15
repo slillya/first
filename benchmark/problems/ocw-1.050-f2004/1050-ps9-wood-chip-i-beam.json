@@ -45,5 +45,19 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "Nominal sizes are used for the rectangles, as in the published solution (I = b*h^3/12 with h = 10 in)."
+  "notes": "Nominal sizes are used for the rectangles, as in the published solution (I = b*h^3/12 with h = 10 in).",
+  "solver": {
+    "fn": "iBeamVersusRectanglesStressRatio",
+    "args": {
+      "I": "I_section_I",
+      "c": "I_section_c",
+      "rectDepth": "rect_depth",
+      "widthA": "rect_width_a",
+      "widthB": "rect_width_b"
+    },
+    "pick": {
+      "stress ratio vs 2x10": "versusA",
+      "stress ratio vs 4x10": "versusB"
+    }
+  }
 }

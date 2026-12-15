@@ -55,5 +55,23 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "Dimensionless: P, L and k are set to 1 so the answers are the published ratios (2/5, 1/5, 2/5, 2/5, 1/5)."
+  "notes": "Dimensionless: P, L and k are set to 1 so the answers are the published ratios (2/5, 1/5, 2/5, 2/5, 1/5).",
+  "solver": {
+    "fn": "rigidBeamTwoSprings",
+    "args": {
+      "P": "P",
+      "L": "L",
+      "k": "k",
+      "loadFraction": 0.5,
+      "spring1Fraction": 0.5,
+      "spring2Fraction": 1
+    },
+    "pick": {
+      "pin reaction / P": "pinReaction",
+      "midspan spring force / P": "springForces.0",
+      "end spring force / P": "springForces.1",
+      "rotation * k*L / P": "rotation",
+      "max bending moment / (P*L)": "maxMoment"
+    }
+  }
 }

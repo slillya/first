@@ -45,5 +45,19 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "The published solution rounds G to 26 GPa; with G = E/(2(1+nu)) = 26.25 GPa the twist is 1.048 rad, within the default tolerance. Stress published as 2.36e8 N/m2."
+  "notes": "The published solution rounds G to 26 GPa; with G = E/(2(1+nu)) = 26.25 GPa the twist is 1.048 rad, within the default tolerance. Stress published as 2.36e8 N/m2.",
+  "solver": {
+    "fn": "solidShaftTwistAndShear",
+    "args": {
+      "T": "T",
+      "L": "L",
+      "d": "d",
+      "E": "E",
+      "nu": "nu"
+    },
+    "pick": {
+      "angle of twist": "twist",
+      "max shear stress": "maxShear"
+    }
+  }
 }

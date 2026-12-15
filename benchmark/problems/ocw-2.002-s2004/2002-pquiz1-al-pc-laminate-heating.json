@@ -76,5 +76,25 @@
   "keySuspect": {
     "reason": "Published values are inconsistent with the stated equations: in-plane strain 6.35e-3 lies outside the range between the free thermal strains of the two layers (1.15e-3 to 3.25e-3); my solution gives strain 1.664e-3, stresses 52.9 and -6.61 MPa, thickness change 0.0218 mm."
   },
-  "notes": "My calculation from the stated equations (equal in-plane strain, plane stress, zero net force) gives in-plane strain 1.664e-3, sigma_Al 52.9 MPa, sigma_PC -6.61 MPa, thickness change 0.0218 mm. The published in-plane strain 6.35e-3 exceeds the free expansion of both layers (1.15e-3 and 3.25e-3), which a constrained laminate cannot show; stresses are about double mine."
+  "notes": "My calculation from the stated equations (equal in-plane strain, plane stress, zero net force) gives in-plane strain 1.664e-3, sigma_Al 52.9 MPa, sigma_PC -6.61 MPa, thickness change 0.0218 mm. The published in-plane strain 6.35e-3 exceeds the free expansion of both layers (1.15e-3 and 3.25e-3), which a constrained laminate cannot show; stresses are about double mine.",
+  "solver": {
+    "fn": "laminateSkinCoreHeating",
+    "args": {
+      "skinThickness": "t_Al",
+      "skinE": "E_Al",
+      "skinNu": "nu_Al",
+      "skinAlpha": "alpha_Al",
+      "coreThickness": "t_PC",
+      "coreE": "E_PC",
+      "coreNu": "nu_PC",
+      "coreAlpha": "alpha_PC",
+      "dT": "dT"
+    },
+    "pick": {
+      "in-plane strain": "strain",
+      "sigma Al": "skinStress",
+      "sigma PC": "coreStress",
+      "thickness change": "thicknessChange"
+    }
+  }
 }

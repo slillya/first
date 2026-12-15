@@ -49,5 +49,20 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "Hand check: restraint stress at the root face is 1.5*E*alpha*dT."
+  "notes": "Hand check: restraint stress at the root face is 1.5*E*alpha*dT.",
+  "solver": {
+    "fn": "maxGradientForYieldTipHeld",
+    "args": {
+      "E": "E",
+      "alpha": "alpha",
+      "yield": "sigma_y",
+      "L": "L",
+      "b": "b",
+      "h": "h"
+    },
+    "pick": {
+      "max dT (half the face difference)": "dTFace",
+      "max top-bottom difference": "dTFaceToFace"
+    }
+  }
 }

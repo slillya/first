@@ -35,5 +35,17 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "Published to two significant figures (0.11 N/m)."
+  "notes": "Published to two significant figures (0.11 N/m).",
+  "solver": {
+    "fn": "rectangularCantileverTipStiffness",
+    "args": {
+      "E": "E",
+      "w": "w",
+      "t": "t",
+      "L": "L"
+    },
+    "pick": {
+      "stiffness": ""
+    }
+  }
 }

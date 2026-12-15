@@ -59,11 +59,28 @@
       "tolerance": 0.02
     },
     {
-      "quantity": "angle of principal plane",
+      "quantity": "angle of the axis carrying the smaller principal stress",
       "unit": "deg",
       "answer": -33.6,
       "tolerance": 0.02
     }
   ],
-  "notes": "The principal-plane angle is measured from the axial direction, negative as in the published solution."
+  "notes": "The principal-plane angle is measured from the axial direction, negative as in the published solution.",
+  "solver": {
+    "fn": "thinCylinderPrincipal",
+    "args": {
+      "p": "p",
+      "radius": "R",
+      "t": "t",
+      "torque": "T"
+    },
+    "pick": {
+      "axial stress": "axial",
+      "hoop stress": "hoop",
+      "shear stress": "shear",
+      "max principal stress": "principal.s1",
+      "min principal stress": "principal.s2",
+      "angle of the axis carrying the smaller principal stress": "principal.angle2"
+    }
+  }
 }

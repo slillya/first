@@ -34,5 +34,16 @@
       "answer": 0.7071,
       "tolerance": 0.02
     }
-  ]
+  ],
+  "solver": {
+    "fn": "squareBendingShapeFactors",
+    "args": {
+      "h": 1
+    },
+    "pick": {
+      "shape factor, diamond": "shapeFactorDiamond",
+      "shape factor, usual": "shapeFactorUsual",
+      "first-yield moment ratio diamond/usual": "firstYieldMomentRatio"
+    }
+  }
 }

@@ -54,5 +54,21 @@
       "answer": 0.0015,
       "tolerance": 0.02
     }
-  ]
+  ],
+  "solver": {
+    "fn": "thinTubeAxialLoadThenPressure",
+    "args": {
+      "E": "E",
+      "R": "R_mean",
+      "t": "t",
+      "nu": "nu",
+      "sigmaY": "sigma_y",
+      "strain0": "strain_no_pressure"
+    },
+    "pick": {
+      "axial force": "axialForce",
+      "yield pressure": "pressure",
+      "axial strain at yield pressure": "axialStrain"
+    }
+  }
 }

@@ -53,5 +53,21 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "The published neutral-axis value uses a web half-height of 4.494 in rather than 4.44 in; the difference is 0.3 percent."
+  "notes": "The published neutral-axis value uses a web half-height of 4.494 in rather than 4.44 in; the difference is 0.3 percent.",
+  "solver": {
+    "fn": "simplySupportedUniformIBeamShear",
+    "args": {
+      "w": "w",
+      "L": "L",
+      "I": "I",
+      "flangeWidth": "flange_width",
+      "flangeThickness": "flange_thickness",
+      "webThickness": "web_thickness",
+      "depth": "depth"
+    },
+    "pick": {
+      "shear stress at neutral axis": "neutralAxis",
+      "shear stress at web-flange junction": "webFlangeJunction"
+    }
+  }
 }

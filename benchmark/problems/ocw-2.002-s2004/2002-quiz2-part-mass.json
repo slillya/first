@@ -26,5 +26,15 @@
       "answer": 0.098,
       "tolerance": 0.02
     }
-  ]
+  ],
+  "solver": {
+    "fn": "partMassFromVolume",
+    "args": {
+      "volume": "volume",
+      "density": "density"
+    },
+    "pick": {
+      "mass": ""
+    }
+  }
 }

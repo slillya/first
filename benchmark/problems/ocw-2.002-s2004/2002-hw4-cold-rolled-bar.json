@@ -48,5 +48,20 @@
       "answer": 23.57,
       "tolerance": 0.02
     }
-  ]
+  ],
+  "solver": {
+    "fn": "coldRolledBarCapacity",
+    "args": {
+      "t0": "t0",
+      "w": "w",
+      "sigmaY": "sigma_y",
+      "c": "c",
+      "n": "N",
+      "load": "P_required"
+    },
+    "pick": {
+      "elastic load capacity": "elasticCapacity",
+      "max rolled thickness": "maxThickness"
+    }
+  }
 }

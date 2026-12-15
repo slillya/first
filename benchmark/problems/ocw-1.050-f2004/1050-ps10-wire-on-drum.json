@@ -41,5 +41,18 @@
       "tolerance": 0.02
     }
   ],
-  "notes": "Peak stress is E*r/R, taking the neutral axis at the wire centreline."
+  "notes": "Peak stress is E*r/R, taking the neutral axis at the wire centreline.",
+  "solver": {
+    "fn": "wireOnDrumBendingStress",
+    "args": {
+      "E": "E",
+      "c": "wire_radius",
+      "radiusA": "drum_radius_a",
+      "radiusB": "drum_radius_b"
+    },
+    "pick": {
+      "stress at 12 in drum": "drumA",
+      "stress at 16 in drum": "drumB"
+    }
+  }
 }
