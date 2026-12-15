@@ -1,17 +1,17 @@
 {
-  "id": "fit-25-h7-p6",
+  "id": "fit-40-h7-s6",
   "topic": "VI.B",
   "source": {
-    "id": "original",
-    "title": "ISO 286 limits and fits, reference values from the design plan",
+    "id": "iso-286",
+    "title": "ISO 286-1 and ISO 286-2, ISO system of limits and fits",
     "url": "none",
-    "license": "original",
-    "locator": "ISO 286 fit 25 H7/p6"
+    "locator": "ISO 286 fit 40 H7/s6",
+    "license": "cited reference; values only, statement in our own words"
   },
-  "statement": "A hole and a shaft of nominal size 25 mm are made to the 25 H7/p6 hole-basis fit. Find the smallest and largest interference.",
+  "statement": "A hole and a shaft of nominal size 40 mm are made to the 40 H7/s6 hole-basis fit. Find the smallest and largest interference.",
   "givens": {
     "size": {
-      "value": 25,
+      "value": 40,
       "unit": "mm"
     },
     "holeClass": {
@@ -19,7 +19,7 @@
       "unit": "1"
     },
     "shaftClass": {
-      "value": "p6",
+      "value": "s6",
       "unit": "1"
     }
   },
@@ -27,13 +27,13 @@
     {
       "quantity": "min interference",
       "unit": "um",
-      "answer": 1,
+      "answer": 18,
       "tolerance": 0.02
     },
     {
       "quantity": "max interference",
       "unit": "um",
-      "answer": 35,
+      "answer": 59,
       "tolerance": 0.02
     }
   ],
@@ -54,5 +54,7 @@
         "unit": "um"
       }
     }
-  }
+  },
+  "keyOrigin": "plan-reference",
+  "notes": "Reference value taken from the build plan, which cites the named source; the source document was not fetched in this build."
 }

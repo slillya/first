@@ -1,6 +1,6 @@
 {
   "id": "snapfit-abs-min-length",
-  "topic": "I.C",
+  "topic": "II.C",
   "source": {
     "id": "original",
     "title": "Cantilever snap-fit, constant section",
@@ -43,5 +43,6 @@
       "min length": ""
     }
   },
-  "notes": "Hand check: L = sqrt(t*y/((2/3)*eps)) = sqrt(1.8/0.007333) = sqrt(245.45) = 15.67 mm."
+  "notes": "Hand check: L = sqrt(t*y/((2/3)*eps)) = sqrt(1.8/0.007333) = sqrt(245.45) = 15.67 mm.",
+  "keyOrigin": "original"
 }

@@ -2,11 +2,11 @@
   "id": "fit-25-h7-k6-transition",
   "topic": "VI.B",
   "source": {
-    "id": "original",
-    "title": "ISO 286 limits and fits, reference values from the design plan",
+    "id": "iso-286",
+    "title": "ISO 286-1 and ISO 286-2, ISO system of limits and fits",
     "url": "none",
-    "license": "original",
-    "locator": "ISO 286 fit 25 H7/k6"
+    "locator": "ISO 286 fit 25 H7/k6",
+    "license": "cited reference; values only, statement in our own words"
   },
   "statement": "A 25 mm hole and shaft are made to H7/k6. This is a transition fit. Find the largest clearance and the largest interference.",
   "givens": {
@@ -55,5 +55,6 @@
       }
     }
   },
-  "notes": "Hand check from the plan values: hole 0 to +21 um, shaft +2 to +15 um, so max clearance 21-2 = 19 um and max interference 15-0 = 15 um."
+  "notes": "Hand check from the plan values: hole 0 to +21 um, shaft +2 to +15 um, so max clearance 21-2 = 19 um and max interference 15-0 = 15 um. Reference value taken from the build plan, which cites the named source; the source document was not fetched in this build.",
+  "keyOrigin": "plan-reference"
 }

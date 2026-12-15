@@ -26,6 +26,7 @@ export interface ProblemResult {
   section: string;
   source: string;
   status: Status;
+  keyOrigin: Problem["keyOrigin"];
   asks: AskResult[];
   /** Solver exception, or why an ask could not be evaluated */
   message?: string;
@@ -40,6 +41,8 @@ export interface SectionRow {
   failed: number;
   notCovered: number;
   keySuspect: number;
+  /** Passing problems whose key is published (externally keyed) */
+  publishedPassed: number;
 }
 
 export interface Report {
@@ -123,7 +126,7 @@ export function compare(expected: number, actual: number, tolerance: number): { 
 }
 
 export function runProblem(p: Problem): ProblemResult {
-  const base = { id: p.id, topic: p.topic, section: p.topic.split(".")[0], source: p.source.id };
+  const base = { keyOrigin: p.keyOrigin, id: p.id, topic: p.topic, section: p.topic.split(".")[0], source: p.source.id };
   const empty = p.asks.map((a) => ({ quantity: a.quantity, unit: a.unit, expected: a.answer, actual: null, error: null, tolerance: a.tolerance, pass: false }));
   if (!p.solver) return { ...base, status: p.keySuspect ? "keySuspect" : "notCovered", asks: empty };
   const solver = SOLVERS[p.solver.fn];
@@ -164,18 +167,21 @@ export function buildReport(loaded: LoadedFile[]): Report {
     id: s.id,
     name: s.name,
     questions: s.questions as [number, number],
-    problems: 0, passed: 0, failed: 0, notCovered: 0, keySuspect: 0,
+    problems: 0, passed: 0, failed: 0, notCovered: 0, keySuspect: 0, publishedPassed: 0,
   }));
   for (const r of results) {
     const row = sections.find((s) => s.id === r.section)!;
     row.problems++;
-    if (r.status === "pass") row.passed++;
+    if (r.status === "pass") {
+      row.passed++;
+      if (r.keyOrigin === "published") row.publishedPassed++;
+    }
     else if (r.status === "fail") row.failed++;
     else if (r.status === "notCovered") row.notCovered++;
     else row.keySuspect++;
   }
-  const sum = (k: "problems" | "passed" | "failed" | "notCovered" | "keySuspect") => sections.reduce((a, s) => a + s[k], 0);
-  const totals = { problems: sum("problems"), passed: sum("passed"), failed: sum("failed"), notCovered: sum("notCovered"), keySuspect: sum("keySuspect") };
+  const sum = (k: "problems" | "passed" | "failed" | "notCovered" | "keySuspect" | "publishedPassed") => sections.reduce((a, s) => a + s[k], 0);
+  const totals = { problems: sum("problems"), passed: sum("passed"), failed: sum("failed"), notCovered: sum("notCovered"), keySuspect: sum("keySuspect"), publishedPassed: sum("publishedPassed") };
   const ran = totals.passed + totals.failed;
   return {
     sections,
@@ -199,11 +205,12 @@ export function formatReport(r: Report): string {
   const lines: string[] = [];
   lines.push(`${spec.title} (${spec.totalQuestions} questions, effective ${spec.effective})`);
   lines.push("");
-  lines.push(`${pad("Section", 40)}${pad("Qs", 8)}${pad("Probs", 7, true)}${pad("Pass", 6, true)}${pad("Fail", 6, true)}${pad("NotCov", 8, true)}${pad("Suspect", 9, true)}`);
+  lines.push(`${pad("Section", 40)}${pad("Qs", 8)}${pad("Probs", 7, true)}${pad("Pass", 6, true)}${pad("Fail", 6, true)}${pad("NotCov", 8, true)}${pad("Suspect", 9, true)}${pad("Ext", 5, true)}`);
   for (const s of r.sections)
-    lines.push(`${pad(`${s.id}. ${s.name}`, 40)}${pad(`${s.questions[0]}-${s.questions[1]}`, 8)}${pad(s.problems, 7, true)}${pad(s.passed, 6, true)}${pad(s.failed, 6, true)}${pad(s.notCovered, 8, true)}${pad(s.keySuspect, 9, true)}`);
+    lines.push(`${pad(`${s.id}. ${s.name}`, 40)}${pad(`${s.questions[0]}-${s.questions[1]}`, 8)}${pad(s.problems, 7, true)}${pad(s.passed, 6, true)}${pad(s.failed, 6, true)}${pad(s.notCovered, 8, true)}${pad(s.keySuspect, 9, true)}${pad(s.publishedPassed, 5, true)}`);
   const t = r.totals;
-  lines.push(`${pad("Total", 48)}${pad(t.problems, 7, true)}${pad(t.passed, 6, true)}${pad(t.failed, 6, true)}${pad(t.notCovered, 8, true)}${pad(t.keySuspect, 9, true)}`);
+  lines.push(`${pad("Total", 48)}${pad(t.problems, 7, true)}${pad(t.passed, 6, true)}${pad(t.failed, 6, true)}${pad(t.notCovered, 8, true)}${pad(t.keySuspect, 9, true)}${pad(t.publishedPassed, 5, true)}`);
+  lines.push("Ext = passing problems with a published key (externally keyed); plan-reference and original keys are not counted.");
   lines.push("");
   lines.push(r.passRate == null ? "Pass rate: n/a (no problem has a solver yet)" : `Pass rate: ${(r.passRate * 100).toFixed(1)}% of ${t.passed + t.failed} problems run (key-suspect excluded)`);
   for (const f of r.failures) {

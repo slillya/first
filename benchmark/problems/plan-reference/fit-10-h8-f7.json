@@ -1,25 +1,25 @@
 {
-  "id": "fit-25-h7-g6",
+  "id": "fit-10-h8-f7",
   "topic": "VI.B",
   "source": {
-    "id": "original",
-    "title": "ISO 286 limits and fits, reference values from the design plan",
+    "id": "iso-286",
+    "title": "ISO 286-1 and ISO 286-2, ISO system of limits and fits",
     "url": "none",
-    "license": "original",
-    "locator": "ISO 286 fit 25 H7/g6"
+    "locator": "ISO 286 fit 10 H8/f7",
+    "license": "cited reference; values only, statement in our own words"
   },
-  "statement": "A hole and a shaft of nominal size 25 mm are made to the 25 H7/g6 hole-basis fit. Find the smallest and largest clearance between them.",
+  "statement": "A hole and a shaft of nominal size 10 mm are made to the 10 H8/f7 hole-basis fit. Find the smallest and largest clearance between them.",
   "givens": {
     "size": {
-      "value": 25,
+      "value": 10,
       "unit": "mm"
     },
     "holeClass": {
-      "value": "H7",
+      "value": "H8",
       "unit": "1"
     },
     "shaftClass": {
-      "value": "g6",
+      "value": "f7",
       "unit": "1"
     }
   },
@@ -27,13 +27,13 @@
     {
       "quantity": "min clearance",
       "unit": "um",
-      "answer": 7,
+      "answer": 13,
       "tolerance": 0.02
     },
     {
       "quantity": "max clearance",
       "unit": "um",
-      "answer": 41,
+      "answer": 50,
       "tolerance": 0.02
     }
   ],
@@ -54,5 +54,7 @@
         "unit": "um"
       }
     }
-  }
+  },
+  "keyOrigin": "plan-reference",
+  "notes": "Reference value taken from the build plan, which cites the named source; the source document was not fetched in this build."
 }

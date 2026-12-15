@@ -50,6 +50,8 @@ export const ProblemSchema = z
     givens: z.record(z.string(), GivenSchema),
     asks: z.array(AskSchema).min(1),
     solver: SolverSchema.optional(),
+    /** published: answer read from a fetched, cited source; plan-reference: value quoted in the build plan, source not fetched; original: problem and answer both ours. */
+    keyOrigin: z.enum(["published", "plan-reference", "original"]).default("published"),
     keySuspect: z.object({ reason: z.string().min(1) }).optional(),
     notes: z.string().optional(),
   })

@@ -1,12 +1,12 @@
 {
   "id": "snapfit-bayer-pc",
-  "topic": "I.C",
+  "topic": "II.C",
   "source": {
-    "id": "original",
-    "title": "Cantilever snap-fit worked example (polycarbonate, tapered arm)",
+    "id": "bayer-snapfit",
+    "title": "Bayer MaterialScience, Snap-Fit Joints for Plastics: A Design Guide",
     "url": "none",
-    "license": "original",
-    "locator": "Worked example, snap-fit joints for plastics design guide"
+    "locator": "Cantilever snap-fit worked example (polycarbonate, tapered arm), as quoted in the build plan",
+    "license": "cited reference; values only, statement in our own words"
   },
   "statement": "A polycarbonate snap-fit arm is 19 mm long and 9.5 mm wide, with thickness tapering to half at the tip. The hook must deflect 2.4 mm at a strain of 2 percent, using a secant modulus of 1815 MPa. Friction is 0.6 and the lead-in face is at 30 degrees. Find the root thickness, the deflection force at the tip and the push-on force.",
   "givens": {
@@ -76,5 +76,7 @@
       "deflection force": "P",
       "push-on force": "W"
     }
-  }
+  },
+  "keyOrigin": "plan-reference",
+  "notes": "Reference value taken from the build plan, which cites the named source; the source document was not fetched in this build."
 }

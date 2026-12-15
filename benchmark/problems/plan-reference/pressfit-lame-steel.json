@@ -2,11 +2,11 @@
   "id": "pressfit-lame-steel",
   "topic": "II.I",
   "source": {
-    "id": "original",
-    "title": "Press fit, thick-walled cylinder theory",
+    "id": "lame-thick-cylinder",
+    "title": "Lame thick-walled cylinder theory (interference fit), standard machine design texts",
     "url": "none",
-    "license": "original",
-    "locator": "Thick-walled cylinder interference, hand calculation"
+    "locator": "Steel on steel, d = 50 mm, do = 100 mm, delta = 0.05 mm, as quoted in the build plan",
+    "license": "cited reference; values only, statement in our own words"
   },
   "statement": "A solid steel shaft of 50 mm diameter is pressed into a steel hub of 100 mm outside diameter with a diametral interference of 0.05 mm. Both parts are steel with a modulus of 207000 MPa and a Poisson ratio of 0.3. Find the contact pressure and the hoop stress at the hub bore.",
   "givens": {
@@ -61,5 +61,6 @@
       "hub bore hoop stress": "hubHoop"
     }
   },
-  "notes": "Hoop at the bore = p*(do^2+d^2)/(do^2-d^2) = p*12500/7500 = 1.667*77.6 = 129.3 MPa."
+  "notes": "Hoop at the bore = p*(do^2+d^2)/(do^2-d^2) = p*12500/7500 = 1.667*77.6 = 129.3 MPa. Reference value taken from the build plan, which cites the named source; the source document was not fetched in this build.",
+  "keyOrigin": "plan-reference"
 }

@@ -2,11 +2,11 @@
   "id": "fit-25-u6-shaft",
   "topic": "VI.B",
   "source": {
-    "id": "original",
-    "title": "ISO 286 limits and fits, reference values from the design plan",
+    "id": "iso-286",
+    "title": "ISO 286-1 and ISO 286-2, ISO system of limits and fits",
     "url": "none",
-    "license": "original",
-    "locator": "ISO 286 shaft 25 u6"
+    "locator": "ISO 286 shaft 25 u6",
+    "license": "cited reference; values only, statement in our own words"
   },
   "statement": "Give the upper and lower deviations of a 25 mm shaft made to tolerance class u6.",
   "givens": {
@@ -54,5 +54,7 @@
         "unit": "um"
       }
     }
-  }
+  },
+  "keyOrigin": "plan-reference",
+  "notes": "Reference value taken from the build plan, which cites the named source; the source document was not fetched in this build."
 }

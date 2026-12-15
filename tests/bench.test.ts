@@ -174,10 +174,23 @@ describe("runner behaviour", () => {
     expect(buildReport([{ file: "broken.json", error: "invalid JSON" }]).invalid).toHaveLength(1);
     expect(exitCode(buildReport([{ file: "broken.json", error: "x" }]))).toBe(1);
   });
-  it("the original problems all pass against src/eng", () => {
-    const rep = buildReport(loadProblems([join(bench, "problems", "original")], root));
+  it("plan-reference and original problems pass against src/eng and are not counted as externally keyed", () => {
+    const rep = buildReport(loadProblems([join(bench, "problems", "original"), join(bench, "problems", "plan-reference")], root));
     expect(rep.invalid).toEqual([]);
     expect(rep.failures).toEqual([]);
     expect(rep.totals.passed).toBeGreaterThanOrEqual(10);
+    expect(rep.totals.publishedPassed).toBe(0);
+    for (const r of rep.results) expect(["plan-reference", "original"]).toContain(r.keyOrigin);
+    const snap = rep.results.find((r) => r.id === "snapfit-bayer-pc")!;
+    expect(snap.topic).toBe("II.C");
+    expect(rep.results.filter((r) => r.id.startsWith("fit-")).every((r) => r.topic === "VI.B")).toBe(true);
+    expect(rep.results.find((r) => r.id === "pressfit-lame-steel")!.topic).toBe("II.I");
+  });
+  it("counts only published keys as externally keyed, defaulting to published", () => {
+    const mk = (id: string, keyOrigin?: "published" | "plan-reference" | "original") => ({ file: id, problem: load(fixture({ id, ...(keyOrigin ? { keyOrigin } : {}) })) });
+    const rep = buildReport([mk("a"), mk("b", "published"), mk("c", "plan-reference"), mk("d", "original")]);
+    expect(rep.totals.passed).toBe(4);
+    expect(rep.totals.publishedPassed).toBe(2);
+    expect(rep.sections.find((s) => s.id === "II")!.publishedPassed).toBe(2);
   });
 });
