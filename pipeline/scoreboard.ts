@@ -3,7 +3,7 @@
 // benchmark and the tests (benchmark/grades.ts, benchmark/properties.ts); nothing on it is typed in. It needs no network,
 // no database and no data drive. Exit code 1 when any built board is red, 3 when no board is red but a check could not run (INCOMPLETE) (a benchmark failure, a closed-form disagreement,
 // a property failure, a grade inconsistency); the boards of master plan section 12.1 that are not built say so.
-import { verifyEvidence } from "../benchmark/mutation";
+import { verifiedEvidence } from "../benchmark/mutation";
 import { solverRuns, unitLabelCoverage } from "../benchmark/unitlabels";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -71,10 +71,9 @@ export interface Scoreboard {
 }
 
 export async function collect(opts: { table?: string; python?: string } = {}): Promise<Scoreboard> {
-  const g: GradeReport = computeGrades(undefined, undefined, undefined, opts.table || opts.python ? closedFormSummary(opts.table, opts.python) : undefined);
+  const verified = await verifiedEvidence();
+  const g: GradeReport = computeGrades(undefined, undefined, verified.evidence ?? null, opts.table || opts.python ? closedFormSummary(opts.table, opts.python) : undefined);
   const r = g.report;
-  // the stored evidence is trusted for nothing: a full re-run of the mutants must give the same bytes (a few seconds)
-  const verifyProblem = g.evidenceProblem ? undefined : await verifyEvidence();
   const p1 = await checkUnitInvariance();
   const p2 = checkDimensionalScaling();
   const p3 = checkDeclaredProperties();
@@ -120,7 +119,7 @@ export async function collect(opts: { table?: string; python?: string } = {}): P
         partial: g.calculations.filter((c) => v2Count(c) > 0 && v2Count(c) < graded(c)).map((c) => ({ id: c.id, unchecked: Object.entries(c.results).filter(([, r]) => r.grade !== "V2").map(([n]) => n) })),
         lost: [],
       },
-      evidenceProblem: g.evidenceProblem ?? verifyProblem ?? null,
+      evidenceProblem: verified.problem ?? g.evidenceProblem ?? null,
       inconsistencies: g.inconsistencies,
     },
     properties: {

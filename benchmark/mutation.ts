@@ -139,12 +139,64 @@ export function readEvidence(root: string = ROOT): Evidence | undefined {
   return existsSync(f) ? (JSON.parse(readFileSync(f, "utf8")) as Evidence) : undefined;
 }
 
+const MISSING = "mutation evidence is missing: run npm run mutation and commit benchmark/reference/mutation.json";
+const STALE = "mutation evidence is stale: run npm run mutation and commit benchmark/reference/mutation.json";
 const MESSAGE_EDITED = "mutation evidence does not equal a fresh run of the mutants: the file was edited or is not reproducible; run npm run mutation and commit benchmark/reference/mutation.json";
 let fresh: Promise<string> | undefined;
 /** The evidence text a full run of the mutants gives now (computed once per process). */
 export function freshEvidenceText(log: (s: string) => void = () => {}): Promise<string> {
-  fresh ??= runMutation({ log }).then(serializeEvidence);
+  fresh ??= runMutation({ log }).then(serializeEvidence, (e) => {
+    fresh = undefined;
+    throw e;
+  });
   return fresh;
+}
+
+/** Evidence that may be used for a grade above V1 (re-derived in this process and byte-equal to the stored file), or the reason it may not. */
+export interface VerifiedEvidence {
+  evidence?: Evidence;
+  problem?: string;
+}
+export const VERIFY_LIMIT_MS = 120_000;
+/**
+ * The one function every grade above V1 comes from. The stored text is used only when a full re-run of the mutants in this process gives the
+ * same bytes; otherwise (edited, stale, missing, the re-run fails or takes longer than the limit) there is no evidence and the reason is
+ * given in plain words. Nothing is cached on disk.
+ */
+export async function verifiedEvidenceFrom(stored: string | undefined, opts: { limitMs?: number; log?: (s: string) => void } = {}): Promise<VerifiedEvidence> {
+  const limitMs = opts.limitMs ?? VERIFY_LIMIT_MS;
+  if (stored === undefined) return { problem: `${MISSING}; no grade above V1 is given` };
+  let parsed: Evidence;
+  try {
+    parsed = JSON.parse(stored) as Evidence;
+  } catch {
+    return { problem: `${MESSAGE_EDITED}; no grade above V1 is given` };
+  }
+  if (parsed.inputsHash !== currentInputsHash()) return { problem: `${STALE}; no grade above V1 is given` };
+  let timer: NodeJS.Timeout | undefined;
+  try {
+    const limit = new Promise<"timeout">((res) => (timer = setTimeout(() => res("timeout"), limitMs)));
+    const text = await Promise.race([freshEvidenceText(opts.log), limit]);
+    if (text === "timeout") return { problem: `the mutation evidence could not be re-derived within ${Math.round(limitMs / 1000)} s; no grade above V1 is given` };
+    return text === stored ? { evidence: parsed } : { problem: `${MESSAGE_EDITED}; no grade above V1 is given` };
+  } catch (e) {
+    return { problem: `the mutation evidence could not be re-derived (${(e as Error).message.split("\n")[0]}); no grade above V1 is given` };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+let verifiedMemo: Promise<VerifiedEvidence> | undefined;
+/** Verified evidence from the stored file, computed once per process on the first call that needs it. */
+export function verifiedEvidence(root: string = ROOT): Promise<VerifiedEvidence> {
+  verifiedMemo ??= (() => {
+    const f = join(root, EVIDENCE_FILE);
+    return verifiedEvidenceFrom(existsSync(f) ? readFileSync(f, "utf8") : undefined);
+  })();
+  return verifiedMemo;
+}
+/** For tests: what verifiedEvidence() answers for this stored text (null: back to the file), without touching the file. */
+export function useStoredEvidenceText(stored: string | null): void {
+  verifiedMemo = stored === null ? undefined : verifiedEvidenceFrom(stored);
 }
 /** The problem with a stored evidence text (a string, as committed) against a full re-derivation; undefined when it is byte-equal. */
 export async function verifyEvidenceText(stored: string | undefined, log?: (s: string) => void): Promise<string | undefined> {

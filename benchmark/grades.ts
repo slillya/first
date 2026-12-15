@@ -221,10 +221,12 @@ function quantitiesIn(node: unknown): { verified: boolean }[] {
   return Object.values(o).flatMap(quantitiesIn);
 }
 
+/** `evidence`: what verifiedEvidence() returned (undefined or null: none, and no grade above V1). */
 export function computeGrades(loaded?: LoadedFile[], report?: Report, evidence?: Evidence | null, closedFormOverride?: ClosedFormSummary): GradeReport {
   loaded ??= loadProblems([join(ROOT, "benchmark", "problems"), join(ROOT, "benchmark", "private")], ROOT);
   report ??= buildReport(loaded);
-  const stored = evidence === undefined ? readEvidence(ROOT) : (evidence ?? undefined);
+  // evidence comes from verifiedEvidence() (re-derived in this process) or is absent: the stored file is never read here
+  const stored = evidence ?? undefined;
   const problem = evidenceProblem(stored);
   const usable = problem ? undefined : stored;
   const inconsistencies: string[] = [];

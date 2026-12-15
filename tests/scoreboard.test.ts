@@ -9,10 +9,12 @@ import { CALCS } from "../src/eng/catalog";
 import { buildReport, loadProblems } from "../benchmark/runner";
 import { ROOT, computeGrades, countByGrade } from "../benchmark/grades";
 import { checkDeclaredProperties, checkDimensionalScaling, checkToolBoundary, checkUnitInvariance } from "../benchmark/properties";
+import { verifiedEvidence, useStoredEvidenceText, EVIDENCE_FILE, currentInputsHash, serializeEvidence, type Evidence } from "../benchmark/mutation";
 import { BUILT_BOARDS, collect, planBoards, render, type Scoreboard } from "../pipeline/scoreboard";
 
 const run = (...args: string[]) => spawnSync("npx", ["tsx", "pipeline/scoreboard.ts", ...args], { cwd: ROOT, encoding: "utf8", env: { ...process.env, NO_COLOR: "1" } });
 
+const verified = await verifiedEvidence();
 let json: Scoreboard;
 let page: string;
 let jsonStatus: number | null;
@@ -43,7 +45,7 @@ describe("scoreboard command", () => {
   });
 
   it("closed-form figures equal the table and the functions", () => {
-    const g = computeGrades();
+    const g = computeGrades(undefined, undefined, verified.evidence ?? null);
     const cases = (JSON.parse(readFileSync(join(ROOT, "benchmark", "reference", "closed-form.json"), "utf8")) as { cases: unknown[] }).cases.length;
     expect(json.closedForm.cases).toBe(cases);
     expect(json.closedForm.covered).toBe(g.closedForm.covered);
@@ -76,7 +78,7 @@ describe("scoreboard command", () => {
   });
 
   it("grade counts equal the derived grades", () => {
-    const g = computeGrades();
+    const g = computeGrades(undefined, undefined, verified.evidence ?? null);
     expect(json.grades.calculations).toEqual({ total: CALCS.length, byGrade: countByGrade(g.calculations) });
     expect(json.grades.solvers.byGrade).toEqual(countByGrade(g.solvers));
     expect(json.grades.seedRules.byGrade).toEqual(countByGrade(g.seedRules));
@@ -171,4 +173,30 @@ describe("the closed-form board does not trust the stored numbers", () => {
     expect(page).toContain("second route is:");
     expect(page).toContain("outputs in");
   });
+});
+
+describe("a forged evidence file with a valid hash", () => {
+  it("prints no grade count taken from the forged file: the page and the counts equal an evidence-less run, and say why", async () => {
+    const forged = JSON.parse(readFileSync(join(ROOT, EVIDENCE_FILE), "utf8")) as Evidence;
+    forged.functions.archardDepth.whole.up = ["2003-final-propeller-torsion"];
+    forged.functions.archardDepth.whole.down = ["2003-final-propeller-torsion"];
+    forged.inputsHash = currentInputsHash();
+    try {
+      useStoredEvidenceText(serializeEvidence(forged));
+      const bad = await collect();
+      const none = computeGrades(undefined, undefined, null);
+      expect(bad.red.join(" ")).toMatch(/does not equal a fresh run/);
+      expect(bad.grades.calculations.byGrade).toEqual(countByGrade(none.calculations));
+      expect(bad.grades.calculations.byGrade.V2).toBe(0);
+      const text = render(bad);
+      expect(text).toContain("No grade above V1 is printed");
+      // the honest file still gives what the evidence says
+      useStoredEvidenceText(null);
+      const good = await collect();
+      expect(good.grades.calculations.byGrade).toEqual(countByGrade(computeGrades(undefined, undefined, verified.evidence ?? null).calculations));
+      expect(good.grades.calculations.byGrade.V2).toBeGreaterThan(90);
+    } finally {
+      useStoredEvidenceText(null);
+    }
+  }, 180_000);
 });

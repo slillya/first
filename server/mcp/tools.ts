@@ -4,8 +4,8 @@
 //
 // Every result is JSON text. Text that comes from the knowledge base (rules, passages, catalog notes) is returned
 // as a value inside a field next to where it came from; it is reference material, never something to act on.
-import { describeGrades, evidenceProblem, gradeEntries, type EntryGrade } from "../../benchmark/reference/evidence";
-import { readEvidence } from "../../benchmark/mutation";
+import { describeGrades, gradeEntries, type EntryGrade } from "../../benchmark/reference/evidence";
+import { verifiedEvidence, type VerifiedEvidence } from "../../benchmark/mutation";
 import { closeSync, constants as fsConstants, existsSync, fstatSync, openSync, readlinkSync, readSync, realpathSync, statSync } from "node:fs";
 import { basename, dirname, extname, join, relative, isAbsolute, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -135,8 +135,8 @@ const schema = (properties: Record<string, unknown>, required: string[] = []): T
 
 // ---- calculation catalog -------------------------------------------------------------------------------
 
-function summary(c: CalcDef) {
-  const grades = describeGrades(c.id); // set only when the results of the entry differ in grade
+function summary(c: CalcDef, ev: VerifiedEvidence) {
+  const grades = describeGrades(c.id, ev.evidence); // set only when the results of the entry differ in grade
   return {
     id: c.id,
     title: c.title,
@@ -151,12 +151,14 @@ function summary(c: CalcDef) {
 
 const KEYED = "keyed: published = a 7% error in the function result behind at least one result makes a published-key benchmark problem fail (mutation evidence; a result graded V2 is listed per result when they differ); plan-reference = checked against the design-review plan's reference values; none = hand-derived tests only";
 
-const calcSearch = (a: Record<string, unknown>): ToolResult => {
+const calcSearch = async (a: Record<string, unknown>): Promise<ToolResult> => {
   const domain = a.domain as string | undefined;
   const found = searchCalcs((a.query as string) ?? "", domain, (a.limit as number | undefined) ?? 10);
   const domains = [...new Set(CALCS.map((c) => c.domain))].sort();
   if (domain && !domains.includes(domain.trim().toLowerCase())) return fail(`unknown domain "${domain}"`, { domains });
-  return ok({ count: found.length, note: KEYED, calcs: found.map(summary), ...(found.length === 0 ? { domains } : {}) });
+  // grades above V1 come from evidence re-derived in this process (verified lazily, once; the first call that needs it waits, up to 120 s)
+  const ev = await verifiedEvidence();
+  return ok({ count: found.length, note: KEYED, ...(ev.problem ? { gradeNote: ev.problem } : {}), calcs: found.map((c) => summary(c, ev)), ...(found.length === 0 ? { domains } : {}) });
 };
 
 function lookup(id: string): CalcDef {
@@ -193,18 +195,15 @@ function allowedText(a: CalcArg): string {
   return bits.join("; ");
 }
 
-let gradeMemo: { ev: ReturnType<typeof readEvidence>; usable: boolean } | undefined;
-function entryGrade(c: CalcDef): EntryGrade | undefined {
-  gradeMemo ??= (() => {
-    const ev = readEvidence();
-    return { ev, usable: !evidenceProblem(ev) };
-  })();
-  return gradeMemo.usable ? gradeEntries(gradeMemo.ev, [c])[0] : undefined;
+/** The grade of an entry: V1 or V0 from its example, and V2 only from evidence that a full re-run in this process reproduced. */
+function entryGrade(c: CalcDef, ev: VerifiedEvidence): EntryGrade {
+  return gradeEntries(ev.evidence, [c])[0];
 }
 
-const calcDescribe = (a: Record<string, unknown>): ToolResult => {
+const calcDescribe = async (a: Record<string, unknown>): Promise<ToolResult> => {
   const def = lookup(a.id as string);
-  const g = entryGrade(def);
+  const ev = await verifiedEvidence();
+  const g = entryGrade(def, ev);
   const args = Object.fromEntries(
     Object.entries(def.args).map(([k, x]) => {
       const range: Record<string, unknown> = {};
@@ -215,7 +214,7 @@ const calcDescribe = (a: Record<string, unknown>): ToolResult => {
   const results = Object.fromEntries(
     Object.entries(def.results).map(([k, r]) => {
       const rg = g?.results[k];
-      return [k, { unit: r.unit, description: r.description, ...(r.nonNegative ? { nonNegative: true } : {}), grade: rg?.grade ?? (g ? "ungraded (text or flag)" : "unavailable (mutation evidence is stale or missing)"), ...(rg?.helper ? { helperNote: `also fed by the key-checked function ${rg.helper}; this does not raise the grade` } : {}) }];
+      return [k, { unit: r.unit, description: r.description, ...(r.nonNegative ? { nonNegative: true } : {}), grade: rg?.grade ?? "ungraded (text or flag)", ...(rg?.helper ? { helperNote: `also fed by the key-checked function ${rg.helper}; this does not raise the grade` } : {}) }];
     }),
   );
   return ok({
@@ -226,8 +225,8 @@ const calcDescribe = (a: Record<string, unknown>): ToolResult => {
     args,
     ...(def.check ? { crossCheck: "the arguments are also checked against each other; a combination that cannot exist is refused with the reason" } : {}),
     results,
-    grade: g?.grade ?? null,
-    gradeNote: "V1 = the worked example reproduces; V2 = additionally a published-key benchmark problem fails when the function behind the result is wrong by 7%",
+    grade: g.grade,
+    gradeNote: `V1 = the worked example reproduces; V2 = additionally a published-key benchmark problem fails when the function behind the result is wrong by 7%${ev.problem ? `. No grade above V1 is given: ${ev.problem}` : ""}`,
     keyed: def.keyed,
     ...(def.keyedNote ? { keyedNote: def.keyedNote } : {}),
     ...(def.nonFinite ? { notFiniteDeclared: Object.fromEntries(Object.entries(def.nonFinite).map(([k, why]) => [k, `a not-finite answer is declared for this argument: ${why}`])) } : {}),
@@ -600,9 +599,9 @@ export function createTools(env: ToolEnv = defaultEnv()): ToolDef[] {
       name: "calc_describe",
       description: "Full description of one calculation: summary, every argument with its unit, every result with its unit, keyed flag and a worked example with its source.",
       inputSchema: schema({ id: S("Calculation id, e.g. snapfit.strainAtRoot") }, ["id"]),
-      handler: (a) => {
+      handler: async (a) => {
         try {
-          return calcDescribe(a);
+          return await calcDescribe(a);
         } catch (e) {
           if (e instanceof ToolError) return fail(e.message);
           throw e;

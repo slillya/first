@@ -1,19 +1,22 @@
 // Grades derived from the code, the benchmark, the tests and the stored mutation evidence (benchmark/grades.ts,
 // benchmark/mutation.ts): the catalog's `keyed` field must agree with the evidence. Nothing here is a typed-in count.
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
+import { callTool, createTools, defaultEnv } from "../server/mcp/tools";
 import { CALCS } from "../src/eng/catalog";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { findCalc } from "../src/eng/catalog";
 import { ROOT, RULE_TEST_FILES, computeGrades, countByGrade, nameOf, reviewRuleIds } from "../benchmark/grades";
-import { EVIDENCE_FILE, verifyEvidence, verifyEvidenceText, candidates, currentInputsHash, killedBothWays, readEvidence, serializeEvidence, type Evidence, type Unit } from "../benchmark/mutation";
+import { EVIDENCE_FILE, verifiedEvidence, useStoredEvidenceText, verifyEvidence, verifyEvidenceText, candidates, currentInputsHash, killedBothWays, readEvidence, serializeEvidence, type Evidence, type Unit } from "../benchmark/mutation";
 import { STALE_MESSAGE, evidenceProblem, gradeEntries } from "../benchmark/reference/evidence";
 import { COVERED } from "../benchmark/reference/covered";
 import { SOLVERS } from "../benchmark/solvers";
 import { SEED_RULES } from "../knowledge/seed-search";
 
-const g = computeGrades();
+// grades above V1 are taken only from evidence that a full re-run in this process reproduced
+const verified = await verifiedEvidence();
+const g = computeGrades(undefined, undefined, verified.evidence ?? null);
 const evidence = readEvidence()!;
 const grade = (id: string) => g.calculations.find((c) => c.id === id)!;
 
@@ -42,6 +45,50 @@ describe("mutation evidence", () => {
     expect(await verifyEvidenceText(serializeEvidence(forged))).toMatch(/does not equal a fresh run/);
     expect(await verifyEvidenceText(undefined)).toMatch(/missing/);
   }, 180_000);
+
+  describe("a forged kill with a valid hash", () => {
+    const forgedText = () => {
+      const forged = JSON.parse(readFileSync(join(ROOT, EVIDENCE_FILE), "utf8")) as Evidence;
+      const u = forged.functions.archardDepth.whole;
+      expect(forged.functions.archardDepth.calledInBenchmark).toBe(false);
+      u.up = ["2003-final-propeller-torsion"];
+      u.down = ["2003-final-propeller-torsion"];
+      forged.inputsHash = currentInputsHash();
+      return serializeEvidence(forged);
+    };
+    afterAll(() => useStoredEvidenceText(null));
+
+    it("the honest file gives V2 to the entry the forgery targets only if the evidence says so (V1 here), and the forged one is refused", async () => {
+      expect(grade("wear.archardDepth").grade).toBe("V1");
+      useStoredEvidenceText(forgedText());
+      const v = await verifiedEvidence();
+      expect(v.evidence).toBeUndefined();
+      expect(v.problem).toMatch(/does not equal a fresh run.*no grade above V1/);
+      // with the stored file taken on its hash alone the entry would be V2: that is the forgery
+      const forgedEv = JSON.parse(forgedText()) as Evidence;
+      expect(evidenceProblem(forgedEv)).toBeUndefined();
+      expect(gradeEntries(forgedEv, [findCalc("wear.archardDepth")!])[0].grade).toBe("V2");
+    }, 180_000);
+
+    it("calc_describe and calc_search serve V1 for the forged entry, with the reason", async () => {
+      useStoredEvidenceText(forgedText());
+      const tools = createTools(defaultEnv());
+      const d = await callTool(tools, "calc_describe", { id: "wear.archardDepth" });
+      const data = JSON.parse(d.text);
+      expect(data.grade).toBe("V1");
+      expect(Object.values(data.results as Record<string, { grade: string }>).map((r) => r.grade)).toEqual(["V1"]);
+      expect(data.gradeNote).toMatch(/No grade above V1 is given: .*does not equal a fresh run/);
+      // a published entry the evidence really grades V2 is V1 too while the file is refused
+      const real = JSON.parse((await callTool(tools, "calc_describe", { id: "beams.cantileverTipDeflection" })).text);
+      expect(real.grade).toBe("V1");
+      const s = JSON.parse((await callTool(tools, "calc_search", { query: "archard wear depth" })).text);
+      expect(s.gradeNote).toMatch(/no grade above V1/);
+      // the honest file again: the grades are back
+      useStoredEvidenceText(null);
+      const again = JSON.parse((await callTool(tools, "calc_describe", { id: "beams.cantileverTipDeflection" })).text);
+      expect(again.grade).toBe(grade("beams.cantileverTipDeflection").grade);
+    }, 180_000);
+  });
 
   it("counts a kill only as a numeric miss: a direction that rests on a solver giving no answer is recorded and does not count", () => {
     const plf = evidence.functions.powerLawFlowStrength.whole;

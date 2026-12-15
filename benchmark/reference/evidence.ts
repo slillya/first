@@ -2,7 +2,7 @@
 // V2 is granted by this evidence only: a catalog result is V2 when it is a direct image of a function field (or of a whole function that
 // returns a plain number) that published-key problems check in both directions. Nothing else, no call map and no list, grants it.
 import { CALCS, runCalc, type CalcDef } from "../../src/eng/catalog";
-import { FACTOR, currentInputsHash, killedBothWays, readEvidence, type Evidence, type Unit } from "../mutation";
+import { FACTOR, currentInputsHash, killedBothWays, type Evidence, type Unit } from "../mutation";
 
 export type ResultGradeName = "V0" | "V1" | "V2";
 export interface ResultGrade {
@@ -99,17 +99,14 @@ export function gradeEntries(evidence: Evidence | undefined, calcs: CalcDef[] = 
   });
 }
 
-/** For calc_describe: the grade of each result, only when the results of an entry differ. Reads the stored evidence; undefined when it is stale. */
-let memo: { ev: Evidence | undefined; usable: boolean } | undefined;
-export function describeGrades(id: string): Record<string, ResultGradeName> | undefined {
-  memo ??= (() => {
-    const ev = readEvidence();
-    return { ev, usable: !evidenceProblem(ev) };
-  })();
-  if (!memo.usable) return undefined;
+/**
+ * For calc_describe and calc_list: the grade of each result, only when the results of an entry differ. `evidence` is what
+ * verifiedEvidence() returned (undefined when it could not be verified: every result is then V1 and nothing differs).
+ */
+export function describeGrades(id: string, evidence: Evidence | undefined): Record<string, ResultGradeName> | undefined {
   const c = CALCS.find((x) => x.id === id);
-  if (!c) return undefined;
-  const g = gradeEntries(memo.ev, [c])[0];
+  if (!c || !evidence) return undefined;
+  const g = gradeEntries(evidence, [c])[0];
   const names = Object.keys(g.results);
   return new Set(names.map((n) => g.results[n].grade)).size > 1 ? Object.fromEntries(names.map((n) => [n, g.results[n].grade])) : undefined;
 }
