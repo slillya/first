@@ -16,7 +16,7 @@ export function makeRng(seed: number): () => number {
 }
 
 // ln Gamma at a positive multiple of 1/2, exactly from the recurrences Gamma(x + 1) = x Gamma(x), Gamma(1) = 1,
-// Gamma(1/2) = sqrt(pi). Only these arguments are needed: the t distribution uses Gamma(df/2) and Gamma(1/2).
+// Gamma(1/2) = sqrt(pi). Used for the t distribution, which needs Gamma(df/2) and Gamma(1/2).
 function lnGammaHalf(x: number): number {
   const twice = Math.round(2 * x);
   if (twice < 1 || Math.abs(2 * x - twice) > 1e-9) throw new Error(`lnGammaHalf needs a positive multiple of 1/2, got ${x}`);
@@ -25,13 +25,28 @@ function lnGammaHalf(x: number): number {
   return acc;
 }
 
+// ln Gamma for any positive argument: exact at multiples of 1/2 (up to 400), else the Lanczos approximation
+// (g = 7, nine terms; relative error near 1e-15), with the reflection-free shift to x >= 0.5.
+const LANCZOS = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059,
+  12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+export function lnGamma(x: number): number {
+  if (!(x > 0)) throw new Error(`lnGamma needs x > 0, got ${x}`);
+  if (x <= 400 && Math.abs(2 * x - Math.round(2 * x)) < 1e-12) return lnGammaHalf(Math.round(2 * x) / 2);
+  if (x < 0.5) return lnGamma(x + 1) - Math.log(x);
+  const y = x - 1;
+  let a = LANCZOS[0];
+  const t = y + 7.5;
+  for (let i = 1; i < 9; i++) a += LANCZOS[i] / (y + i);
+  return 0.5 * Math.log(2 * Math.PI) + (y + 0.5) * Math.log(t) - t + Math.log(a);
+}
+
 // Regularized incomplete beta I_x(a, b) by its continued fraction, evaluated with the modified Lentz method; the
 // symmetry I_x(a, b) = 1 - I_{1-x}(b, a) keeps x on the side where the fraction converges quickly.
-function incompleteBeta(x: number, a: number, b: number): number {
+export function incompleteBeta(x: number, a: number, b: number): number {
   if (x <= 0) return 0;
   if (x >= 1) return 1;
   if (x > (a + 1) / (a + b + 2)) return 1 - incompleteBeta(1 - x, b, a);
-  const lnFront = a * Math.log(x) + b * Math.log(1 - x) - (lnGammaHalf(a) + lnGammaHalf(b) - lnGammaHalf(a + b)) - Math.log(a);
+  const lnFront = a * Math.log(x) + b * Math.log(1 - x) - (lnGamma(a) + lnGamma(b) - lnGamma(a + b)) - Math.log(a);
   const tiny = 1e-300;
   let c = 1;
   let d = 1 - ((a + b) * x) / (a + 1);
@@ -104,6 +119,38 @@ export function tQuantile(p: number, df: number): number {
   let v = quantileCache.get(k);
   if (v === undefined) quantileCache.set(k, (v = bisect((t) => tCdf(t, d), p, 0, 1e4)));
   return v;
+}
+
+/** Quantile of the beta distribution with shapes a, b > 0: x with I_x(a, b) = p, by bisection. */
+export function betaQuantile(p: number, a: number, b: number): number {
+  if (p <= 0) return 0;
+  if (p >= 1) return 1;
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i < 200 && hi - lo > 1e-15; i++) {
+    const mid = (lo + hi) / 2;
+    if (incompleteBeta(mid, a, b) < p) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+/** Korn-Graubard interval for a proportion p from a complex sample (Korn and Graubard 1998): Clopper-Pearson limits
+ * on the effective size, itself scaled by the ratio of the normal to the t critical value, so that a small number of
+ * independent units widens the interval:
+ *   nStar = nEff (z / t_df)^2,  x = p nStar,
+ *   lower = Beta^-1(alpha/2; x, nStar - x + 1) (0 when x = 0),  upper = Beta^-1(1 - alpha/2; x + 1, nStar - x) (1 when x = nStar).
+ * With df infinite and nEff a whole number of independent trials this is the exact Clopper-Pearson interval. */
+export function kornGraubard(p: number, nEff: number, df: number, level: number): [number, number] {
+  if (!(nEff > 0)) throw new Error(`kornGraubard needs nEff > 0, got ${nEff}`);
+  const z = normalQuantile((1 + level) / 2);
+  const t = Number.isFinite(df) ? tQuantile((1 + level) / 2, df) : z;
+  const nStar = nEff * (z / t) * (z / t);
+  const x = Math.min(nStar, Math.max(0, p * nStar));
+  const a = (1 - level) / 2;
+  const lo = x <= 0 ? 0 : betaQuantile(a, x, nStar - x + 1);
+  const hi = x >= nStar ? 1 : betaQuantile(1 - a, x + 1, nStar - x);
+  return [lo, hi];
 }
 
 /** Wilson score interval for a proportion p observed on n (possibly effective, not whole) trials, critical value c:

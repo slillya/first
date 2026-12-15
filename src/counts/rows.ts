@@ -1,5 +1,6 @@
 // Flat rows for the data bundle: one row per (key, stratum, statistic, q), so that a lookup at run time is one
-// primary-key read. The stratum is written as its five fields joined by "|" with "*" for a field pooled over.
+// primary-key read. The stratum is written as its five fields joined by "|" with "*" for a field pooled over. Every
+// row carries the settings it was computed under, so that it describes itself.
 import { STRATUM_FIELDS, type Influence, type PercentileStat, type ProportionStat, type StratumFilter } from "./types";
 
 export interface StatRow {
@@ -12,14 +13,17 @@ export interface StatRow {
   sightings: number;
   parts: number;
   designs: number;
+  /** Voting units with the key (linked origins once). */
   origins: number;
   sampleDesigns: number;
   sampleOrigins: number;
+  sampleOriginNames: number;
   essKish: number;
-  essUsed: number;
+  /** Effective size of this row's own figure (for a percentile, at this row's q); null when too few. */
+  essUsed: number | null;
   /** null when the verdict is "too few independent sightings". */
   estimate: number | null;
-  /** The reported interval, allowing for any one origin being unrepresentative. */
+  /** The reported interval (allowing for one unrepresentative origin when robustTo is "one origin"). */
   lo: number | null;
   hi: number | null;
   /** The interval from all origins alone. */
@@ -30,6 +34,20 @@ export interface StatRow {
   influentialDesigns: number | null;
   estimateWithout: number | null;
   verdict: string;
+  /** Settings. */
+  level: number;
+  /** "korn-graubard" (proportion), "woodruff" or "bootstrap-origins" (percentile). */
+  intervalMethod: string;
+  /** "one origin": the union over leaving out each origin; "none": the bootstrap, not widened. */
+  robustTo: string;
+  minDesigns: number;
+  minOrigins: number;
+  minOriginsPerTail: number;
+  excludeSearchedForOtherKeys: boolean;
+  /** Whether origins linked as one author were counted as one. */
+  linkedOrigins: boolean;
+  /** How entry routes were applied: an origin's entry route counts for every one of its designs. */
+  entryHandling: string;
   excludedSearchThisKey: number;
   excludedSearchOtherKeys: number;
   excludedCatalogue: number;
@@ -41,32 +59,38 @@ export interface StatRow {
 }
 
 export const stratumCode = (f: StratumFilter): string => STRATUM_FIELDS.map((k) => f[k] ?? "*").join("|");
+export const ENTRY_HANDLING = "origin entry route applies to all its designs";
 
 export function statRows(stat: ProportionStat | PercentileStat): StatRow[] {
+  const s = stat.settings;
+  const method = stat.kind === "proportion" ? stat.intervalMethod : stat.method;
   const base = {
     key: stat.key, stratum: stratumCode(stat.stratum),
     sightings: stat.counts.sightings, parts: stat.counts.parts, designs: stat.counts.designs, origins: stat.counts.origins,
-    sampleDesigns: stat.sample.designs, sampleOrigins: stat.sample.origins, essKish: stat.essKish, essUsed: stat.essUsed,
+    sampleDesigns: stat.sample.designs, sampleOrigins: stat.sample.origins, sampleOriginNames: stat.sample.originNames, essKish: stat.essKish,
     verdict: stat.figure.verdict,
+    level: s.level, intervalMethod: method, robustTo: method === "bootstrap-origins" ? "none" : "one origin",
+    minDesigns: s.thresholds.minDesigns, minOrigins: s.thresholds.minOrigins, minOriginsPerTail: s.thresholds.minOriginsPerTail,
+    excludeSearchedForOtherKeys: s.excludeSearchedForOtherKeys, linkedOrigins: s.linkedOrigins, entryHandling: ENTRY_HANDLING,
     excludedSearchThisKey: stat.excluded.searchedForThisKey.designs, excludedSearchOtherKeys: stat.excluded.searchedForOtherKeys.designs,
     excludedCatalogue: stat.excluded.catalogue.designs, excludedOwner: stat.excluded.owner.designs,
     listedInCatalogues: stat.kind === "proportion" ? stat.listedInCatalogues : stat.excluded.catalogue.designsWithKey,
     mix: JSON.stringify(stat.mix), wording: stat.wording,
   };
-  const none = { estimate: null, lo: null, hi: null, loAllOrigins: null, hiAllOrigins: null, influentialOrigin: null, influentialDesigns: null, estimateWithout: null };
-  const fig = (estimate: number, iv: [number, number], all: [number, number], inf?: Influence) => ({
-    estimate, lo: iv[0], hi: iv[1], loAllOrigins: all[0], hiAllOrigins: all[1],
+  const none = { essUsed: null, estimate: null, lo: null, hi: null, loAllOrigins: null, hiAllOrigins: null, influentialOrigin: null, influentialDesigns: null, estimateWithout: null };
+  const fig = (ess: number, estimate: number, iv: [number, number], all: [number, number], inf?: Influence) => ({
+    essUsed: ess, estimate, lo: iv[0], hi: iv[1], loAllOrigins: all[0], hiAllOrigins: all[1],
     influentialOrigin: inf?.origin ?? null, influentialDesigns: inf?.designs ?? null, estimateWithout: inf?.estimateWithout ?? null,
   });
   if (stat.kind === "proportion") {
     const f = stat.figure;
-    return [{ ...base, statistic: "proportion", q: 0, ...(f.verdict === "estimate" ? fig(f.estimate, f.interval, f.intervalAllOrigins, f.mostInfluential) : none) }];
+    return [{ ...base, statistic: "proportion", q: 0, ...(f.verdict === "estimate" ? fig(stat.essUsed, f.estimate, f.interval, f.intervalAllOrigins, f.mostInfluential) : none) }];
   }
   const f = stat.figure;
-  if (f.verdict !== "estimate") return [{ ...base, statistic: stat.of, q: 0, ...none }];
+  if (f.verdict !== "estimate") return stat.qs.map((q) => ({ ...base, statistic: stat.of, q, ...none }));
   return f.points.map((p) =>
     p.verdict === "estimate"
-      ? { ...base, statistic: stat.of, q: p.q, ...fig(p.estimate, p.interval, p.intervalAllOrigins, p.mostInfluential) }
+      ? { ...base, statistic: stat.of, q: p.q, ...fig(p.essUsed, p.estimate, p.interval, p.intervalAllOrigins, p.mostInfluential) }
       : { ...base, statistic: stat.of, q: p.q, verdict: p.verdict, ...none },
   );
 }

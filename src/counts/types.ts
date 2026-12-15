@@ -58,9 +58,34 @@ export interface CollectedDesign {
   ownerDerived?: boolean;
 }
 
+/** One origin: how it entered the collection, and optionally the group of origins it is linked to.
+ * entry: the route that brought this origin in. An origin entered through a search for a key (a design found by the
+ * search, then the rest of the origin crawled) is treated, for every one of its designs, as found by that search: left
+ * out of that key's figures and, under excludeSearchedForOtherKeys, of other keys' too.
+ * group: origins known to be one author (one author under several names; a repost source and its aggregator) share a
+ * group id and then vote once together. Absent: the origin is its own group. The estimator never links by itself;
+ * possiblyOneAuthor reports candidates. */
+export interface CollectedOrigin {
+  origin: string;
+  entry: Route;
+  group?: string;
+}
+
 export interface Collection {
+  /** Every origin named by a design, with its entry route. A design whose origin is missing here is refused. */
+  origins: CollectedOrigin[];
   designs: CollectedDesign[];
   sightings: Sighting[];
+}
+
+/** A pair of origins that may be one author, for a person to confirm; never merged automatically. */
+export interface PossibleLink {
+  a: string;
+  b: string;
+  reason: "shared part" | "shared file" | "both hold a key in every design";
+  /** The part, file or key that links them (the first in sorted order) and how many such there are. */
+  evidence: string;
+  count: number;
 }
 
 /** Starting thresholds of section 9.8, below which "too few independent sightings" replaces a number. */
@@ -91,6 +116,15 @@ export interface Counts {
   parts: number;
   designs: number;
   origins: number;
+}
+
+/** The settings a figure was computed under, carried with it so that a stored row describes itself. */
+export interface StatSettings {
+  level: number;
+  thresholds: Required<Thresholds>;
+  excludeSearchedForOtherKeys: boolean;
+  /** True when some origins were linked into groups that vote once. */
+  linkedOrigins: boolean;
 }
 
 /** Designs (and their origins) set aside for one statistic, by rule. */
@@ -128,11 +162,14 @@ interface StatCommon {
   pooledOver: StratumField[];
   /** Sightings, parts, designs and origins of the key, after the exclusions. */
   counts: Counts;
-  /** Designs and origins the figure is computed over (the denominator for a proportion). */
-  sample: { designs: number; origins: number };
+  /** Designs and origins the figure is computed over (the denominator for a proportion). origins counts the units
+   * that vote (linked origins once); originNames counts the origin names as recorded. */
+  sample: { designs: number; origins: number; originNames: number };
+  settings: StatSettings;
   /** Kish effective sample size of the origin weights (plan formula); it assumes designs are independent. */
   essKish: number;
-  /** The effective sample size the interval uses: corrected for designs from one origin being alike. */
+  /** The effective sample size the interval uses, corrected for designs from one origin being alike (for a
+   * percentile, at the median; each point carries its own). */
   essUsed: number;
   excluded: Exclusions;
   mix: SourceMix;
@@ -143,6 +180,7 @@ interface StatCommon {
 /** Origin-weighted share of designs that contain the key. */
 export interface ProportionStat extends StatCommon {
   kind: "proportion";
+  intervalMethod: "korn-graubard";
   /** interval: the reported interval, the union of the all-origins interval and every leave-one-origin-out interval;
    * it holds even if any one collected origin is unrepresentative (not several). intervalAllOrigins: the interval from
    * all origins alone. mostInfluential: the origin whose removal moves the estimate most. */
@@ -157,6 +195,8 @@ export interface PercentileStat extends StatCommon {
   kind: "percentile";
   of: "value" | "perDesign";
   method: PercentileMethod;
+  /** The percentile levels asked for. */
+  qs: number[];
   figure: Figure<{ points: PercentilePoint[] }>;
 }
 
@@ -166,10 +206,12 @@ export interface Influence {
   /** Designs of that origin in the figure's sample. */
   designs: number;
   estimateWithout: number;
+  /** The interval computed without it. */
+  intervalWithout: [number, number];
 }
 
 export type PercentilePoint =
-  | { q: number; verdict: "estimate"; estimate: number; interval: [number, number]; intervalAllOrigins: [number, number]; mostInfluential?: Influence }
+  | { q: number; verdict: "estimate"; estimate: number; interval: [number, number]; intervalAllOrigins: [number, number]; essUsed: number; mostInfluential?: Influence }
   | { q: number; verdict: typeof TOO_FEW; needOrigins: number };
 
 export type PercentileMethod = "woodruff" | "bootstrap-origins";

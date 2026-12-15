@@ -1,10 +1,15 @@
 // Acceptance test of package 99 (plan 9.8, last paragraph): a synthetic population with known frequencies, collected
 // through routes biased on purpose (src/counts/simulation.ts fixes the population and the biases). The default run is
-// small and seeded; COUNTS_FULL=1 runs the full grid of 1,000 collections per cell (COUNTS_FULL_RHO=0.3 limits it to
-// one correlation, to split the run over processes). No assertion depends on wall-clock time.
+// small and seeded; COUNTS_FULL=1 runs the full grid of 1,000 collections per cell, the sweep over true shares, the
+// several-names table and the search-entered table (COUNTS_FULL_RHO=0.3 limits the grid and the sweep to one
+// correlation, to split the run over processes). No assertion depends on wall-clock time.
+//
+// Which numbers rest on this simulation only (no derivation): the starting thresholds of 30 designs from 10 origins,
+// the effective size m at shares 0 and 1, and the claim that the one-origin union with Korn-Graubard limits covers at
+// least 0.90 at every share swept; the 2.5 origins per tail is derived (src/counts/types.ts) and checked here.
 import { describe, expect, it } from "vitest";
 import { buildIndex, proportion, DEFAULT_THRESHOLDS } from "../src/counts";
-import { PLANTS, SIM_KEY, TARGET, collect, coverageCell, makePopulation, type CellResult, type Plant } from "../src/counts/simulation";
+import { PLANTS, SIM_KEY, TARGET, collect, coverageCell, makePopulation, sweepCell, type CellResult, type CollectExtra, type Plant, type SweepResult } from "../src/counts/simulation";
 
 const FULL = process.env.COUNTS_FULL === "1";
 const f3 = (x: number) => (Number.isFinite(x) ? x.toFixed(3) : "  -  ");
@@ -77,6 +82,44 @@ describe("coverage of nominal 95% intervals (small default run)", () => {
   }
 });
 
+// Coverage with a fresh population every 25 collections, so that a figure is not tied to one population draw.
+function sweepLine(r: SweepResult, label = ""): string {
+  return `${label}rho ${r.rho} m ${String(r.m).padStart(3)} pi ${String(r.pi).padEnd(5)} ${plantName(r.plants).padEnd(8)} n ${r.collections} reported ${f3(r.reported)} ` +
+    `cov ${f3(r.coverage)} (se ${f3(r.se)}) all-origins ${f3(r.allOrigins)} union/all width x${f3(r.unionRatio)} KG/Wilson width x${f3(r.kgOverWilson)}`;
+}
+const floorSE = (n: number) => 0.9 - 3 * Math.sqrt((0.9 * 0.1) / n);
+
+describe("rare keys held all-or-nothing by few origins (small default run)", () => {
+  // The cells where a Wilson interval on the effective size covered only about 0.90 in review (shares 0.003 to 0.017,
+  // correlation 0.8): Korn-Graubard limits are wider at the low end.
+  for (const [pi, m] of [[0.003, 30], [0.017, 30], [0.005, 100]] as const) {
+    it(`pi ${pi}, rho 0.8, ${m} origins, honest: at least ${floorSE(200).toFixed(3)} of 200 collections over 8 populations`, () => {
+      const r = sweepCell(pi, 0.8, m, false, 8, 25, 61_000 + Math.round(pi * 1000) + m);
+      console.log(sweepLine(r));
+      expect(r.coverage).toBeGreaterThanOrEqual(floorSE(r.reported * r.collections));
+    }, 120_000);
+  }
+});
+
+describe("what the interval does not allow for, and what the origin table fixes (small default run)", () => {
+  it("one author under three origin names: the interval fails unless the names are linked", () => {
+    const run = (link: boolean) => sweepCell(0.02, 0.3, 30, ["flood"], 5, 40, 71_000, { sizes: "pareto", extra: { floodNames: 3, linkFloodNames: link } });
+    const unlinked = run(false);
+    const linked = run(true);
+    console.log(sweepLine(unlinked, "names 3 unlinked | ") + "\n" + sweepLine(linked, "names 3 linked   | "));
+    expect(linked.coverage).toBeGreaterThanOrEqual(floorSE(linked.collections));
+    expect(unlinked.coverage).toBeLessThan(linked.coverage);
+  }, 120_000);
+
+  it("ten of 100 origins entered through a search for the key: covered once the entry route is recorded", () => {
+    const run = (rec: boolean) => sweepCell(0.02, 0.3, 100, false, 5, 40, 72_000, { extra: { searchEntered: 10, recordEntry: rec } });
+    const before = run(false);
+    const after = run(true);
+    console.log(sweepLine(before, "search-entered, entry not recorded | ") + "\n" + sweepLine(after, "search-entered, entry recorded     | "));
+    expect(after.coverage).toBeGreaterThanOrEqual(floorSE(after.collections));
+  }, 120_000);
+});
+
 describe.runIf(FULL)("coverage: full grid, 1,000 collections per cell", () => {
   const rhoOnly = process.env.COUNTS_FULL_RHO;
   const rhos = rhoOnly ? [Number(rhoOnly)] : [0, 0.3, 0.8];
@@ -101,6 +144,44 @@ describe.runIf(FULL)("coverage: full grid, 1,000 collections per cell", () => {
       expect(failing.map(cellLine)).toEqual([]);
     }, 3_600_000);
   }
+  // The sweep the claim on the page rests on: 14 true shares from 0.002 to 0.98, three correlations, 10, 30 and 100
+  // origins, honest and with a flooding origin; 1,000 collections per cell from 40 fresh populations. The minimum over
+  // all cells, with its Monte Carlo standard error, is what may be claimed.
+  for (const rho of rhos) {
+    it(`share sweep, rho ${rho}`, () => {
+      const out: SweepResult[] = [];
+      for (const pi of [0.002, 0.005, 0.01, 0.017, 0.03, 0.05, 0.1, 0.2, 0.35, 0.5, 0.7, 0.9, 0.95, 0.98]) {
+        for (const m of [10, 30, 100]) {
+          for (const plants of [false, ["flood"] as const]) {
+            const r = sweepCell(pi, rho, m, plants, 40, 25, 90_000 + Math.round(pi * 1000) * 7 + m + (plants === false ? 0 : 1) + rho * 10);
+            console.log(sweepLine(r, "SWEEP "));
+            out.push(r);
+          }
+        }
+      }
+      const reported = out.filter((r) => r.reported > 0);
+      const min = reported.reduce((a, b) => (b.coverage < a.coverage ? b : a));
+      console.log(sweepLine(min, `SWEEP MINIMUM rho ${rho} | `));
+      expect(reported.filter((r) => !(r.coverage >= 0.9)).map((r) => sweepLine(r))).toEqual([]);
+    }, 3_600_000);
+  }
+  it.runIf(!rhoOnly)("one author under k origin names (share 0.02, heavy-tailed sizes, rho 0.3), 1,000 collections per cell", () => {
+    for (const m of [30, 100]) {
+      for (const link of [false, true]) {
+        const row = [1, 2, 3, 5].map((k) => {
+          const r = sweepCell(0.02, 0.3, m, ["flood"], 20, 50, 73_000 + m, { sizes: "pareto", extra: { floodNames: k, linkFloodNames: link } as CollectExtra });
+          return `k ${k}: ${f3(r.coverage)} (se ${f3(r.se)})`;
+        });
+        console.log(`NAMES m ${m} ${link ? "linked  " : "unlinked"} | ${row.join(" | ")}`);
+      }
+    }
+  }, 3_600_000);
+  it.runIf(!rhoOnly)("origins entered through a search for the key (share 0.02, rho 0.3, 100 origins), 1,000 collections per cell", () => {
+    for (const n of [5, 10, 20]) {
+      const row = [false, true].map((rec) => sweepCell(0.02, 0.3, 100, false, 20, 50, 74_000 + n, { extra: { searchEntered: n, recordEntry: rec } }));
+      console.log(`SEARCH-ENTERED ${n}: entry not recorded ${f3(row[0].coverage)} (se ${f3(row[0].se)}) | recorded ${f3(row[1].coverage)} (se ${f3(row[1].se)})`);
+    }
+  }, 3_600_000);
   it.runIf(!rhoOnly || process.env.COUNTS_FULL_LIMITS === "1")("limits, outside the guarantee: two flooding origins; a share-0 flood against a common key", () => {
     for (const rho of [0, 0.3, 0.8]) {
       for (const [pi, flood] of [[0.02, { count: 2, share: 1 }], [0.2, { count: 2, share: 1 }], [0.9, { count: 1, share: 0 }]] as const) {

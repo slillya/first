@@ -25,9 +25,13 @@
 // With plants off, the flood origin is an ordinary member and is sampled like any other.
 // Limit measurements (outside the one-origin guarantee) use makePopulation's flood option: two flooding origins, or a
 // flooding origin whose designs never have the key (share 0) against a common key.
+// Review scenarios (collect's extra options): the flooding author recorded under several origin names, linked into one
+// group or not; origins that entered through a search for the key and were then crawled, with the entry recorded or
+// not; and heavy-tailed origin sizes (discrete Pareto, n = ceil(1 / U) capped at 1000, half the origins of size 1).
+// Every collection's origin table records the route by which each origin first came in.
 import { buildIndex, percentile, proportion } from "./estimator";
 import { makeRng, median, normalQuantile, tQuantile, weightedQuantile, wilson } from "./stats";
-import type { CollectedDesign, Collection, Route, Sighting, Stratum } from "./types";
+import type { CollectedDesign, CollectedOrigin, Collection, Route, Sighting, Stratum } from "./types";
 
 export const SIM_KEY = "thread-internal/UNC/0.250-20";
 export const TARGET: Stratum = { sourceClass: "hobby", process: "cnc-router", domain: "furniture", unitSystem: "inch", decade: "2010s" };
@@ -94,8 +98,9 @@ function poisson(r: Rng, lambda: number): number {
   return k;
 }
 
-function makeOrigin(r: Rng, id: string, pi: number, rho: number, n?: number, p?: number): PopOrigin {
-  const size = n ?? Math.min(150, 1 + Math.floor(Math.exp(0.8 + normal(r))));
+export type Sizes = "lognormal" | "pareto";
+function makeOrigin(r: Rng, id: string, pi: number, rho: number, n?: number, p?: number, sizes: Sizes = "lognormal"): PopOrigin {
+  const size = n ?? (sizes === "pareto" ? Math.min(1000, Math.ceil(1 / (1 - r()))) : Math.min(150, 1 + Math.floor(Math.exp(0.8 + normal(r)))));
   const po = p ?? (rho === 0 ? pi : beta(r, (pi * (1 - rho)) / rho, ((1 - pi) * (1 - rho)) / rho));
   const a = 0.5 * Math.sqrt(rho) * normal(r);
   const designs: PopDesign[] = [];
@@ -115,10 +120,10 @@ function makeOrigin(r: Rng, id: string, pi: number, rho: number, n?: number, p?:
 
 const designValue = (d: PopDesign) => median(d.holes.flat());
 
-export function makePopulation(pi: number, rho: number, seed: number, nOrigins = 4000, flood = { count: 1, share: 1 }): Population {
+export function makePopulation(pi: number, rho: number, seed: number, nOrigins = 4000, flood = { count: 1, share: 1 }, sizes: Sizes = "lognormal"): Population {
   const r = makeRng(seed);
   const target: PopOrigin[] = [];
-  for (let i = 0; i < nOrigins; i++) target.push(makeOrigin(r, `t${i}`, pi, rho));
+  for (let i = 0; i < nOrigins; i++) target.push(makeOrigin(r, `t${i}`, pi, rho, undefined, undefined, sizes));
   const floods = [makeOrigin(r, "flood", pi, rho, 300, flood.share)];
   target.push(floods[0]);
   const other: PopOrigin[] = [];
@@ -156,8 +161,24 @@ export interface Raw {
 export const PLANTS = ["flood", "holes500", "search", "catalogue", "feedback"] as const;
 export type Plant = (typeof PLANTS)[number];
 
+export interface CollectExtra {
+  /** The flooding author's designs are recorded under this many origin names (default 1). */
+  floodNames?: number;
+  /** Link those names into one group (CollectedOrigin.group). Default false. */
+  linkFloodNames?: boolean;
+  /** This many further origins enter through a search for the key (a design with the key found, its origin then
+   * crawled: the other designs kept with probability 0.7 and marked browse). Default 0. */
+  searchEntered?: number;
+  /** Record such origins' entry as the search (true, default) or as browsing (false: the old behaviour). */
+  recordEntry?: boolean;
+}
+
 /** One collection. plants: true for all five, false for none, or a list (to show one bias at a time). */
-export function collect(pop: Population, m: number, plants: boolean | readonly Plant[], seed: number): { collection: Collection; raw: Raw } {
+export function collect(pop: Population, m: number, plants: boolean | readonly Plant[], seed: number, extra: CollectExtra = {}): { collection: Collection; raw: Raw } {
+  const entries = new Map<string, CollectedOrigin>();
+  const enter = (origin: string, entry: Route, group?: string) => {
+    if (!entries.has(origin)) entries.set(origin, { origin, entry, ...(group !== undefined ? { group } : {}) });
+  };
   const on = new Set<Plant>(plants === true ? PLANTS : plants === false ? [] : plants);
   const r = makeRng(seed);
   const designs: CollectedDesign[] = [];
@@ -168,6 +189,7 @@ export function collect(pop: Population, m: number, plants: boolean | readonly P
   let browsedFolded = 0;
   const browse: Route = { kind: "browse" };
   const emit = (o: string, d: PopDesign, stratum: Stratum, route: Route, copies: number, ownerDerived = false, extra?: number[][]) => {
+    enter(o, route);
     let cd = index.get(d.id);
     if (!cd) {
       cd = { design: d.id, origin: o, stratum, routes: [route], ...(ownerDerived ? { ownerDerived } : {}) };
@@ -211,7 +233,32 @@ export function collect(pop: Population, m: number, plants: boolean | readonly P
   const pool = on.has("flood") ? pop.target.filter((o) => !isFlood(o)) : pop.target;
   browseOrigins(pool, m, TARGET);
   browseOrigins(pop.other, Math.ceil(m / 2), OTHER);
-  if (on.has("flood")) for (const f of pop.floods) for (const d of f.designs) emit(f.id, d, TARGET, browse, 3);
+  if (on.has("flood")) {
+    const k = Math.max(1, extra.floodNames ?? 1);
+    for (const f of pop.floods) {
+      f.designs.forEach((d, i) => {
+        const name = k === 1 ? f.id : `${f.id}~${Math.floor((i * k) / f.designs.length)}`;
+        if (k > 1) enter(name, browse, extra.linkFloodNames ? f.id : undefined);
+        emit(name, d, TARGET, browse, 3);
+      });
+    }
+  }
+  if ((extra.searchEntered ?? 0) > 0) {
+    const search: Route = { kind: "search", searchedKey: SIM_KEY };
+    const have = new Set(designs.map((d) => d.origin));
+    const keyDesigns: { o: PopOrigin; d: PopDesign }[] = [];
+    for (const o of pop.target) if (!isFlood(o)) for (const d of o.designs) if (d.has) keyDesigns.push({ o, d });
+    let added = 0;
+    for (let tries = 0; added < extra.searchEntered! && tries < 10000 && keyDesigns.length; tries++) {
+      const hit = keyDesigns[Math.floor(r() * keyDesigns.length)];
+      if (have.has(hit.o.id)) continue;
+      have.add(hit.o.id);
+      added++;
+      enter(hit.o.id, extra.recordEntry === false ? browse : search);
+      emit(hit.o.id, hit.d, TARGET, search, 1);
+      for (const d of hit.o.designs) if (d !== hit.d && r() < 0.7) emit(hit.o.id, d, TARGET, browse, 1);
+    }
+  }
   {
     const withKey = browsed.filter((b) => b.d.has);
     if (on.has("holes500") && withKey.length) {
@@ -249,7 +296,7 @@ export function collect(pop: Population, m: number, plants: boolean | readonly P
   let rawSightings = 0;
   for (const s of sightings) if (s.key === SIM_KEY) rawSightings++;
   return {
-    collection: { designs, sightings },
+    collection: { origins: [...entries.values()], designs, sightings },
     raw: { sightings: rawSightings, sightingsBrowsedFolded: browsedFolded, fileShare: filesWithKey / files, files },
   };
 }
@@ -275,7 +322,10 @@ export interface CellResult {
 }
 
 /** Coverage of the proportion and percentile intervals over many collections from one population. */
-export function coverageCell(pop: Population, m: number, plants: boolean | readonly Plant[], collections: number, resamples: number, seed: number): CellResult {
+export function coverageCell(
+  pop: Population, m: number, plants: boolean | readonly Plant[], collections: number, resamples: number, seed: number,
+  opts: { percentiles?: boolean; extra?: CollectExtra } = {},
+): CellResult {
   const z = normalQuantile(0.975);
   let rep = 0;
   let cCor = 0;
@@ -289,7 +339,7 @@ export function coverageCell(pop: Population, m: number, plants: boolean | reado
   const width = (iv: [number, number]) => iv[1] - iv[0];
   const inside = (x: number, iv: [number, number]) => iv[0] <= x && x <= iv[1];
   for (let k = 0; k < collections; k++) {
-    const { collection } = collect(pop, m, plants, seed + 7919 * k);
+    const { collection } = collect(pop, m, plants, seed + 7919 * k, opts.extra);
     const idx = buildIndex(collection);
     const st = proportion(idx, SIM_KEY, TARGET);
     if (st.figure.verdict === "estimate") {
@@ -303,6 +353,7 @@ export function coverageCell(pop: Population, m: number, plants: boolean | reado
       if (inside(pop.truth.proportion, wilson(p, st.essKish, z))) cKish++;
       if (inside(pop.truth.proportion, wilson(p, st.sample.origins, tQuantile(0.975, st.sample.origins - 1)))) cOrig++;
     }
+    if (opts.percentiles === false) continue;
     const w = percentile(idx, SIM_KEY, TARGET, SIM_QS, { method: "woodruff" });
     if (w.figure.verdict === "estimate") {
       const b = percentile(idx, SIM_KEY, TARGET, SIM_QS, { method: "bootstrap-origins", resamples, seed: seed + k });
@@ -326,5 +377,60 @@ export function coverageCell(pop: Population, m: number, plants: boolean | reado
       q, truth: pop.truth.quantiles[i], reported: pq[i].rep / collections,
       woodruff: frac(pq[i].w, pq[i].rep), woodruffAllOrigins: frac(pq[i].wa, pq[i].rep), bootstrap: frac(pq[i].b, pq[i].rep), widthRatio: frac(pq[i].ratio, pq[i].rep),
     })),
+  };
+}
+
+export interface SweepResult {
+  pi: number;
+  rho: number;
+  m: number;
+  plants: boolean | readonly Plant[];
+  populations: number;
+  collections: number;
+  reported: number;
+  /** Coverage of the reported interval and its Monte Carlo standard error sqrt(c (1 - c) / reported collections). */
+  coverage: number;
+  se: number;
+  allOrigins: number;
+  /** Mean (reported width) / (all-origins width), and mean (Korn-Graubard all-origins width) / (Wilson width on the
+   * same effective size and t value): the cost of the one-origin union and of the change from Wilson. */
+  unionRatio: number;
+  kgOverWilson: number;
+}
+
+/** Proportion coverage with a fresh population for every few collections (populations x perPop collections), so that
+ * the figure is not tied to one population draw; the truth is each population's own. */
+export function sweepCell(
+  pi: number, rho: number, m: number, plants: boolean | readonly Plant[], populations: number, perPop: number, seed: number,
+  opts: { sizes?: Sizes; nOrigins?: number; extra?: CollectExtra } = {},
+): SweepResult {
+  const sizes = opts.sizes ?? "lognormal";
+  const nOrigins = opts.nOrigins ?? 4000;
+  let rep = 0;
+  let cov = 0;
+  let covAll = 0;
+  let ur = 0;
+  let kw = 0;
+  const inside = (x: number, iv: [number, number]) => iv[0] <= x && x <= iv[1];
+  for (let p = 0; p < populations; p++) {
+    const pop = makePopulation(pi, rho, seed + 104729 * p, nOrigins, { count: 1, share: 1 }, sizes);
+    for (let k = 0; k < perPop; k++) {
+      const { collection } = collect(pop, m, plants, seed + 104729 * p + 7919 * (k + 1), opts.extra);
+      const st = proportion(buildIndex(collection), SIM_KEY, TARGET);
+      if (st.figure.verdict !== "estimate") continue;
+      rep++;
+      if (inside(pop.truth.proportion, st.figure.interval)) cov++;
+      if (inside(pop.truth.proportion, st.figure.intervalAllOrigins)) covAll++;
+      const wA = st.figure.intervalAllOrigins[1] - st.figure.intervalAllOrigins[0];
+      ur += wA > 0 ? (st.figure.interval[1] - st.figure.interval[0]) / wA : 1;
+      const w = wilson(st.figure.estimate, st.essUsed, tQuantile(0.975, st.sample.origins - 1));
+      kw += w[1] - w[0] > 0 ? wA / (w[1] - w[0]) : 1;
+    }
+  }
+  const c = rep ? cov / rep : NaN;
+  return {
+    pi, rho, m, plants, populations, collections: populations * perPop, reported: rep / (populations * perPop),
+    coverage: c, se: rep ? Math.sqrt((c * (1 - c)) / rep) : NaN, allOrigins: rep ? covAll / rep : NaN,
+    unionRatio: rep ? ur / rep : NaN, kgOverWilson: rep ? kw / rep : NaN,
   };
 }
