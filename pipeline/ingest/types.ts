@@ -15,8 +15,11 @@ export interface HandlerResult {
   /**
    * Default "ok". "skipped" is a deliberate decision that is not retried until the handler version changes.
    * "error" is a failure the handler caught and recorded itself: it is counted as failed and retried on the next run.
+   * "timeout" and "memory" are a model that ran out of time or memory: retried only on request (see the ledger).
    */
-  status?: "ok" | "skipped" | "error";
+  status?: "ok" | "skipped" | "error" | "timeout" | "memory";
+  /** For "error": the failure is not the item's fault (busy database, worker would not start), so it is not counted as an attempt. */
+  transient?: boolean;
 }
 
 export interface IngestLimits {

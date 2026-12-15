@@ -7,14 +7,16 @@
 
 -- Ledger: one row per finished item and handler version. An item whose sha256 is
 -- already here with status ok or skipped for the same handler and version is
--- not processed again. Status error rows are retried on the next run.
+-- not processed again. Status error rows are retried on the next run, until they have failed
+-- three times. Status timeout and memory rows (a model that ran out of time or memory) are
+-- retried only with --retry-errors, or with a larger time limit for timeout.
 CREATE TABLE IF NOT EXISTS ingested (
   sha256 TEXT NOT NULL,
   source TEXT NOT NULL,
   url TEXT NOT NULL,
   handler TEXT NOT NULL,
   handler_version INTEGER NOT NULL,
-  status TEXT NOT NULL CHECK (status IN ('ok', 'skipped', 'error')),
+  status TEXT NOT NULL CHECK (status IN ('ok', 'skipped', 'error', 'timeout', 'memory')),
   detail TEXT,
   rows_written INTEGER NOT NULL DEFAULT 0,
   attempts INTEGER NOT NULL DEFAULT 1,   -- consecutive failed attempts, for status error

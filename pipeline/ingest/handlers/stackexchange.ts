@@ -93,7 +93,7 @@ export const stackexchangeHandler: IngestHandler = {
       const id = `se:${site}:${q.id}`;
       const url = httpUrl(q.link) ?? `https://${site}.stackexchange.com/questions/${q.id}`;
       // Each post carries its own license in the API data. Use the most restrictive of the two posts, else the manifest's.
-      const license = mostRestrictiveLicense([q.license, accepted.license]) || e.license;
+      const license = mostRestrictiveLicense([q.license, accepted.license, e.license]);
       const attribution = [
         `Question by ${q.author || "an unnamed user"}`,
         `accepted answer by ${accepted.author || "an unnamed user"}`,

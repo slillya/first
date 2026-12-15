@@ -16,7 +16,7 @@ export interface EngineRequest {
 
 export type EngineResult =
   | { ok: true; triangles: number; part: PartFeatures }
-  | { ok: false; kind: "kernel" | "limit" | "timeout" | "error"; message: string; triangles?: number };
+  | { ok: false; kind: "kernel" | "limit" | "timeout" | "memory" | "error"; message: string; triangles?: number };
 
 /**
  * Triangles in STL bytes, counted the way parseSTL reads them: from the header when the file is binary

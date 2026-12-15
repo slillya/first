@@ -1,7 +1,7 @@
 // Provenance: every sighting of an item (same bytes) with its source, address and license.
 // The item is stored once. The effective license class of an item is the most restrictive class of its sightings.
 import type { SqlDriver } from "../../knowledge/driver";
-import { type LicenseClass, licenseClass, mostRestrictive } from "../../knowledge/license";
+import { type LicenseClass, licenseClass, mostRestrictive, mostRestrictiveLicense } from "../../knowledge/license";
 import { parseRepoUrl } from "../collect/github";
 import type { ManifestEntry } from "../collect/types";
 import { metaStr } from "./util";
@@ -34,4 +34,24 @@ export async function recordProvenance(db: SqlDriver, e: ManifestEntry, extra?: 
 export async function effectiveLicenseClass(db: SqlDriver, sha256: string): Promise<LicenseClass> {
   const rows = await db.all<{ license: string }>("SELECT license FROM provenance WHERE sha256 = ?", [sha256]);
   return mostRestrictive(rows.map((r) => licenseClass(r.license)));
+}
+
+const LICENSED_TABLES = ["documents", "models", "qa_pairs", "external_failures", "external_changes"] as const;
+
+/**
+ * Make the stored license of everything an item produced at least as strict as the strictest license it was ever seen
+ * under. Passages take the license of their document, so search hits follow. A license is only ever made stricter.
+ * Every sighting stays in the provenance table.
+ */
+export async function applyEffectiveLicense(db: SqlDriver, sha256: string): Promise<void> {
+  const seen = (await db.all<{ license: string }>("SELECT license FROM provenance WHERE sha256 = ?", [sha256])).map((r) => r.license);
+  if (seen.length < 2) return;
+  const rows = await db.all<{ table_name: string; row_id: string }>("SELECT DISTINCT table_name, row_id FROM ingested_rows WHERE sha256 = ?", [sha256]);
+  for (const r of rows) {
+    if (!(LICENSED_TABLES as readonly string[]).includes(r.table_name)) continue;
+    const [cur] = await db.all<{ license: string }>(`SELECT license FROM ${r.table_name} WHERE id = ?`, [r.row_id]);
+    if (!cur) continue;
+    const next = mostRestrictiveLicense([cur.license, ...seen]);
+    if (next !== cur.license) await db.run(`UPDATE ${r.table_name} SET license = ? WHERE id = ?`, [next, r.row_id]);
+  }
 }

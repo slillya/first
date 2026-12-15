@@ -1,7 +1,7 @@
 // documents: HTML, PDF, plain text and Markdown become a document and chunks.
 // The document id is derived from the source and the sha256, so the same download
 // always replaces itself. License, source and URL come from the manifest entry.
-import { copyFile, mkdir } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp } from "node:fs/promises";
 import path from "node:path";
 import { safeJoin } from "../../collect/store";
 import { ingestDocument } from "../../ingest-docs";
@@ -43,7 +43,8 @@ export const documentsHandler: IngestHandler = {
     if (pathExt(file) !== ext && !(ext === "html" && ["htm", "xhtml"].includes(pathExt(file)))) {
       const dir = await ctx.tmpDir();
       await mkdir(dir, { recursive: true });
-      file = path.join(dir, `${e.sha256.slice(0, 16)}.${ext}`);
+      // A fresh directory and a fixed name: nothing from the manifest takes part in the path.
+      file = path.join(await mkdtemp(path.join(dir, "doc-")), `copy.${ext}`);
       await copyFile(await safeJoin(ctx.root, e.path), file);
     }
     const sourceId = await ctx.ensureSource(e.source);

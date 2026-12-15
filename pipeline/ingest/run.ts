@@ -18,7 +18,7 @@ import { createReposHandler } from "./handlers/repos";
 import { stackexchangeHandler } from "./handlers/stackexchange";
 import { wikipediaHandler } from "./handlers/wikipedia";
 import { Ledger } from "./ledger";
-import { recordProvenance } from "./provenance";
+import { applyEffectiveLicense, recordProvenance } from "./provenance";
 import { type Counts, DEFAULT_LIMITS, type HandlerResult, type IngestContext, type IngestHandler, type IngestLimits, type Logger, type TrackedTable } from "./types";
 import { addCounts, metaKind, metaStr } from "./util";
 
@@ -37,6 +37,8 @@ export interface HandlerSummary {
   alreadyDone: number;
   /** Already stored from another source or address: only a provenance row was added. */
   provenanceAdded: number;
+  /** Models that ran out of time or memory: tried again only on request (--retry-errors, or a larger --time-limit). */
+  timedOut: number;
   /** Failed MAX_ATTEMPTS times in earlier runs and left alone (see --retry-errors). */
   gaveUp: number;
   failed: number;
@@ -75,6 +77,8 @@ export const LICENSE_GATE = "license-gate";
 export const MANIFEST_CHECK = "manifest";
 
 const msg = (e: unknown): string => (e instanceof Error ? e.message : String(e)).split("\n")[0].slice(0, 500);
+/** Failures that say nothing about the item: the database was busy, or the analysis process would not start. */
+export const isTransient = (detail: string | null | undefined): boolean => /SQLITE_BUSY|database is locked|database table is locked|analysis process did not start/i.test(detail ?? "");
 const hash = (s: string): string => createHash("sha256").update(s).digest("hex");
 
 const STRING_FIELDS = ["sha256", "path", "contentType", "license", "licenseNote", "fetchedAt", "title"] as const;
@@ -83,6 +87,8 @@ const STRING_FIELDS = ["sha256", "path", "contentType", "license", "licenseNote"
 export function validateEntry(raw: ManifestEntry): { entry: ManifestEntry } | { error: string } {
   const o = raw as unknown as Record<string, unknown>;
   for (const k of STRING_FIELDS) if (o[k] !== undefined && typeof o[k] !== "string") return { error: `manifest field ${k} is not a string` };
+  // The hash names temporary files and builds ids: nothing but 64 hex digits is allowed through.
+  if (typeof o.sha256 === "string" && o.sha256 !== "" && !/^[0-9a-f]{64}$/.test(o.sha256)) return { error: "manifest field sha256 is not a SHA-256 in hex" };
   if (o.status !== undefined && typeof o.status !== "number") return { error: "manifest field status is not a number" };
   if (o.bytes !== undefined && typeof o.bytes !== "number") return { error: "manifest field bytes is not a number" };
   if (o.meta !== undefined && (o.meta === null || typeof o.meta !== "object" || Array.isArray(o.meta))) return { error: "manifest field meta is not an object" };
@@ -152,32 +158,57 @@ export async function runIngest(opts: RunOptions): Promise<RunSummary> {
   };
 
   const summary: RunSummary = { handlers: {}, notStored: 0, limitHit: false, failures: [] };
-  const of = (id: string): HandlerSummary => (summary.handlers[id] ??= { items: 0, ok: 0, skipped: 0, alreadyDone: 0, provenanceAdded: 0, gaveUp: 0, failed: 0, planned: 0, counts: {} });
+  const of = (id: string): HandlerSummary => (summary.handlers[id] ??= { items: 0, ok: 0, skipped: 0, alreadyDone: 0, provenanceAdded: 0, timedOut: 0, gaveUp: 0, failed: 0, planned: 0, counts: {} });
   const seen = new Set<string>(); // dry run: the ledger does not change, so remember what was planned
   let processed = 0;
   const db = opts.kb.db;
 
-  /** Remove what an older version of this handler wrote for this item (unless a different item also wrote the row). */
-  const purgeOldVersions = async (sha: string, handler: string, version: number): Promise<void> => {
-    const old = await db.all<{ table_name: TrackedTable; row_id: string }>("SELECT DISTINCT table_name, row_id FROM ingested_rows WHERE sha256 = ? AND handler = ? AND handler_version != ?", [sha, handler, version]);
-    for (const r of old) {
-      const shared = await db.all("SELECT 1 AS x FROM ingested_rows WHERE table_name = ? AND row_id = ? AND NOT (sha256 = ? AND handler = ?) LIMIT 1", [r.table_name, r.row_id, sha, handler]);
-      if (shared.length) continue;
-      if (r.table_name === "documents") {
-        const cands = await db.all<{ id: string }>("SELECT id FROM rules WHERE document_id = ? AND status = 'candidate'", [r.row_id]);
-        for (const c of cands) {
-          await db.run("DELETE FROM rules_fts WHERE id = ?", [c.id]);
-          await db.run("DELETE FROM rules WHERE id = ?", [c.id]);
-        }
-        await opts.kb.deleteDocument(r.row_id);
-      } else if (r.table_name === "models") {
-        await db.run("DELETE FROM observations WHERE model_id = ?", [r.row_id]);
-        await db.run("DELETE FROM model_analysis WHERE model_id = ?", [r.row_id]);
-        await db.run("DELETE FROM models WHERE id = ?", [r.row_id]);
-      } else await db.run(`DELETE FROM ${r.table_name} WHERE id = ?`, [r.row_id]);
+  /** Handlers that match some manifest entry of each item, so rows of a handler that no longer matches can be removed. */
+  const handlersOf = new Map<string, Set<string>>();
+  for (const raw of manifest) {
+    const v = validateEntry(raw);
+    if ("error" in v || !v.entry.sha256) continue;
+    try {
+      const id = handlers.find((h) => h.matches(v.entry))?.id;
+      if (id) handlersOf.set(v.entry.sha256, (handlersOf.get(v.entry.sha256) ?? new Set()).add(id));
+    } catch {
+      /* the entry itself is dealt with when it comes up in the run */
     }
-    await db.run("DELETE FROM ingested_rows WHERE sha256 = ? AND handler = ? AND handler_version != ?", [sha, handler, version]);
-    await db.run("DELETE FROM ingested WHERE sha256 = ? AND handler = ? AND handler_version != ?", [sha, handler, version]);
+  }
+
+  /**
+   * After an item was ingested again: remove the rows an older version of its handler wrote, and the rows of a handler
+   * that no longer matches it, unless the new run wrote the same row or another item did. Runs only after a success,
+   * so a failed attempt never costs the old rows.
+   */
+  const purgeStale = async (sha: string, handler: string, version: number): Promise<void> => {
+    const current = handlersOf.get(sha) ?? new Set<string>();
+    const all = await db.all<{ handler: string; handler_version: number }>("SELECT DISTINCT handler, handler_version FROM ingested_rows WHERE sha256 = ?", [sha]);
+    for (const st of all) {
+      if (st.handler === handler ? st.handler_version === version : current.has(st.handler)) continue;
+      const rows = await db.all<{ table_name: TrackedTable; row_id: string }>("SELECT table_name, row_id FROM ingested_rows WHERE sha256 = ? AND handler = ? AND handler_version = ?", [sha, st.handler, st.handler_version]);
+      for (const r of rows) {
+        const keep = await db.all(
+          "SELECT 1 AS x FROM ingested_rows WHERE table_name = ? AND row_id = ? AND (sha256 != ? OR (handler = ? AND handler_version = ?)) LIMIT 1",
+          [r.table_name, r.row_id, sha, handler, version],
+        );
+        if (keep.length) continue;
+        if (r.table_name === "documents") {
+          const cands = await db.all<{ id: string }>("SELECT id FROM rules WHERE document_id = ? AND status = 'candidate'", [r.row_id]);
+          for (const c of cands) {
+            await db.run("DELETE FROM rules_fts WHERE id = ?", [c.id]);
+            await db.run("DELETE FROM rules WHERE id = ?", [c.id]);
+          }
+          await opts.kb.deleteDocument(r.row_id);
+        } else if (r.table_name === "models") {
+          await db.run("DELETE FROM observations WHERE model_id = ?", [r.row_id]);
+          await db.run("DELETE FROM model_analysis WHERE model_id = ?", [r.row_id]);
+          await db.run("DELETE FROM models WHERE id = ?", [r.row_id]);
+        } else await db.run(`DELETE FROM ${r.table_name} WHERE id = ?`, [r.row_id]);
+      }
+      await db.run("DELETE FROM ingested_rows WHERE sha256 = ? AND handler = ? AND handler_version = ?", [sha, st.handler, st.handler_version]);
+      await db.run("DELETE FROM ingested WHERE sha256 = ? AND handler = ? AND handler_version = ?", [sha, st.handler, st.handler_version]);
+    }
   };
 
   const recordGate = (e: ManifestEntry, detail: string) =>
@@ -206,6 +237,8 @@ export async function runIngest(opts: RunOptions): Promise<RunSummary> {
       try {
         // Every sighting of the bytes is kept, whether or not they are processed again.
         const newSighting = dryRun ? false : await recordProvenance(db, entry);
+        // What search and export see is never looser than the strictest license any sighting carried.
+        if (newSighting) await applyEffectiveLicense(db, entry.sha256);
         const handler = handlers.find((h) => h.matches(entry));
         hid = handler?.id ?? NO_HANDLER;
         const version = handler?.version ?? 1;
@@ -228,7 +261,7 @@ export async function runIngest(opts: RunOptions): Promise<RunSummary> {
         const h = of(hid);
         h.items++;
         const key = `${entry.sha256}\n${hid}\n${version}`;
-        const state = force ? "todo" : seen.has(key) ? "done" : await ledger.state(entry.sha256, hid, version, opts.retryErrors);
+        const state = force ? "todo" : seen.has(key) ? "done" : await ledger.state(entry.sha256, hid, version, { retryErrors: opts.retryErrors, timeLimitMs: limits.timeLimitMs });
         if (state === "done") {
           h.alreadyDone++;
           if (newSighting) {
@@ -263,7 +296,6 @@ export async function runIngest(opts: RunOptions): Promise<RunSummary> {
         let result: HandlerResult;
         written = [];
         try {
-          await purgeOldVersions(entry.sha256, hid, version);
           // A clone is a folder: its handler checks the path itself. Everything else is read through the checked resolver.
           const body = metaKind(entry) === "clone" ? Buffer.alloc(0) : await readFile(await safeJoin(opts.root, entry.path));
           result = await handler.ingest(ctx, entry, body);
@@ -273,7 +305,10 @@ export async function runIngest(opts: RunOptions): Promise<RunSummary> {
         const status = result.status ?? "ok";
         const rows = Object.values(result.counts).reduce((a, b) => a + b, 0);
         addCounts(h.counts, result.counts);
-        if (status === "error") {
+        if (status === "timeout" || status === "memory") {
+          h.timedOut++;
+          log.warn(`${status === "timeout" ? "timeout " : "memory  "} ${hid}: ${entry.url}: ${result.detail}`);
+        } else if (status === "error") {
           h.failed++;
           summary.failures.push({ source: entry.source, url: entry.url, handler: hid, error: result.detail ?? "" });
           log.warn(`failed   ${hid}: ${entry.url}: ${result.detail}`);
@@ -283,7 +318,11 @@ export async function runIngest(opts: RunOptions): Promise<RunSummary> {
           await db.run("DELETE FROM ingested_rows WHERE sha256 = ? AND handler = ? AND handler_version = ?", [entry.sha256, hid, version]);
           for (const w of new Map(written.map((x) => [`${x.table}\n${x.id}`, x])).values())
             await db.run("INSERT OR IGNORE INTO ingested_rows (sha256, handler, handler_version, table_name, row_id) VALUES (?, ?, ?, ?, ?)", [entry.sha256, hid, version, w.table, w.id]);
-          await ledger.record({ sha256: entry.sha256, source: entry.source, url: entry.url, handler: hid, handler_version: version, status, detail: result.detail ?? null, rows_written: rows });
+          if (status === "ok" || status === "skipped") {
+            await purgeStale(entry.sha256, hid, version);
+            await applyEffectiveLicense(db, entry.sha256);
+          }
+          await ledger.record({ sha256: entry.sha256, source: entry.source, url: entry.url, handler: hid, handler_version: version, status, detail: result.detail ?? null, rows_written: rows, transient: status === "error" && (result.transient || isTransient(result.detail)) });
         } catch (e) {
           throw new Error(`could not write the ledger: ${msg(e)}`);
         }
@@ -293,7 +332,7 @@ export async function runIngest(opts: RunOptions): Promise<RunSummary> {
         const h = of(hid);
         h.failed++;
         summary.failures.push({ source: entry.source, url: entry.url, handler: hid, error: msg(e) });
-        if (!dryRun) await ledger.record({ sha256: entry.sha256, source: entry.source, url: entry.url, handler: MANIFEST_CHECK, handler_version: 1, status: "error", detail: msg(e), rows_written: 0 });
+        if (!dryRun) await ledger.record({ sha256: entry.sha256, source: entry.source, url: entry.url, handler: MANIFEST_CHECK, handler_version: 1, status: "error", detail: msg(e), rows_written: 0, transient: isTransient(msg(e)) });
       }
     }
   } finally {

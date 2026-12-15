@@ -17,9 +17,9 @@ const words = (...stems: string[]): RegExp => new RegExp(`\\b(?:${stems.join("|"
 /**
  * Reason categories for a commit message. Engineering judgement, listed here so it can be reviewed and edited.
  * Only the first line of the message is read (the rest is usually a story, not the reason). Words match whole
- * words, so "failsafe", "wearable" and "breakout" are not failures. Housekeeping comes first: a commit that
- * renames, fixes a typo or touches the README is not about the part, whatever other words it contains.
- * After that the first category in table order wins, and a message that matches nothing is "unknown".
+ * words, so "failsafe", "wearable" and "breakout" are not failures. The strong categories (strength, fit, printability,
+ * manufacturability) win when they match. Otherwise housekeeping wins: a commit that renames, fixes a typo or
+ * touches the README is not about the part. After that the first remaining category in table order wins, and a message that matches nothing is "unknown".
  */
 export const REASON_TABLE: ReadonlyArray<{ category: string; pattern: RegExp }> = [
   { category: "housekeeping", pattern: words("typo", "rename", "cleanup", "clean up", "refactor", "reorgani[sz]e", "readme", "documentation", "docs", "license", "licence", "format", "whitespace", "merge", "initial commit", "bump", "changelog", "gitignore", "comment") },
@@ -32,9 +32,15 @@ export const REASON_TABLE: ReadonlyArray<{ category: string; pattern: RegExp }> 
   { category: "dimension-change", pattern: words("resize", "rescale", "scale", "longer", "shorter", "wider", "narrower", "taller", "larger", "smaller", "dimension", "increase", "decrease", "adjust") },
 ];
 
+const STRONG = ["strength-failure", "fit-clearance", "printability", "manufacturability"];
+
 export function reasonOf(message: string): string {
   const first = message.split("\n").find((l) => l.trim()) ?? "";
-  for (const r of REASON_TABLE) if (r.pattern.test(first)) return r.category;
+  const hit = (category: string): boolean => REASON_TABLE.find((r) => r.category === category)?.pattern.test(first) ?? false;
+  // A real failure or design change wins over housekeeping words in the same line ("Fix crack at hinge root; update comment").
+  for (const c of STRONG) if (hit(c)) return c;
+  if (hit("housekeeping")) return "housekeeping";
+  for (const r of REASON_TABLE) if (r.category !== "housekeeping" && r.pattern.test(first)) return r.category;
   return "unknown";
 }
 

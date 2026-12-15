@@ -203,6 +203,8 @@ async function collectAll(root: string): Promise<void> {
 let root: string;
 let kb: KnowledgeStore;
 let first: RunSummary;
+/** Each handler's own exported version, so a ledger row is checked against the handler that wrote it. */
+const VERSIONS = new Map(defaultHandlers().map((h) => [h.id, h.version]));
 const LIMITS = { maxModelBytes: 400_000, maxTriangles: 5000 };
 const all = async <T = Record<string, unknown>>(sql: string, params: (string | number)[] = []) => kb.db.all<T>(sql, params);
 
@@ -426,7 +428,7 @@ describe("ledger, license gate and idempotence", () => {
     for (const r of rows) {
       expect(r.sha256).toMatch(/^[0-9a-f]{64}$/);
       expect(r.url).toMatch(/^https?:/);
-      expect(r.handler_version).toBeGreaterThanOrEqual(1);
+      expect(r.handler_version).toBe(VERSIONS.get(r.handler));
       expect(r.ingested_at).toBeTruthy();
     }
     expect(new Set(rows.map((r) => r.handler))).toEqual(new Set(["documents", "wikipedia", "stackexchange", "recalls", "nasa", "github", "models"]));
@@ -553,6 +555,12 @@ describe("licenseClass", () => {
     ["per-repository", "unknown"],
     ["mixed-per-model", "unknown"],
     ["", "unknown"],
+    // N4b: denials and commercial-use restrictions are never read as the license they mention
+    ["Not public domain", "unknown"],
+    ["not in the public domain", "unknown"],
+    ["attribution required, no commercial use", "open-noncommercial"],
+    ["CC BY-SA 4.0 with Commons Clause", "open-noncommercial"],
+    ["Apache-2.0 WITH Commons-Clause", "open-noncommercial"],
   ])("%s is %s", (license, cls) => expect(licenseClass(license)).toBe(cls));
 });
 
@@ -691,7 +699,7 @@ describe("I2: the triangle count and the time budget", () => {
     await rm(parent, { recursive: true, force: true });
   });
 
-  it("a model that runs over the time budget is killed and recorded as skipped, the next model still runs, and the worker restarts once", async () => {
+  it("a model that runs over the time budget is killed and recorded as a time-out, the next model still runs, and the worker restarts once", async () => {
     // 2,000 disjoint triangles: segmentation takes tens of seconds, far over the 2 s budget.
     const n = 2000;
     const heavy = new Float32Array(n * 9);
@@ -709,7 +717,8 @@ describe("I2: the triangle count and the time budget", () => {
     expect(Date.now() - t0).toBeLessThan(60_000);
     const rows = await db.db.all<{ uri: string; error: string | null }>("SELECT uri, error FROM models ORDER BY uri");
     expect(rows.map((r) => [r.uri.split("/").pop(), r.error])).toEqual([["a-plate.stl", null], ["b-heavy.stl", expect.stringMatching(/^skipped: time limit of 2 s exceeded/)], ["d-hook.stl", null]]);
-    expect(s.handlers.models).toMatchObject({ ok: 2, skipped: 1, failed: 0 });
+    expect(s.handlers.models).toMatchObject({ ok: 2, skipped: 0, timedOut: 1, failed: 0 });
+    expect((await ledgerOf(db, "%/b-heavy.stl"))[0]).toMatchObject({ status: "timeout", attempts: 1 });
     expect(engine.starts).toBe(2); // once at the start, once after the kill: not once per model
     await engine.close();
     await db.db.close();
@@ -817,7 +826,7 @@ describe("I5: the same bytes from two sources", () => {
     await rm(parent, { recursive: true, force: true });
   });
 
-  it("a second source whose license a model handler refuses still adds its provenance row, and the first model row is not overwritten", async () => {
+  it("a second source whose license a model handler refuses still adds its provenance row, and the first model row's source is not overwritten", async () => {
     const { parent, dir, store } = await dataFolder();
     const save = (source: string, url: string, license: string) => store.save({ source, url, body: plateStl, contentType: "model/stl", license, robots: "allowed", status: 200, kind: "model" });
     await save("datasets", "http://a.test/p.stl", "MIT");
@@ -825,7 +834,8 @@ describe("I5: the same bytes from two sources", () => {
     const db = await openBundleStore(":memory:");
     await runIngest({ root: dir, kb: db });
     const models = await db.db.all<{ source: string; license: string }>("SELECT source, license FROM models");
-    expect(models).toEqual([{ source: "datasets", license: "MIT" }]);
+    // The first source, address and title stay. The license is the strictest one seen (N4c).
+    expect(models).toEqual([{ source: "datasets", license: "none-declared" }]);
     const [{ n }] = await db.db.all<{ n: number }>("SELECT COUNT(*) AS n FROM provenance");
     expect(n).toBe(2);
     await db.db.close();
@@ -906,6 +916,8 @@ describe("I8: the reason table", () => {
     ["Fix typo in bracket name", "housekeeping"],
     ["Fix crack at hinge", "strength-failure"],
     ["Hinge snapped during assembly test", "strength-failure"],
+    ["Fix crack at hinge root; update comment", "strength-failure"],
+    ["Thicken wall after layer split (see docs)", "strength-failure"],
   ])("%s is %s", (message, category) => expect(reasonOf(message)).toBe(category));
 
   it("only the first line counts", () => {
@@ -992,11 +1004,19 @@ describe("I10: smaller fixes", () => {
 });
 
 describe("I11: tag stripping is linear", () => {
-  it.each(["<a", "<h1", "<p", "<h1 <h2 "])("%s repeated 80,000 times finishes in under 200 ms", (unit) => {
+  it.each(["<a", "<h1", "<p", "<h1 <h2 "])("%s repeated 80,000 times finishes in time that scales like plain text of the same length", (unit) => {
     const input = unit.repeat(80_000);
+    // Baseline on this machine, right now: benign text of the same length. A quadratic scanner takes seconds, not a small multiple.
+    const plain = "x".repeat(input.length);
+    htmlBlocks(plain);
+    const b0 = performance.now();
+    htmlBlocks(plain);
+    const baseline = performance.now() - b0;
     const t0 = performance.now();
     htmlBlocks(input);
-    expect(performance.now() - t0).toBeLessThan(200);
+    const elapsed = performance.now() - t0;
+    expect(elapsed).toBeLessThan(Math.max(200, baseline * 40));
+    expect(elapsed).toBeLessThan(3000);
   });
 
   it("still reads ordinary pages", () => {
@@ -1055,8 +1075,245 @@ describe("I13: boolean metrics stay boolean", () => {
   it("through and inWall are true or false in the stored observations, and the models handler version is bumped", async () => {
     const rows = await all<{ metrics: string }>("SELECT metrics FROM observations WHERE feature_type = 'hole'");
     expect(rows.map((r) => JSON.parse(r.metrics).through).sort()).toEqual([false, true]);
+    expect(MODEL_VERSION).toBe(VERSIONS.get("models"));
     expect(MODEL_VERSION).toBeGreaterThanOrEqual(2);
     const [r] = await all<{ handler_version: number }>("SELECT handler_version FROM ingested WHERE handler = 'models' AND status = 'ok' LIMIT 1");
     expect(r.handler_version).toBe(MODEL_VERSION);
   });
+});
+
+
+// =====================================================================================
+// Second review pass (N1 to N8)
+// =====================================================================================
+
+const REPO = path.resolve(__dirname, "..");
+const { DatabaseSync } = await import("node:sqlite");
+
+describe("N1: the real command runs to the end", () => {
+  it("spawned as a process, with a model first and a text file second, prints the summary, exits 0 and stores both", async () => {
+    const { spawnSync } = await import("node:child_process");
+    const { parent, dir, store } = await dataFolder();
+    await store.save({ source: "datasets", url: "http://x.test/plate.stl", body: plateStl, contentType: "model/stl", license: "MIT", robots: "allowed", status: 200, kind: "model" });
+    await saveText(store, "us-gov", "http://x.test/g.txt", "Guidance about tolerances for milled slots.", "CC0-1.0");
+    const r = spawnSync("npx", ["tsx", "pipeline/ingest.ts", "--data", dir], { cwd: REPO, encoding: "utf8", timeout: 150_000, env: { ...process.env, TMPDIR: TMP() } });
+    expect(r.status).toBe(0);
+    expect(r.stdout).toMatch(/models\s+items 1\s+ok 1/);
+    expect(r.stdout).toMatch(/documents\s+items 1\s+ok 1/);
+    const d = new DatabaseSync(path.join(dir, "dezeigner.sqlite"));
+    expect((d.prepare("SELECT COUNT(*) AS n FROM models").get() as { n: number }).n).toBe(1);
+    expect((d.prepare("SELECT COUNT(*) AS n FROM observations").get() as { n: number }).n).toBeGreaterThan(0);
+    expect((d.prepare("SELECT COUNT(*) AS n FROM documents").get() as { n: number }).n).toBe(1);
+    d.close();
+    await rm(parent, { recursive: true, force: true });
+  }, 180_000);
+});
+
+describe("N2: the manifest hash is checked", () => {
+  it("a hash that is not 64 hex digits is an error row and stores nothing, and no file appears outside the temporary folder", async () => {
+    const { parent, dir, store } = await dataFolder();
+    await saveText(store, "us-gov", "http://x.test/ok.txt", "Real document text here.", "CC0-1.0");
+    const evil = entryOf({ sha256: "../../pwned-file", url: "http://x.test/evil.html", contentType: "text/html", path: "raw/us-gov/evil.bin", license: "CC0-1.0" });
+    await mkdir(path.join(dir, "raw/us-gov"), { recursive: true });
+    await writeFile(path.join(dir, "raw/us-gov/evil.bin"), "<p>evil body</p>");
+    await appendFile(path.join(dir, "manifest.jsonl"), `${JSON.stringify(evil)}\n`);
+    const db = await openBundleStore(":memory:");
+    const before = new Set(await (await import("node:fs/promises")).readdir(os.tmpdir()));
+    const s = await runIngest({ root: dir, kb: db });
+    expect(s.handlers.manifest.failed).toBe(1);
+    expect((await db.db.all("SELECT id FROM documents WHERE id LIKE '%pwned%'"))).toHaveLength(0);
+    expect(existsSync(path.join(TMP(), "../pwned-file.html"))).toBe(false);
+    expect(existsSync(path.join(os.tmpdir(), "../pwned-file.html"))).toBe(false);
+    const rows = await db.db.all<{ handler: string; status: string }>("SELECT handler, status FROM ingested WHERE handler = 'manifest'");
+    expect(rows).toEqual([{ handler: "manifest", status: "error" }]);
+    expect(before.has("pwned-file.html")).toBe(false);
+    await db.db.close();
+    await rm(parent, { recursive: true, force: true });
+  });
+
+  it("a crafted hash cannot replace a document that was ingested by hand with the same id", async () => {
+    const { parent, dir, store } = await dataFolder();
+    const db = await openBundleStore(":memory:");
+    await putDocumentByHand(db, "us-gov:0123456789abcdef", "hand made text about gargoylesteel");
+    await mkdir(path.join(dir, "raw/us-gov"), { recursive: true });
+    await writeFile(path.join(dir, "raw/us-gov/x.html"), "<p>replacement text</p>");
+    await appendFile(path.join(dir, "manifest.jsonl"), `${JSON.stringify(entryOf({ sha256: "0123456789abcdefXYZ", url: "http://x.test/x.html", contentType: "text/html", path: "raw/us-gov/x.html" }))}\n`);
+    await store.save({ source: "us-gov", url: "http://x.test/other.txt", body: Buffer.from("unrelated"), contentType: "text/plain", license: "CC0-1.0", robots: "allowed", status: 200 });
+    await runIngest({ root: dir, kb: db });
+    const hits = await db.search("gargoylesteel", { kinds: ["chunk"] });
+    expect(hits.length).toBeGreaterThan(0);
+    expect(await db.db.all("SELECT 1 FROM chunks WHERE text LIKE '%replacement text%'")).toHaveLength(0);
+    await db.db.close();
+    await rm(parent, { recursive: true, force: true });
+  });
+
+  it("the temporary copy of a document with a foreign extension is named by the program, not by the hash", async () => {
+    const { parent, dir, store } = await dataFolder();
+    await store.save({ source: "us-gov", url: "http://x.test/page", body: Buffer.from("<h1>Hello</h1><p>page body text</p>"), contentType: "text/html", license: "CC0-1.0", robots: "allowed", status: 200 });
+    const db = await openBundleStore(":memory:");
+    const s = await runIngest({ root: dir, kb: db });
+    expect(s.handlers.documents.ok).toBe(1);
+    await db.db.close();
+    await rm(parent, { recursive: true, force: true });
+  });
+});
+
+/** A document made outside ingestion, the way the document command stores one. */
+async function putDocumentByHand(kb: KnowledgeStore, id: string, text: string): Promise<void> {
+  const { ingestDocument } = await import("../pipeline/ingest-docs");
+  const f = path.join(await mkdtemp(path.join(TMP(), "hand-")), "hand.md");
+  await writeFile(f, text);
+  await ingestDocument(kb, { file: f, title: "By hand", license: "CC0-1.0", id });
+}
+
+describe("N3: old rows go only after the new run succeeded", () => {
+  const handler = (version: number, fail = false, id = "vtest"): IngestHandler => ({
+    id,
+    version,
+    matches: (e) => e.source === "vtest",
+    async ingest(ctx, e) {
+      if (fail) throw new Error("forced failure");
+      return { counts: await putDocument(ctx, e, { id: `doc-${id}-v${version}`, title: `Doc v${version}` }, [{ text: `gargoylesteel by ${id} ${version}`, locator: null }]) };
+    },
+  });
+
+  it("a version bump whose ingest fails leaves the old rows in place", async () => {
+    const { parent, dir, store } = await dataFolder();
+    await saveText(store, "vtest", "http://x.test/p.txt", "text", "CC0-1.0");
+    const db = await openBundleStore(":memory:");
+    await runIngest({ root: dir, kb: db, handlers: [handler(1)] });
+    const s = await runIngest({ root: dir, kb: db, handlers: [handler(2, true)] });
+    expect(s.handlers.vtest.failed).toBe(1);
+    expect((await db.db.all<{ id: string }>("SELECT id FROM documents")).map((d) => d.id)).toEqual(["doc-vtest-v1"]);
+    expect(await db.search("gargoylesteel", { kinds: ["chunk"] })).not.toHaveLength(0);
+    await db.db.close();
+    await rm(parent, { recursive: true, force: true });
+  });
+
+  it("an item whose handler changed loses the old handler's rows once the new handler succeeded", async () => {
+    const { parent, dir, store } = await dataFolder();
+    await saveText(store, "vtest", "http://x.test/p.txt", "text", "CC0-1.0");
+    const db = await openBundleStore(":memory:");
+    await runIngest({ root: dir, kb: db, handlers: [handler(1, false, "old")] });
+    expect((await db.db.all<{ id: string }>("SELECT id FROM documents")).map((d) => d.id)).toEqual(["doc-old-v1"]);
+    await runIngest({ root: dir, kb: db, handlers: [handler(1, false, "new")] });
+    expect((await db.db.all<{ id: string }>("SELECT id FROM documents")).map((d) => d.id)).toEqual(["doc-new-v1"]);
+    expect(await db.db.all("SELECT * FROM ingested WHERE handler = 'old'")).toHaveLength(0);
+    await db.db.close();
+    await rm(parent, { recursive: true, force: true });
+  });
+});
+
+describe("N4: licenses are never loosened", () => {
+  it("(a) a Stack Exchange answer claiming CC0 does not loosen the manifest license", async () => {
+    const qa = await all<{ license: string }>("SELECT license FROM qa_pairs");
+    expect(qa.length).toBeGreaterThan(0);
+    // The fixture data says CC BY-SA 4.0 and so does the manifest: the stored value is the strictest of the three.
+    for (const r of qa) expect(licenseClass(r.license)).not.toBe("public-domain");
+  });
+
+  it("(c) a later sighting under a stricter license changes what search sees and what export allows", async () => {
+    const { parent, dir, store } = await dataFolder();
+    const db = await openBundleStore(":memory:");
+    await saveText(store, "us-gov", "http://a.test/t.txt", "Shared text about gargoylesteel.", "CC0-1.0");
+    await runIngest({ root: dir, kb: db });
+    let [hit] = await db.search("gargoylesteel", { kinds: ["chunk"] });
+    expect(hit.license).toBe("CC0-1.0");
+    await saveText(store, "nasa", "http://b.test/t.txt", "Shared text about gargoylesteel.", "CC-BY-NC-4.0");
+    await runIngest({ root: dir, kb: db });
+    [hit] = await db.search("gargoylesteel", { kinds: ["chunk"] });
+    expect(hit.license).toBe("CC-BY-NC-4.0");
+    expect(isExportable(licenseClass(hit.license))).toBe(false);
+    expect((await db.db.all<{ license: string }>("SELECT license FROM documents")).map((r) => r.license)).toEqual(["CC-BY-NC-4.0"]);
+    expect(await db.db.all("SELECT * FROM provenance")).toHaveLength(2);
+    await db.db.close();
+    await rm(parent, { recursive: true, force: true });
+  });
+});
+
+describe("N5: transient conditions are not made permanent", () => {
+  it("a timed-out model is retried with --retry-errors and with a larger time limit, and not otherwise", async () => {
+    const { parent, dir, store } = await dataFolder();
+    await store.save({ source: "datasets", url: "http://x.test/p.stl", body: plateStl, contentType: "model/stl", license: "MIT", robots: "allowed", status: 200, kind: "model" });
+    const db = await openBundleStore(":memory:");
+    let mode: "timeout" | "ok" = "timeout";
+    const real = new InProcessEngine();
+    const engine = { analyze: (req: Parameters<InProcessEngine["analyze"]>[0], t?: number) => (mode === "timeout" ? Promise.resolve({ ok: false as const, kind: "timeout" as const, message: `time limit of ${(t ?? 0) / 1000} s exceeded` }) : real.analyze(req)), close: async () => {} };
+    const handlers = defaultHandlers(new ModelAnalyzer(engine as never, 2000));
+    const s1 = await runIngest({ root: dir, kb: db, handlers, limits: { timeLimitMs: 2000 } });
+    expect(s1.handlers.models).toMatchObject({ timedOut: 1, failed: 0 });
+    expect((await ledgerOf(db, "%/p.stl"))[0]).toMatchObject({ status: "timeout" });
+    mode = "ok";
+    const s2 = await runIngest({ root: dir, kb: db, handlers, limits: { timeLimitMs: 2000 } });
+    expect(s2.handlers.models).toMatchObject({ alreadyDone: 1, ok: 0 });
+    const s3 = await runIngest({ root: dir, kb: db, handlers, limits: { timeLimitMs: 10_000 } });
+    expect(s3.handlers.models).toMatchObject({ ok: 1 });
+    expect((await ledgerOf(db, "%/p.stl"))[0].status).toBe("ok");
+    // and with --retry-errors
+    await db.db.run("DELETE FROM ingested");
+    await db.db.run("DELETE FROM model_analysis");
+    mode = "timeout";
+    await runIngest({ root: dir, kb: db, handlers, limits: { timeLimitMs: 2000 } });
+    mode = "ok";
+    const s4 = await runIngest({ root: dir, kb: db, handlers, limits: { timeLimitMs: 2000 }, retryErrors: true });
+    expect(s4.handlers.models).toMatchObject({ ok: 1 });
+    await db.db.close();
+    await rm(parent, { recursive: true, force: true });
+  });
+
+  it("a worker that dies of an abort is recorded as a memory failure, and the next model still runs", async () => {
+    const { parent, dir, store } = await dataFolder();
+    const save = (name: string, b: Buffer) => store.save({ source: "datasets", url: `http://x.test/${name}`, body: b, contentType: "model/stl", license: "MIT", robots: "allowed", status: 200, kind: "model" });
+    const heavy = new Float32Array(2000 * 9);
+    for (let i = 0; i < 2000; i++) heavy.set([i * 3, 0, 0, i * 3 + 1, 0, 0, i * 3, 1, 0.5 + (i % 7) * 0.1], i * 9);
+    await save("a-heavy.stl", toBinaryStl(heavy));
+    await save("b-hook.stl", hookStl);
+    const engine = new WorkerEngine();
+    const db = await openBundleStore(":memory:");
+    // Wait for the worker to start, then abort it while it works on the first model.
+    let killed = false;
+    const killer = setInterval(() => {
+      if (engine.pid && !killed) {
+        killed = true;
+        const pid = engine.pid;
+        setTimeout(() => process.kill(pid, "SIGABRT"), 1500); // the heavy model keeps it busy for far longer
+      }
+    }, 5);
+    const s = await runIngest({ root: dir, kb: db, handlers: defaultHandlers(new ModelAnalyzer(engine, 60_000)) });
+    clearInterval(killer);
+    const statuses = (await db.db.all<{ status: string }>("SELECT status FROM ingested WHERE handler = 'models' ORDER BY url")).map((r) => r.status);
+    expect(killed).toBe(true);
+    expect(statuses).toEqual(["memory", "ok"]);
+    expect(s.handlers.models).toMatchObject({ timedOut: 1, ok: 1, failed: 0 });
+    await engine.close();
+    await db.db.close();
+    await rm(parent, { recursive: true, force: true });
+  }, 120_000);
+
+  it("a busy database does not count as an attempt, and the connection waits for 5 seconds", async () => {
+    const { parent, dir, store } = await dataFolder();
+    await saveText(store, "vtest", "http://x.test/p.txt", "text", "CC0-1.0");
+    const db = await openBundleStore(":memory:");
+    expect((await db.db.all<{ timeout: number }>("PRAGMA busy_timeout"))[0].timeout).toBe(5000);
+    const busy: IngestHandler = { id: "vtest", version: 1, matches: (e) => e.source === "vtest", async ingest() { throw new Error("database is locked"); } };
+    for (let i = 0; i < 5; i++) {
+      const s = await runIngest({ root: dir, kb: db, handlers: [busy] });
+      expect(s.handlers.vtest).toMatchObject({ failed: 1, gaveUp: 0 });
+    }
+    expect((await ledgerOf(db, "%/p.txt"))[0].attempts).toBe(0);
+    await db.db.close();
+    await rm(parent, { recursive: true, force: true });
+  });
+});
+
+describe("N7: a late event of a killed worker does not fail the next request", () => {
+  it("after a time-out kill, several models in a row are analysed normally", async () => {
+    const engine = new WorkerEngine();
+    const heavy = new Float32Array(2000 * 9);
+    for (let i = 0; i < 2000; i++) heavy.set([i * 3, 0, 0, i * 3 + 1, 0, 0, i * 3, 1, 0.5 + (i % 7) * 0.1], i * 9);
+    const req = (bytes: Buffer) => ({ format: "stl" as const, bytes, maxTriangles: 20_000 });
+    expect((await engine.analyze(req(toBinaryStl(heavy)), 500)).ok).toBe(false);
+    for (let i = 0; i < 3; i++) expect((await engine.analyze(req(plateStl), 60_000)).ok).toBe(true);
+    await engine.close();
+  }, 120_000);
 });

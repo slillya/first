@@ -144,7 +144,7 @@ export class ModelAnalyzer {
 
   /** True when the model was analysed (or deliberately skipped) by this version of the analysis. */
   async known(ctx: IngestContext, id: string): Promise<boolean> {
-    const r = await ctx.kb.db.all("SELECT 1 AS x FROM model_analysis WHERE model_id = ? AND handler_version = ?", [id, MODEL_VERSION]);
+    const r = await ctx.kb.db.all("SELECT 1 AS x FROM model_analysis WHERE model_id = ? AND handler_version = ? AND status IN ('ok', 'skipped')", [id, MODEL_VERSION]);
     return r.length > 0;
   }
 
@@ -153,7 +153,7 @@ export class ModelAnalyzer {
    * leaves a model that is analysed again, never one that looks finished and is empty. A model that is already
    * stored keeps its first source, address, title and license: later sightings only add provenance rows.
    */
-  private async store(ctx: IngestContext, m: ModelInput, format: string | null, triangles: number | null, error: string | null, observations: Array<[string, Metrics]>, status: "ok" | "skipped" | null): Promise<void> {
+  private async store(ctx: IngestContext, m: ModelInput, format: string | null, triangles: number | null, error: string | null, observations: Array<[string, Metrics]>, status: "ok" | "skipped" | "timeout" | "memory" | null): Promise<void> {
     const db = ctx.kb.db;
     await db.run("DELETE FROM observations WHERE model_id = ?", [m.id]);
     for (const [type, metrics] of observations) await ctx.kb.addObservation(m.id, type, metrics);
@@ -174,13 +174,17 @@ export class ModelAnalyzer {
       await this.store(ctx, m, format, triangles, error, [], "skipped");
       return { counts: { models: 1, model_errors: 1 }, detail: error, status: "skipped" };
     };
+    const retryable = async (kind: "timeout" | "memory", error: string): Promise<HandlerResult> => {
+      await this.store(ctx, m, format, null, error, [], kind);
+      return { counts: { models: 1, model_errors: 1 }, detail: error, status: kind };
+    };
     const failed = async (error: string, triangles: number | null): Promise<HandlerResult> => {
       await this.store(ctx, m, format, triangles, error, [], null);
       return { counts: { models: 1, model_errors: 1 }, detail: error, status: "error" };
     };
     try {
       if (!format) return { counts: {}, status: "skipped", detail: `unsupported model format "${pathExt(m.file) || "none"}" (the recognizer reads STL and STEP)` };
-      return await this.run(ctx, m, format, skipped, failed);
+      return await this.run(ctx, m, format, skipped, failed, retryable);
     } catch (e) {
       try {
         return await failed(`analysis failed: ${msg(e)}`, null);
@@ -196,12 +200,14 @@ export class ModelAnalyzer {
     format: "stl" | "step",
     skipped: (e: string, t: number | null) => Promise<HandlerResult>,
     failed: (e: string, t: number | null) => Promise<HandlerResult>,
+    retryable: (kind: "timeout" | "memory", e: string) => Promise<HandlerResult>,
   ): Promise<HandlerResult> {
     if (m.bytes.byteLength > ctx.limits.maxModelBytes) return skipped(`skipped: ${m.bytes.byteLength} bytes exceeds the size limit of ${ctx.limits.maxModelBytes}`, null);
     const r = await this.engine.analyze({ format, bytes: m.bytes, maxTriangles: ctx.limits.maxTriangles }, ctx.limits.timeLimitMs ?? this.timeoutMs);
     if (!r.ok) {
       if (r.kind === "limit") return skipped(`skipped: ${r.message}`, r.triangles ?? null);
-      if (r.kind === "timeout") return skipped(`skipped: ${r.message}`, null);
+      if (r.kind === "timeout") return retryable("timeout", `skipped: ${r.message}`);
+      if (r.kind === "memory") return retryable("memory", `skipped: ${r.message}`);
       if (r.kind === "kernel") return failed(`STEP kernel unavailable: ${r.message}`, null);
       return failed(`analysis failed: ${r.message}`, null);
     }

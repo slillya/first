@@ -19,6 +19,10 @@ function fromCreativeCommonsUrl(s: string): string | null {
 // terms are tested before the open ones, because "CC-BY-NC-4.0" contains "cc-by".
 // Each pattern is tested on the cleaned text and on a compact form with every separator removed,
 // so "CC BY-NC-SA", "cc-by-nc-sa" and "CCBYNCSA" are the same license.
+// Words that turn an otherwise open-looking text into a restriction or a denial. They are tested first.
+const NEGATED = /(^|-)(not|no|non|never|without|except|excluding|prohibited|forbidden)(-|$)|commons-?clause|noncommercial-use|commercial-use-(prohibited|forbidden|restricted)/;
+const NEGATED_COMPACT = /commonsclause/;
+
 const RULES: Array<[LicenseClass, RegExp, RegExp?]> = [
   ["restricted", /all-rights-reserved|copyrighted|proprietary|private-reference|none-declared|no-license|unlicensed|restricted|^copyright($|[^a-z])|copyright-protected|^ntrs-copyright|not-for-redistribution/],
   // No derivatives: the observations and passages made from the material are derivatives, so it cannot be exported.
@@ -34,6 +38,10 @@ export function licenseClass(license: string | null | undefined): LicenseClass {
   if (!raw) return "unknown";
   const s = clean(fromCreativeCommonsUrl(raw) ?? raw);
   const compact = s.replace(/[^a-z0-9]/g, "");
+  // "Not public domain", "attribution required, no commercial use", "... with Commons Clause": never looser than "restricted".
+  // The recognised non-commercial spellings (CC-BY-NC, "non-commercial") are classed by their own rules below.
+  const negatable = s.replace(/not-protected-by-(us|u\.s\.)-copyright/g, "");
+  if (!/(^|[-/])nc([-/.]|$)|non-?commercial/.test(s) && (NEGATED.test(negatable) || NEGATED_COMPACT.test(compact))) return /commons-?clause|commercial/.test(s) ? "open-noncommercial" : "unknown";
   for (const [cls, re, reCompact] of RULES) if (re.test(s) || (reCompact && reCompact.test(compact))) return cls;
   return "unknown";
 }

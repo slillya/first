@@ -42,7 +42,7 @@ export function formatSummary(s: RunSummary, dryRun: boolean): string[] {
   for (const [id, h] of Object.entries(s.handlers).sort()) {
     const counts = Object.entries(h.counts).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(", ");
     lines.push(
-      `${id.padEnd(13)} items ${h.items}  ` + (dryRun ? `would process ${h.planned}  ` : `ok ${h.ok}  skipped ${h.skipped}  `) + `already done ${h.alreadyDone}` + (h.provenanceAdded ? ` (provenance added ${h.provenanceAdded})` : "") + (h.gaveUp ? `  gave up ${h.gaveUp}` : "") + `  failed ${h.failed}` + (counts ? `  rows: ${counts}` : ""),
+      `${id.padEnd(13)} items ${h.items}  ` + (dryRun ? `would process ${h.planned}  ` : `ok ${h.ok}  skipped ${h.skipped}  `) + `already done ${h.alreadyDone}` + (h.provenanceAdded ? ` (provenance added ${h.provenanceAdded})` : "") + (h.gaveUp ? `  gave up ${h.gaveUp}` : "") + (h.timedOut ? `  timed out or out of memory ${h.timedOut} (retry with --retry-errors or a larger --time-limit)` : "") + `  failed ${h.failed}` + (counts ? `  rows: ${counts}` : ""),
     );
   }
   if (!lines.length) lines.push("nothing to ingest");
