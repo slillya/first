@@ -27,6 +27,9 @@ export interface ReviewContext {
 /**
  * Judgement calls not fixed by the plan, kept in one place for review.
  */
+/** strainVerdict (src/eng/snapfit.ts) calls a strain marginal from this fraction of the permissible strain. */
+export const MARGINAL_FROM = 0.8;
+
 export const RULE_SETTINGS = {
   /** Strain ratio at which lengthen-first and taper advice is added. */
   adviseAtRatio: 0.8,
@@ -130,8 +133,14 @@ export function snapFindings(c: CantileverFeature, mat: Material, proc: Process 
     const eps = permissible[use];
     const k = armStrain(c, y);
     const ratio = k.strain / eps;
-    // Strain is proportional to y and to t at a fixed shape, and to 1/L^2 when the arm is stretched.
-    const minLength = L * Math.sqrt(ratio), maxThickness = t / ratio, yMax = y / ratio;
+    // Strain is proportional to y and to t at a fixed shape, and to 1/L^2 when the arm is stretched. The fix aims
+    // out of the band the arm is in (RC17): an over-strained arm to the limit (ratio 1), a marginal one below the
+    // marginal band (ratio MARGINAL_FROM); an arm within the limit needs nothing, so its values are its own. Scaled
+    // from the measured arm by at least 1, a length is never below L, a thickness or a hook never above t or y.
+    const target = ratio > 1 ? 1 : MARGINAL_FROM;
+    const scale = Math.max(1, ratio / target);
+    const minLength = L * Math.sqrt(scale) * (1 + 1e-9), maxThickness = (t / scale) * (1 - 1e-9), yMax = (y / scale) * (1 - 1e-9);
+    const meets = ratio > 1 ? "meets the limit" : `brings the strain under ${fmt(100 * MARGINAL_FROM)}% of the limit, out of the marginal band`;
     const P = deflectionForce(c.width, t, mat.E, k.root, L);
     const W = c.hook.leadAngleDeg == null ? null : axialForce(P, mu, c.hook.leadAngleDeg);
     const retention = ra == null ? null : axialForce(P, mu, ra);
@@ -175,7 +184,7 @@ export function snapFindings(c: CantileverFeature, mat: Material, proc: Process 
           finding("snap.lengthen-first", c.id, {
             severity: "info",
             title: "Lengthen before thinning",
-            detail: `Strain falls with 1/L^2 but force with t^3: lengthening to ${fmtUp(minLength, 1)} mm meets the limit without making the arm weaker.`,
+            detail: `Strain falls with 1/L^2 but force with t^3: lengthening to ${fmtUp(minLength, 1)} mm ${meets} without making the arm weaker.`,
             values: { minLength, length: L },
             fix: `Lengthen the arm to >= ${fmtUp(minLength, 1)} mm (the root can move into the wall with a U-slot).`,
           }),
