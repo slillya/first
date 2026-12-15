@@ -141,7 +141,7 @@ export function anthropicClient(opts: { model?: string; apiKey?: string; baseURL
   return {
     async complete(system, user) {
       const stream = client.beta.messages.stream({
-        model: opts.model || "claude-opus-5-5",
+        model: opts.model || process.env.CLAUDE_MODEL || "claude-opus-5-5",
         max_tokens: 32000,
         thinking: { type: "adaptive" },
         output_config: { effort: "medium" },
